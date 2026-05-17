@@ -2,8 +2,7 @@
 ![Licence](https://img.shields.io/github/license/fisharebest/webtrees)
 [![Unit tests](https://github.com/fisharebest/webtrees/actions/workflows/phpunit.yaml/badge.svg)](https://github.com/fisharebest/webtrees/actions/workflows/phpunit.yaml)
 [![codecov](https://codecov.io/gh/fisharebest/webtrees/branch/main/graph/badge.svg?token=zREQBP4GBs)](https://codecov.io/gh/fisharebest/webtrees)
-[![Translation status](https://translate.webtrees.net/widgets/webtrees/-/webtrees-21/svg-badge.svg)](https://weblate.iet.open.ac.uk/projects/webtrees/webtrees-21)
-[![Code Climate](https://codeclimate.com/github/fisharebest/webtrees/badges/gpa.svg)](https://codeclimate.com/github/fisharebest/webtrees)
+[![Translation status](https://translate.webtrees.net/widgets/webtrees/-/webtrees-22/svg-badge.svg)](https://weblate.iet.open.ac.uk/projects/webtrees/webtrees-22)
 # webtrees - online collaborative genealogy
 
 ## Contents
@@ -121,7 +120,7 @@ entering your family tree.
 There are lots of configuration options. You'll probably want to review the
 privacy settings first. Don't worry too much about all the other options - the
 defaults are good for most people. If you get stuck, you can get friendly help
-and advice from the [help](https://webtrees.net/forums) forum.
+and advice from the [help](https://www.webtrees.net/index.php/forum) forum.
 
 ## Upgrading
 
