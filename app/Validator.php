@@ -53,8 +53,6 @@ class Validator
 
     /**
      * @param array<int|string|Tree|UserInterface|array<int|string>> $parameters
-     * @param ServerRequestInterface                                 $request
-     * @param string                                                 $encoding
      */
     private function __construct(array $parameters, ServerRequestInterface $request, string $encoding)
     {
@@ -76,41 +74,21 @@ class Validator
         $this->request    = $request;
     }
 
-    /**
-     * @param ServerRequestInterface $request
-     *
-     * @return self
-     */
     public static function attributes(ServerRequestInterface $request): self
     {
         return new self($request->getAttributes(), $request, 'UTF-8');
     }
 
-    /**
-     * @param ServerRequestInterface $request
-     *
-     * @return self
-     */
     public static function parsedBody(ServerRequestInterface $request): self
     {
         return new self((array) $request->getParsedBody(), $request, 'UTF-8');
     }
 
-    /**
-     * @param ServerRequestInterface $request
-     *
-     * @return self
-     */
     public static function queryParams(ServerRequestInterface $request): self
     {
         return new self($request->getQueryParams(), $request, 'UTF-8');
     }
 
-    /**
-     * @param ServerRequestInterface $request
-     *
-     * @return self
-     */
     public static function serverParams(ServerRequestInterface $request): self
     {
         // Headers should be ASCII.
@@ -118,12 +96,6 @@ class Validator
         return new self($request->getServerParams(), $request, 'ASCII');
     }
 
-    /**
-     * @param int $minimum
-     * @param int $maximum
-     *
-     * @return self
-     */
     public function isBetween(int $minimum, int $maximum): self
     {
         $this->rules[] = static function (int|null $value) use ($minimum, $maximum): int|null {
@@ -139,8 +111,6 @@ class Validator
 
     /**
      * @param array<int|string,int|string> $values
-     *
-     * @return self
      */
     public function isInArray(array $values): self
     {
@@ -151,17 +121,12 @@ class Validator
 
     /**
      * @param array<int|string,int|string> $values
-     *
-     * @return self
      */
     public function isInArrayKeys(array $values): self
     {
         return $this->isInArray(array_keys($values));
     }
 
-    /**
-     * @return self
-     */
     public function isNotEmpty(): self
     {
         $this->rules[] = static fn (string|null $value): string|null => $value !== null && $value !== '' ? $value : null;
@@ -169,9 +134,6 @@ class Validator
         return $this;
     }
 
-    /**
-     * @return self
-     */
     public function isLocalUrl(): self
     {
         $this->rules[] = function (string|null $value): string|null {
@@ -203,9 +165,6 @@ class Validator
         return $this;
     }
 
-    /**
-     * @return self
-     */
     public function isTag(): self
     {
         $this->rules[] = static function (string|null $value): string|null {
@@ -219,9 +178,6 @@ class Validator
         return $this;
     }
 
-    /**
-     * @return self
-     */
     public function isXref(): self
     {
         $this->rules[] = static function ($value) {
@@ -245,12 +201,6 @@ class Validator
         return $this;
     }
 
-    /**
-     * @param string    $parameter
-     * @param bool|null $default
-     *
-     * @return bool
-     */
     public function boolean(string $parameter, bool|null $default = null): bool
     {
         $value = $this->parameters[$parameter] ?? null;
@@ -271,7 +221,6 @@ class Validator
     }
 
     /**
-     * @param string $parameter
      *
      * @return array<string>
      */
@@ -288,12 +237,6 @@ class Validator
         return array_reduce($this->rules, $callback, $value) ?? [];
     }
 
-    /**
-     * @param string   $parameter
-     * @param float|null $default
-     *
-     * @return float
-     */
     public function float(string $parameter, float|null $default = null): float
     {
         $value = $this->parameters[$parameter] ?? null;
@@ -315,12 +258,6 @@ class Validator
         return $value;
     }
 
-    /**
-     * @param string   $parameter
-     * @param int|null $default
-     *
-     * @return int
-     */
     public function integer(string $parameter, int|null $default = null): int
     {
         $value = $this->parameters[$parameter] ?? null;
@@ -348,11 +285,6 @@ class Validator
         return $value;
     }
 
-    /**
-     * @param string $parameter
-     *
-     * @return Route
-     */
     public function route(string $parameter = 'route'): Route
     {
         $value = $this->parameters[$parameter] ?? null;
@@ -364,12 +296,6 @@ class Validator
         throw new HttpBadRequestException(I18N::translate('The parameter “%s” is missing.', $parameter));
     }
 
-    /**
-     * @param string      $parameter
-     * @param string|null $default
-     *
-     * @return string
-     */
     public function string(string $parameter, string|null $default = null): string
     {
         $value = $this->parameters[$parameter] ?? null;
@@ -389,11 +315,6 @@ class Validator
         return $value;
     }
 
-    /**
-     * @param string $parameter
-     *
-     * @return Tree
-     */
     public function tree(string $parameter = 'tree'): Tree
     {
         $value = $this->parameters[$parameter] ?? null;
