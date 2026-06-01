@@ -27,8 +27,8 @@ abstract class AbstractImage extends AbstractElement
         protected float $y,
         protected float $width,
         protected float $height,
-        protected string $align, // L: left, C:center, R:right
-        protected string $line,  // T:same line, N:next line
+        protected CellAlign $align,
+        protected ImageContinuation $line,
     ) {
     }
 
