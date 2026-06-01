@@ -30,7 +30,7 @@ abstract class AbstractText extends AbstractElement
     public float $wrapWidthCell;
 
     public function __construct(
-        protected string $styleName,
+        protected Style $style,
         protected string $color,
     ) {
         $this->text               = '';
@@ -49,8 +49,8 @@ abstract class AbstractText extends AbstractElement
         return $this->wrapWidthRemaining;
     }
 
-    public function getStyleName(): string
+    public function getStyle(): Style
     {
-        return $this->styleName;
+        return $this->style;
     }
 }
