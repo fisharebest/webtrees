@@ -21,6 +21,8 @@ namespace Fisharebest\Webtrees\Report;
 
 /**
  * A report element that triggers rendering of all accumulated footnotes.
+ *
+ * @extends AbstractElement<AbstractRenderer>
  */
 class FootnoteTextsElement extends AbstractElement
 {
