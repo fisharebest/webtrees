@@ -27,5 +27,5 @@ namespace Fisharebest\Webtrees\Report;
  */
 interface ElementContainerInterface
 {
-    public function addElement(AbstractElement|string $element): void;
+    public function addElement(AbstractElement $element): void;
 }
