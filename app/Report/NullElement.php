@@ -20,19 +20,15 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Report;
 
 /**
- * A null-object element that discards any text added to it.
- *
- * This allows us to use <Var> elements in the Setup phase of the report,
- * where we use it for translating report titles.
+ * A no-op element used as the initial current_element before the report
+ * body is reached.  Text added via addText() accumulates normally (inherited
+ * from AbstractElement) so the parser can read it back for metadata like
+ * Title and Description; render() does nothing.
  *
  * @extends AbstractElement<AbstractRenderer>
  */
 class NullElement extends AbstractElement
 {
-    public function addText(string $t): void
-    {
-    }
-
     public function render(AbstractRenderer $renderer, bool $attrib = true): void
     {
     }
