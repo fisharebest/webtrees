@@ -97,7 +97,7 @@
 				<SetVar name="mid" value="@ID"/>
 				<!-- Individual name -->
 				<TextBox newline="1">
-					<Text style="pageheader"><GetPersonName id=""/> </Text>
+					<Text style="pageheader"><GetPersonName/> </Text>
 					<if condition="$sources=='on'">
 						<!-- print level 1 sources -->
 						<RepeatTag tag="SOUR">
@@ -183,7 +183,7 @@
 								</if>
 							</Text>
 							<Gedcom id="@ASSO">
-								 <GetPersonName id=""/>
+								 <GetPersonName/>
 							</Gedcom>
 							<Gedcom id="@_WTS">
 								<if condition="@SEX=='M'">
@@ -236,7 +236,7 @@
 						<Gedcom id="@HUSB">
 							<TextBox bgcolor="$mbgcolor" border="1" newline="1" width="$width">
 								<Text color="$tcolor" style="text"><var var="I18N::translate('Father')"/>  </Text>
-								<Text color="$tcolor" style="name"><GetPersonName id=""/> </Text>
+								<Text color="$tcolor" style="name"><GetPersonName/> </Text>
 								<if condition="$sources=='on'">
 									<!-- print level 1 sources -->
 									<RepeatTag tag="SOUR">
@@ -272,7 +272,7 @@
 						<Gedcom id="@WIFE">
 							<TextBox bgcolor="$fbgcolor" border="1" newline="1" width="$width">
 								<Text color="$tcolor" style="text"><var var="I18N::translate('Mother')"/>  </Text>
-								<Text color="$tcolor" style="name"><GetPersonName id=""/> </Text>
+								<Text color="$tcolor" style="name"><GetPersonName/> </Text>
 								<if condition="$sources=='on'">
 									<!-- print level 1 sources -->
 									<RepeatTag tag="SOUR">
@@ -312,7 +312,7 @@
 								<if condition="@SEX=='M'">
 									<TextBox bgcolor="$mbgcolor" border="1" left="15" newline="1" width="$width1">
 										<Text color="$tcolor" style="text"><var var="I18N::translate('Brother')"/>  </Text>
-										<Text color="$tcolor" style="name"><GetPersonName id=""/> </Text>
+										<Text color="$tcolor" style="name"><GetPersonName/> </Text>
 										<if condition="$sources=='on'">
 											<!-- print level 1 sources -->
 											<RepeatTag tag="SOUR">
@@ -348,7 +348,7 @@
 								<if condition="@SEX=='F'">
 									<TextBox bgcolor="$fbgcolor" border="1" left="15" newline="1" width="$width1">
 										<Text color="$tcolor" style="text"><var var="I18N::translate('Sister')"/>  </Text>
-										<Text color="$tcolor" style="name"><GetPersonName id=""/> </Text>
+										<Text color="$tcolor" style="name"><GetPersonName/> </Text>
 										<if condition="$sources=='on'">
 											<!-- print level 1 sources -->
 											<RepeatTag tag="SOUR">
@@ -384,7 +384,7 @@
 								<if condition="@SEX=='U'">
 									<TextBox bgcolor="$ugbgcolor" border="1" left="15" newline="1" width="$width1">
 										<Text color="$tcolor" style="text"><var var="I18N::translate('Sex')"/> <var var="I18N::translateContext('unknown sex', 'Unknown')"/>  </Text>
-										<Text color="$tcolor" style="name"><GetPersonName id=""/> </Text>
+										<Text color="$tcolor" style="name"><GetPersonName/> </Text>
 										<if condition="$sources=='on'">
 											<!-- print level 1 sources -->
 											<RepeatTag tag="SOUR">
@@ -446,7 +446,7 @@
 								</Cell>
 								<TextBox bgcolor="$mbgcolor" border="1" newline="1" width="$width">
 									<Text color="$tcolor" style="text"><var var="I18N::translate('Husband')"/>  </Text>
-									<Text color="$tcolor" style="name"><GetPersonName id=""/> </Text>
+									<Text color="$tcolor" style="name"><GetPersonName/> </Text>
 									<if condition="$sources=='on'">
 										<!-- print level 1 sources -->
 										<RepeatTag tag="SOUR">
@@ -486,7 +486,7 @@
 								</Cell>
 								<TextBox bgcolor="$fbgcolor" border="1" newline="1" width="$width">
 									<Text color="$tcolor" style="text"><var var="I18N::translate('Wife')"/>  </Text>
-									<Text color="$tcolor" style="name"><GetPersonName id=""/> </Text>
+									<Text color="$tcolor" style="name"><GetPersonName/> </Text>
 									<if condition="$sources=='on'">
 										<!-- print level 1 sources -->
 										<RepeatTag tag="SOUR">
@@ -527,7 +527,7 @@
 								<if condition="@SEX=='M'">
 									<TextBox bgcolor="$mbgcolor" border="1" left="15" newline="1" width="$width1">
 										<Text color="$tcolor" style="text"><var var="I18N::translate('Son')"/>  </Text>
-										<Text color="$tcolor" style="name"><GetPersonName id=""/> </Text>
+										<Text color="$tcolor" style="name"><GetPersonName/> </Text>
 										<if condition="$sources=='on'">
 											<!-- print level 1 sources -->
 											<RepeatTag tag="SOUR">
@@ -563,7 +563,7 @@
 								<if condition="@SEX=='F'">
 									<TextBox bgcolor="$fbgcolor" border="1" left="15" newline="1" width="$width1">
 										<Text color="$tcolor" style="text"><var var="I18N::translate('Daughter')"/>  </Text>
-										<Text color="$tcolor" style="name"><GetPersonName id=""/> </Text>
+										<Text color="$tcolor" style="name"><GetPersonName/> </Text>
 										<if condition="$sources=='on'">
 											<!-- print level 1 sources -->
 											<RepeatTag tag="SOUR">
@@ -599,7 +599,7 @@
 								<if condition="@SEX=='U'">
 									<TextBox bgcolor="$ugbgcolor" border="1" left="15" newline="1" width="$width1">
 										<Text color="$tcolor" style="text"><var var="I18N::translate('Sex')"/> <var var="I18N::translateContext('unknown sex', 'Unknown')"/>  </Text>
-										<Text color="$tcolor" style="name"><GetPersonName id=""/> </Text>
+										<Text color="$tcolor" style="name"><GetPersonName/> </Text>
 										<if condition="$sources=='on'">
 											<!-- print level 1 sources -->
 											<RepeatTag tag="SOUR">

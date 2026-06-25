@@ -73,7 +73,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 						<!-- Missing event counter -->
 						<SetVar name="nrmissingevent" value="$nrmissingevent + 1" />
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Date of birth')" /></Cell>
@@ -85,7 +85,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Place of birth')" /></Cell>
@@ -100,7 +100,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -121,7 +121,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Date of baptism')" /></Cell>
@@ -132,7 +132,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Place of baptism')" /></Cell>
@@ -145,7 +145,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 									<Cell style="list_value" width="$name"> </Cell>
 								</if>
 								<if condition="$printname=='0'">
-									<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+									<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 									<SetVar name="printname" value="1" />
 								</if>
 								<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -162,7 +162,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Date of christening')" /></Cell>
@@ -173,7 +173,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Place of christening')" /></Cell>
@@ -186,7 +186,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 									<Cell style="list_value" width="$name"> </Cell>
 								</if>
 								<if condition="$printname=='0'">
-									<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+									<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 									<SetVar name="printname" value="1" />
 								</if>
 								<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -204,7 +204,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Date of bar mitzvah')" /></Cell>
@@ -215,7 +215,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Place of bar mitzvah')" /></Cell>
@@ -228,7 +228,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -245,7 +245,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Date of bat mitzvah')" /></Cell>
@@ -256,7 +256,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Place of bat mitzvah')" /></Cell>
@@ -269,7 +269,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -286,7 +286,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Date of confirmation')" /></Cell>
@@ -297,7 +297,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Place of confirmation')" /></Cell>
@@ -310,7 +310,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -328,7 +328,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Date of engagement')" /></Cell>
@@ -339,7 +339,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Place of engagement')" /></Cell>
@@ -352,7 +352,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 									<Cell style="list_value" width="$name"> </Cell>
 								</if>
 								<if condition="$printname=='0'">
-									<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+									<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 									<SetVar name="printname" value="1" />
 								</if>
 								<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -370,7 +370,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Date of first communion')" /></Cell>
@@ -381,7 +381,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Place of first communion')" /></Cell>
@@ -394,7 +394,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -412,7 +412,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Date of marriage banns')" /></Cell>
@@ -423,7 +423,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Place of marriage banns')" /></Cell>
@@ -436,7 +436,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 									<Cell style="list_value" width="$name"> </Cell>
 								</if>
 								<if condition="$printname=='0'">
-									<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+									<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 									<SetVar name="printname" value="1" />
 								</if>
 								<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -455,7 +455,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Date of marriage')" /></Cell>
@@ -466,7 +466,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Place of marriage')" /></Cell>
@@ -479,7 +479,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 									<Cell style="list_value" width="$name"> </Cell>
 								</if>
 								<if condition="$printname=='0'">
-									<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+									<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 									<SetVar name="printname" value="1" />
 								</if>
 								<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -497,7 +497,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Date of death')" /></Cell>
@@ -508,7 +508,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Place of death')" /></Cell>
@@ -521,7 +521,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -538,7 +538,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Date of burial')" /></Cell>
@@ -549,7 +549,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Place of burial')" /></Cell>
@@ -562,7 +562,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 								<Cell style="list_value" width="$name"> </Cell>
 							</if>
 							<if condition="$printname=='0'">
-								<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+								<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 								<SetVar name="printname" value="1" />
 							</if>
 							<Cell newline="1" style="list_value"><var var="I18N::translate('Source')" /></Cell>
@@ -579,7 +579,7 @@ Place any GEDCOM tags after DEAT/BURI witch has no additional subtags, such as R
 							<Cell style="list_value" width="$name"> </Cell>
 						</if>
 						<if condition="$printname=='0'">
-							<Cell style="list_value" width="$name"><GetPersonName id="" /></Cell>
+							<Cell style="list_value" width="$name"><GetPersonName  /></Cell>
 							<SetVar name="printname" value="1" />
 						</if>
 						<Cell newline="1" style="list_value"><var var="I18N::translate('Religion')" /></Cell>

@@ -62,7 +62,7 @@
 		</Header>
 		<Body>
 			<List list="individual" filter1="BURI:PLAC CONTAINS $deathplace" filter2="LIKE /%\n1 BURI%/" sortby="$sortby">
-				<Cell style="text" width="$namewidth"><GetPersonName id="" />
+				<Cell style="text" width="$namewidth"><GetPersonName  />
 					<if condition="$adlist=='_MARNM'">
 						<RepeatTag tag="NAME:_MARNM">
 							<br /><GedcomValue tag="_MARNM" />
@@ -71,7 +71,7 @@
 					<if condition="($adlist=='HUSB') and (@SEX=='F')">
 						<RepeatTag tag="FAMS">
 							<Gedcom id="@FAMS:@HUSB">
-								<br /><GetPersonName id="" />
+								<br /><GetPersonName  />
 							</Gedcom>
 						</RepeatTag>
 					</if>

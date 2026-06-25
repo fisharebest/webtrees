@@ -67,7 +67,7 @@
 				<SetVar name="moreoccupation" value="0" />
 				<!-- Printed List counter -->
 				<SetVar name="printedoccupation" value="$printedoccupation + 1" />
-				<Cell style="text" width="$namewidth"><GetPersonName id="" />
+				<Cell style="text" width="$namewidth"><GetPersonName  />
 				</Cell>
 				<Cell style="text" width="$datewidth"><GedcomValue tag="BIRT:DATE" newline="1" /></Cell>
 				<RepeatTag tag="OCCU">

@@ -67,7 +67,7 @@
 				<!-- Pending Changes Section Data -->
 				<List list="pending" sortby="$sortby">
 					<TextBox height="12" width="$namewidth">
-						<Text style="text"><GetPersonName id="" /></Text>
+						<Text style="text"><GetPersonName  /></Text>
 					</TextBox>
 					<TextBox height="12" width="$datewidth">
 						<Facts ignore="CHAN" families="0" diff="true">
@@ -109,7 +109,7 @@
 			<!-- Recent Changes Section Data -->
 			<List list="individual" filter1="CHAN:DATE LTE $changeRangeEnd" filter2="CHAN:DATE GTE $changeRangeStart" sortby="$sortby">
 				<TextBox height="12" width="$namewidth">
-					<Text style="text"><GetPersonName id="" /></Text>
+					<Text style="text"><GetPersonName  /></Text>
 				</TextBox>
 
 				<TextBox height="12" width="$datewidth">

@@ -75,7 +75,7 @@
 				<SetVar name="sex" value="@SEX" />
 				<!-- 1. Block -->
 				<TextBox height="$height1" width="$width2">
-					<Text style="bold"><GetPersonName id="" /></Text>
+					<Text style="bold"><GetPersonName  /></Text>
 				</TextBox>
 				<TextBox height="$height1" width="$width3">
 					<Text style="text"><GedcomValue tag="BIRT:DATE" truncate="20" /><br/></Text>
@@ -89,12 +89,12 @@
 				<Gedcom id="@FAMC">
 					<TextBox height="$height1" width="$width5">
 						<Gedcom id="@HUSB">
-							<Text style="text"><GetPersonName id="" /></Text>
+							<Text style="text"><GetPersonName  /></Text>
 						</Gedcom>
 					</TextBox>
 					<TextBox height="$height1" newline="1">
 						<Gedcom id="@WIFE">
-							<Text style="text"><GetPersonName id="" /></Text>
+							<Text style="text"><GetPersonName  /></Text>
 						</Gedcom>
 					</TextBox>
 				</Gedcom>
@@ -126,7 +126,7 @@
 									<Text style="mini">
 										<!-- Print this only when more than one child exist -->
 										<if condition="$morechildren==1">, </if>
-										<GetPersonName id="" />
+										<GetPersonName  />
 									</Text>
 									<SetVar name="morechildren" value="1" />
 								</Gedcom>

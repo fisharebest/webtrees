@@ -80,7 +80,7 @@
 				<SetVar name="printedsource" value="$printedsource + 1" />
 
 				<!-- Individual Name -->
-				<Cell style="list_value" width="$nameindi"><GetPersonName id="" /></Cell>
+				<Cell style="list_value" width="$nameindi"><GetPersonName  /></Cell>
 				<!-- Birth date -->
 				<Cell style="list_value" width="$datebirth"><GedcomValue tag="BIRT:DATE" /></Cell>
 				<Facts ignore="$ignore">
@@ -168,7 +168,7 @@
 				<SetVar name="printedsource" value="$printedsource + 1" />
 
 				<!-- Family Name -->
-				<Cell style="list_value" width="$namefam"><GetPersonName id="" /></Cell>
+				<Cell style="list_value" width="$namefam"><GetPersonName  /></Cell>
 				<Facts ignore="$ignore">
 					<SetVar name="printfact" value="0" />
 					<RepeatTag tag="@fact:SOUR">
@@ -280,7 +280,7 @@
 				<!-- Printed List counter -->
 				<SetVar name="printedsource" value="$printedsource + 1" />
 				<!-- Individual Name -->
-				<Cell style="list_value" width="$nameindi"><GetPersonName id="" /></Cell>
+				<Cell style="list_value" width="$nameindi"><GetPersonName  /></Cell>
 				<!-- Birth date -->
 				<Cell style="list_value" width="$dateevent"><GedcomValue tag="BIRT:DATE" /></Cell>
 				<!-- Birth place -->
@@ -329,7 +329,7 @@
 				<SetVar name="printedsource" value="$printedsource + 1" />
 
 				<!-- Family Name -->
-				<Cell style="list_value" width="$namefam"><GetPersonName id="" /></Cell>
+				<Cell style="list_value" width="$namefam"><GetPersonName  /></Cell>
 				<!-- Date of the fact -->
 				<Cell style="list_value" width="$dateevent"><GedcomValue tag="MARR:DATE"/></Cell>
 				<!-- Place of the fact -->

@@ -102,7 +102,7 @@
 					</TextBox>
 					<!-- Sentence 1 Individual, name... -->
 					<TextBox height="12" newline="1">
-						<Text style="name"><GetPersonName id="" /></Text>
+						<Text style="name"><GetPersonName  /></Text>
 						<if condition="$sources=='on'">
 							<!-- print level 1 sources -->
 							<RepeatTag tag="SOUR">
@@ -418,7 +418,7 @@
 											<if condition="$familyChildNumber==20"><SetVar name="familyChildRoman" value="xx" /></if>
 											<TextBox left="25" height="20" newline="1">
 												<Text style="label1"><var var="familyChildRoman" /></Text>
-												<Text style="namech">  <GetPersonName id="" /></Text>
+												<Text style="namech">  <GetPersonName  /></Text>
 												<if condition="$sources=='on'">
 													<RepeatTag tag="SOUR">
 														<Footnote>

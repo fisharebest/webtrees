@@ -110,7 +110,7 @@
 
 				<TextBox width="205" height="46">
 					<Text style="text">
-						<GetPersonName id="" /><br />
+						<GetPersonName  /><br />
 					</Text>
 					<Text style="small">
 						   <var var="I18N::translate('Father')" />

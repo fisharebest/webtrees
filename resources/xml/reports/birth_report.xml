@@ -43,7 +43,7 @@
 
 		<Body>
 			<List list="individual" filter1="BIRT:PLAC CONTAINS $birthplace" filter2="BIRT:DATE GTE $birthdate1" filter3="BIRT:DATE LTE $birthdate2" filter4="NAME CONTAINS $name" sortby="$sortby">
-				<Cell width="200" style="text"><GetPersonName id="" /></Cell>
+				<Cell width="200" style="text"><GetPersonName  /></Cell>
 				<Cell width="100" style="text"><GedcomValue tag="BIRT:DATE" newline="1" /></Cell>
 				<Cell width="150" style="text"><GedcomValue tag="BIRT:PLAC" /></Cell>
 				<Cell newline="1" style="text">
