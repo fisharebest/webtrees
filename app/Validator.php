@@ -35,6 +35,7 @@ use function is_array;
 use function is_int;
 use function is_string;
 use function preg_match;
+use function sprintf;
 use function str_starts_with;
 use function substr;
 
@@ -214,7 +215,7 @@ class Validator
         }
 
         if ($default === null) {
-            throw new HttpBadRequestException(I18N::translate('The parameter “%s” is missing.', $parameter));
+            throw new HttpBadRequestException(sprintf('The parameter “%s” is missing.', $parameter));
         }
 
         return $default;
@@ -229,7 +230,7 @@ class Validator
         $value = $this->parameters[$parameter] ?? null;
 
         if (!is_array($value) && $value !== null) {
-            throw new HttpBadRequestException(I18N::translate('The parameter “%s” is missing.', $parameter));
+            throw new HttpBadRequestException(sprintf('The parameter “%s” is missing.', $parameter));
         }
 
         $callback = static fn (array|null $value, Closure $rule): array|null => $rule($value);
@@ -252,7 +253,7 @@ class Validator
         $value = array_reduce($this->rules, $callback, $value) ?? $default;
 
         if ($value === null) {
-            throw new HttpBadRequestException(I18N::translate('The parameter “%s” is missing.', $parameter));
+            throw new HttpBadRequestException(sprintf('The parameter “%s” is missing.', $parameter));
         }
 
         return $value;
@@ -279,7 +280,7 @@ class Validator
         $value = array_reduce($this->rules, $callback, $value) ?? $default;
 
         if ($value === null) {
-            throw new HttpBadRequestException(I18N::translate('The parameter “%s” is missing.', $parameter));
+            throw new HttpBadRequestException(sprintf('The parameter “%s” is missing.', $parameter));
         }
 
         return $value;
@@ -293,7 +294,7 @@ class Validator
             return $value;
         }
 
-        throw new HttpBadRequestException(I18N::translate('The parameter “%s” is missing.', $parameter));
+        throw new HttpBadRequestException(sprintf('The parameter “%s” is missing.', $parameter));
     }
 
     public function string(string $parameter, string|null $default = null): string
@@ -309,7 +310,7 @@ class Validator
         $value =  array_reduce($this->rules, $callback, $value) ?? $default;
 
         if ($value === null) {
-            throw new HttpBadRequestException(I18N::translate('The parameter “%s” is missing.', $parameter));
+            throw new HttpBadRequestException(sprintf('The parameter “%s” is missing.', $parameter));
         }
 
         return $value;
@@ -323,7 +324,7 @@ class Validator
             return $value;
         }
 
-        throw new HttpBadRequestException(I18N::translate('The parameter “%s” is missing.', $parameter));
+        throw new HttpBadRequestException(sprintf('The parameter “%s” is missing.', $parameter));
     }
 
     public function treeOptional(string $parameter = 'tree'): Tree|null
@@ -334,7 +335,7 @@ class Validator
             return $value;
         }
 
-        throw new HttpBadRequestException(I18N::translate('The parameter “%s” is missing.', $parameter));
+        throw new HttpBadRequestException(sprintf('The parameter “%s” is missing.', $parameter));
     }
 
     public function user(string $parameter = 'user'): UserInterface
@@ -345,6 +346,6 @@ class Validator
             return $value;
         }
 
-        throw new HttpBadRequestException(I18N::translate('The parameter “%s” is missing.', $parameter));
+        throw new HttpBadRequestException(sprintf('The parameter “%s” is missing.', $parameter));
     }
 }
