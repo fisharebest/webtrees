@@ -71,6 +71,7 @@ class UserEditTest extends TestCase
             'email'          => $new_user->email(),
             'password'       => '',
             'theme'          => '',
+            'theme-mobile'   => '',
             'language'       => 'en-US',
             'timezone'       => 'UTC',
             'contact-method' => '',
