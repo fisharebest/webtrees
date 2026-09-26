@@ -69,9 +69,10 @@ final class PasswordRequest
         return $this->viewResponse('password-request-page', ['title' => $title, 'tree' => $tree]);
     }
 
-    public function post(Tree|null $tree, string $email): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree|null $tree, string $email): ResponseInterface
     {
-        $user = $this->user_service->findByEmail($email);
+        $base_url = Validator::attributes($request)->string('base_url');
+        $user     = $this->user_service->findByEmail($email);
 
         if ($user instanceof User) {
             $this->rate_limit_service->limitRateForUser($user, self::RATE_LIMIT_REQUESTS, self::RATE_LIMIT_SECONDS, 'rate-limit-pw-reset');
@@ -91,8 +92,8 @@ final class PasswordRequest
                 $user,
                 new SiteUser(),
                 I18N::translate('Request a new password'),
-                view('emails/password-request-text', ['url' => $url, 'user' => $user]),
-                view('emails/password-request-html', ['url' => $url, 'user' => $user])
+                view('emails/password-request-text', ['url' => $url, 'user' => $user, 'base_url' => $base_url]),
+                view('emails/password-request-html', ['url' => $url, 'user' => $user, 'base_url' => $base_url])
             );
 
             Log::addAuthenticationLog('Password request for user: ' . $user->userName());
