@@ -29,22 +29,30 @@ use Fisharebest\Webtrees\Factories\LanguageFactory;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Schema\WebtreesSchema;
+use Fisharebest\Webtrees\Services\PhpGedViewImportService;
 use Fisharebest\Webtrees\Services\PhpService;
 use Fisharebest\Webtrees\Services\ServerCheckService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Validator;
 use Fisharebest\Webtrees\Webtrees;
+use LogicException;
+use PDOException;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use RuntimeException;
 use Throwable;
 
+use function count;
 use function e;
 use function file_exists;
 use function file_get_contents;
 use function file_put_contents;
+use function in_array;
+use function is_dir;
+use function is_file;
 use function random_bytes;
 use function realpath;
 use function redirect;
@@ -75,6 +83,8 @@ final class SetupWizard implements RequestHandlerInterface
         'wtuser'   => '',
         'wtpass'   => '',
         'wtemail'  => '',
+        'pgvpfx'   => '',
+        'pgvindex' => '',
     ];
 
     public function __construct(
@@ -84,6 +94,7 @@ final class SetupWizard implements RequestHandlerInterface
         private readonly ServerCheckService $server_check_service,
         private readonly UserService $user_service,
         private readonly ClockInterface $clock,
+        private readonly PhpGedViewImportService $phpgedview_import_service,
     ) {
     }
 
@@ -254,6 +265,17 @@ final class SetupWizard implements RequestHandlerInterface
 
         try {
             $this->connectToDatabase($data);
+            $prefixes = $this->phpgedview_import_service->phpGedViewPrefixes(DB::connection()->pdo());
+
+            if (!in_array($data['tblpfx'], $prefixes, true) && $this->hasWebtreesInstallation()) {
+                $data['schema_version'] = (int) DB::query(table: 'site_setting')
+                    ->whereEqual('setting_name', 'WT_SCHEMA_VERSION')
+                    ->value('setting_value');
+
+                return response(view('layouts/setup', ['content' => view('setup/step-5-webtrees', $data)]));
+            }
+
+            $config = $this->phpGedViewConfiguration($prefixes);
         } catch (Throwable $ex) {
             $data['errors']->push($ex->getMessage());
 
@@ -261,6 +283,21 @@ final class SetupWizard implements RequestHandlerInterface
             $data['mysql_local'] = 'localhost:' . $this->php_service->pdoMysqlDefaultSocket();
 
             return response(view('layouts/setup', ['content' => view('setup/step-4-database-' . $data['dbtype'], $data)]));
+        }
+
+        if ($prefixes !== []) {
+            $data['pgv_prefixes'] = $config === null && count($prefixes) > 1 ? $prefixes : [];
+            $data['pgvpfx'] = $config['prefix'] ?? (in_array($data['pgvpfx'], $prefixes, true) ? $data['pgvpfx'] : $prefixes[0]);
+            $data['pgvindex'] = $data['pgvindex'] !== '' ? $data['pgvindex'] : ($config['index_directory'] ?? (is_dir(Webtrees::ROOT_DIR . 'index') ? Webtrees::ROOT_DIR . 'index' : Webtrees::DATA_DIR));
+
+            if (in_array($data['tblpfx'], $prefixes, true)) {
+                $data['errors']->push(I18N::translate('Choose a different table prefix for webtrees to preserve the PhpGedView tables.'));
+                $data['mysql_local'] = 'localhost:' . $this->php_service->pdoMysqlDefaultSocket();
+
+                return response(view('layouts/setup', ['content' => view('setup/step-4-database-' . $data['dbtype'], $data)]));
+            }
+
+            return response(view('layouts/setup', ['content' => view('setup/step-5-phpgedview', $data)]));
         }
 
         return response(view('layouts/setup', ['content' => view('setup/step-5-administrator', $data)]));
@@ -271,16 +308,55 @@ final class SetupWizard implements RequestHandlerInterface
      */
     private function step6Install(array $data): ResponseInterface
     {
-        $error = $this->checkAdminUser($data['wtname'], $data['wtuser'], $data['wtpass'], $data['wtemail']);
-
-        if ($error !== '') {
-            $data['errors']->push($error);
-
-            return $this->step5Administrator($data);
-        }
-
         try {
-            $this->createConfigFile($data);
+            $this->connectToDatabase($data);
+            $prefixes = $this->phpgedview_import_service->phpGedViewPrefixes(DB::connection()->pdo());
+            $recover_webtrees = !in_array($data['tblpfx'], $prefixes, true) && $this->hasWebtreesInstallation();
+
+            $config = null;
+            if ($recover_webtrees) {
+                $prefixes = [];
+            } else {
+                $config = $this->phpGedViewConfiguration($prefixes);
+            }
+
+            if ($prefixes !== []) {
+                if ($config !== null) {
+                    $data['pgvpfx'] = $config['prefix'];
+                } elseif (count($prefixes) === 1) {
+                    $data['pgvpfx'] = $prefixes[0];
+                }
+
+                if ($data['pgvindex'] === '') {
+                    $data['pgvindex'] = $config['index_directory'] ?? (is_dir(Webtrees::ROOT_DIR . 'index') ? Webtrees::ROOT_DIR . 'index' : Webtrees::DATA_DIR);
+                }
+            }
+
+            $pgv_import = $prefixes !== [];
+
+            if (!$pgv_import) {
+                if (!$recover_webtrees) {
+                    $error = $this->checkAdminUser($data['wtname'], $data['wtuser'], $data['wtpass'], $data['wtemail']);
+
+                    if ($error !== '') {
+                        $data['errors']->push($error);
+
+                        return $this->step5Administrator($data);
+                    }
+                }
+            } elseif (
+                !in_array($data['pgvpfx'], $prefixes, true)
+                || in_array($data['tblpfx'], $prefixes, true)
+                || !is_dir($data['pgvindex'])
+            ) {
+                $data['errors']->push(I18N::translate('Choose a valid PhpGedView table prefix and index folder, and a different webtrees table prefix.'));
+
+                $data['pgv_prefixes'] = $prefixes;
+
+                return $this->step5Administrator($data);
+            }
+
+            $this->createConfigFile($data, $recover_webtrees, $pgv_import);
         } catch (Throwable $ex) {
             return response(view('layouts/setup', ['content' => view('setup/step-6-failed', ['exception' => $ex])]));
         }
@@ -302,10 +378,38 @@ final class SetupWizard implements RequestHandlerInterface
         return '';
     }
 
+    private function hasWebtreesInstallation(): bool
+    {
+        return
+            DB::hasTable(table: 'site_setting') &&
+            DB::query()->select('setting_name')->from('site_setting')->whereEqual('setting_name', 'WT_SCHEMA_VERSION')->exists() &&
+            DB::query()->select('user_id')->from('user')->whereGreaterThan('user_id', 0)->exists();
+    }
+
+    /**
+     * @param list<string> $prefixes
+     *
+     * @return array{prefix:string,index_directory:string}|null
+     */
+    private function phpGedViewConfiguration(array $prefixes): array|null
+    {
+        $path = Webtrees::ROOT_DIR . 'config.php';
+        if (!is_file($path)) {
+            return null;
+        }
+
+        $config = $this->phpgedview_import_service->phpGedViewConfiguration($path);
+        if (!in_array($config['prefix'], $prefixes, true)) {
+            throw new RuntimeException('The PhpGedView table prefix in config.php does not match this database');
+        }
+
+        return $config;
+    }
+
     /**
      * @param array<string,mixed> $data
      */
-    private function createConfigFile(array $data): void
+    private function createConfigFile(array $data, bool $recover_webtrees, bool $pgv_import): void
     {
         // Create/update the database tables.
         $this->connectToDatabase($data);
@@ -314,36 +418,53 @@ final class SetupWizard implements RequestHandlerInterface
         // Add some default/necessary configuration data.
         $this->webtrees_schema->seedDatabase();
 
-        // If we are re-installing, then this user may already exist.
-        $admin = $this->user_service->findByIdentifier($data['wtemail']);
-        if ($admin === null) {
-            $admin = $this->user_service->findByIdentifier($data['wtuser']);
+        $admin = null;
+        if ($pgv_import) {
+            $connection_name = 'phpgedview';
+            DB::attach(pdo: DB::connection()->pdo(), prefix: $data['pgvpfx'], name: $connection_name);
+
+            try {
+                $this->phpgedview_import_service->import(DB::connection($connection_name), $data['pgvindex']);
+            } finally {
+                DB::disconnect($connection_name);
+            }
+        } elseif (!$recover_webtrees) {
+            $admin = $this->user_service->findByIdentifier($data['wtemail']);
+            if ($admin === null) {
+                $admin = $this->user_service->findByIdentifier($data['wtuser']);
+            }
+            if ($admin === null) {
+                $admin = $this->user_service->create($data['wtuser'], $data['wtname'], $data['wtemail'], $data['wtpass']);
+                $admin->setPreference(UserInterface::PREF_LANGUAGE, $data['lang']);
+                $admin->setPreference(UserInterface::PREF_IS_VISIBLE_ONLINE, '1');
+            } else {
+                $admin->setPassword($data['wtpass']);
+            }
+            $admin->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+            $admin->setPreference(UserInterface::PREF_IS_EMAIL_VERIFIED, '1');
+            $admin->setPreference(UserInterface::PREF_IS_ACCOUNT_APPROVED, '1');
         }
-        // Create the user
-        if ($admin === null) {
-            $admin = $this->user_service->create($data['wtuser'], $data['wtname'], $data['wtemail'], $data['wtpass']);
-            $admin->setPreference(UserInterface::PREF_LANGUAGE, $data['lang']);
-            $admin->setPreference(UserInterface::PREF_IS_VISIBLE_ONLINE, '1');
-        } else {
-            $admin->setPassword($data['wtpass']);
-        }
-        // Make the user an administrator
-        $admin->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
-        $admin->setPreference(UserInterface::PREF_IS_EMAIL_VERIFIED, '1');
-        $admin->setPreference(UserInterface::PREF_IS_ACCOUNT_APPROVED, '1');
 
         // Write the config file. We already checked that this would work.
         $config_ini_php = view('setup/config.ini', $data);
 
-        file_put_contents(Webtrees::CONFIG_FILE, $config_ini_php);
+        if (file_put_contents(Webtrees::CONFIG_FILE, $config_ini_php) === false) {
+            throw new RuntimeException('Unable to write the webtrees configuration file');
+        }
 
-        // Login as the new user
-        $request = Registry::container()->get(ServerRequestInterface::class)
-            ->withAttribute('base_url', $data['baseurl']);
+        if (!$pgv_import && !$recover_webtrees) {
+            if ($admin === null) {
+                throw new LogicException('The administrator account was not created');
+            }
 
-        Session::start($request, $this->clock);
-        Auth::login($admin);
-        Session::put('language', $data['lang']);
+            // Login as the new user
+            $request = Registry::container()->get(ServerRequestInterface::class)
+                ->withAttribute('base_url', $data['baseurl']);
+
+            Session::start($request, $this->clock);
+            Auth::login($admin);
+            Session::put('language', $data['lang']);
+        }
     }
 
     /**
@@ -359,6 +480,28 @@ final class SetupWizard implements RequestHandlerInterface
 
             case Driver::MariaDB->value:
             case Driver::MySQL->value:
+                try {
+                    DB::connect(
+                        driver: $data['dbtype'],
+                        host: $data['dbhost'],
+                        port: $data['dbport'],
+                        database: $data['dbname'],
+                        username: $data['dbuser'],
+                        password: $data['dbpass'],
+                        prefix: $data['tblpfx'],
+                        key: $data['dbkey'],
+                        certificate: $data['dbcert'],
+                        ca: $data['dbca'],
+                        verify_certificate: (bool) $data['dbverify'],
+                    );
+
+                    return;
+                } catch (PDOException $exception) {
+                    if (($exception->errorInfo[1] ?? null) !== 1049) {
+                        throw $exception;
+                    }
+                }
+
                 DB::connect(
                     driver: $data['dbtype'],
                     host: $data['dbhost'],
