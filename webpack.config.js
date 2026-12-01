@@ -21,7 +21,10 @@ const cssEntryPoints = Object.fromEntries(
   cssEntries.map(name => [`css/${name}.min`, path.resolve(__dirname, `resources/css/${name}.css`)])
 );
 
-module.exports = (env, argv) => ({
+module.exports = async (env, argv) => {
+  const { default: rtlcss } = await import('postcss-rtlcss');
+
+  return {
     devtool: false,
 
     entry: {
@@ -73,7 +76,7 @@ module.exports = (env, argv) => ({
                 postcssOptions: {
                   plugins: [
                     'postcss-import',
-                    ['postcss-rtlcss', { safeBothPrefix: true }],
+                    [rtlcss, { safeBothPrefix: true }],
                     'autoprefixer',
                     ['postcss-image-inliner', { assetPaths: ['resources/css'], maxFileSize: 0 }],
                   ],
@@ -121,4 +124,5 @@ module.exports = (env, argv) => ({
     performance: {
       hints: false,
     },
-});
+  };
+};
