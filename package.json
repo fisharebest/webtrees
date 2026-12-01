@@ -36,7 +36,7 @@
     "datatables.net-bs5": "3.1.6",
     "dejavu-fonts-ttf": "2.37.3",
     "leaflet": "1.9.4",
-    "leaflet-control-geocoder": "4.0.0",
+    "leaflet-control-geocoder": "42.0.0",
     "leaflet.control.layers.tree": "1.2.0",
     "leaflet.markercluster": "2.0.0",
     "moment": "2.31.0",
