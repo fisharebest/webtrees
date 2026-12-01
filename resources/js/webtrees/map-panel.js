@@ -11,14 +11,14 @@ import { buildLeafletJsMap } from './map';
  * @param {HTMLElement} options.sidebar
  * @param {object} options.geoJsonData
  * @param {((feature: any, latlng: any) => L.Marker)} options.createMarker
- * @param {(feature: any, layer: L.Layer, context: {map: L.Map, markers: L.MarkerClusterGroup, sidebar: HTMLElement}) => void} options.onEachFeature
+ * @param {(feature: any, layer: L.Layer, context: {map: L.Map, markers: import('leaflet.markercluster').MarkerClusterGroup, sidebar: HTMLElement}) => void} options.onEachFeature
  * @param {string|null} [options.sidebarHtml]
  * @param {string|null} [options.emptySidebarHtml]
  * @param {Array<Array<number>>|null} [options.fitBounds]
  * @param {'world'|'none'} [options.resetWithoutMarkers]
  * @param {(featureId: number) => string} [options.highlightSelector]
  * @param {string} [options.clearHighlightSelector]
- * @returns {{map: L.Map, markers: L.MarkerClusterGroup, hasFeatures: boolean}}
+ * @returns {{map: L.Map, markers: import('leaflet.markercluster').MarkerClusterGroup, hasFeatures: boolean}}
  */
 export function initializeFeaturePanelMap(options) {
   const {
@@ -42,7 +42,7 @@ export function initializeFeaturePanelMap(options) {
     inline: 'start',
   };
 
-  const markers = L.markerClusterGroup({
+  const markers = new window.MarkerClusterGroup({
     showCoverageOnHover: false,
   });
 
@@ -109,4 +109,3 @@ export function initializeFeaturePanelMap(options) {
 
   return { map, markers, hasFeatures: true };
 }
-

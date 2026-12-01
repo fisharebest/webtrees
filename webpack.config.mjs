@@ -1,9 +1,14 @@
-// webpack.config.js
-const path = require('path');
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');
-const TerserPlugin = require('terser-webpack-plugin');
-const CopyPlugin = require('copy-webpack-plugin');
+// webpack.config.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import MiniCssExtractPlugin from 'mini-css-extract-plugin';
+import CssMinimizerPlugin from 'css-minimizer-webpack-plugin';
+import TerserPlugin from 'terser-webpack-plugin';
+import CopyPlugin from 'copy-webpack-plugin';
+import rtlcss from 'postcss-rtlcss';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // CSS entry points
 const cssEntries = [
@@ -21,7 +26,8 @@ const cssEntryPoints = Object.fromEntries(
   cssEntries.map(name => [`css/${name}.min`, path.resolve(__dirname, `resources/css/${name}.css`)])
 );
 
-module.exports = (env, argv) => ({
+export default (env, argv) => {
+  return {
     devtool: false,
 
     entry: {
@@ -73,7 +79,7 @@ module.exports = (env, argv) => ({
                 postcssOptions: {
                   plugins: [
                     'postcss-import',
-                    ['postcss-rtlcss', { safeBothPrefix: true }],
+                    [rtlcss, { safeBothPrefix: true }],
                     'autoprefixer',
                     ['postcss-image-inliner', { assetPaths: ['resources/css'], maxFileSize: 0 }],
                   ],
@@ -99,7 +105,6 @@ module.exports = (env, argv) => ({
         // Remove empty JS files generated from CSS-only entries
         apply(compiler) {
           compiler.hooks.afterEmit.tap('RemoveEmptyJsPlugin', () => {
-            const fs = require('fs');
             cssEntries.forEach(name => {
               const jsFile = path.resolve(__dirname, `public/css/${name}.min.js`);
               if (fs.existsSync(jsFile)) {
@@ -121,4 +126,5 @@ module.exports = (env, argv) => ({
     performance: {
       hints: false,
     },
-});
+  };
+};
