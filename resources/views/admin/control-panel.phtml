@@ -8,6 +8,7 @@ use Fisharebest\Webtrees\Http\Controllers\CheckForNewVersionNow;
 use Fisharebest\Webtrees\Http\Controllers\CleanDataFolder;
 use Fisharebest\Webtrees\Http\Controllers\ControlPanel;
 use Fisharebest\Webtrees\Http\Controllers\CreateTree;
+use Fisharebest\Webtrees\Http\Controllers\DatabaseInformation;
 use Fisharebest\Webtrees\Http\Controllers\EmailPreferences;
 use Fisharebest\Webtrees\Http\Controllers\FixLevel0Media;
 use Fisharebest\Webtrees\Http\Controllers\ManageMedia;
@@ -91,27 +92,27 @@ use Fisharebest\Collection\Collection;
  * @var Collection<ModuleAnalyticsInterface>       $analytics_modules_enabled
  * @var Collection<ModuleBlockInterface>           $block_modules_disabled
  * @var Collection<ModuleBlockInterface>           $block_modules_enabled
- * @var array<int,int>                                 $changes
+ * @var array<int,int>                             $changes
  * @var Collection<ModuleChartInterface>           $chart_modules_disabled
  * @var Collection<ModuleChartInterface>           $chart_modules_enabled
  * @var Collection<ModuleCustomInterface>          $custom_updates
  * @var Collection<ModuleDataFixInterface>         $data_fix_modules_disabled
  * @var Collection<ModuleDataFixInterface>         $data_fix_modules_enabled
- * @var Collection<int>                      $families
- * @var FamilyListModule|null                          $family_list_module
- * @var list<string>                                   $files_to_delete
+ * @var Collection<int,int>                        $families
+ * @var FamilyListModule|null                      $family_list_module
+ * @var list<string>                               $files_to_delete
  * @var Collection<ModuleFooterInterface>          $footer_modules_disabled
  * @var Collection<ModuleFooterInterface>          $footer_modules_enabled
  * @var Collection<ModuleHistoricEventsInterface>  $history_modules_disabled
  * @var Collection<ModuleHistoricEventsInterface>  $history_modules_enabled
- * @var Collection<int>                      $individuals
- * @var IndividualListModule|null                      $individual_list_module
+ * @var Collection<int,int>                        $individuals
+ * @var IndividualListModule|null                  $individual_list_module
  * @var Collection<ModuleLanguageInterface>        $language_modules_disabled
  * @var Collection<ModuleLanguageInterface>        $language_modules_enabled
- * @var string                                         $latest_version
- * @var string                                         $latest_version_error
- * @var CarbonImmutable                                $latest_version_timestamp
- * @var int                                            $now
+ * @var string                                     $latest_version
+ * @var string                                     $latest_version_error
+ * @var CarbonImmutable                            $latest_version_timestamp
+ * @var int                                        $now
  * @var Collection<ModuleListInterface>            $list_modules_disabled
  * @var Collection<ModuleListInterface>            $list_modules_enabled
  * @var Collection<ModuleMapLinkInterface>         $map_link_modules_disabled
@@ -123,35 +124,35 @@ use Fisharebest\Collection\Collection;
  * @var Collection<ModuleMapGeoLocationInterface>  $map_search_modules_disabled
  * @var Collection<ModuleMapGeoLocationInterface>  $map_search_modules_enabled
  * @var Collection<User>                           $managers
- * @var Collection<int>                      $media
- * @var MediaListModule|null                           $media_list_module
+ * @var Collection<int,int>                        $media
+ * @var MediaListModule|null                       $media_list_module
  * @var Collection<ModuleMenuInterface>            $menu_modules_disabled
  * @var Collection<ModuleMenuInterface>            $menu_modules_enabled
  * @var Collection<User>                           $moderators
- * @var Collection<int>                      $notes
- * @var NoteListModule|null                            $note_list_module
+ * @var Collection<int,int>                        $notes
+ * @var NoteListModule|null                        $note_list_module
  * @var Collection<ModuleInterface>                $other_modules
- * @var array<string,string>                           $recipients
+ * @var array<string,string>                       $recipients
  * @var Collection<ModuleReportInterface>          $report_modules_disabled
  * @var Collection<ModuleReportInterface>          $report_modules_enabled
- * @var Collection<int>                      $repositories
- * @var RepositoryListModule|null                      $repository_list_module
- * @var Collection<string>                         $server_errors
- * @var Collection<string>                         $server_warnings
- * @var bool                                           $show_synchronize
+ * @var Collection<int,int>                        $repositories
+ * @var RepositoryListModule|null                  $repository_list_module
+ * @var Collection<int,string>                     $server_errors
+ * @var Collection<int,string>                     $server_warnings
+ * @var bool                                       $show_synchronize
  * @var Collection<ModuleShareInterface>           $share_modules_disabled
  * @var Collection<ModuleShareInterface>           $share_modules_enabled
  * @var Collection<ModuleSidebarInterface>         $sidebar_modules_disabled
  * @var Collection<ModuleSidebarInterface>         $sidebar_modules_enabled
- * @var Collection<int>                      $sources
- * @var SourceListModule|null                          $source_list_module
- * @var Collection<int>                      $submitters
- * @var SubmitterListModule|null                       $submitter_list_module
+ * @var Collection<int,int>                        $sources
+ * @var SourceListModule|null                      $source_list_module
+ * @var Collection<int,int>                        $submitters
+ * @var SubmitterListModule|null                   $submitter_list_module
  * @var Collection<ModuleTabInterface>             $tab_modules_disabled
  * @var Collection<ModuleTabInterface>             $tab_modules_enabled
  * @var Collection<ModuleThemeInterface>           $theme_modules_disabled
  * @var Collection<ModuleThemeInterface>           $theme_modules_enabled
- * @var string                                         $title
+ * @var string                                     $title
  * @var Collection<User>                           $unapproved
  * @var Collection<User>                           $unverified
  */
@@ -241,12 +242,14 @@ use Fisharebest\Collection\Collection;
                             <?= I18N::translate('Website preferences') ?>
                         </a>
                     </li>
+
                     <li>
                         <span class="fa-li"><?= view('icons/email') ?></span>
                         <a href="<?= e(route(EmailPreferences::class)) ?>">
                             <?= I18N::translate('Sending email') ?>
                         </a>
                     </li>
+
                     <li>
                         <span class="fa-li"><?= view('icons/user') ?></span>
                         <a href="<?= e(route(SiteRegistration::class)) ?>">
@@ -263,26 +266,36 @@ use Fisharebest\Collection\Collection;
                             <?= I18N::translate('Website logs') ?>
                         </a>
                     </li>
+
                     <li>
                         <span class="fa-li"><?= view('icons/delete') ?></span>
                         <a href="<?= e(route(CleanDataFolder::class)) ?>">
                             <?= I18N::translate('Clean up data folder') ?>
                         </a>
                     </li>
+
+                    <li>
+                        <span class="fa-li"><?= view('icons/tag') ?></span>
+                        <a href="<?= e(route(SiteTags::class)) ?>">
+                            <?= I18N::translate('GEDCOM tags') ?>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-sm">
+                <ul class="fa-ul mx-0">
                     <li>
                         <span class="fa-li"><?= view('icons/server') ?></span>
                         <a href="<?= e(route(PhpInformation::class)) ?>">
                             <?= I18N::translate('Server information') ?>
                         </a>
                     </li>
-                </ul>
-            </div>
-            <div class="col-sm">
-                <ul class="fa-ul mx-0">
+
                     <li>
-                        <span class="fa-li"><?= view('icons/tag') ?></span>
-                        <a href="<?= e(route(SiteTags::class)) ?>">
-                            <?= I18N::translate('GEDCOM tags') ?>
+                        <span class="fa-li"><?= view('icons/database') ?></span>
+                        <a href="<?= e(route(DatabaseInformation::class)) ?>">
+                            <?= I18N::translate('Database information') ?>
                         </a>
                     </li>
                 </ul>

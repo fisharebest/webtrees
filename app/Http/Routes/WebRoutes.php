@@ -55,6 +55,7 @@ use Fisharebest\Webtrees\Http\Controllers\CreateSource;
 use Fisharebest\Webtrees\Http\Controllers\CreateSubmission;
 use Fisharebest\Webtrees\Http\Controllers\CreateSubmitter;
 use Fisharebest\Webtrees\Http\Controllers\CreateTree;
+use Fisharebest\Webtrees\Http\Controllers\DatabaseInformation;
 use Fisharebest\Webtrees\Http\Controllers\DataFix;
 use Fisharebest\Webtrees\Http\Controllers\DataFixData;
 use Fisharebest\Webtrees\Http\Controllers\DataFixPage;
@@ -247,6 +248,7 @@ class WebRoutes
             $routes->add('/check-now', CheckForNewVersionNow::class);
             $routes->add('/broadcast/{to}', Broadcast::class);
             $routes->add('/clean', CleanDataFolder::class);
+            $routes->add('/database', DatabaseInformation::class);
             $routes->add('/delete-path', DeletePath::class);
             $routes->add('/email', EmailPreferences::class);
             $routes->add('/fix-level-0-media', FixLevel0Media::class);
