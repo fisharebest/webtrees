@@ -33,6 +33,8 @@ class HtmlService
         $config = (new HtmlSanitizerConfig())
             ->allowSafeElements()
             ->allowRelativeMedias()
+            // https://github.com/symfony/symfony/issues/68644
+            ->allowAttribute('name', ['map'])
             // These can be abused by a malicious user,
             // but cKeditor creates style attributes and classes are
             // useful to make the content match the style of the site.

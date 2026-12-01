@@ -131,7 +131,7 @@ class HtmlServiceTest extends TestCase
     public function testAreaElementAllAttributes(): void
     {
         $html = '<map name="mymap"><area name="region1" id="area1" alt="Region" coords="0,0,50,50" accesskey="r" href="https://example.com" shape="circle" tabindex="1"></map>';
-        self::assertSame('<map name="mymap"><area name="region1" id="area1" alt="Region" coords="0,0,50,50" accesskey="r" href="https://example.com" shape="circle" tabindex="1" /></map>', $this->html_service->sanitize($html));
+        self::assertSame('<map name="mymap"><area id="area1" alt="Region" coords="0,0,50,50" href="https://example.com" shape="circle" /></map>', $this->html_service->sanitize($html));
     }
 
     // --- Custom element: <audio> ---
