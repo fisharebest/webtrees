@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Cli;
 
+use Fisharebest\Database\Driver;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
@@ -34,6 +35,8 @@ final class Console extends Application
         Commands\CompilePoFiles::class,
         Commands\ConfigIni::class,
         Commands\ConvertFont::class,
+        Commands\DatabaseExport::class,
+        Commands\DatabaseImport::class,
         Commands\SiteOffline::class,
         Commands\SiteOnline::class,
         Commands\SiteSetting::class,
@@ -43,7 +46,7 @@ final class Console extends Application
         Commands\TreeImport::class,
         Commands\TreeList::class,
         Commands\TreeSetting::class,
-        Commands\Xgettext::class,
+        Commands\UpdatePoFiles::class,
         Commands\UserEdit::class,
         Commands\UserList::class,
         Commands\UserSetting::class,
@@ -77,7 +80,7 @@ final class Console extends Application
             }
 
             DB::connect(
-                driver: $config['dbtype'] ?? DB::MYSQL,
+                driver: $config['dbtype'] ?? Driver::MySQL->value,
                 host: $config['dbhost'] ?? '',
                 port: $config['dbport'] ?? '',
                 database: $config['dbname'] ?? '',

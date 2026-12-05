@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Database\Query\Value;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
@@ -62,9 +63,7 @@ use Fisharebest\Webtrees\Services\UpgradeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Submitter;
 use Fisharebest\Webtrees\Webtrees;
-use Illuminate\Database\Query\Expression;
-use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use Psr\Clock\ClockInterface;
@@ -212,125 +211,117 @@ final class ControlPanel
      */
     private function totalChanges(): array
     {
-        return DB::table('gedcom')
-            ->leftJoin('change', static function (JoinClause $join): void {
-                $join
-                    ->on('change.gedcom_id', '=', 'gedcom.gedcom_id')
-                    ->where('change.status', '=', ChangeStatus::Pending->value);
-            })
-            ->groupBy(['gedcom.gedcom_id'])
-            ->pluck(new Expression('COUNT(change_id) AS total'), 'gedcom.gedcom_id')
-            ->map(static fn (string $count): int => (int) $count)
-            ->all();
+        return DB::query()
+            ->from('gedcom')
+            ->leftJoin('change', ['change.gedcom_id' => 'gedcom.gedcom_id', 'change.status' => new Value(ChangeStatus::Pending->value)])
+            ->groupBy('gedcom.gedcom_id')
+            ->pluck(DB::count('change_id'), 'gedcom.gedcom_id', in: Collection::class)
+            ->map(static fn (int|string $count): int => (int) $count)
+            ->array();
     }
 
     /**
      * Count the number of individuals in each tree.
      *
-     * @return Collection<int,int>
+     * @return Collection<int>
      */
     private function totalIndividuals(): Collection
     {
-        return DB::table('gedcom')
-            ->leftJoin('individuals', 'i_file', '=', 'gedcom_id')
-            ->groupBy(['gedcom_id'])
-            ->pluck(new Expression('COUNT(i_id) AS total'), 'gedcom_id')
-            ->map(static fn (string $count): int => (int) $count);
+        return DB::query()
+            ->from('gedcom')
+            ->leftJoin('individuals', ['i_file' => 'gedcom_id'])
+            ->groupBy('gedcom_id')
+            ->pluck(DB::count('i_id'), 'gedcom_id', in: Collection::class)
+            ->map(static fn (int|string $count): int => (int) $count);
     }
 
     /**
      * Count the number of families in each tree.
      *
-     * @return Collection<int,int>
+     * @return Collection<int>
      */
     private function totalFamilies(): Collection
     {
-        return DB::table('gedcom')
-            ->leftJoin('families', 'f_file', '=', 'gedcom_id')
-            ->groupBy(['gedcom_id'])
-            ->pluck(new Expression('COUNT(f_id) AS total'), 'gedcom_id')
-            ->map(static fn (string $count): int => (int) $count);
+        return DB::query()
+            ->from('gedcom')
+            ->leftJoin('families', ['f_file' => 'gedcom_id'])
+            ->groupBy('gedcom_id')
+            ->pluck(DB::count('f_id'), 'gedcom_id', in: Collection::class)
+            ->map(static fn (int|string $count): int => (int) $count);
     }
 
     /**
      * Count the number of sources in each tree.
      *
-     * @return Collection<int,int>
+     * @return Collection<int>
      */
     private function totalSources(): Collection
     {
-        return DB::table('gedcom')
-            ->leftJoin('sources', 's_file', '=', 'gedcom_id')
-            ->groupBy(['gedcom_id'])
-            ->pluck(new Expression('COUNT(s_id) AS total'), 'gedcom_id')
-            ->map(static fn (string $count): int => (int) $count);
+        return DB::query()
+            ->from('gedcom')
+            ->leftJoin('sources', ['s_file' => 'gedcom_id'])
+            ->groupBy('gedcom_id')
+            ->pluck(DB::count('s_id'), 'gedcom_id', in: Collection::class)
+            ->map(static fn (int|string $count): int => (int) $count);
     }
 
     /**
      * Count the number of media objects in each tree.
      *
-     * @return Collection<int,int>
+     * @return Collection<int>
      */
     private function totalMediaObjects(): Collection
     {
-        return DB::table('gedcom')
-            ->leftJoin('media', 'm_file', '=', 'gedcom_id')
-            ->groupBy(['gedcom_id'])
-            ->pluck(new Expression('COUNT(m_id) AS total'), 'gedcom_id')
-            ->map(static fn (string $count): int => (int) $count);
+        return DB::query()
+            ->from('gedcom')
+            ->leftJoin('media', ['m_file' => 'gedcom_id'])
+            ->groupBy('gedcom_id')
+            ->pluck(DB::count('m_id'), 'gedcom_id', in: Collection::class)
+            ->map(static fn (int|string $count): int => (int) $count);
     }
 
     /**
      * Count the number of repositories in each tree.
      *
-     * @return Collection<int,int>
+     * @return Collection<int>
      */
     private function totalRepositories(): Collection
     {
-        return DB::table('gedcom')
-            ->leftJoin('other', static function (JoinClause $join): void {
-                $join
-                    ->on('o_file', '=', 'gedcom_id')
-                    ->where('o_type', '=', Repository::RECORD_TYPE);
-            })
-            ->groupBy(['gedcom_id'])
-            ->pluck(new Expression('COUNT(o_id) AS total'), 'gedcom_id')
-            ->map(static fn (string $count): int => (int) $count);
+        return DB::query()
+            ->from('gedcom')
+            ->leftJoin('other', ['o_file' => 'gedcom_id', 'o_type' => new Value(Repository::RECORD_TYPE)])
+            ->groupBy('gedcom_id')
+            ->pluck(DB::count('o_id'), 'gedcom_id', in: Collection::class)
+            ->map(static fn (int|string $count): int => (int) $count);
     }
 
     /**
      * Count the number of notes in each tree.
      *
-     * @return Collection<int,int>
+     * @return Collection<int>
      */
     private function totalNotes(): Collection
     {
-        return DB::table('gedcom')
-            ->leftJoin('other', static function (JoinClause $join): void {
-                $join
-                    ->on('o_file', '=', 'gedcom_id')
-                    ->where('o_type', '=', Note::RECORD_TYPE);
-            })
-            ->groupBy(['gedcom_id'])
-            ->pluck(new Expression('COUNT(o_id) AS total'), 'gedcom_id')
-            ->map(static fn (string $count): int => (int) $count);
+        return DB::query()
+            ->from('gedcom')
+            ->leftJoin('other', ['o_file' => 'gedcom_id', 'o_type' => new Value(Note::RECORD_TYPE)])
+            ->groupBy('gedcom_id')
+            ->pluck(DB::count('o_id'), 'gedcom_id', in: Collection::class)
+            ->map(static fn (int|string $count): int => (int) $count);
     }
 
     /**
      * Count the number of submitters in each tree.
      *
-     * @return Collection<int,int>
+     * @return Collection<int>
      */
     private function totalSubmitters(): Collection
     {
-        return DB::table('gedcom')
-            ->leftJoin('other', static function (JoinClause $join): void {
-                $join
-                    ->on('o_file', '=', 'gedcom_id')
-                    ->where('o_type', '=', Submitter::RECORD_TYPE);
-            })
-            ->groupBy(['gedcom_id'])
-            ->pluck(new Expression('COUNT(o_id) AS total'), 'gedcom_id')
-            ->map(static fn (string $count): int => (int) $count);
+        return DB::query()
+            ->from('gedcom')
+            ->leftJoin('other', ['o_file' => 'gedcom_id', 'o_type' => new Value(Submitter::RECORD_TYPE)])
+            ->groupBy('gedcom_id')
+            ->pluck(DB::count('o_id'), 'gedcom_id', in: Collection::class)
+            ->map(static fn (int|string $count): int => (int) $count);
     }
 }

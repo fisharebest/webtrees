@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\I18N;
@@ -30,9 +31,6 @@ use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Services\MediaFileService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Validator;
-use Illuminate\Database\Query\Builder;
-use Illuminate\Database\Query\Expression;
-use Illuminate\Database\Query\JoinClause;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\UnableToCheckFileExistence;
@@ -42,6 +40,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Throwable;
 
+use function addcslashes;
 use function assert;
 use function e;
 use function getimagesizefromstring;
@@ -81,7 +80,7 @@ final class ManageMediaData
         $files = Validator::queryParams($request)->isInArray(['local', 'external', 'unused'])->string('files');
 
         // Files within this folder
-        $media_folders = $this->media_file_service->allMediaFolders($data_filesystem)->all();
+        $media_folders = $this->media_file_service->allMediaFolders($data_filesystem)->array();
         $media_folder  = Validator::queryParams($request)->isInArray($media_folders)->string('media_folder');
 
         // Show sub-folders within $media_folder
@@ -91,7 +90,7 @@ final class ManageMediaData
 
         $sort_columns = [
             0 => 'multimedia_file_refn',
-            2 => new Expression(DB::concat(['descriptive_title', 'multimedia_file_refn'])),
+            2 => DB::concat(DB::column('descriptive_title'), DB::column('multimedia_file_refn')),
         ];
 
         // Convert a row from the database into a row for datatables
@@ -122,16 +121,16 @@ final class ManageMediaData
 
                 if (str_starts_with($mime_type, 'image/')) {
                     $url = route(AdminMediaFileThumbnail::class, ['path' => $path]);
-                    $img = '<img src="' . e($url) . '">';
+                    $img = '<img draggable="false" src="' . e($url) . '">';
                 } else {
                     $img = view('icons/mime', ['type' => $mime_type]);
                 }
 
                 $url = route(AdminMediaFileDownload::class, ['path' => $path]);
-                $img = '<a href="' . e($url) . '" data-wt-gallery="1" data-wt-gallery-title="' . e($row->multimedia_file_refn) . '">' . $img . '</a>';
+                $img = '<a href="' . e($url) . '" draggable="false" data-wt-gallery="1" data-wt-gallery-title="' . e($row->multimedia_file_refn) . '">' . $img . '</a>';
             } catch (UnableToReadFile) {
                 $url = route(AdminMediaFileThumbnail::class, ['path' => $path]);
-                $img = '<img src="' . e($url) . '">';
+                $img = '<img draggable="false" src="' . e($url) . '">';
             }
 
             return [
@@ -143,50 +142,57 @@ final class ManageMediaData
 
         switch ($files) {
             case 'local':
-                $query = DB::table('media_file')
-                    ->join('media', static function (JoinClause $join): void {
-                        $join
-                            ->on('media.m_file', '=', 'media_file.m_file')
-                            ->on('media.m_id', '=', 'media_file.m_id');
-                    })
-                    ->join('gedcom', 'gedcom.gedcom_id', '=', 'media.m_file')
-                    ->where('multimedia_file_refn', 'NOT LIKE', 'http://%')
-                    ->where('multimedia_file_refn', 'NOT LIKE', 'https://%')
-                    ->select(['media.*', 'multimedia_file_refn', 'descriptive_title', 'media_folder']);
-
-                $query->where(new Expression(DB::concat(['media_folder', 'multimedia_file_refn'])), 'LIKE', $media_folder . '%');
+                $escaped_folder = addcslashes($media_folder, '\\%_');
+                $query = DB::query()
+                    ->select('media.*', 'multimedia_file_refn', 'descriptive_title', 'media_folder')
+                    ->from('media_file')
+                    ->join('media', ['media.m_file' => 'media_file.m_file', 'media.m_id' => 'media_file.m_id'])
+                    ->join('gedcom', ['gedcom.gedcom_id' => 'media.m_file'])
+                    ->whereNotLike('multimedia_file_refn', 'http://%')
+                    ->whereNotLike('multimedia_file_refn', 'https://%')
+                    ->whereLike(DB::concat(DB::column('media_folder'), DB::column('multimedia_file_refn')), $escaped_folder . '%');
 
                 if ($subfolders === 'exclude') {
-                    $query->where(new Expression(DB::concat(['media_folder', 'multimedia_file_refn'])), 'NOT LIKE', $media_folder . '%/%');
+                    $query = $query->whereNotLike(DB::concat(DB::column('media_folder'), DB::column('multimedia_file_refn')), $escaped_folder . '%/%');
                 }
 
-                return $this->datatables_service->handleQuery($request, $query, $search_columns, $sort_columns, $callback);
+                return $this->datatables_service->handleQuery(
+                    $request,
+                    $query,
+                    $search_columns,
+                    $sort_columns,
+                    $callback,
+                    [DB::ordinal(1)],
+                );
 
             case 'external':
-                $query = DB::table('media_file')
-                    ->join('media', static function (JoinClause $join): void {
-                        $join
-                            ->on('media.m_file', '=', 'media_file.m_file')
-                            ->on('media.m_id', '=', 'media_file.m_id');
-                    })
-                    ->where(static function (Builder $query): void {
-                        $query
-                            ->where('multimedia_file_refn', 'LIKE', 'http://%')
-                            ->orWhere('multimedia_file_refn', 'LIKE', 'https://%');
-                    })
-                    ->select([
+                $query = DB::query()
+                    ->select(
                         'media.*',
                         'multimedia_file_refn',
                         'descriptive_title',
-                        new Expression("'' AS media_folder"),
-                    ]);
+                        DB::alias(DB::value(''), 'media_folder'),
+                    )
+                    ->from('media_file')
+                    ->join('media', ['media.m_file' => 'media_file.m_file', 'media.m_id' => 'media_file.m_id'])
+                    ->whereNested(static fn (QueryBuilder $query): QueryBuilder => $query
+                        ->whereLike('multimedia_file_refn', 'http://%')
+                        ->orWhereLike('multimedia_file_refn', 'https://%'));
 
-                return $this->datatables_service->handleQuery($request, $query, $search_columns, $sort_columns, $callback);
+                return $this->datatables_service->handleQuery(
+                    $request,
+                    $query,
+                    $search_columns,
+                    $sort_columns,
+                    $callback,
+                    [DB::ordinal(1)],
+                );
 
             case 'unused':
                 // Which trees use which media folder?
-                $media_trees = DB::table('gedcom')
-                    ->where('gedcom_id', '>', 0)
+                $media_trees = DB::query()
+                    ->from('gedcom')
+                    ->whereGreaterThan('gedcom_id', 0)
                     ->pluck('media_folder', 'gedcom_name');
 
                 $disk_files = $this->media_file_service->allFilesOnDisk($data_filesystem, $media_folder, $subfolders === 'include');
@@ -208,13 +214,13 @@ final class ManageMediaData
 
                     if (str_starts_with($mime_type, 'image/')) {
                         $url = route(AdminMediaFileThumbnail::class, ['path' => $row[0]]);
-                        $img = '<img src="' . e($url) . '">';
+                        $img = '<img draggable="false" src="' . e($url) . '">';
                     } else {
                         $img = view('icons/mime', ['type' => $mime_type]);
                     }
 
                     $url = route(AdminMediaFileDownload::class, ['path' => $row[0]]);
-                    $img = '<a href="' . e($url) . '" data-wt-gallery="1" data-wt-gallery-title="' . e($row[0]) . '">' . $img . '</a>';
+                    $img = '<a href="' . e($url) . '" draggable="false" data-wt-gallery="1" data-wt-gallery-title="' . e($row[0]) . '">' . $img . '</a>';
 
                     // Form to create new media object in each tree
                     $create_form = '';
@@ -246,7 +252,6 @@ final class ManageMediaData
 
     /**
      * Generate some useful information and links about a media object.
-     *
      *
      * @return string HTML
      */

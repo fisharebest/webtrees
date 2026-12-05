@@ -53,7 +53,14 @@ use Fisharebest\Webtrees\Report\TextWrapper;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function array_column;
+use function array_fill;
+use function array_filter;
+use function array_keys;
+use function array_slice;
+use function array_values;
 use function count;
+use function implode;
 
 #[CoversClass(LayoutEngine::class)]
 #[CoversClass(LayoutPages::class)]
@@ -465,6 +472,163 @@ class LayoutEngineTest extends TestCase
         self::assertEqualsWithDelta($blocks[1]->height, $blocks[0]->height, 0.01);
     }
 
+    public function testTallLaterCellMovesEntireRowBeforePageBreak(): void
+    {
+        $engine = $this->createEngine(page_height: 172.0);
+        $style = $this->makeStyle();
+        $cells = [];
+        $rows = [
+            ['Preface', 75.0, CellNewline::NextLine],
+            ['First', 20.0, CellNewline::Right],
+            ['Line one<br>Line two<br>Line three', 20.0, CellNewline::Right],
+            ['Last', 20.0, CellNewline::NextLine],
+            ['Following row', 20.0, CellNewline::NextLine],
+        ];
+
+        foreach ($rows as [$text, $height, $newline]) {
+            $cell = new Cell(
+                width: 100.0,
+                height: $height,
+                border: '',
+                align: CellAlign::Left,
+                background_color: '',
+                style: $style,
+                newline: $newline,
+                top: Element::CURRENT_POSITION,
+                left: Element::CURRENT_POSITION,
+                border_color: '',
+                text_color: '',
+            );
+            $cell->addText($text);
+            $cells[] = $cell;
+        }
+
+        $blocks = $engine->layout($cells);
+
+        self::assertCount(6, $blocks);
+        self::assertInstanceOf(PageBreakData::class, $blocks[1]->data);
+        self::assertSame([0, 0, 1, 1, 1, 1], array_column($blocks, 'page'));
+        self::assertGreaterThan(40.0, $blocks[3]->height);
+        foreach (array_slice($blocks, 2, 3) as $block) {
+            self::assertEqualsWithDelta(0.0, $block->y, 0.01);
+            self::assertEqualsWithDelta($blocks[3]->height, $block->height, 0.01);
+        }
+        self::assertEqualsWithDelta($blocks[3]->height, $blocks[5]->y, 0.01);
+    }
+
+    public function testFirstCellPageBreakKeepsLaterCellsInSameRow(): void
+    {
+        $engine = $this->createEngine(page_height: 172.0);
+        $style = $this->makeStyle();
+
+        $preface = new Cell(100.0, 75.0, '', CellAlign::Left, '', $style, CellNewline::NextLine, Element::CURRENT_POSITION, Element::CURRENT_POSITION, '', '');
+        $first = new Cell(100.0, 40.0, '', CellAlign::Left, '', $style, CellNewline::Right, Element::CURRENT_POSITION, Element::CURRENT_POSITION, '', '');
+        $second = new Cell(100.0, 60.0, '', CellAlign::Left, '', $style, CellNewline::NextLine, Element::CURRENT_POSITION, Element::CURRENT_POSITION, '', '');
+
+        $blocks = $engine->layout([$preface, $first, $second]);
+
+        self::assertSame([0, 0, 1, 1], array_column($blocks, 'page'));
+        self::assertInstanceOf(PageBreakData::class, $blocks[1]->data);
+        self::assertSame($blocks[2]->row_id, $blocks[3]->row_id);
+        self::assertEqualsWithDelta(60.0, $blocks[2]->height, 0.01);
+        self::assertEqualsWithDelta(0.0, $blocks[3]->y, 0.01);
+    }
+
+    public function testOversizedMiddleCellContinuesWithoutBlankPagesOrFooterOverlap(): void
+    {
+        $engine = $this->createEngine(page_height: 172.0);
+        $style = $this->makeStyle();
+        $cells = [];
+        $rows = [
+            ['Preface', CellNewline::NextLine],
+            ['First', CellNewline::Right],
+            ['Second', CellNewline::Right],
+            [implode('<br>', array_fill(0, 20, 'Long line')), CellNewline::Right],
+            ['Last', CellNewline::NextLine],
+            ['Following row', CellNewline::NextLine],
+        ];
+
+        foreach ($rows as [$text, $newline]) {
+            $cell = new Cell(100.0, 20.0, '', CellAlign::Left, '', $style, $newline, Element::CURRENT_POSITION, Element::CURRENT_POSITION, '', '');
+            $cell->addText($text);
+            $cells[] = $cell;
+        }
+
+        $blocks = $engine->layout($cells);
+        $pages = [];
+        $long_lines = [];
+
+        foreach ($blocks as $block) {
+            if (!$block->data instanceof TextCellData) {
+                continue;
+            }
+
+            $pages[$block->page][] = $block;
+            self::assertLessThanOrEqual(100.0, $block->y + $block->height);
+
+            if ($block->column_id === $blocks[4]->column_id) {
+                $long_lines[] = $block->data->text;
+            }
+        }
+
+        self::assertSame([0, 1, 2, 3], array_keys($pages));
+        self::assertCount(1, $pages[0]);
+        self::assertCount(4, $pages[1]);
+        self::assertCount(4, $pages[2]);
+        self::assertCount(5, $pages[3]);
+        self::assertSame(implode("\n", array_fill(0, 20, 'Long line')), implode("\n", $long_lines));
+        self::assertInstanceOf(TextCellData::class, $pages[3][4]->data);
+        self::assertSame('Following row', $pages[3][4]->data->text);
+        self::assertEqualsWithDelta($pages[3][3]->height, $pages[3][4]->y, 0.01);
+    }
+
+    public function testOversizedRowDoesNotLeaveAnEmptyPageAfterItsFirstColumnMoves(): void
+    {
+        $engine = $this->createEngine(page_height: 172.0);
+        $style = $this->makeStyle();
+        $cells = [];
+        $rows = [
+            ['Preface', 90.0, CellNewline::NextLine],
+            ['First', 20.0, CellNewline::Right],
+            [implode('<br>', array_fill(0, 16, 'Long line')), 20.0, CellNewline::Right],
+            ['Last', 20.0, CellNewline::NextLine],
+        ];
+
+        foreach ($rows as [$text, $height, $newline]) {
+            $cell = new Cell(100.0, $height, '', CellAlign::Left, '', $style, $newline, Element::CURRENT_POSITION, Element::CURRENT_POSITION, '', '');
+            $cell->addText($text);
+            $cells[] = $cell;
+        }
+
+        $pages = $engine->layoutPaged($cells)->pages;
+        self::assertSame([0, 1, 2, 3], array_keys($pages));
+
+        foreach ($pages as $page => $blocks) {
+            $text_cells = array_values(array_filter($blocks, static fn (LayoutBlock $block): bool => $block->data instanceof TextCellData));
+            self::assertCount($page === 0 ? 1 : 3, $text_cells);
+
+            foreach ($text_cells as $block) {
+                self::assertLessThanOrEqual(100.0, $block->y + $block->height);
+            }
+        }
+    }
+
+    public function testOversizedUnterminatedCellContinuesAcrossPages(): void
+    {
+        $engine = $this->createEngine(page_height: 172.0);
+        $cell = new Cell(100.0, 20.0, '', CellAlign::Left, '', $this->makeStyle(), CellNewline::Right, Element::CURRENT_POSITION, Element::CURRENT_POSITION, '', '');
+        $cell->addText(implode('<br>', array_fill(0, 16, 'Long line')));
+
+        $pages = $engine->layoutPaged([$cell])->pages;
+        self::assertSame([0, 1, 2], array_keys($pages));
+
+        foreach ($pages as $blocks) {
+            self::assertInstanceOf(TextCellData::class, $blocks[0]->data);
+            self::assertNotSame('', $blocks[0]->data->text);
+            self::assertLessThanOrEqual(100.0, $blocks[0]->y + $blocks[0]->height);
+        }
+    }
+
     public function testAdjacentTextBoxesShareRowMetadataOnRectAndTextFlow(): void
     {
         $engine = $this->createEngine();
@@ -770,6 +934,78 @@ class LayoutEngineTest extends TestCase
         self::assertCount(1, $flow_blocks);
         self::assertSame(1, $flow_blocks[0]->page);
         self::assertLessThan(10.0, $flow_blocks[0]->y);
+    }
+
+    public function testTextBoxWithoutPagecheckDoesNotOverflowPdfPage(): void
+    {
+        $engine = $this->createEngine(page_height: 172.0);
+        $style = $this->makeStyle();
+        $boxes = [];
+
+        for ($index = 0; $index < 4; $index++) {
+            $box = new TextBox(
+                width: 300.0,
+                height: 40.0,
+                border: false,
+                background_color: '',
+                newline: true,
+                left: Element::CURRENT_POSITION,
+                top: Element::CURRENT_POSITION,
+                check_page_break: false,
+                padding: true,
+                reset_height: false,
+            );
+            $text = new Text($style, '', 0.0);
+            $text->addText('Box ' . $index);
+            $box->addElement($text);
+            $boxes[] = $box;
+        }
+
+        $flows = array_values(array_filter(
+            $engine->layout($boxes),
+            fn (LayoutBlock $block): bool => $block->data instanceof TextFlowData,
+        ));
+
+        self::assertSame([0, 0, 1, 1], array_column($flows, 'page'));
+        foreach ($flows as $flow) {
+            self::assertLessThanOrEqual(100.0, $flow->y + $flow->height);
+        }
+    }
+
+    public function testTallSecondColumnMovesEntireTextBoxRow(): void
+    {
+        $engine = $this->createEngine(page_height: 172.0);
+        $style = $this->makeStyle();
+
+        $preface = new Cell(200.0, 75.0, '', CellAlign::Left, '', $style, CellNewline::NextLine, Element::CURRENT_POSITION, Element::CURRENT_POSITION, '', '');
+        $preface->addText('Preface');
+
+        $short_box = new TextBox(200.0, 20.0, true, '', false, Element::CURRENT_POSITION, Element::CURRENT_POSITION, false, true, false);
+        $short_text = new Text($style, '', 0.0);
+        $short_text->addText('First column');
+        $short_box->addElement($short_text);
+
+        $tall_box = new TextBox(200.0, 40.0, true, '', true, Element::CURRENT_POSITION, Element::CURRENT_POSITION, false, true, false);
+        $tall_text = new Text($style, '', 0.0);
+        $tall_text->addText('Second column');
+        $tall_box->addElement($tall_text);
+
+        $blocks = $engine->layout([$preface, $short_box, $tall_box]);
+        $flows = array_values(array_filter(
+            $blocks,
+            fn (LayoutBlock $block): bool => $block->data instanceof TextFlowData,
+        ));
+        $rects = array_values(array_filter(
+            $blocks,
+            fn (LayoutBlock $block): bool => $block->data instanceof RectData,
+        ));
+
+        self::assertCount(2, $flows);
+        self::assertCount(2, $rects);
+        self::assertSame([1, 1], array_column($flows, 'page'));
+        self::assertSame([1, 1], array_column($rects, 'page'));
+        self::assertEqualsWithDelta($rects[0]->height, $rects[1]->height, 0.01);
+        self::assertEqualsWithDelta($flows[0]->y, $flows[1]->y, 0.01);
     }
 
     public function testLandscapeUsesSwappedPrintableWidth(): void

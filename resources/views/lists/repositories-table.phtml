@@ -6,13 +6,11 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Repository;
 use Fisharebest\Webtrees\Tree;
-use Illuminate\Database\Query\Expression;
-use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
 
 /**
  * @var string|null                $caption
- * @var Collection<int,Repository> $repositories
+ * @var Collection<Repository> $repositories
  * @var Tree                       $tree
  */
 
@@ -22,17 +20,15 @@ use Illuminate\Support\Collection;
 // Count the number of linked records. These numbers include private records.
 // It is not good to bypass privacy, but many servers do not have the resources
 // to process privacy for every record in the tree
-$count_sources = DB::table('sources')
-    ->join('link', static function (JoinClause $join): void {
-        $join->on('l_from', '=', 's_id');
-        $join->on('l_file', '=', 's_file');
-    })
-    ->where('l_type', '=', 'REPO')
-    ->where('l_file', '=', $tree->id())
-    ->groupBy(['l_to'])
-    ->pluck(new Expression('COUNT(*) AS total'), 'l_to')
-    ->map(static fn (string $n): int => (int) $n)
-    ->all();
+$count_sources = DB::query()
+    ->from('sources')
+    ->join('link', ['l_from' => 's_id', 'l_file' => 's_file'])
+    ->whereEqual('l_type', 'REPO')
+    ->whereEqual('l_file', $tree->id())
+    ->groupBy('l_to')
+    ->pluck(DB::count(), 'l_to', in: Collection::class)
+    ->map(static fn (int|string $n): int => (int) $n)
+    ->array();
 ?>
 
 <table

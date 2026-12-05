@@ -36,14 +36,12 @@ use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\SiteUser;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\TreeUser;
 use Fisharebest\Webtrees\Validator;
-use Illuminate\Support\Str;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function is_string;
+use function random_string;
 use function redirect;
 use function route;
 use function view;
@@ -132,7 +130,7 @@ final class Register
         Log::addAuthenticationLog('User registration requested for: ' . $username);
 
         $user  = $this->user_service->create($username, $realname, $email, $password);
-        $token = Str::random(32);
+        $token = random_string(32);
 
         $user->setPreference(UserInterface::PREF_LANGUAGE, I18N::languageTag());
         $user->setPreference(UserInterface::PREF_TIME_ZONE, Site::getPreference('TIMEZONE'));
@@ -148,8 +146,6 @@ final class Register
         $user->setPreference(UserInterface::PREF_TIMESTAMP_ACTIVE, '0');
 
         $base_url = Validator::attributes($request)->string('base_url');
-        $reply_to = $tree instanceof Tree ? new TreeUser($tree) : new SiteUser();
-
         $verify_url = route(VerifyEmail::class, [
             'username' => $user->userName(),
             'token'    => $token,
@@ -161,7 +157,7 @@ final class Register
         $this->email_service->send(
             new SiteUser(),
             $user,
-            $reply_to,
+            new SiteUser(),
             I18N::translate('Your registration at %s', $base_url),
             view('emails/register-user-text', ['user' => $user, 'base_url' => $base_url, 'verify_url' => $verify_url]),
             view('emails/register-user-html', ['user' => $user, 'base_url' => $base_url, 'verify_url' => $verify_url])
@@ -198,12 +194,13 @@ final class Register
                 $body_html
             );
 
-            DB::table('message')->insert([
+            DB::query(table: 'message')->insert(values: [
                 'sender'     => $user->email(),
                 'ip_address' => $request->getAttribute('client-ip'),
                 'user_id'    => $administrator->id(),
                 'subject'    => $subject,
                 'body'       => $body_text,
+                'created'    => DB::now(),
             ]);
         }
 

@@ -31,22 +31,18 @@ use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Menu;
-use Fisharebest\Webtrees\Enums\TextDirection;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
-use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function array_map;
-use function asset;
 use function count;
 use function current;
-use function e;
 use function implode;
 use function in_array;
 use function max;
@@ -248,26 +244,19 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
         $paths = $this->calculateRelationships($individual1, $individual2, $recursion, (bool) $ancestors);
 
         ob_start();
-        if (I18N::textDirection() === TextDirection::LTR) {
-            $diagonal1 = asset('css/images/dline.png');
-            $diagonal2 = asset('css/images/dline2.png');
-        } else {
-            $diagonal1 = asset('css/images/dline2.png');
-            $diagonal2 = asset('css/images/dline.png');
-        }
-
         $num_paths = 0;
         foreach ($paths as $path) {
-            $nodes = Collection::make($path)
+            $nodes = (new Collection($path))
                 ->map(static function (string $xref, int $key) use ($tree): GedcomRecord {
                     if ($key % 2 === 0) {
                         return Registry::individualFactory()->make($xref, $tree);
                     }
 
                     return Registry::familyFactory()->make($xref, $tree);
-                });
+                })
+                ->array();
 
-            $relationship = $this->relationship_service->nameFromPath($nodes->all(), I18N::language());
+            $relationship = $this->relationship_service->nameFromPath($nodes, I18N::language());
 
             echo '<h3>', I18N::translate('Relationship: %s', $relationship), '</h3>';
 
@@ -293,42 +282,42 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
                         $record->spouses()->contains($prev) && $record->spouses()->contains($next)
                     ) {
                         // Spouses or siblings.  Move right.
-                        $table[$x + 1][$y] =
-                            '<div style="background:url(' . e(asset('css/images/hline.png')) . ') repeat-x center;  width: 94px; text-align: center"><div style="height: 32px;">' .
-                            $this->relationship_service->nameFromPath([$prev, $record, $next], I18N::language()) .
-                            '</div><div style="height: 32px;">' . view('icons/arrow-right') . '</div></div>';
+                        $table[$x + 1][$y] = view('modules/relationships-chart/connector', [
+                            'direction' => 'right',
+                            'label'     => $this->relationship_service->nameFromPath([$prev, $record, $next], I18N::language()),
+                        ]);
                         $x                 += 2;
                     } elseif (
                         $record->spouses()->contains($prev) && $record->children()->contains($next) ||
                         $record->spouses()->contains($prev) && $record->children()->contains($next)
                     ) {
                         // Parent to child.  Move down (or diagonally if it's a change in vertical direction).
-                        if ($n > 2 && $nodes[$n - 2]->children()->contains($nodes[$n - 3]) && $nodes[$n - 2]->spouses()->contains($prev)) {
-                            $table[$x + 1][$y - 1] =
-                                '<div style="background:url(' . $diagonal2 . '); width: 64px; height: 64px; text-align: center;"><div style="height: 32px; text-align: end;">' .
-                                $this->relationship_service->nameFromPath([$prev, $record, $next], I18N::language()) .
-                                view('icons/arrow-down') . '</div></div>';
+                        if ($n > 2 && $nodes[$n - 2] instanceof Family && $nodes[$n - 2]->children()->contains($nodes[$n - 3]) && $nodes[$n - 2]->spouses()->contains($prev)) {
+                            $table[$x + 1][$y - 1] = view('modules/relationships-chart/connector', [
+                                'direction' => 'diagonal-down',
+                                'label'     => $this->relationship_service->nameFromPath([$prev, $record, $next], I18N::language()),
+                            ]);
                             $x                     += 2;
                         } else {
-                            $table[$x][$y - 1] =
-                                '<div style="background:url(' . e('"' . asset('css/images/vline.png') . '"') . ') repeat-y center; height: 64px; text-align: center;"><div style="display: inline-block; width:50%; line-height: 64px;">' .
-                                $this->relationship_service->nameFromPath([$prev, $record, $next], I18N::language()) .
-                                '</div><div style="display: inline-block; width:50%; line-height: 64px;">' . view('icons/arrow-down') . '</div></div>';
+                            $table[$x][$y - 1] = view('modules/relationships-chart/connector', [
+                                'direction' => 'down',
+                                'label'     => $this->relationship_service->nameFromPath([$prev, $record, $next], I18N::language()),
+                            ]);
                         }
                         $y -= 2;
                     } else {
                         // Child to parent. Move up (or diagonally if it's a change in vertical direction).
-                        if ($n > 2 && $nodes[$n - 2]->spouses()->contains($nodes[$n - 3]) && $nodes[$n - 2]->children()->contains($prev)) {
-                            $table[$x + 1][$y + 1] =
-                                '<div style="background:url(' . $diagonal1 . '); background-position: top right; width: 64px; height: 64px; text-align: center;"><div style="height: 32px; text-align: start;">' .
-                                $this->relationship_service->nameFromPath([$prev, $record, $next], I18N::language()) .
-                                '</div><div style="height: 32px; text-align: end;">' . view('icons/arrow-down') . '</div></div>';
+                        if ($n > 2 && $nodes[$n - 2] instanceof Family && $nodes[$n - 2]->spouses()->contains($nodes[$n - 3]) && $nodes[$n - 2]->children()->contains($prev)) {
+                            $table[$x + 1][$y + 1] = view('modules/relationships-chart/connector', [
+                                'direction' => 'diagonal-up',
+                                'label'     => $this->relationship_service->nameFromPath([$prev, $record, $next], I18N::language()),
+                            ]);
                             $x                     += 2;
                         } else {
-                            $table[$x][$y + 1] =
-                                '<div style="background:url(' . e('"' . asset('css/images/vline.png') . '"') . ') repeat-y center; height: 64px; text-align:center; "><div style="display: inline-block; width: 50%; line-height: 64px;">' .
-                                $this->relationship_service->nameFromPath([$prev, $record, $next], I18N::language()) .
-                                '</div><div style="display: inline-block; width: 50%; line-height: 32px">' . view('icons/arrow-up') . '</div></div>';
+                            $table[$x][$y + 1] = view('modules/relationships-chart/connector', [
+                                'direction' => 'up',
+                                'label'     => $this->relationship_service->nameFromPath([$prev, $record, $next], I18N::language()),
+                            ]);
                         }
                         $y += 2;
                     }
@@ -438,10 +427,11 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     ): array {
         $tree = $individual1->tree();
 
-        $rows = DB::table('link')
-            ->where('l_file', '=', $tree->id())
+        $rows = DB::query()
+            ->select('l_from', 'l_to')
+            ->from('link')
+            ->whereEqual('l_file', $tree->id())
             ->whereIn('l_type', ['FAMS', 'FAMC'])
-            ->select(['l_from', 'l_to'])
             ->get();
 
         // Optionally restrict the graph to the ancestors of the individuals.
@@ -542,15 +532,12 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
             $xref2,
         ];
         while ($queue !== []) {
-            $parents = DB::table('link AS l1')
-                ->join('link AS l2', static function (JoinClause $join): void {
-                    $join
-                        ->on('l1.l_to', '=', 'l2.l_to')
-                        ->on('l1.l_file', '=', 'l2.l_file');
-                })
-                ->where('l1.l_file', '=', $tree_id)
-                ->where('l1.l_type', '=', 'FAMC')
-                ->where('l2.l_type', '=', 'FAMS')
+            $parents = DB::query()
+                ->from('link AS l1')
+                ->join('link AS l2', ['l1.l_to' => 'l2.l_to', 'l1.l_file' => 'l2.l_file'])
+                ->whereEqual('l1.l_file', $tree_id)
+                ->whereEqual('l1.l_type', 'FAMC')
+                ->whereEqual('l2.l_type', 'FAMS')
                 ->whereIn('l1.l_from', $queue)
                 ->pluck('l2.l_from');
 
@@ -572,19 +559,18 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
      */
     private function excludeFamilies(string $xref1, string $xref2, int $tree_id): array
     {
-        return DB::table('link AS l1')
-            ->join('link AS l2', static function (JoinClause $join): void {
-                $join
-                    ->on('l1.l_to', '=', 'l2.l_to')
-                    ->on('l1.l_type', '=', 'l2.l_type')
-                    ->on('l1.l_file', '=', 'l2.l_file');
-            })
-            ->where('l1.l_file', '=', $tree_id)
-            ->where('l1.l_type', '=', 'FAMS')
-            ->where('l1.l_from', '=', $xref1)
-            ->where('l2.l_from', '=', $xref2)
-            ->pluck('l1.l_to')
-            ->all();
+        return DB::query()
+            ->from('link AS l1')
+            ->join('link AS l2', [
+                'l1.l_to'   => 'l2.l_to',
+                'l1.l_type' => 'l2.l_type',
+                'l1.l_file' => 'l2.l_file',
+            ])
+            ->whereEqual('l1.l_file', $tree_id)
+            ->whereEqual('l1.l_type', 'FAMS')
+            ->whereEqual('l1.l_from', $xref1)
+            ->whereEqual('l2.l_from', $xref2)
+            ->pluck('l1.l_to');
     }
 
     /**

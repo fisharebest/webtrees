@@ -17,6 +17,9 @@ declare(strict_types=1);
 # CAUTION!  This robots.txt needs to be copied to the root folder.
 <?php endif ?>
 
+User-Agent: __usage_ai-training
+Disallow: /
+
 <?php foreach ($bad_user_agents as $bad_user_agent) : ?>
 User-agent: <?= $bad_user_agent ?>
 
@@ -51,6 +54,9 @@ Disallow: <?= $base_path ?>/tree/<?= $tree ?>/timeline
 Disallow: <?= $base_path ?>/module/statistics_chart
 Disallow: <?= $base_path ?>/module/tree
 Crawl-delay: 10
+
+# https://contentsignals.org
+Content-Signal: search=yes, ai-train=no
 
 <?php if ($sitemap_url !== '') : ?>
 Sitemap: <?= $sitemap_url ?>

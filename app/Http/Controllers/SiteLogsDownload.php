@@ -19,12 +19,15 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SiteLogsService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function implode;
+use function array_map;
 use function str_replace;
 
 final class SiteLogsDownload
@@ -37,16 +40,16 @@ final class SiteLogsDownload
     public function get(ServerRequestInterface $request): ResponseInterface
     {
         $content = $this->site_logs_service->logsQuery($request)
-            ->orderBy('log_id')
-            ->get()
-            ->map(static fn (object $row): string => '"' . $row->log_time . '",' .
+            ->orderBy(DB::ascending('log_id'))
+            ->get();
+
+        $content = implode('', array_map(static fn (object $row): string => '"' . $row->log_time . '",' .
             '"' . $row->log_type . '",' .
             '"' . str_replace('"', '""', $row->log_message) . '",' .
             '"' . $row->ip_address . '",' .
             '"' . str_replace('"', '""', $row->user_name) . '",' .
             '"' . str_replace('"', '""', $row->gedcom_name) . '"' .
-            "\n")
-            ->implode('');
+            "\n", $content));
 
         return Registry::responseFactory()->response($content, HttpStatusCode::OK, [
             'content-type'        => 'text/csv; charset=UTF-8',

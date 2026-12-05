@@ -115,7 +115,6 @@ trait ModuleThemeTrait
     /**
      * Links, to show in chart boxes;
      *
-     *
      * @return array<Menu>
      */
     public function individualBoxMenu(Individual $individual): array
@@ -128,7 +127,6 @@ trait ModuleThemeTrait
 
     /**
      * Chart links, to show in chart boxes;
-     *
      *
      * @return array<Menu>
      */
@@ -152,7 +150,6 @@ trait ModuleThemeTrait
 
     /**
      * Family links, to show in chart boxes.
-     *
      *
      * @return array<Menu>
      */
@@ -396,7 +393,7 @@ trait ModuleThemeTrait
                 ]);
             });
 
-            return new Menu(I18N::translate('Theme'), '#', 'menu-theme', [], $submenus->all());
+            return new Menu(I18N::translate('Theme'), '#', 'menu-theme', [], $submenus->array());
         }
 
         return null;
@@ -404,7 +401,6 @@ trait ModuleThemeTrait
 
     /**
      * Generate a list of items for the main menu.
-     *
      *
      * @return array<Menu>
      */
@@ -420,7 +416,7 @@ trait ModuleThemeTrait
             ->findByComponent(ModuleMenuInterface::class, $tree, Auth::user())
             ->map(static fn (ModuleMenuInterface $menu): Menu|null => $menu->getMenu($tree))
             ->filter()
-            ->all();
+            ->array();
     }
 
     /**
@@ -435,7 +431,6 @@ trait ModuleThemeTrait
 
     /**
      * Generate a list of items for the user menu.
-     *
      *
      * @return array<Menu>
      */

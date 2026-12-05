@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
-use Illuminate\Support\Str;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -28,6 +27,7 @@ use function explode;
 use function implode;
 use function is_string;
 use function parse_url;
+use function random_string;
 use function rawurlencode;
 use function session_name;
 use function session_regenerate_id;
@@ -62,7 +62,6 @@ class Session
 
         $url    = Validator::attributes($request)->string('base_url');
         $secure = parse_url($url, PHP_URL_SCHEME) === 'https';
-        $domain = (string) parse_url($url, PHP_URL_HOST);
         $path   = (string) parse_url($url, PHP_URL_PATH);
 
         // Paths containing UTF-8 characters need special handling.
@@ -73,7 +72,6 @@ class Session
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => $path . '/',
-            'domain'   => $domain,
             'secure'   => $secure,
             'httponly' => true,
             'samesite' => 'Lax',
@@ -113,7 +111,6 @@ class Session
     /**
      * Read a value from the session and remove it.
      *
-     *
      * @return mixed
      */
     public static function pull(string $name)
@@ -126,7 +123,6 @@ class Session
 
     /**
      * After any change in authentication level, we should use a new session ID.
-     *
      *
      * @return void
      */
@@ -179,7 +175,7 @@ class Session
             return $csrf_token;
         }
 
-        $csrf_token = Str::random(32);
+        $csrf_token = random_string(32);
 
         self::put('CSRF_TOKEN', $csrf_token);
 

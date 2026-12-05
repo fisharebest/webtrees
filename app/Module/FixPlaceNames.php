@@ -23,7 +23,7 @@ use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\DataFixService;
 use Fisharebest\Webtrees\Tree;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
 
 use function addcslashes;
 use function preg_match;
@@ -68,7 +68,7 @@ class FixPlaceNames extends AbstractModule implements ModuleDataFixInterface
      *
      * @param array<string,string> $params
      *
-     * @return Collection<int,string>|null
+     * @return Collection<string>|null
      */
     protected function familiesToFix(Tree $tree, array $params): Collection|null
     {
@@ -79,8 +79,8 @@ class FixPlaceNames extends AbstractModule implements ModuleDataFixInterface
         $search = '%' . addcslashes($params['search-for'], '\\%_') . '%';
 
         return  $this->familiesToFixQuery($tree, $params)
-            ->where('f_gedcom', 'LIKE', $search)
-            ->pluck('f_id');
+            ->whereRaw('f_gedcom LIKE ?', [$search])
+            ->pluck('f_id', in: Collection::class);
     }
 
     /**
@@ -89,7 +89,7 @@ class FixPlaceNames extends AbstractModule implements ModuleDataFixInterface
      *
      * @param array<string,string> $params
      *
-     * @return Collection<int,string>|null
+     * @return Collection<string>|null
      */
     protected function individualsToFix(Tree $tree, array $params): Collection|null
     {
@@ -100,9 +100,9 @@ class FixPlaceNames extends AbstractModule implements ModuleDataFixInterface
         $search = '%' . addcslashes($params['search-for'], '\\%_') . '%';
 
         return  $this->individualsToFixQuery($tree, $params)
-            ->where('i_file', '=', $tree->id())
-            ->where('i_gedcom', 'LIKE', $search)
-            ->pluck('i_id');
+            ->whereEqual('i_file', $tree->id())
+            ->whereRaw('i_gedcom LIKE ?', [$search])
+            ->pluck('i_id', in: Collection::class);
     }
 
     /**

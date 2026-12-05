@@ -25,7 +25,13 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Webtrees;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
+use UnexpectedValueException;
+
+use function ctype_lower;
+use function mb_strtolower;
+use function preg_replace;
+use function ucwords;
 
 /**
  * Class AbstractModule - common functions for blocks
@@ -69,10 +75,10 @@ abstract class AbstractModule implements ModuleInterface
     final protected function getBlockSetting(int $block_id, string $setting_name, string $default = ''): string
     {
         $settings = Registry::cache()->array()
-            ->remember('block-setting-' . $block_id, static fn (): array => DB::table('block_setting')
-                ->where('block_id', '=', $block_id)
-                ->pluck('setting_value', 'setting_name')
-                ->all());
+            ->remember('block-setting-' . $block_id, static fn (): array => DB::query()
+                ->from('block_setting')
+                ->whereEqual('block_id', $block_id)
+                ->pluck('setting_value', 'setting_name'));
 
         return $settings[$setting_name] ?? $default;
     }
@@ -82,7 +88,7 @@ abstract class AbstractModule implements ModuleInterface
      */
     final protected function setBlockSetting(int $block_id, string $setting_name, string $setting_value): self
     {
-        DB::table('block_setting')->updateOrInsert([
+        DB::query(table: 'block_setting')->insertOrUpdate([
             'block_id'      => $block_id,
             'setting_name'  => $setting_name,
         ], [
@@ -106,6 +112,30 @@ abstract class AbstractModule implements ModuleInterface
     final public function name(): string
     {
         return $this->name;
+    }
+
+    /**
+     * Format the module name for its block CSS class.
+     */
+    final protected function blockCssClass(): string
+    {
+        $name = $this->name();
+
+        if (ctype_lower($name)) {
+            return $name;
+        }
+
+        $name = preg_replace('/\s+/u', '', ucwords($name));
+        if ($name === null) {
+            throw new UnexpectedValueException('Module name must contain valid UTF-8.');
+        }
+
+        $name = preg_replace('/(.)(?=[A-Z])/u', '$1-', $name);
+        if ($name === null) {
+            throw new UnexpectedValueException('Module name must contain valid UTF-8.');
+        }
+
+        return mb_strtolower($name, 'UTF-8');
     }
 
     /**
@@ -136,9 +166,10 @@ abstract class AbstractModule implements ModuleInterface
      */
     final public function getPreference(string $setting_name, string $default = ''): string
     {
-        return DB::table('module_setting')
-            ->where('module_name', '=', $this->name())
-            ->where('setting_name', '=', $setting_name)
+        return DB::query()
+            ->from('module_setting')
+            ->whereEqual('module_name', $this->name())
+            ->whereEqual('setting_name', $setting_name)
             ->value('setting_value') ?? $default;
     }
 
@@ -150,7 +181,7 @@ abstract class AbstractModule implements ModuleInterface
      */
     final public function setPreference(string $setting_name, string $setting_value): void
     {
-        DB::table('module_setting')->updateOrInsert([
+        DB::query(table: 'module_setting')->insertOrUpdate([
             'module_name'  => $this->name(),
             'setting_name' => $setting_name,
         ], [
@@ -168,9 +199,11 @@ abstract class AbstractModule implements ModuleInterface
     final public function accessLevel(Tree $tree, string $interface): AccessLevel
     {
         $access_levels = Registry::cache()->array()
-            ->remember('module-privacy-' . $tree->id(), static fn (): Collection => DB::table('module_privacy')
-                ->where('gedcom_id', '=', $tree->id())
-                ->get());
+            ->remember('module-privacy-' . $tree->id(), static fn (): Collection => DB::query()
+                ->select('*')
+                ->from('module_privacy')
+                ->whereEqual('gedcom_id', $tree->id())
+                ->get(in: Collection::class));
 
         $row = $access_levels->first(fn (object $row): bool => $row->interface === $interface && $row->module_name === $this->name());
 

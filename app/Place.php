@@ -23,7 +23,7 @@ use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Module\ModuleListInterface;
 use Fisharebest\Webtrees\Module\PlaceHierarchyListModule;
 use Fisharebest\Webtrees\Services\ModuleService;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
 
 use function e;
 use function is_object;
@@ -41,7 +41,7 @@ class Place
     // "Westminster, London, England"
     private string $place_name;
 
-    /** @var Collection<int,string> The parts of a place name, e.g. ["Westminster", "London", "England"] */
+    /** @var Collection<non-empty-string> The parts of a place name, e.g. ["Westminster", "London", "England"] */
     private Collection $parts;
 
     private Tree $tree;
@@ -69,14 +69,16 @@ class Place
         $parts = new Collection();
 
         while ($id !== 0) {
-            $row = DB::table('places')
-                ->where('p_file', '=', $tree->id())
-                ->where('p_id', '=', $id)
+            $row = DB::query()
+                ->select('*')
+                ->from('places')
+                ->whereEqual('p_file', $tree->id())
+                ->whereEqual('p_id', $id)
                 ->first();
 
             if (is_object($row)) {
                 $id = (int) $row->p_parent_id;
-                $parts->add($row->p_place);
+                $parts->push($row->p_place);
             } else {
                 $id = 0;
             }
@@ -109,24 +111,23 @@ class Place
 
             $parent_place_id = $this->parent()->id();
 
-            $place_id = (int) DB::table('places')
-                ->where('p_file', '=', $this->tree->id())
-                ->where('p_place', '=', mb_substr($this->parts->first(), 0, 120))
-                ->where('p_parent_id', '=', $parent_place_id)
+            $place_id = (int) DB::query()
+                ->from('places')
+                ->whereEqual('p_file', $this->tree->id())
+                ->whereEqual('p_place', mb_substr($this->parts->first(), 0, 120))
+                ->whereEqual('p_parent_id', $parent_place_id)
                 ->value('p_id');
 
             if ($place_id === 0) {
                 $place = $this->parts->first();
 
-                DB::table('places')->insert([
+                $place_id = DB::query(table: 'places')->insertGetId([
                     'p_file'        => $this->tree->id(),
                     'p_place'       => mb_substr($place, 0, 120),
                     'p_parent_id'   => $parent_place_id,
                     'p_std_soundex' => Soundex::russell($place),
                     'p_dm_soundex'  => Soundex::daitchMokotoff($place),
-                ]);
-
-                $place_id = DB::lastInsertId();
+                ], 'p_id');
             }
 
             return $place_id;
@@ -141,8 +142,7 @@ class Place
     /**
      * Extract the locality (first parts) of a place name.
      *
-     *
-     * @return Collection<int,string>
+     * @return Collection<non-empty-string>
      */
     public function firstParts(int $n): Collection
     {
@@ -152,8 +152,7 @@ class Place
     /**
      * Extract the country (last parts) of a place name.
      *
-     *
-     * @return Collection<int,string>
+     * @return Collection<non-empty-string>
      */
     public function lastParts(int $n): Collection
     {
@@ -173,13 +172,14 @@ class Place
             $parent_text = '';
         }
 
-        return DB::table('places')
-            ->where('p_file', '=', $this->tree->id())
-            ->where('p_parent_id', '=', $this->id())
-            ->pluck('p_place')
+        return DB::query()
+            ->from('places')
+            ->whereEqual('p_file', $this->tree->id())
+            ->whereEqual('p_parent_id', $this->id())
+            ->pluck('p_place', in: Collection::class)
             ->sort(I18N::compare(...))
             ->map(fn (string $place): Place => new self($place . $parent_text, $this->tree))
-            ->all();
+            ->array();
     }
 
     /**
@@ -230,7 +230,7 @@ class Place
             return '';
         }
 
-        $full_name = I18N::list($this->parts->all());
+        $full_name = I18N::list($this->parts->array());
 
         if ($link) {
             $url = $this->url();
@@ -257,7 +257,7 @@ class Place
             $parts = $this->firstParts($SHOW_PEDIGREE_PLACES);
         }
 
-        $short_name = I18N::list($parts->all());
+        $short_name = I18N::list($parts->array());
 
         if ($link) {
             $url = $this->url();

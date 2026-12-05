@@ -6,13 +6,11 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Location;
 use Fisharebest\Webtrees\Tree;
-use Illuminate\Database\Query\Expression;
-use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
 
 /**
  * @var string|null              $caption
- * @var Collection<int,Location> $locations
+ * @var Collection<Location> $locations
  * @var Tree                     $tree
  */
 
@@ -22,29 +20,25 @@ use Illuminate\Support\Collection;
 // Count the number of linked records. These numbers include private records.
 // It is not good to bypass privacy, but many servers do not have the resources
 // to process privacy for every record in the tree
-$count_individuals = DB::table('individuals')
-    ->join('link', static function (JoinClause $join): void {
-        $join->on('l_from', '=', 'i_id');
-        $join->on('l_file', '=', 'i_file');
-    })
-    ->where('l_type', '=', '_LOC')
-    ->where('l_file', '=', $tree->id())
-    ->groupBy(['l_to'])
-    ->pluck(new Expression('COUNT(*) AS total'), 'l_to')
-    ->map(static fn (string $n): int => (int) $n)
-    ->all();
+$count_individuals = DB::query()
+    ->from('individuals')
+    ->join('link', ['l_from' => 'i_id', 'l_file' => 'i_file'])
+    ->whereEqual('l_type', '_LOC')
+    ->whereEqual('l_file', $tree->id())
+    ->groupBy('l_to')
+    ->pluck(DB::count(), 'l_to', in: Collection::class)
+    ->map(static fn (int|string $n): int => (int) $n)
+    ->array();
 
-$count_families = DB::table('families')
-    ->join('link', static function (JoinClause $join): void {
-        $join->on('l_from', '=', 'f_id');
-        $join->on('l_file', '=', 'f_file');
-    })
-    ->where('l_type', '=', '_LOC')
-    ->where('l_file', '=', $tree->id())
-    ->groupBy(['l_to'])
-    ->pluck(new Expression('COUNT(*) AS total'), 'l_to')
-    ->map(static fn (string $n): int => (int) $n)
-    ->all();
+$count_families = DB::query()
+    ->from('families')
+    ->join('link', ['l_from' => 'f_id', 'l_file' => 'f_file'])
+    ->whereEqual('l_type', '_LOC')
+    ->whereEqual('l_file', $tree->id())
+    ->groupBy('l_to')
+    ->pluck(DB::count(), 'l_to', in: Collection::class)
+    ->map(static fn (int|string $n): int => (int) $n)
+    ->array();
 ?>
 
 <table

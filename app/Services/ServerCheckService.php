@@ -19,9 +19,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
+use Fisharebest\Database\Driver;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\I18N;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
 use SQLite3;
 
 use function array_map;
@@ -65,12 +66,11 @@ class ServerCheckService
     /**
      * Things that may cause webtrees to break.
      *
-     *
-     * @return Collection<int,string>
+     * @return Collection<string>
      */
     public function serverErrors(string $driver = ''): Collection
     {
-        $errors = Collection::make([
+        $errors = new Collection([
             $this->databaseDriverErrors($driver),
             $this->checkPhpExtension('mbstring'),
             $this->checkPhpExtension('iconv'),
@@ -82,19 +82,17 @@ class ServerCheckService
 
         return $errors
             ->flatten()
-            ->filter();
+            ->filter(static fn (string $error): bool => $error !== '');
     }
 
     /**
      * Things that should be fixed, but which won't stop completely webtrees from running.
      *
-     *
-     * @return Collection<int,string>
+     * @return Collection<string>
      */
-    public function serverWarnings(string $driver = ''): Collection
+    public function serverWarnings(): Collection
     {
-        $warnings = Collection::make([
-            $this->databaseDriverWarnings($driver),
+        $warnings = new Collection([
             $this->checkPhpExtension('curl'),
             $this->checkPhpExtension('exif'),
             $this->checkPhpExtension('fileinfo'),
@@ -108,7 +106,7 @@ class ServerCheckService
 
         return $warnings
             ->flatten()
-            ->filter();
+            ->filter(static fn (string $warning): bool => $warning !== '');
     }
 
     private function checkPhpExtension(string $extension): string
@@ -237,56 +235,36 @@ class ServerCheckService
     }
 
     /**
-     * @return Collection<int,string>
+     * @return Collection<string>
      */
     private function databaseDriverErrors(string $driver): Collection
     {
         switch ($driver) {
-            case DB::MYSQL:
-                return Collection::make([
+            case Driver::MySQL->value:
+            case Driver::MariaDB->value:
+                return new Collection([
                     $this->checkPhpExtension('pdo'),
                     $this->checkPhpExtension('pdo_mysql'),
                 ]);
 
-            case DB::SQLITE:
-                return Collection::make([
+            case Driver::SQLite->value:
+                return new Collection([
                     $this->checkPhpExtension('pdo'),
                     $this->checkPhpExtension('sqlite3'),
                     $this->checkPhpExtension('pdo_sqlite'),
                     $this->checkSqliteVersion(),
                 ]);
 
-            case DB::POSTGRESQL:
-                return Collection::make([
+            case Driver::PostgreSQL->value:
+                return new Collection([
                     $this->checkPhpExtension('pdo'),
                     $this->checkPhpExtension('pdo_pgsql'),
                 ]);
 
-            case DB::SQL_SERVER:
-                return Collection::make([
+            case Driver::SqlServer->value:
+                return new Collection([
                     $this->checkPhpExtension('pdo'),
                     $this->checkPhpExtension('pdo_sqlsrv'),
-                ]);
-
-            default:
-                return new Collection();
-        }
-    }
-
-    /**
-     * @return Collection<int,string>
-     */
-    private function databaseDriverWarnings(string $driver): Collection
-    {
-        switch ($driver) {
-            case DB::POSTGRESQL:
-                return new Collection([
-                    I18N::translate('Support for PostgreSQL is experimental.'),
-                ]);
-
-            case DB::SQL_SERVER:
-                return new Collection([
-                    I18N::translate('Support for SQL Server is experimental.'),
                 ]);
 
             default:

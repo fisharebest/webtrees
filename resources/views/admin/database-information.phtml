@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Database\Driver;
+use Fisharebest\Webtrees\Http\Controllers\ControlPanel;
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var string                $title
+ * @var Driver                $driver
+ * @var array<array-key,bool> $tables
+ * @var array<array-key,int>  $row_counts
+ * @var array<array-key,int>  $table_data_bytes
+ * @var array<array-key,int>  $table_index_bytes
+ * @var array<array-key,int>  $table_total_bytes
+ * @var int                   $all_data_bytes
+ * @var int                   $all_index_bytes
+ * @var int                   $all_total_bytes
+ * @var Closure(int):string   $formatter
+ * @var string                $version_string
+ * @var string                $prefix
+ */
+
+?>
+
+<?= view('components/breadcrumbs', ['links' => [route(ControlPanel::class) => I18N::translate('Control panel'), $title]]) ?>
+
+<h1><?= $title ?></h1>
+
+<dl>
+    <dt><?= I18N::translate('Database type') ?></dt>
+    <dd><?= e($driver->value) ?></dd>
+    <dt><?= I18N::translate('Version') ?></dt>
+    <dd><?= e($version_string) ?></dd>
+</dl>
+
+<h2>
+    <?= I18N::translate('Database tables') ?>
+</h2>
+
+<table
+    id="wt-datatables-database-tables"
+    class="table table-bordered table-sm wt-datatables d-none"
+    <?= view('lists/datatables-attributes') ?>
+    data-info="false"
+    data-paging="false"
+    data-searching="false"
+>
+    <thead>
+        <tr>
+            <th>Table</th>
+            <th>webtrees</th>
+            <th class="text-end">Rows</th>
+            <th class="text-end">Data</th>
+            <th class="text-end">Indexes</th>
+            <th class="text-end">Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php
+        foreach ($tables as $table => $is_core) : ?>
+            <tr>
+                <td><?= e($prefix . $table) ?></td>
+                <td><?= $is_core ? 'yes' : 'no' ?></td>
+                <td data-sort="<?= $row_counts[$table] ?>"><?= I18N::number($row_counts[$table]) ?></td>
+                <td data-sort="<?= $table_data_bytes[$table] ?>"><?= $formatter($table_data_bytes[$table]) ?></td>
+                <td data-sort="<?= $table_index_bytes[$table] ?>"><?= $formatter($table_index_bytes[$table]) ?></td>
+                <td data-sort="<?= $table_total_bytes[$table] ?>"><?= $formatter($table_total_bytes[$table]) ?></td>
+            </tr>
+        <?php
+        endforeach ?>
+    </tbody>
+    <tfoot>
+        <tr>
+            <th></th>
+            <th><?= count(array_filter($tables)) ?>/<?= count($tables) ?></th>
+            <th></th>
+            <th><?= $formatter($all_data_bytes) ?></th>
+            <th><?= $formatter($all_index_bytes) ?></th>
+            <th><?= $formatter($all_total_bytes) ?></th>
+        </tr>
+    </tfoot>
+</table>

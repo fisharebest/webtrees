@@ -90,7 +90,7 @@ app/                        Application source (PSR-4 root: Fisharebest\Webtrees
 resources/
 ├── css/                    Stylesheets (compiled by webpack)
 ├── js/                     JavaScript (compiled by webpack)
-├── lang/                   Language files (*.po, compiled into *.php for release)
+├── lang/                   Language files (*.po and *.pot, compiled for release)
 └── views/                  View templates (*.phtml)
 
 tests/
@@ -101,6 +101,10 @@ public/                     Web-accessible assets (compiled CSS/JS, images, font
 data/                       Runtime data (config, GEDCOM files, cache — not in VCS)
 modules_v4/                 Third-party module directory
 ```
+
+Run `php index.php dev:update-po-files` after adding translatable messages to refresh the
+POT templates and PO catalogs.
+Run `php index.php build:compile-po-files` to generate .php and .js files used by the application.
 
 ### Namespace and autoloading
 
@@ -142,6 +146,7 @@ PSR standards applied:
 | PSR-15 | HTTP request handlers and middleware |
 | PSR-17 | HTTP factories |
 | PSR-18 | HTTP client |
+| PSR-20 | Clock |
 
 ### Dependencies
 
@@ -149,7 +154,7 @@ All dependencies are pinned to exact version numbers (no ranges).
 
 **Main PHP dependencies** (via Composer):
 
-* `illuminate/database` 
+* `fisharebest/collection`, `fisharebest/database`
 * `symfony/cache`, `symfony/console`, `symfony/mailer`, `symfony/http-client`
 * `league/flysystem`
 * `league/commonmark`
@@ -209,11 +214,14 @@ Prerequisites: PHP 8.3+, [Composer](https://getcomposer.org/),
 composer install
 
 # Install JS dependencies and compile assets
-npm install
+npm ci
 npm run build
 
+# Compile language files
+composer compile-po-files
+
 # Create a .ZIP file containing a release
-composer build
+composer create-release
 ```
 
 ### Quality and CI
@@ -274,15 +282,16 @@ Third-party modules can be placed in `modules_v4/`.
 
 ### Database
 
-webtrees uses Laravel’s Illuminate Database (query builder and schema builder)
-without the full Laravel framework. Supported drivers:
+webtrees uses `fisharebest/database` for queries and schema synchronisation.
+Supported drivers:
 
 * MySQL / MariaDB
 * SQLite
 * PostgreSQL
 * SQL Server
-
-Schema migrations are in `app/Schema/`. The current schema version is tracked in
-`app/Webtrees.php`.
+* Firebird
 
 Table names use a configurable prefix so multiple instances can share a database.
+
+CLI tools `database-export` and `database-import` will copy the application tables to
+an SQLite database.  Use this for backup/restore, moving databases between servers, etc.

@@ -25,7 +25,7 @@ use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
 
 use function str_starts_with;
 
@@ -36,7 +36,7 @@ abstract class AbstractGedcomRecordFactory
 {
     /**
      *
-     * @return Collection<array-key,string>
+     * @return Collection<string>
      */
     protected function pendingChanges(Tree $tree): Collection
     {
@@ -48,11 +48,12 @@ abstract class AbstractGedcomRecordFactory
         // Caution - this cache can be overwritten by GedcomExportService
         return Registry::cache()
             ->array()
-            ->remember(self::class . $tree->id(), static fn (): Collection => DB::table('change')
-                ->where('gedcom_id', '=', $tree->id())
-                ->where('status', '=', ChangeStatus::Pending->value)
-                ->orderBy('change_id')
-                ->pluck('new_gedcom', 'xref'));
+            ->remember(self::class . $tree->id(), static fn (): Collection => DB::query()
+                ->from('change')
+                ->whereEqual('gedcom_id', $tree->id())
+                ->whereEqual('status', ChangeStatus::Pending->value)
+                ->orderBy(DB::ascending('change_id'))
+                ->pluck('new_gedcom', 'xref', in: Collection::class));
     }
 
     /**

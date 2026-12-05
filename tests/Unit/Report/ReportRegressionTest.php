@@ -80,6 +80,7 @@ use function file_put_contents;
 use function getenv;
 use function is_dir;
 use function mkdir;
+use function preg_match_all;
 use function preg_replace;
 
 #[CoversClass(AbstractParser::class)]
@@ -228,6 +229,19 @@ class ReportRegressionTest extends TestCase
         $this->assertSnapshot($snapshot_key, $pdf, 'pdf');
     }
 
+    public function testBirthDeathMarriagePdfPaginatesAllResults(): void
+    {
+        $xml_filename = self::REPORTS_DIR . 'bdm_report.xml';
+        $vars = $this->buildVars($xml_filename, []);
+        $tree = $this->prepareTreeAndLogin();
+        $timestamp = Registry::timestampFactory()->fromEpoch(0);
+
+        $renderer = new PdfRenderer();
+        (new ParserGenerate($xml_filename, $renderer, $vars, $tree, Webtrees::NAME, $timestamp))->process();
+
+        self::assertSame(10, preg_match_all('/\/Type\s*\/Page\b/', $renderer->output()));
+    }
+
     /**
      * Build the runtime variables for a report by starting from the defaults
      * declared in the report's own <Input> elements (resolved by ParserSetup)
@@ -281,8 +295,8 @@ class ReportRegressionTest extends TestCase
     private function dummyThumbnailForMime(string $mime_type): string
     {
         return match ($mime_type) {
-            'image/png' => (string) base64_decode(self::DUMMY_PNG_BASE64, true),
-            default     => (string) base64_decode(self::DUMMY_JPEG_BASE64, true),
+            'image/png' => base64_decode(self::DUMMY_PNG_BASE64, true),
+            default     => base64_decode(self::DUMMY_JPEG_BASE64, true),
         };
     }
 

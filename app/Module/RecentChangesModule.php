@@ -33,11 +33,9 @@ use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
 use Fisharebest\Webtrees\Validator;
-use Illuminate\Database\Query\Expression;
-use Illuminate\Database\Query\JoinClause;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
+use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ServerRequestInterface;
+use UnexpectedValueException;
 
 use function extract;
 use function view;
@@ -145,7 +143,7 @@ class RecentChangesModule extends AbstractModule implements ModuleBlockInterface
 
         if ($context !== self::CONTEXT_EMBED) {
             return view('modules/block-template', [
-                'block'      => Str::kebab($this->name()),
+                'block'      => $this->blockCssClass(),
                 'id'         => $block_id,
                 'config_url' => $this->configUrl($tree, $context, $block_id),
                 'title'      => I18N::plural('Changes in the last %s day', 'Changes in the last %s days', $days, I18N::number($days)),
@@ -257,30 +255,40 @@ class RecentChangesModule extends AbstractModule implements ModuleBlockInterface
      * @param Tree $tree Changes for which tree
      * @param int  $days Number of days
      *
-     * @return Collection<array-key,object{record:GedcomRecord,time:CarbonImmutable,user:UserInterface}> List of records with changes
+     * @return Collection<object{record:GedcomRecord,time:CarbonImmutable,user:UserInterface}&\stdClass> List of records with changes
      */
     private function getRecentChangesFromDatabase(Tree $tree, int $days): Collection
     {
-        $subquery = DB::table('change')
-            ->where('gedcom_id', '=', $tree->id())
-            ->where('status', '=', ChangeStatus::Accepted->value)
-            ->where('new_gedcom', '<>', '')
-            ->where('change_time', '>', Registry::timestampFactory()->now()->subDays($days)->toDateTimeString())
-            ->groupBy(['xref'])
-            ->select([new Expression('MAX(change_id) AS recent_change_id')]);
+        $subquery = DB::query()
+            ->select(DB::alias(DB::max('change_id'), 'recent_change_id'))
+            ->from('change')
+            ->whereEqual('gedcom_id', $tree->id())
+            ->whereEqual('status', ChangeStatus::Accepted->value)
+            ->whereNotEqual('new_gedcom', '')
+            ->whereGreaterThan('change_time', Registry::timestampFactory()->now()->subDays($days)->toDateTimeString())
+            ->groupBy('xref');
 
-        $query = DB::table('change')
-            ->joinSub($subquery, 'recent', 'recent_change_id', '=', 'change_id')
-            ->select(['change.*']);
+        $query = DB::query()
+            ->withCte('recent', $subquery)
+            ->select('change.*')
+            ->from('change')
+            ->join('recent', ['recent.recent_change_id' => 'change.change_id']);
 
         return $query
-            ->get()
+            ->get(in: Collection::class)
             ->map(fn (object $row): object => (object) [
                 'record' => Registry::gedcomRecordFactory()->make($row->xref, $tree, $row->new_gedcom),
                 'time'   => Registry::timestampFactory()->fromString($row->change_time),
                 'user'   => $this->user_service->find((int) $row->user_id),
             ])
-            ->filter(static fn (object $row): bool => $row->record instanceof GedcomRecord && $row->record->canShow());
+            ->filter(static fn (object $row): bool => $row->record instanceof GedcomRecord && $row->record->canShow())
+            ->map(static function (object $row): object {
+                if (!$row->record instanceof GedcomRecord || !$row->user instanceof UserInterface) {
+                    throw new UnexpectedValueException('Recent change has no accessible record or user.');
+                }
+
+                return self::changeRow($row->record, $row->time, $row->user);
+            });
     }
 
     /**
@@ -289,49 +297,47 @@ class RecentChangesModule extends AbstractModule implements ModuleBlockInterface
      * @param Tree $tree Changes for which tree
      * @param int  $days Number of days
      *
-     * @return Collection<array-key,object{record:GedcomRecord,time:CarbonImmutable,user:UserInterface}> List of records with changes
+     * @return Collection<object{record:GedcomRecord,time:CarbonImmutable,user:UserInterface}&\stdClass> List of records with changes
      */
     private function getRecentChangesFromGenealogy(Tree $tree, int $days): Collection
     {
         $julian_day = Registry::timestampFactory()->todayJulianDay() - $days;
 
-        $individuals = DB::table('dates')
-            ->where('d_file', '=', $tree->id())
-            ->where('d_julianday1', '>=', $julian_day)
-            ->where('d_fact', '=', 'CHAN')
-            ->join('individuals', static function (JoinClause $join): void {
-                $join
-                    ->on('d_file', '=', 'i_file')
-                    ->on('d_gid', '=', 'i_id');
-            })
-            ->select(['individuals.*'])
-            ->get()
+        $individuals = DB::query()
+            ->select('individuals.*')
+            ->from('dates')
+            ->join('individuals', ['d_file' => 'i_file', 'd_gid' => 'i_id'])
+            ->whereEqual('d_file', $tree->id())
+            ->whereGreaterThanOrEqual('d_julianday1', $julian_day)
+            ->whereEqual('d_fact', 'CHAN')
+            ->get(in: Collection::class)
             ->map(Registry::individualFactory()->mapper($tree))
             ->filter(Individual::accessFilter());
 
-        $families = DB::table('dates')
-            ->where('d_file', '=', $tree->id())
-            ->where('d_julianday1', '>=', $julian_day)
-            ->where('d_fact', '=', 'CHAN')
-            ->join('families', static function (JoinClause $join): void {
-                $join
-                    ->on('d_file', '=', 'f_file')
-                    ->on('d_gid', '=', 'f_id');
-            })
-            ->select(['families.*'])
-            ->get()
+        $families = DB::query()
+            ->select('families.*')
+            ->from('dates')
+            ->join('families', ['d_file' => 'f_file', 'd_gid' => 'f_id'])
+            ->whereEqual('d_file', $tree->id())
+            ->whereGreaterThanOrEqual('d_julianday1', $julian_day)
+            ->whereEqual('d_fact', 'CHAN')
+            ->get(in: Collection::class)
             ->map(Registry::familyFactory()->mapper($tree))
             ->filter(Family::accessFilter());
 
-        return $individuals->merge($families)
+        return (new Collection([...$individuals, ...$families]))
             ->map(function (GedcomRecord $record): object {
                 $user = $this->user_service->findByUserName($record->lastChangeUser());
 
-                return (object) [
-                    'record' => $record,
-                    'time'   => $record->lastChangeTimestamp(),
-                    'user'   => $user ?? new User(0, '…', '…', ''),
-                ];
+                return self::changeRow($record, $record->lastChangeTimestamp(), $user ?? new User(0, '…', '…', ''));
             });
+    }
+
+    /**
+     * @return object{record:GedcomRecord,time:CarbonImmutable,user:UserInterface}&\stdClass
+     */
+    private static function changeRow(GedcomRecord $record, CarbonImmutable $time, UserInterface $user): object
+    {
+        return (object) ['record' => $record, 'time' => $time, 'user' => $user];
     }
 }

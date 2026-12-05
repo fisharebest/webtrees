@@ -28,7 +28,7 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\SiteUser;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
-use Illuminate\Support\Collection;
+use Fisharebest\Collection\Collection;
 
 use function array_combine;
 use function array_filter;
@@ -52,7 +52,6 @@ class MessageService
 
     /**
      * Contact messages can only be sent to the designated contacts
-     *
      *
      * @return array<UserInterface>
      */
@@ -93,12 +92,13 @@ class MessageService
         ]);
 
         if ($contact_method->sendsInternalMessage()) {
-            DB::table('message')->insert([
+            DB::query(table: 'message')->insert(values: [
                 'sender'     => Auth::check() ? Auth::user()->email() : $sender->email(),
                 'ip_address' => $ip,
                 'user_id'    => $recipient->id(),
                 'subject'    => $subject,
                 'body'       => $body_text,
+                'created'    => DB::now(),
             ]);
         }
 
@@ -121,8 +121,7 @@ class MessageService
     /**
      * Convert a username (or mailing list name) into an array of recipients.
      *
-     *
-     * @return Collection<int,User>
+     * @return Collection<User>
      */
     public function recipientUsers(string $to): Collection
     {

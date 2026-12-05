@@ -76,12 +76,13 @@ final class VerifyEmail
                     view('emails/verify-notify-html', ['user' => $user])
                 );
 
-                DB::table('message')->insert([
+                DB::query(table: 'message')->insert(values: [
                     'sender'     => $username,
                     'ip_address' => $request->getAttribute('client-ip'),
                     'user_id'    => $administrator->id(),
                     'subject'    => $subject,
                     'body'       => view('emails/verify-notify-text', ['user' => $user]),
+                    'created'    => DB::now(),
                 ]);
             }
             I18N::init($old_language);
