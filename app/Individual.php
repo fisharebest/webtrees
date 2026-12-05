@@ -35,6 +35,9 @@ use function array_key_exists;
 use function count;
 use function in_array;
 use function preg_match;
+use function preg_match_all;
+
+use const PREG_SET_ORDER;
 
 /**
  * A GEDCOM individual (INDI) object.
@@ -939,8 +942,9 @@ class Individual extends GedcomRecord
         $full = str_replace(self::PRAENOMEN_NESCIO, I18N::translateContext('Unknown given name', '…'), $full);
         // Format for display
         $full = '<span class="NAME" dir="auto" translate="no">' . preg_replace('/\/([^\/]*)\//', '<span class="SURN">$1</span>', e($full)) . '</span>';
-        // Localise quotation marks around the nickname
-        $full = preg_replace_callback('/&quot;([^&]*)&quot;/', static fn (array $matches): string => '<q class="wt-nickname">' . $matches[1] . '</q>', $full);
+        // Localise quotation marks around the nickname.
+        // A nickname that overlaps a surname cannot be nested with it, so its quotation marks stay as text.
+        $full = preg_replace_callback('/&quot;([^&]*)&quot;/', static fn (array $matches): string => self::hasBalancedSpans($matches[1]) ? '<q class="wt-nickname">' . $matches[1] . '</q>' : $matches[0], $full);
 
         // A suffix of “*” indicates a preferred name
         $full = preg_replace('/([^ >\x{200C}]*)\*/u', '<span class="starredname">\\1</span>', $full);
@@ -972,6 +976,30 @@ class Individual extends GedcomRecord
                 // This goes into the database
             ];
         }
+    }
+
+    /**
+     * Does every <span> in the HTML have its own </span>, and in the right order?
+     *
+     * @param string $html
+     *
+     * @return bool
+     */
+    private static function hasBalancedSpans(string $html): bool
+    {
+        preg_match_all('/<(\/?)span\b/', $html, $matches, PREG_SET_ORDER);
+
+        $depth = 0;
+
+        foreach ($matches as $match) {
+            $depth += $match[1] === '' ? 1 : -1;
+
+            if ($depth < 0) {
+                return false;
+            }
+        }
+
+        return $depth === 0;
     }
 
     /**
