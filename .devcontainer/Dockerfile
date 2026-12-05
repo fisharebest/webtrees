@@ -1,4 +1,4 @@
-FROM php:8.5-cli-trixie
+FROM php:8.6-cli-trixie
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY --from=node:26-trixie /usr/local/ /usr/local/
