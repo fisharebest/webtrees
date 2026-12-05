@@ -1683,6 +1683,10 @@ class WebtreesSchema
         DB::query(table: 'gedcom_setting')
             ->whereIn('setting_name', [...array_keys($new_columns), 'LANGUAGE'])
             ->delete();
+
+        DB::query(table: 'default_resn')
+            ->whereNull(column: 'updated')
+            ->update(['updated' => DB::now()]);
     }
 
     public function latestVersion(): Schema
