@@ -37,8 +37,8 @@ final class DatabaseTransferService
 {
     private const int BACKUP_APPLICATION_ID = 0x5754424B; // WTBK
 
-    // SQLite defaults to 999 parameters before 3.32.0 and 32766 from 3.32.0 onward.
-    // The widest table has 13 columns, so 75 rows also fit the older limit.
+    // SQLite defaulted to 999 placeholders before 3.32.0 and 32766 from 3.32.0 onward.
+    // The widest table has 13 columns.
     private const int BATCH_SIZE = 75;
 
     public function completeBackup(Connection $connection): void
