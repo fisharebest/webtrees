@@ -53,11 +53,11 @@ enum Relation
         preg_match('/\n1 (HUSB|WIFE|CHIL) @' . $individual1->xref() . '@/', $gedcom, $match1);
         preg_match('/\n1 (HUSB|WIFE|CHIL) @' . $individual2->xref() . '@/', $gedcom, $match2);
 
-        // Our code guarantees this, but static analysis tools don't know that.
-        assert(isset($match1[1], $match2[1]));
-
-        $link1 = $match1[1];
-        $link2 = $match2[1];
+        // The path was built from the individuals' FAMC/FAMS links.  Imported data can contain
+        // a FAM that lacks the matching HUSB/WIFE/CHIL link.  Treat a missing link as a spouse link
+        // rather than failing, so that the page can still be shown.
+        $link1 = $match1[1] ?? 'HUSB';
+        $link2 = $match2[1] ?? 'HUSB';
 
         if ($link1 === 'CHIL') {
             if ($link2 === 'CHIL') {
