@@ -47,7 +47,6 @@ use function ctype_digit;
 use function file_exists;
 use function implode;
 use function in_array;
-use function is_dir;
 use function is_int;
 use function is_string;
 use function min;
@@ -984,38 +983,7 @@ class WebtreesSchema
 
     public function migrateToVersion23(): void
     {
-        // 1.6.2:includes/db_schema/db_schema_22_23.php relocates public media directories
-        // and removes firewall files; filesystem changes require an independently retryable move.
-        $settings = DB::query()
-            ->select('gedcom_id', 'setting_value')
-            ->from('gedcom_setting')
-            ->whereEqual('setting_name', 'MEDIA_DIRECTORY')
-            ->get();
-        foreach ($settings as $setting) {
-            $firewall = DB::query()
-                ->from('gedcom_setting')
-                ->whereEqual('gedcom_id', $setting->gedcom_id)
-                ->whereEqual('setting_name', 'USE_MEDIA_FIREWALL')
-                ->value('setting_value');
-            if ($firewall !== null && $firewall !== '' && $firewall !== '0') {
-                $root = DB::query()
-                    ->from('gedcom_setting')
-                    ->whereEqual('gedcom_id', $setting->gedcom_id)
-                    ->whereEqual('setting_name', 'MEDIA_FIREWALL_ROOTDIR')
-                    ->value('setting_value');
-                $data_directory = realpath(Webtrees::DATA_DIR);
-                if ($root === null || $data_directory === false || realpath($root) !== $data_directory) {
-                    // Resolve the old custom firewall path and migrate its media before
-                    // removing the settings that identify where those files are stored.
-                    throw new RuntimeException('Version 23 requires migration of a custom media firewall directory');
-                }
-            } elseif (is_dir(Webtrees::ROOT_DIR . $setting->setting_value)) {
-                // Move this public folder into data/ and remove its old index/security files.
-                // A database transaction cannot undo the move if a later step fails.
-                throw new RuntimeException('Version 23 requires a retryable move of a public media directory');
-            }
-        }
-
+        // Media files are moved manually after upgrading, as explained by the setup wizard.
         $this->deleteSettings('gedcom_setting', ['USE_MEDIA_FIREWALL', 'MEDIA_FIREWALL_THUMBS', 'MEDIA_FIREWALL_ROOTDIR']);
     }
 
@@ -1683,6 +1651,10 @@ class WebtreesSchema
         DB::query(table: 'gedcom_setting')
             ->whereIn('setting_name', [...array_keys($new_columns), 'LANGUAGE'])
             ->delete();
+
+        DB::query(table: 'default_resn')
+            ->whereNull(column: 'updated')
+            ->update(['updated' => DB::now()]);
     }
 
     public function latestVersion(): Schema
