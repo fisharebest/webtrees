@@ -23,6 +23,7 @@ use Aura\Router\Route;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\ServerRequestInterface;
 
 #[CoversClass(Validator::class)]
@@ -331,18 +332,69 @@ class ValidatorTest extends TestCase
         Validator::queryParams($request)->isXref()->string('invalid');
     }
 
-    public function testIsLocalUrlParameter(): void
+    /**
+     * @return array<string,array{string,string,bool}>
+     */
+    public static function localUrls(): array
     {
-        $request = $this->createMock(ServerRequestInterface::class);
+        return [
+            'same URL'                => ['https://example.com/wt', 'https://example.com/wt', false],
+            'child path'              => ['https://example.com/wt', 'https://example.com/wt/page', true],
+            'path segment prefix'     => ['https://example.com/app', 'https://example.com/application', false],
+            'child path segment'      => ['https://example.com/app', 'https://example.com/app/page', true],
+            'child trailing slash'    => ['https://example.com/app', 'https://example.com/app/', true],
+            'same bare origin'        => ['https://example.com', 'https://example.com', true],
+            'root trailing slash'     => ['https://example.com', 'https://example.com/', true],
+            'repeated child slashes'  => ['https://example.com/app', 'https://example.com/app//page', true],
+            'query and fragment'      => ['https://example.com/wt', 'https://example.com/wt/page?page=1#top', true],
+            'query without slash'     => ['https://example.com/wt', 'https://example.com/wt?page=1#top', false],
+            'path only in query'      => ['https://example.com/wt', 'https://example.com/other?next=/wt', false],
+            'case-insensitive origin' => ['https://example.com/wt', 'HTTPS://EXAMPLE.COM/wt/page', true],
+            'explicit default port'   => ['https://example.com/wt', 'https://example.com:443/wt/page', true],
+            'implicit default port'   => ['http://example.com:80/wt', 'http://example.com/wt/page', true],
+            'same custom port'        => ['https://example.com:8443/wt', 'https://example.com:8443/wt/page', true],
+            'root base path'          => ['https://example.com', 'https://example.com/page', true],
+            'normalized child path'   => ['https://example.com/wt', 'https://example.com/wt/child/../page', true],
+            'normalized base path'    => ['https://example.com/old/../wt', 'https://example.com/wt/page', true],
+            'IPv6 host'               => ['https://[::1]/wt', 'https://[::1]/wt/page', true],
+            'different scheme'        => ['https://example.com/wt', 'http://example.com/wt/page', false],
+            'different host'          => ['https://example.com/wt', 'https://other.example/wt/page', false],
+            'host prefix'             => ['https://example.com', 'https://example.com.evil.test/page', false],
+            'userinfo host confusion' => ['https://example.com', 'https://example.com@evil.test/page', false],
+            'different port'          => ['https://example.com/wt', 'https://example.com:8443/wt/page', false],
+            'missing custom port'     => ['https://example.com:8443/wt', 'https://example.com/wt/page', false],
+            'different path'          => ['https://example.com/wt', 'https://example.com/other', false],
+            'case-sensitive path'     => ['https://example.com/wt', 'https://example.com/WT/page', false],
+            'different path prefix'   => ['https://example.com/wt', 'https://example.com/wtrees', false],
+            'parent traversal'        => ['https://example.com/wt', 'https://example.com/wt/../other', false],
+            'encoded traversal'       => ['https://example.com/wt', 'https://example.com/wt/%2e%2e/other', false],
+            'backslash traversal'     => ['https://example.com/wt', 'https://example.com/wt/..\\other', false],
+            'empty URL'               => ['https://example.com/wt', '', false],
+            'malformed URL'           => ['https://example.com/wt', 'https://[invalid/wt', false],
+            'invalid port'            => ['https://example.com/wt', 'https://example.com:99999/wt', false],
+            'relative path'           => ['https://example.com/wt', '/wt/page', false],
+            'scheme-relative URL'     => ['https://example.com/wt', '//example.com/wt/page', false],
+        ];
+    }
+
+    #[DataProvider('localUrls')]
+    public function testIsLocalUrlParameter(string $base_url, string $url, bool $expected): void
+    {
+        $request = self::createStub(ServerRequestInterface::class);
         $request
             ->method('getAttribute')
-            ->with('base_url')->willReturn('http://example.local/wt');
+            ->willReturn($base_url);
         $request
             ->method('getQueryParams')
-            ->willReturn(['param' => 'http://example.local/wt/page', 'noscheme' => '//example.local/wt/page']);
+            ->willReturn(['param' => $url]);
 
-        self::assertSame('http://example.local/wt/page', Validator::queryParams($request)->isLocalUrl()->string('param'));
-        self::assertSame('//example.local/wt/page', Validator::queryParams($request)->isLocalUrl()->string('noscheme'));
+        if (!$expected) {
+            self::assertSame('default', Validator::queryParams($request)->isLocalUrl()->string('param', 'default'));
+
+            $this->expectException(HttpBadRequestException::class);
+        }
+
+        self::assertSame($url, Validator::queryParams($request)->isLocalUrl()->string('param'));
     }
 
     public function testIsLocalUrlParameterWrongScheme(): void
