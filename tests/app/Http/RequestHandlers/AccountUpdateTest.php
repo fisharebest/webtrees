@@ -32,11 +32,9 @@ class AccountUpdateTest extends TestCase
 {
     public function testHandler(): void
     {
-        $user_service = self::createStub(UserService::class);
-
         $user = $this->createMock(User::class);
         $user->expects($this->once())->method('setEmail')->with('b');
-        $user->expects($this->once())->method('setPassword')->with('e');
+        $user->expects($this->never())->method('setPassword');
         $user->expects($this->once())->method('setRealName')->with('d');
         $user->expects($this->once())->method('setUserName')->with('h');
         $user->expects($this->exactly(4))
@@ -45,6 +43,9 @@ class AccountUpdateTest extends TestCase
                 self::withConsecutive([UserInterface::PREF_CONTACT_METHOD, UserInterface::PREF_LANGUAGE, UserInterface::PREF_TIME_ZONE, UserInterface::PREF_IS_VISIBLE_ONLINE]),
                 self::withConsecutive(['a', 'c', 'g', ''])
             );
+
+        $user_service = $this->createMock(UserService::class);
+        $user_service->expects($this->once())->method('changePassword')->with($user, 'e');
 
         $tree = $this->createMock(Tree::class);
         $tree->expects($this->once())->method('setUserPreference')->with($user, UserInterface::PREF_TREE_DEFAULT_XREF, 'f');

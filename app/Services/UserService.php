@@ -33,15 +33,38 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Psr\Http\Message\ServerRequestInterface;
+use SensitiveParameter;
 
 use function max;
 use function time;
 
+use const PASSWORD_DEFAULT;
+
 /**
  * Functions for managing users.
  */
-class UserService
+readonly class UserService
 {
+    /**
+     * Change a password and revoke the user's sessions, except the explicitly preserved session.
+     */
+    public function changePassword(
+        User $user,
+        #[SensitiveParameter] string $password,
+        string|null $preserved_session_id = null,
+    ): void {
+        $sessions = DB::table('session')
+            ->where('user_id', '=', $user->id());
+
+        if ($preserved_session_id !== null) {
+            $sessions = $sessions->where('session_id', '<>', $preserved_session_id);
+        }
+
+        $sessions->delete();
+
+        $user->setPassword($password);
+    }
+
     public function find(int|null $user_id): User|null
     {
         if ($user_id === null) {
@@ -265,8 +288,12 @@ class UserService
             ->map(User::rowMapper());
     }
 
-    public function create(string $user_name, string $real_name, string $email, #[\SensitiveParameter] string $password): User
-    {
+    public function create(
+        string $user_name,
+        string $real_name,
+        string $email,
+        #[SensitiveParameter] string $password,
+    ): User {
         DB::table('user')->insert([
             'user_name' => $user_name,
             'real_name' => $real_name,

@@ -34,6 +34,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 use function assert;
 use function redirect;
 use function route;
+use function session_id;
 
 final class AccountUpdate implements RequestHandlerInterface
 {
@@ -60,7 +61,7 @@ final class AccountUpdate implements RequestHandlerInterface
 
         // Change the password
         if ($password !== '') {
-            $user->setPassword($password);
+            $this->user_service->changePassword($user, $password, session_id());
         }
 
         // Changing the email address - make sure it isn't used by another user.
