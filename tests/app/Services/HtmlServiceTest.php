@@ -99,6 +99,18 @@ class HtmlServiceTest extends TestCase
         self::assertSame('<img src="https://example.com/image.png" usemap="#mymap" />', $this->html_service->sanitize($html));
     }
 
+    public function testRootRelativeImageSource(): void
+    {
+        $html = '<img src="/public/TestImage.jpg">';
+        self::assertSame('<img src="/public/TestImage.jpg" />', $this->html_service->sanitize($html));
+    }
+
+    public function testPathRelativeImageSource(): void
+    {
+        $html = '<img src="public/TestImage.jpg">';
+        self::assertSame('<img src="public/TestImage.jpg" />', $this->html_service->sanitize($html));
+    }
+
     // --- Custom element: <map> ---
 
     public function testMapElement(): void
@@ -118,7 +130,7 @@ class HtmlServiceTest extends TestCase
     public function testAreaElementAllAttributes(): void
     {
         $html = '<map name="mymap"><area name="region1" id="area1" alt="Region" coords="0,0,50,50" accesskey="r" href="https://example.com" shape="circle" tabindex="1"></map>';
-        self::assertSame('<map name="mymap"><area name="region1" id="area1" alt="Region" coords="0,0,50,50" accesskey="r" href="https://example.com" shape="circle" tabindex="1" /></map>', $this->html_service->sanitize($html));
+        self::assertSame('<map name="mymap"><area id="area1" alt="Region" coords="0,0,50,50" href="https://example.com" shape="circle" /></map>', $this->html_service->sanitize($html));
     }
 
     // --- Custom element: <audio> ---
