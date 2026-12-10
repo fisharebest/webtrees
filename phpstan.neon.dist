@@ -17,3 +17,6 @@ parameters:
 
     dynamicConstantNames:
         - Fisharebest\Webtrees\Webtrees::STABILITY
+
+    ignoreErrors:
+        - message: '#TCPDF is deprecated: migrate to tecnickcom/tc-lib-pdf#'
