@@ -29,6 +29,12 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\User;
 
+use function password_hash;
+use function password_needs_rehash;
+
+use const PASSWORD_BCRYPT;
+use const PASSWORD_DEFAULT;
+
 #[CoversClass(User::class)]
 class UserTest extends TestCase
 {
@@ -40,6 +46,32 @@ class UserTest extends TestCase
         $cache_factory = self::createStub(CacheFactoryInterface::class);
         $cache_factory->method('array')->willReturn(new Cache(new NullAdapter()));
         Registry::cache($cache_factory);
+    }
+
+    public function testCheckPasswordRehashesWithoutRevokingSessions(): void
+    {
+        $user_service = new UserService(new \Fisharebest\Webtrees\Clock\SystemClock());
+        $user         = $user_service->create('user', 'User', 'user@example.com', 'secret');
+        $old_hash     = password_hash('secret', PASSWORD_BCRYPT, ['cost' => 4]);
+
+        DB::query(table: 'user')
+            ->whereEqual('user_id', $user->id())
+            ->update(['password' => $old_hash]);
+
+        foreach (['first', 'second'] as $session_id) {
+            DB::query(table: 'session')->insert(values: [
+                'session_id'   => $session_id,
+                'session_time' => DB::now(),
+                'user_id'      => $user->id(),
+                'ip_address'   => '127.0.0.1',
+                'session_data' => '',
+            ]);
+        }
+
+        self::assertTrue(password_needs_rehash($old_hash, PASSWORD_DEFAULT));
+        self::assertTrue($user->checkPassword('secret'));
+        self::assertNotSame($old_hash, DB::query()->from('user')->whereEqual('user_id', $user->id())->value('password'));
+        self::assertSame(2, DB::query()->from('session')->whereEqual('user_id', $user->id())->count());
     }
 
     public function testConstructor(): void

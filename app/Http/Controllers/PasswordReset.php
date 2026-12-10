@@ -80,7 +80,7 @@ final class PasswordReset
         if ($user instanceof User) {
             $user->setPreference('password-token', '');
             $user->setPreference('password-token-expire', '');
-            $user->setPassword($password);
+            $this->user_service->changePassword($user, $password);
 
             Auth::login($user);
 
