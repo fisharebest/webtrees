@@ -38,6 +38,7 @@ class CompressResponse implements MiddlewareInterface
 {
     // Non-text responses that will benefit from compression.
     protected const array MIME_TYPES = [
+        'application/geo+json',
         'application/javascript',
         'application/json',
         'application/pdf',
