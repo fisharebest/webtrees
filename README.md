@@ -180,16 +180,14 @@ Prerequisites:
 
 * An OCI-compatible container engine, such as Docker or Podman
 * A Development Container client, such as Visual Studio Code with the
-	Dev Containers extension, GitHub Codespaces, or the Dev Container CLI
+  Dev Containers extension, GitHub Codespaces, or the Dev Container CLI
 
 Clone the repository or extract a source archive, then use your Development
 Container client to open the source directory in its container. The initial
-container setup downloads the container image and project dependencies, then
-runs `composer install` and `npm ci` automatically. Then build the assets and
-start the development server:
+container setup downloads the container image and runs `composer compile` to
+install dependencies and build assets. Start the development server:
 
 ```bash
-npm run build
 php -S 0.0.0.0:8080
 ```
 

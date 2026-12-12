@@ -5,5 +5,5 @@
     "context": ".."
   },
   "forwardPorts": [8080],
-  "postCreateCommand": "composer install --no-interaction && npm ci"
+  "postCreateCommand": "composer compile"
 }
