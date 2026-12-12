@@ -48,6 +48,31 @@ use function strlen;
 #[CoversClass(WebtreesSchema::class)]
 class WebtreesSchemaTest extends TestCase
 {
+    public function testMediaFirewallMigrationDoesNotRequireMovingFiles(): void
+    {
+        $pdo = new Sqlite('sqlite::memory:');
+        $pdo->exec('PRAGMA foreign_keys = ON');
+        DB::attach($pdo);
+        $schema = new WebtreesSchema();
+        DB::migrate(target: $schema->version22(), mode: new MigrationMode(strict_not_null: true), execute: true);
+        DB::query(table: 'gedcom')->insert(['gedcom_id' => 1, 'gedcom_name' => 'public']);
+        DB::query(table: 'gedcom')->insert(['gedcom_id' => 2, 'gedcom_name' => 'protected']);
+        DB::query(table: 'gedcom_setting')->insertBatch([
+            ['gedcom_id' => 1, 'setting_name' => 'MEDIA_DIRECTORY', 'setting_value' => 'data/'],
+            ['gedcom_id' => 1, 'setting_name' => 'USE_MEDIA_FIREWALL', 'setting_value' => '0'],
+            ['gedcom_id' => 2, 'setting_name' => 'MEDIA_DIRECTORY', 'setting_value' => 'pictures/'],
+            ['gedcom_id' => 2, 'setting_name' => 'USE_MEDIA_FIREWALL', 'setting_value' => '1'],
+            ['gedcom_id' => 2, 'setting_name' => 'MEDIA_FIREWALL_ROOTDIR', 'setting_value' => '/unavailable/protected/'],
+            ['gedcom_id' => 2, 'setting_name' => 'MEDIA_FIREWALL_THUMBS', 'setting_value' => '1'],
+        ]);
+
+        $schema->migrateToVersion23();
+
+        self::assertSame('data/', DB::query()->from('gedcom_setting')->whereEqual('gedcom_id', 1)->whereEqual('setting_name', 'MEDIA_DIRECTORY')->value('setting_value'));
+        self::assertSame('pictures/', DB::query()->from('gedcom_setting')->whereEqual('gedcom_id', 2)->whereEqual('setting_name', 'MEDIA_DIRECTORY')->value('setting_value'));
+        self::assertSame(0, DB::query()->from('gedcom_setting')->whereIn('setting_name', ['USE_MEDIA_FIREWALL', 'MEDIA_FIREWALL_ROOTDIR', 'MEDIA_FIREWALL_THUMBS'])->count());
+    }
+
     public function testUpdateRejectsUnmappedModulePrivacyData(): void
     {
         $pdo = new Sqlite('sqlite::memory:');

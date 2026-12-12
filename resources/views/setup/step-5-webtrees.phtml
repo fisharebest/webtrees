@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var string $dbca
+ * @var string $dbcert
+ * @var string $dbhost
+ * @var string $dbkey
+ * @var string $dbname
+ * @var string $dbpass
+ * @var string $dbport
+ * @var string $dbtype
+ * @var string $dbuser
+ * @var string $dbverify
+ * @var Collection<string> $errors
+ * @var string $lang
+ * @var int $schema_version
+ * @var string $tblpfx
+ * @var Collection<string> $warnings
+ */
+
+?>
+
+<form method="post" autocomplete="off">
+    <?php foreach (\compact('lang', 'dbtype', 'dbhost', 'dbport', 'dbuser', 'dbpass', 'dbname', 'tblpfx', 'dbkey', 'dbcert', 'dbca', 'dbverify') as $key => $value) : ?>
+        <input name="<?= e($key) ?>" type="hidden" value="<?= e($value) ?>">
+    <?php endforeach ?>
+    <input name="baseurl" type="hidden" value="" data-wt-base-url-field>
+
+    <?php foreach ($errors as $error) : ?>
+        <p class="alert alert-danger"><?= $error ?></p>
+    <?php endforeach ?>
+
+    <?php foreach ($warnings as $warning) : ?>
+        <p class="alert alert-warning"><?= $warning ?></p>
+    <?php endforeach ?>
+
+    <p>
+        <?= I18N::translate('An existing webtrees installation was found in this database. All data will be preserved.') ?>
+    </p>
+
+    <?php if ($schema_version < 23) : ?>
+        <p class="alert alert-warning">
+            <?= I18N::translate('This database predates webtrees 1.4.0, which replaced the media firewall. After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. Media files already stored in the webtrees data folder do not need to be moved.') ?>
+        </p>
+        <p>
+            <?= I18N::translate('If you use a different media folder for a tree or a custom protected folder, you may need to move its media files into the webtrees data folder after the upgrade, keeping the tree’s media subfolder structure. Check each tree’s media folder setting after the upgrade. Media files are not moved automatically.') ?>
+        </p>
+    <?php endif ?>
+
+    <div class="d-flex justify-content-between">
+        <button class="btn btn-primary" name="step" type="submit" value="6"><?= I18N::translate('next') ?></button>
+        <button class="btn btn-secondary" name="step" type="submit" value="4"><?= I18N::translate('previous') ?></button>
+    </div>
+</form>
