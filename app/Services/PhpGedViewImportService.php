@@ -423,8 +423,8 @@ final readonly class PhpGedViewImportService
     }
 
     /**
-     * @param array<string,int> $tree_ids
-     * @param array<string,int> $user_ids
+     * @param array<int|string,int> $tree_ids
+     * @param array<int|string,int> $user_ids
      */
     private function importBlocks(Connection $source, array $tree_ids, array $user_ids): void
     {
