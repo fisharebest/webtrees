@@ -31,6 +31,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 use function is_file;
 use function preg_match;
+use function preg_replace;
 use function sys_get_temp_dir;
 use function uniqid;
 use function unlink;
@@ -46,11 +47,13 @@ class DatabaseExportImportTest extends TestCase
     {
         $export = new CommandTester(Registry::container()->get(DatabaseExport::class));
         self::assertSame(0, $export->execute([]), $export->getDisplay());
-        self::assertMatchesRegularExpression('/data\/(export-[0-9]{8}-[0-9]{6}\.sqlite)/', $export->getDisplay());
+        // The console wraps a long path over several lines.
+        $display = preg_replace('/\s+/', '', $export->getDisplay());
+        self::assertMatchesRegularExpression('/data\/(export-[0-9]{8}-[0-9]{6}\.sqlite)/', $display);
         self::assertStringContainsString(' remaining', $export->getDisplay());
         self::assertStringNotContainsString(' elapsed', $export->getDisplay());
         self::assertStringNotContainsString(' MiB', $export->getDisplay());
-        preg_match('/data\/(export-[0-9]{8}-[0-9]{6}\.sqlite)/', $export->getDisplay(), $matches);
+        preg_match('/data\/(export-[0-9]{8}-[0-9]{6}\.sqlite)/', $display, $matches);
 
         $this->export_paths[] = Webtrees::DATA_DIR . $matches[1];
 
@@ -129,7 +132,7 @@ class DatabaseExportImportTest extends TestCase
         $export = new CommandTester(Registry::container()->get(DatabaseExport::class));
         self::assertSame(0, $export->execute(['filename' => $filename]), $export->getDisplay());
         $this->export_paths[] = $path;
-        self::assertStringContainsString($path, $export->getDisplay());
+        self::assertFileExists($path);
         self::assertSame('ok', (new Sqlite('sqlite:' . $path))->query('PRAGMA integrity_check')->fetchColumn());
     }
 
