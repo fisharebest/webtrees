@@ -38,6 +38,7 @@ use RuntimeException;
 use function addcslashes;
 use function array_combine;
 use function array_diff;
+use function array_filter;
 use function array_intersect;
 use function dirname;
 use function explode;
@@ -105,8 +106,17 @@ class MediaFileService
      */
     public function maxUploadFilesize(): string
     {
-        $bytes = min($this->php_service->postMaxSize(), $this->php_service->uploadMaxFilesize());
-        $kb    = intdiv($bytes + 1023, 1024);
+        // PHP treats a limit of zero (or -1) as "no limit".
+        $limits = array_filter(
+            [$this->php_service->postMaxSize(), $this->php_service->uploadMaxFilesize()],
+            static fn (int $limit): bool => $limit > 0
+        );
+
+        if ($limits === []) {
+            return I18N::translate('unlimited');
+        }
+
+        $kb = intdiv(min($limits) + 1023, 1024);
 
         return I18N::translate('%s KB', I18N::number($kb));
     }

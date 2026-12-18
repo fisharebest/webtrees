@@ -27,7 +27,6 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Log;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\MediaFileService;
-use Fisharebest\Webtrees\Services\PhpService;
 use Fisharebest\Webtrees\Validator;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToCheckFileExistence;
@@ -36,7 +35,6 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
-use function intdiv;
 use function redirect;
 use function route;
 use function str_replace;
@@ -55,7 +53,6 @@ final class UploadMedia
 
     public function __construct(
         private MediaFileService $media_file_service,
-        private PhpService $php_service,
     ) {
     }
 
@@ -65,8 +62,7 @@ final class UploadMedia
 
         $data_filesystem = Registry::filesystem()->data();
         $media_folders   = $this->media_file_service->allMediaFolders($data_filesystem);
-        $kb              = intdiv(num1: $this->php_service->uploadMaxFilesize() + 1023, num2: 1024);
-        $filesize        = I18N::translate('%s KB', I18N::number($kb));
+        $filesize        = $this->media_file_service->maxUploadFilesize();
         $title           = I18N::translate('Upload media files');
 
         return $this->viewResponse('admin/media-upload', [
