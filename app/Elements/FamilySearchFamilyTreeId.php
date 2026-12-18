@@ -28,7 +28,7 @@ use function strtoupper;
  */
 class FamilySearchFamilyTreeId extends AbstractExternalLink
 {
-    protected const string EXTERNAL_URL = 'https://www.familysearch.org/tree/person/details/{ID}';
+    protected const string EXTERNAL_URL = 'https://ancestors.familysearch.org/{ID}';
 
     protected const int MAXIMUM_LENGTH = 8;
 
