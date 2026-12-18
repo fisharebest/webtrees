@@ -46,15 +46,13 @@ class Validator
     /** @var array<int|string|Tree|Route|UserInterface|array<mixed>> */
     private array $parameters;
 
-    private ServerRequestInterface $request;
-
     /** @var array<Closure> */
     private array $rules = [];
 
     /**
      * @param array<int|string|Tree|UserInterface|array<mixed>> $parameters
      */
-    private function __construct(array $parameters, ServerRequestInterface $request, string $encoding)
+    private function __construct(array $parameters, string $encoding)
     {
         if ($encoding === 'UTF-8') {
             // All keys and values must be valid UTF-8
@@ -71,29 +69,28 @@ class Validator
         }
 
         $this->parameters = $parameters;
-        $this->request    = $request;
     }
 
     public static function attributes(ServerRequestInterface $request): self
     {
-        return new self($request->getAttributes(), $request, 'UTF-8');
+        return new self($request->getAttributes(), 'UTF-8');
     }
 
     public static function parsedBody(ServerRequestInterface $request): self
     {
-        return new self((array) $request->getParsedBody(), $request, 'UTF-8');
+        return new self((array) $request->getParsedBody(), 'UTF-8');
     }
 
     public static function queryParams(ServerRequestInterface $request): self
     {
-        return new self($request->getQueryParams(), $request, 'UTF-8');
+        return new self($request->getQueryParams(), 'UTF-8');
     }
 
     public static function serverParams(ServerRequestInterface $request): self
     {
         // Headers should be ASCII.
         // However, we cannot enforce this as some servers add GEOIP headers with non-ASCII placenames.
-        return new self($request->getServerParams(), $request, 'ASCII');
+        return new self($request->getServerParams(), 'ASCII');
     }
 
     public function isBetween(int $minimum, int $maximum): self

@@ -26,12 +26,17 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\PhpService;
 use Fisharebest\Webtrees\Services\ServerCheckService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Webtrees;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\ServerRequestFactoryInterface;
 use Psr\Http\Message\UriFactoryInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Symfony\Component\Clock\Clock;
+
+use function file_exists;
+use function file_put_contents;
+use function unlink;
 
 #[CoversClass(ReadConfigIni::class)]
 class ReadConfigIniTest extends TestCase
@@ -46,9 +51,19 @@ class ReadConfigIniTest extends TestCase
         $setup_wizard    = Registry::container()->get(SetupWizard::class);
         $middleware      = new ReadConfigIni($setup_wizard);
 
+        if (file_exists(Webtrees::CONFIG_FILE)) {
+            self::markTestSkipped('This test would overwrite data/config.ini.php');
+        }
+
+        file_put_contents(Webtrees::CONFIG_FILE, 'dbtype="sqlite"');
+
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('data/config.ini.php does not define base_url');
 
-        $middleware->process($request, $handler);
+        try {
+            $middleware->process($request, $handler);
+        } finally {
+            unlink(Webtrees::CONFIG_FILE);
+        }
     }
 }

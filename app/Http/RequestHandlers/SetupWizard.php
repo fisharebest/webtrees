@@ -469,7 +469,7 @@ final class SetupWizard implements RequestHandlerInterface
         // Write the config file. We already checked that this would work.
         file_put_contents(Webtrees::CONFIG_FILE, view('setup/config.ini', $data));
 
-        if (!$admin !== null) {
+        if ($admin !== null) {
             // Login as the new user
             $request = Registry::container()->get(ServerRequestInterface::class)
                 ->withAttribute('base_url', $data['baseurl']);

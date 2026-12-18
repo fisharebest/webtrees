@@ -21,9 +21,11 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\RequestHandlers;
 
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
+use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\RequestHandlers\SetupWizard;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Schema\WebtreesSchema;
+use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Webtrees;
 use Fisharebest\Collection\Collection;
@@ -139,6 +141,69 @@ class SetupWizardTest extends TestCase
         } finally {
             self::createDatabase();
             foreach ([$filename, $filename . '-wal', $filename . '-shm'] as $path) {
+                if (file_exists($path)) {
+                    unlink($path);
+                }
+            }
+        }
+    }
+
+    public function testRecoveryFinishesWithoutCreatingAnAdministrator(): void
+    {
+        if (file_exists(Webtrees::CONFIG_FILE)) {
+            self::markTestSkipped('This test would overwrite data/config.ini.php');
+        }
+
+        $database = 'setup-recovery-' . bin2hex(random_bytes(8));
+        $filename = Webtrees::DATA_DIR . $database . '.sqlite';
+
+        // The wizard reads the schema version, which would stay cached for the next database.
+        $preferences       = Site::$preferences;
+        Site::$preferences = [];
+
+        try {
+            DB::connect(
+                driver: 'sqlite',
+                host: '',
+                port: '',
+                database: $database,
+                username: '',
+                password: '',
+                prefix: 'wt_',
+                key: '',
+                certificate: '',
+                ca: '',
+                verify_certificate: false,
+            );
+            $schema = new WebtreesSchema();
+            $schema->updateSchema();
+            $schema->seedDatabase();
+            DB::query(table: 'user')->insert([
+                'user_name' => 'existing-admin',
+                'real_name' => 'Existing Administrator',
+                'email'     => 'existing@example.com',
+                'password'  => 'original-password',
+            ]);
+
+            $wizard = Registry::container()->get(SetupWizard::class);
+            $request = self::createRequest(HttpRequestMethod::POST->value, params: [
+                'step'    => '6',
+                'baseurl' => 'https://example.com',
+                'dbtype'  => 'sqlite',
+                'dbname'  => $database,
+                'tblpfx'  => 'wt_',
+            ]);
+
+            $response = $wizard->handle($request);
+
+            self::assertSame(HttpStatusCode::Found->value, $response->getStatusCode());
+            self::assertSame('https://example.com', $response->getHeaderLine('location'));
+            self::assertFileExists(Webtrees::CONFIG_FILE);
+            self::assertSame(1, DB::query(table: 'user')->whereGreaterThan('user_id', 0)->count());
+        } finally {
+            Site::$preferences = $preferences;
+            self::createDatabase();
+            foreach ([$filename, $filename . '-wal', $filename . '-shm', Webtrees::CONFIG_FILE] as $path) {
                 if (file_exists($path)) {
                     unlink($path);
                 }
