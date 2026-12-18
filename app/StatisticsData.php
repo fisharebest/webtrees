@@ -1846,51 +1846,46 @@ readonly class StatisticsData
             return [];
         }
 
+        $birth_dates = DB::query()
+            ->select('d_gid', 'd_file', DB::alias(DB::min('d_julianday1'), 'birth_jd'))
+            ->from('dates')
+            ->whereEqual('d_file', $this->tree->id())
+            ->whereEqual('d_fact', 'BIRT')
+            ->whereNotEqual('d_julianday1', 0)
+            ->groupBy('d_gid', 'd_file');
+
         $query = DB::query()
-            ->select('families.*')
+            ->withCte('birth_dates', $birth_dates)
             ->from('families')
-            ->join('dates AS wife', ['wife.d_gid' => 'f_wife', 'wife.d_file' => 'f_file'])
-            ->join('dates AS husb', ['husb.d_gid' => 'f_husb', 'husb.d_file' => 'f_file'])
-            ->whereEqual('f_file', $this->tree->id())
-            ->whereEqual('wife.d_fact', 'BIRT')
-            ->whereNotEqual('wife.d_julianday1', 0)
-            ->whereEqual('husb.d_fact', 'BIRT')
-            ->whereNotEqual('husb.d_julianday1', 0);
+            ->join('birth_dates AS wife', ['wife.d_gid' => 'f_wife', 'wife.d_file' => 'f_file'])
+            ->join('birth_dates AS husb', ['husb.d_gid' => 'f_husb', 'husb.d_file' => 'f_file'])
+            ->whereEqual('f_file', $this->tree->id());
 
         if ($order === SortDirection::Descending) {
             $query = $query
-                ->whereGreaterThanOrEqual('wife.d_julianday1', DB::column('husb.d_julianday1'));
+                ->whereGreaterThanOrEqual('wife.birth_jd', DB::column('husb.birth_jd'));
         } else {
             $query = $query
-                ->whereGreaterThanOrEqual('husb.d_julianday1', DB::column('wife.d_julianday1'));
+                ->whereGreaterThanOrEqual('husb.birth_jd', DB::column('wife.birth_jd'));
         }
 
-        $age = $order === SortDirection::Descending
-            ? DB::subtract(DB::min('wife.d_julianday1'), DB::min('husb.d_julianday1'))
-            : DB::subtract(DB::min('husb.d_julianday1'), DB::min('wife.d_julianday1'));
+        $age = match ($order) {
+            SortDirection::Descending => DB::subtract(DB::column('wife.birth_jd'), DB::column('husb.birth_jd')),
+            SortDirection::Ascending  => DB::subtract(DB::column('husb.birth_jd'), DB::column('wife.birth_jd')),
+        };
 
         return $query
-            ->groupBy('f_id', 'f_file', 'f_husb', 'f_wife', 'f_gedcom', 'f_numchil')
+            ->select('families.*', DB::alias($age, 'age'))
             ->orderBy(DB::descending($age))
             ->limit($limit)
             ->get(in: Collection::class)
-            ->map(Registry::familyFactory()->mapper($this->tree))
-            ->filter(GedcomRecord::accessFilter())
-            ->map(function (Family $family) use ($order): array {
-                $husb_birt_jd = $family->husband()->getBirthDate()->minimumJulianDay();
-                $wife_birt_jd = $family->wife()->getBirthDate()->minimumJulianDay();
-
-                if ($order === SortDirection::Descending) {
-                    $diff = $wife_birt_jd - $husb_birt_jd;
-                } else {
-                    $diff = $husb_birt_jd - $wife_birt_jd;
-                }
-
+            ->map(function (object $row): array {
                 return [
-                    'family' => $family,
-                    'age'    => $this->calculateAge($diff),
+                    'family' => Registry::familyFactory()->mapper($this->tree)($row),
+                    'age'    => $this->calculateAge((int) $row->age),
                 ];
             })
+            ->filter(static fn (array $record): bool => $record['family']->canShow())
             ->array();
     }
 
