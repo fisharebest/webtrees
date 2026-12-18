@@ -19,13 +19,17 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\LanguageInterface;
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\AccessLevel;
+use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Enums\Relation;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Relationship;
 
 use function array_merge;
@@ -33,6 +37,7 @@ use function array_reduce;
 use function array_slice;
 use function count;
 use function sprintf;
+use function str_contains;
 
 /**
  * Names for relationships.
@@ -77,6 +82,24 @@ class RelationshipService
             [$individual1],
         ];
 
+        $family_members = [];
+
+        // Accepted links are indexed; pending edits must be checked separately.
+        $latest_changes = DB::query()
+            ->select(DB::alias(DB::max('change_id'), 'latest_change_id'))
+            ->from('change')
+            ->whereEqual('gedcom_id', $individual1->tree()->id())
+            ->whereEqual('status', ChangeStatus::Pending->value)
+            ->groupBy('xref');
+
+        $pending_records = Auth::isEditor($individual1->tree())
+            ? DB::query()
+                ->withCte('latest_changes', $latest_changes)
+                ->from('change')
+                ->join('latest_changes', ['latest_changes.latest_change_id' => 'change.change_id'])
+                ->pluck('change.new_gedcom', 'change.xref')
+            : [];
+
         // Loop over paths of length 1, 2, 3, ...
         while ($maxlength >= 0) {
             $maxlength--;
@@ -85,64 +108,49 @@ class RelationshipService
                 // Try each new relation from the end of the path
                 $indi = $path[count($path) - 1];
 
-                // Parents and siblings
-                foreach ($indi->childFamilies(AccessLevel::Hidden) as $family) {
-                    $visited[$family->xref()] = true;
-                    foreach ($family->spouses(AccessLevel::Hidden) as $spouse) {
-                        if (!isset($visited[$spouse->xref()])) {
-                            $new_path   = $path;
-                            $new_path[] = $family;
-                            $new_path[] = $spouse;
-                            if ($spouse === $individual2) {
-                                return $new_path;
+                foreach ([$indi->childFamilies(AccessLevel::Hidden), $indi->spouseFamilies(AccessLevel::Hidden)] as $families) {
+                    foreach ($families as $family) {
+                        if (!isset($family_members[$family->xref()])) {
+                            $family_members[$family->xref()] = ['FAMS' => [], 'FAMC' => []];
+                            $xrefs = DB::query()
+                                ->from('link')
+                                ->whereEqual('l_file', $family->tree()->id())
+                                ->whereEqual('l_to', $family->xref())
+                                ->whereIn('l_type', ['FAMC', 'FAMS'])
+                                ->pluck('l_from');
+
+                            foreach ($pending_records as $xref => $gedcom) {
+                                if (
+                                    str_contains($gedcom, "\n1 FAMC @" . $family->xref() . '@') ||
+                                    str_contains($gedcom, "\n1 FAMS @" . $family->xref() . '@')
+                                ) {
+                                    $xrefs[] = $xref;
+                                }
                             }
 
-                            $paths[]                  = $new_path;
-                            $visited[$spouse->xref()] = true;
+                            foreach ($xrefs as $xref) {
+                                $member = Registry::individualFactory()->make($xref, $family->tree());
+                                if ($member instanceof Individual && $member->canShowName(AccessLevel::Hidden)) {
+                                    $link = Relation::familyLink($member, $family);
+                                    $family_members[$family->xref()][$link][$member->xref()] = $member;
+                                }
+                            }
                         }
-                    }
-                    foreach ($family->children(AccessLevel::Hidden) as $child) {
-                        if (!isset($visited[$child->xref()])) {
-                            $new_path   = $path;
-                            $new_path[] = $family;
-                            $new_path[] = $child;
-                            if ($child === $individual2) {
-                                return $new_path;
+
+                        foreach (['FAMS', 'FAMC'] as $link) {
+                            foreach ($family_members[$family->xref()][$link] as $member) {
+                                if (!isset($visited[$member->xref()])) {
+                                    $new_path   = $path;
+                                    $new_path[] = $family;
+                                    $new_path[] = $member;
+                                    if ($member === $individual2) {
+                                        return $new_path;
+                                    }
+
+                                    $paths[]                   = $new_path;
+                                    $visited[$member->xref()] = true;
+                                }
                             }
-
-                            $paths[]                 = $new_path;
-                            $visited[$child->xref()] = true;
-                        }
-                    }
-                }
-
-                // Spouses and children
-                foreach ($indi->spouseFamilies(AccessLevel::Hidden) as $family) {
-                    $visited[$family->xref()] = true;
-                    foreach ($family->spouses(AccessLevel::Hidden) as $spouse) {
-                        if (!isset($visited[$spouse->xref()])) {
-                            $new_path   = $path;
-                            $new_path[] = $family;
-                            $new_path[] = $spouse;
-                            if ($spouse === $individual2) {
-                                return $new_path;
-                            }
-
-                            $paths[]                  = $new_path;
-                            $visited[$spouse->xref()] = true;
-                        }
-                    }
-                    foreach ($family->children(AccessLevel::Hidden) as $child) {
-                        if (!isset($visited[$child->xref()])) {
-                            $new_path   = $path;
-                            $new_path[] = $family;
-                            $new_path[] = $child;
-                            if ($child === $individual2) {
-                                return $new_path;
-                            }
-
-                            $paths[]                 = $new_path;
-                            $visited[$child->xref()] = true;
                         }
                     }
                 }

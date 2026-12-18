@@ -19,11 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Enums;
 
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Individual;
+use UnexpectedValueException;
 
-use function assert;
-use function preg_match;
+use function sprintf;
 
 /**
  * The basic components of a relationship path.
@@ -48,19 +50,11 @@ enum Relation
      */
     public static function fromFamilyLinks(Individual $individual1, Family $family, Individual $individual2): self
     {
-        $gedcom = $family->gedcom();
+        $link1 = self::familyLink($individual1, $family);
+        $link2 = self::familyLink($individual2, $family);
 
-        preg_match('/\n1 (HUSB|WIFE|CHIL) @' . $individual1->xref() . '@/', $gedcom, $match1);
-        preg_match('/\n1 (HUSB|WIFE|CHIL) @' . $individual2->xref() . '@/', $gedcom, $match2);
-
-        // Our code guarantees this, but static analysis tools don't know that.
-        assert(isset($match1[1], $match2[1]));
-
-        $link1 = $match1[1];
-        $link2 = $match2[1];
-
-        if ($link1 === 'CHIL') {
-            if ($link2 === 'CHIL') {
+        if ($link1 === 'FAMC') {
+            if ($link2 === 'FAMC') {
                 return match ($individual2->sex()) {
                     Sex::Female => self::Sister,
                     Sex::Male   => self::Brother,
@@ -75,7 +69,7 @@ enum Relation
             };
         }
 
-        if ($link2 === 'CHIL') {
+        if ($link2 === 'FAMC') {
             return match ($individual2->sex()) {
                 Sex::Female => self::Daughter,
                 Sex::Male   => self::Son,
@@ -88,5 +82,25 @@ enum Relation
             Sex::Male   => self::Husband,
             default     => self::Spouse,
         };
+    }
+
+    /**
+     * The role of an individual in a family, either FAMC or FAMS.
+     */
+    public static function familyLink(Individual $individual, Family $family): string
+    {
+        $fact = $individual->facts(['FAMC', 'FAMS'], false, AccessLevel::Hidden)
+            ->first(static fn (Fact $fact): bool => $fact->value() === '@' . $family->xref() . '@');
+
+        // Shouldn't happen, as we use the FAMC/FAMS links to find these records initially.
+        if ($fact === null) {
+            throw new UnexpectedValueException(sprintf(
+                'Individual %s has no FAMC/FAMS link to family %s.',
+                $individual->xref(),
+                $family->xref(),
+            ));
+        }
+
+        return $fact->tag() === 'INDI:FAMC' ? 'FAMC' : 'FAMS';
     }
 }
