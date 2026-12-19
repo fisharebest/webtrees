@@ -32,6 +32,7 @@ use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\FilesystemReader;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(MediaFileService::class)]
 class MediaFileServiceTest extends TestCase
@@ -155,5 +156,34 @@ class MediaFileServiceTest extends TestCase
             [$media_folder . 'portrait.jpg'],
             $service->allFilesInDatabase($media_folder, false)->array(),
         );
+    }
+
+    /**
+     * @return array<string,array{0:int,1:int,2:int}>
+     */
+    public static function maxUploadFilesizeProvider(): array
+    {
+        return [
+            'smaller post limit'            => [1024 * 1024, 2 * 1024 * 1024, 1024 * 1024],
+            'smaller upload limit'          => [8 * 1024 * 1024, 2 * 1024 * 1024, 2 * 1024 * 1024],
+            'unlimited post size'           => [0, 2 * 1024 * 1024, 2 * 1024 * 1024],
+            'unlimited upload size'         => [8 * 1024 * 1024, 0, 8 * 1024 * 1024],
+            'post size of -1'               => [-1, 2 * 1024 * 1024, 2 * 1024 * 1024],
+            'upload size of -1'             => [8 * 1024 * 1024, -1, 8 * 1024 * 1024],
+            'no limits'                     => [0, 0, 0],
+            'no limits (negative)'          => [-1, -1, 0],
+        ];
+    }
+
+    #[DataProvider('maxUploadFilesizeProvider')]
+    public function testMaxUploadFilesize(int $post_max_size, int $upload_max_filesize, int $expected): void
+    {
+        $php_service = self::createStub(PhpService::class);
+        $php_service->method('postMaxSize')->willReturn($post_max_size);
+        $php_service->method('uploadMaxFilesize')->willReturn($upload_max_filesize);
+
+        $service = new MediaFileService($php_service);
+
+        self::assertSame($expected, $service->maxUploadFilesize());
     }
 }
