@@ -9,8 +9,8 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Collection\Collection;
 
 /**
- * @var string                       $filesize
  * @var int                          $max_upload_files
+ * @var int                          $max_upload_size
  * @var Collection<string> $media_folders
  * @var string                       $title
  */
@@ -23,7 +23,9 @@ use Fisharebest\Collection\Collection;
 
 <p>
     <?= I18N::translate('Upload one or more media files from your local computer. Media files can be pictures, video, audio, or other formats.') ?>
-    <?= I18N::translate('Maximum upload size: ') ?><?= e($filesize) ?>
+    <?php if ($max_upload_size > 0) : ?>
+        <?= I18N::translate('Maximum upload size: ') ?><?= I18N::translate('%s KB', I18N::number(intdiv($max_upload_size + 1023, 1024))) ?>
+    <?php endif ?>
 </p>
 
 <form method="post" action="<?= e(route(UploadMedia::class)) ?>" name="uploadmedia" enctype="multipart/form-data">
