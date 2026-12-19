@@ -19,14 +19,73 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
+use Fig\Http\Message\RequestMethodInterface;
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Http\Exceptions\HttpAccessDeniedException;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\TestCase;
+use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(ChangeFamilyMembersAction::class)]
 class ChangeFamilyMembersActionTest extends TestCase
 {
+    protected static bool $uses_database = true;
+
+    private GedcomImportService $import_service;
+
+    private Tree $tree;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->import_service = new GedcomImportService();
+        $this->tree           = (new TreeService($this->import_service))->create('family', 'Family');
+        $user                 = (new UserService())->create('editor', 'Editor', 'editor@example.com', 'secret');
+        $this->tree->setUserPreference($user, UserInterface::PREF_TREE_ROLE, UserInterface::ROLE_EDITOR);
+        Auth::login($user);
+    }
+
     public function testClass(): void
     {
         self::assertTrue(class_exists(ChangeFamilyMembersAction::class));
+    }
+
+    public function testCannotRemoveLockedChild(): void
+    {
+        $this->import_service->importRecord("0 @I1@ INDI\n1 NAME Child /One/\n1 FAMC @F1@\n1 RESN LOCKED", $this->tree, true);
+        $this->import_service->importRecord("0 @F1@ FAM\n1 CHIL @I1@", $this->tree, true);
+
+        $request = self::createRequest(RequestMethodInterface::METHOD_POST, params: [
+            'xref' => 'F1',
+            'HUSB' => '',
+            'WIFE' => '',
+            'CHIL' => [],
+        ], attributes: ['tree' => $this->tree]);
+
+        $this->expectException(HttpAccessDeniedException::class);
+
+        (new ChangeFamilyMembersAction())->handle($request);
+    }
+
+    public function testCannotAddLockedFather(): void
+    {
+        $this->import_service->importRecord("0 @I1@ INDI\n1 NAME Father /One/\n1 RESN LOCKED", $this->tree, true);
+        $this->import_service->importRecord('0 @F1@ FAM', $this->tree, true);
+
+        $request = self::createRequest(RequestMethodInterface::METHOD_POST, params: [
+            'xref' => 'F1',
+            'HUSB' => 'I1',
+            'WIFE' => '',
+            'CHIL' => [],
+        ], attributes: ['tree' => $this->tree]);
+
+        $this->expectException(HttpAccessDeniedException::class);
+
+        (new ChangeFamilyMembersAction())->handle($request);
     }
 }

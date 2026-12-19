@@ -117,7 +117,7 @@ final class SearchReplaceAction implements RequestHandlerInterface
             $old_record = $record->gedcom();
             $new_record = preg_replace('/(\n\d [A-Z0-9_]+ )' . $query . '/i', '$1' . $replace, $old_record);
 
-            if ($new_record !== $old_record) {
+            if ($new_record !== $old_record && $record->canEdit()) {
                 $record->updateRecord($new_record, true);
                 $count++;
             }
@@ -144,7 +144,7 @@ final class SearchReplaceAction implements RequestHandlerInterface
             $old_gedcom = $record->gedcom();
             $new_gedcom = preg_replace($pattern, $replacement, $old_gedcom);
 
-            if ($new_gedcom !== $old_gedcom) {
+            if ($new_gedcom !== $old_gedcom && $record->canEdit()) {
                 $record->updateRecord($new_gedcom, true);
                 $count++;
             }
@@ -170,7 +170,7 @@ final class SearchReplaceAction implements RequestHandlerInterface
             $old_gedcom = $record->gedcom();
             $new_gedcom = preg_replace($pattern, $replacement, $old_gedcom);
 
-            if ($new_gedcom !== $old_gedcom) {
+            if ($new_gedcom !== $old_gedcom && $record->canEdit()) {
                 $record->updateRecord($new_gedcom, true);
                 $count++;
             }

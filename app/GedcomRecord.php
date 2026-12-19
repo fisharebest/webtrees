@@ -278,13 +278,13 @@ class GedcomRecord
         }
 
         if (Auth::isManager($this->tree)) {
-            return true;
+            return $this->canShow();
         }
 
         $fact   = $this->facts(['RESN'])->first();
         $locked = $fact instanceof Fact && str_ends_with($fact->value(), RestrictionNotice::VALUE_LOCKED);
 
-        return Auth::isEditor($this->tree) && !$locked;
+        return Auth::isEditor($this->tree) && !$locked && $this->canShow();
     }
 
     /**
