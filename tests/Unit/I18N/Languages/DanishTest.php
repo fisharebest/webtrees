@@ -709,6 +709,7 @@ class DanishTest extends AbstractLanguageTestCase
         self::assertRelationshipNames('svigermor', 'svigersøn', [$husband, $fm, $wife, $fw, $motherOfW]);
         self::assertRelationshipNames('svigerfar', 'svigersøn', [$husband, $fm, $wife, $fw, $fatherOfW]);
         self::assertRelationshipName('svigerdatter', [$fatherOfH, $fp, $husband, $fm, $wife]);
+        self::assertRelationshipName('mands farfar', [$wife, $fm, $husband, $fp, $fatherOfH, $fgp, $paternalGF]);
 
         // Grandparents (paternal/maternal specific)
         self::assertRelationshipNames('farmor', 'barnebarn', [$son, $fm, $husband, $fp, $motherOfH]);
