@@ -244,7 +244,7 @@ final readonly class Danish extends AbstractLanguage
      */
     private function gen(string $nominative): array
     {
-        return [$nominative, '%s ' . $nominative . 's'];
+        return [$nominative, $nominative . 's %s'];
     }
 
     /**
