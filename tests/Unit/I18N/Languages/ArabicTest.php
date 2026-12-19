@@ -644,8 +644,8 @@ class ArabicTest extends AbstractLanguageTestCase
         // Core family
         $husband = self::male('h', "1 FAMS @fm@\n1 FAMS @fcw@\n1 FAMC @fp@");
         $wife = self::female('w', "1 FAMS @fm@\n1 FAMS @fd@\n1 FAMC @fw@");
-        $son = self::male('s', "1 FAMC @fm@\n1 BIRT\n2 DATE 2000");
-        $daughter = self::female('d', "1 FAMC @fm@\n1 BIRT\n2 DATE 2001");
+        $son = self::male('s', "1 FAMC @fm@\n1 FAMS @fson@\n1 BIRT\n2 DATE 2000");
+        $daughter = self::female('d', "1 FAMC @fm@\n1 FAMS @fdau@\n1 BIRT\n2 DATE 2001");
         $child = self::unknown('c', "1 FAMC @fm@\n1 BIRT\n2 DATE 2002");
         $exHusband = self::male('ex', "1 FAMS @fd@");
         $adoptedSon = self::male('as', "1 FAMC @fd@\n2 PEDI adopted");
