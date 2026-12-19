@@ -62,12 +62,12 @@ final class UploadMedia
 
         $data_filesystem = Registry::filesystem()->data();
         $media_folders   = $this->media_file_service->allMediaFolders($data_filesystem);
-        $filesize        = $this->media_file_service->maxUploadFilesize();
+        $max_upload_size = $this->media_file_service->maxUploadFilesize();
         $title           = I18N::translate('Upload media files');
 
         return $this->viewResponse('admin/media-upload', [
             'max_upload_files' => self::MAX_UPLOAD_FILES,
-            'filesize'         => $filesize,
+            'max_upload_size'  => $max_upload_size,
             'media_folders'    => $media_folders,
             'title'            => $title,
         ]);

@@ -159,24 +159,24 @@ class MediaFileServiceTest extends TestCase
     }
 
     /**
-     * @return array<string,array{0:int,1:int,2:string}>
+     * @return array<string,array{0:int,1:int,2:int}>
      */
     public static function maxUploadFilesizeProvider(): array
     {
         return [
-            'smaller post limit'            => [1024 * 1024, 2 * 1024 * 1024, '1,024 KB'],
-            'smaller upload limit'          => [8 * 1024 * 1024, 2 * 1024 * 1024, '2,048 KB'],
-            'unlimited post size'           => [0, 2 * 1024 * 1024, '2,048 KB'],
-            'unlimited upload size'         => [8 * 1024 * 1024, 0, '8,192 KB'],
-            'post size of -1'               => [-1, 2 * 1024 * 1024, '2,048 KB'],
-            'upload size of -1'             => [8 * 1024 * 1024, -1, '8,192 KB'],
-            'no limits'                     => [0, 0, 'unlimited'],
-            'no limits (negative)'          => [-1, -1, 'unlimited'],
+            'smaller post limit'            => [1024 * 1024, 2 * 1024 * 1024, 1024 * 1024],
+            'smaller upload limit'          => [8 * 1024 * 1024, 2 * 1024 * 1024, 2 * 1024 * 1024],
+            'unlimited post size'           => [0, 2 * 1024 * 1024, 2 * 1024 * 1024],
+            'unlimited upload size'         => [8 * 1024 * 1024, 0, 8 * 1024 * 1024],
+            'post size of -1'               => [-1, 2 * 1024 * 1024, 2 * 1024 * 1024],
+            'upload size of -1'             => [8 * 1024 * 1024, -1, 8 * 1024 * 1024],
+            'no limits'                     => [0, 0, 0],
+            'no limits (negative)'          => [-1, -1, 0],
         ];
     }
 
     #[DataProvider('maxUploadFilesizeProvider')]
-    public function testMaxUploadFilesize(int $post_max_size, int $upload_max_filesize, string $expected): void
+    public function testMaxUploadFilesize(int $post_max_size, int $upload_max_filesize, int $expected): void
     {
         $php_service = self::createStub(PhpService::class);
         $php_service->method('postMaxSize')->willReturn($post_max_size);

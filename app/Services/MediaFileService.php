@@ -43,7 +43,6 @@ use function array_intersect;
 use function dirname;
 use function explode;
 use function in_array;
-use function intdiv;
 use function min;
 use function pathinfo;
 use function sha1;
@@ -103,8 +102,10 @@ class MediaFileService
 
     /**
      * What is the largest file a user may upload?
+     *
+     * @return int Size in bytes, or 0 if PHP sets no limit
      */
-    public function maxUploadFilesize(): string
+    public function maxUploadFilesize(): int
     {
         // PHP treats a limit of zero (or -1) as "no limit".
         $limits = array_filter(
@@ -112,13 +113,7 @@ class MediaFileService
             static fn (int $limit): bool => $limit > 0
         );
 
-        if ($limits === []) {
-            return I18N::translate('unlimited');
-        }
-
-        $kb = intdiv(min($limits) + 1023, 1024);
-
-        return I18N::translate('%s KB', I18N::number($kb));
+        return $limits === [] ? 0 : min($limits);
     }
 
     /**
