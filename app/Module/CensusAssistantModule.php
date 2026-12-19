@@ -114,8 +114,11 @@ class CensusAssistantModule extends AbstractModule
             // Add the census fact to the rest of the household
             foreach ($ca_individuals['xref'] ?? [] as $xref) {
                 if ($xref !== '' && $xref !== $individual->xref()) {
-                    Registry::individualFactory()->make($xref, $individual->tree())
-                        ->updateFact($fact_id, $newged, !$keep_chan);
+                    $record = Registry::individualFactory()->make($xref, $individual->tree());
+
+                    if ($record instanceof Individual && $record->canEdit()) {
+                        $record->updateFact($fact_id, $newged, !$keep_chan);
+                    }
                 }
             }
         }

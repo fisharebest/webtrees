@@ -127,7 +127,7 @@ final class SearchReplace
             $old_record = $record->gedcom();
             $new_record = preg_replace('/(\n\d [A-Z0-9_]+ )' . $query . '/i', '$1' . $replace, $old_record);
 
-            if ($new_record !== $old_record) {
+            if ($new_record !== $old_record && $record->canEdit()) {
                 $record->updateRecord($new_record, true);
                 $count++;
             }
@@ -138,7 +138,7 @@ final class SearchReplace
 
     /**
      * @param iterable<GedcomRecord> $records
-     * @param array<string>                $name_tags
+     * @param array<string>          $name_tags
      */
     private function replaceIndividualNames(iterable $records, string $search, string $replace, array $name_tags): int
     {
@@ -150,7 +150,7 @@ final class SearchReplace
             $old_gedcom = $record->gedcom();
             $new_gedcom = preg_replace($pattern, $replacement, $old_gedcom);
 
-            if ($new_gedcom !== $old_gedcom) {
+            if ($new_gedcom !== $old_gedcom && $record->canEdit()) {
                 $record->updateRecord($new_gedcom, true);
                 $count++;
             }
@@ -172,7 +172,7 @@ final class SearchReplace
             $old_gedcom = $record->gedcom();
             $new_gedcom = preg_replace($pattern, $replacement, $old_gedcom);
 
-            if ($new_gedcom !== $old_gedcom) {
+            if ($new_gedcom !== $old_gedcom && $record->canEdit()) {
                 $record->updateRecord($new_gedcom, true);
                 $count++;
             }

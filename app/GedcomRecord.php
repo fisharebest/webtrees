@@ -215,14 +215,16 @@ class GedcomRecord
             return false;
         }
 
+        // Managers can bypass RESN restrictions, but are still subject
+        // to webtrees privacy rules that can hide specific records.
         if (Auth::isManager($this->tree)) {
-            return true;
+            return $this->canShow();
         }
 
         $fact   = $this->facts(['RESN'])->first();
         $locked = $fact instanceof Fact && Restriction::fromString($fact->value())->isLocked();
 
-        return Auth::isEditor($this->tree) && !$locked;
+        return Auth::isEditor($this->tree) && !$locked && $this->canShow();
     }
 
     /**
