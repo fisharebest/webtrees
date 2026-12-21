@@ -18,7 +18,8 @@
     "autoload-dev": {
         "classmap": [
             "tests/TestCase.php",
-            "tests/app/Elements/AbstractElementTestCase.php"
+            "tests/app/Elements/AbstractElementTestCase.php",
+            "tests/views/AbstractViewTestCase.php"
         ]
     },
     "config": {
@@ -122,6 +123,7 @@
             "vendor/bin/phpstan analyze --memory-limit=-1 --generate-baseline=phpstan-baseline.neon"
         ],
         "webtrees:test": [
+            "php index.php compile-po-files -q @no_additional_args",
             "vendor/bin/phpunit"
         ],
         "webtrees:coverage": [

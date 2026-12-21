@@ -19,7 +19,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
-class VerifySuccessPageTest extends AbstractViewTest
+use PHPUnit\Framework\Attributes\CoversClass;
+
+#[CoversClass(View::class)]
+class VerifySuccessPageTest extends AbstractViewTestCase
 {
     public function testView(): void
     {

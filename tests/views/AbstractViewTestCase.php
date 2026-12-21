@@ -25,7 +25,7 @@ use function str_starts_with;
 
 use const LIBXML_PEDANTIC;
 
-abstract class AbstractViewTest extends TestCase
+abstract class AbstractViewTestCase extends TestCase
 {
     protected const string EVIL_VALUE = '<script>evil()</script>';
 

@@ -23,6 +23,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use SessionHandlerInterface;
 
 use function date;
+use function session_create_id;
 use function time;
 
 /**
@@ -49,6 +50,12 @@ class SessionDatabaseHandler implements SessionHandlerInterface
         return true;
     }
 
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- Required by SessionHandlerInterface.
+    public function create_sid(): string
+    {
+        return session_create_id();
+    }
+
     public function read(string $id): string
     {
         $this->row = DB::table('session')
@@ -56,6 +63,13 @@ class SessionDatabaseHandler implements SessionHandlerInterface
             ->first();
 
         return $this->row->session_data ?? '';
+    }
+
+    public function validateId(string $id): bool
+    {
+        return DB::table('session')
+            ->where('session_id', '=', $id)
+            ->exists();
     }
 
     public function write(string $id, string $data): bool

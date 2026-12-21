@@ -16,6 +16,7 @@
     </testsuite>
     <testsuite name="Feature tests">
       <directory>tests/feature</directory>
+      <directory>tests/views</directory>
     </testsuite>
   </testsuites>
   <source>

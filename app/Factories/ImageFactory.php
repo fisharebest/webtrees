@@ -32,6 +32,8 @@ use Fisharebest\Webtrees\Services\PhpService;
 use Fisharebest\Webtrees\Webtrees;
 use Imagick;
 use Intervention\Gif\Exceptions\NotReadableException;
+use Intervention\Image\Colors\Rgb\Color;
+use Intervention\Image\Decoders\FilePathImageDecoder;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
 use Intervention\Image\ImageManager;
@@ -262,7 +264,7 @@ class ImageFactory implements ImageFactoryInterface
     public function createWatermark(int $width, int $height, MediaFile $media_file): ImageInterface
     {
         return $this->imageManager()
-            ->read(input: Webtrees::ROOT_DIR . static::WATERMARK_FILE)
+            ->read(input: Webtrees::ROOT_DIR . static::WATERMARK_FILE, decoders: FilePathImageDecoder::class)
             ->scale(width: $width, height: $height);
     }
 
@@ -374,11 +376,11 @@ class ImageFactory implements ImageFactoryInterface
     protected function imageManager(): ImageManager
     {
         if ($this->php_service->extensionLoaded(extension: 'imagick')) {
-            return new ImageManager(driver: new ImagickDriver());
+            return new ImageManager(driver: new ImagickDriver(), blendingColor: new Color(255, 255, 255));
         }
 
         if ($this->php_service->extensionLoaded(extension: 'gd')) {
-            return new ImageManager(driver: new GdDriver());
+            return new ImageManager(driver: new GdDriver(), blendingColor: new Color(255, 255, 255));
         }
 
         throw new RuntimeException(message: 'No PHP graphics library is installed.  Need Imagick or GD');

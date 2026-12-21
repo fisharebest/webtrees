@@ -15,7 +15,7 @@ jobs:
     name: phpunit
     if: ${{ !startsWith(github.event.head_commit.message, 'Translation:') }}
     runs-on: ubuntu-latest
-    continue-on-error: true
+    continue-on-error: ${{ matrix.php-version == '8.7' }}
     strategy:
       matrix:
         php-version: ['8.3', '8.4', '8.5', '8.6', '8.7']
@@ -40,7 +40,7 @@ jobs:
 
       - run: composer install --no-progress
 
-      - run: vendor/bin/phpunit --coverage-clover=tests/coverage.xml
+      - run: composer webtrees:test -- --coverage-clover=tests/coverage.xml
 
       - uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
         with:
