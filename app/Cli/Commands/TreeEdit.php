@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Cli\Commands;
 
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
 use Symfony\Component\Console\Command\Command;
@@ -113,7 +114,10 @@ final class TreeEdit extends AbstractCommand
             return Command::INVALID;
         }
 
-        $tree->setPreference('title', $title);
+        DB::table('gedcom')
+            ->where('gedcom_id', '=', $tree->id())
+            ->update(['title' => $title]);
+
         $io->info(message: 'Tree title set to ‘' . $title . '’.');
 
         return self::SUCCESS;

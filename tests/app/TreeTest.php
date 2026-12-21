@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
+use Fisharebest\Webtrees\Cli\Commands\TreeEdit;
 use Fisharebest\Webtrees\Contracts\CacheFactoryInterface;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Services\GedcomExportService;
@@ -29,13 +30,19 @@ use InvalidArgumentException;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Cache\Adapter\NullAdapter;
+use Symfony\Component\Console\Tester\CommandTester;
 
 use function fclose;
 use function file_get_contents;
 use function preg_replace;
+use function restore_error_handler;
+use function set_error_handler;
 use function stream_get_contents;
 
+use const E_USER_DEPRECATED;
+
 #[CoversClass(Tree::class)]
+#[CoversClass(TreeEdit::class)]
 #[CoversClass(TreeService::class)]
 #[CoversClass(GedcomExportService::class)]
 class TreeTest extends TestCase
@@ -59,6 +66,63 @@ class TreeTest extends TestCase
 
         self::assertSame('name', $tree->name());
         self::assertSame('title', $tree->title());
+    }
+
+    public function testDeprecatedTreePreferences(): void
+    {
+        $service   = new TreeService(new GedcomImportService());
+        $tree      = $service->create('first', 'First');
+        $other     = $service->create('second', 'Second');
+        $user      = (new UserService())->create('user', 'User', 'user@example.com', 'secret');
+        $other_row = DB::table('gedcom')->where('gedcom_id', '=', $other->id())->first();
+
+        $deprecations = 0;
+        set_error_handler(static function () use (&$deprecations): bool {
+            ++$deprecations;
+
+            return true;
+        }, E_USER_DEPRECATED);
+
+        try {
+            $tree->setPreference('CONTACT_USER_ID', (string) $user->id());
+            $tree->setPreference('WEBMASTER_USER_ID', (string) $user->id());
+            $tree->setPreference('imported', '0');
+            $tree->setPreference('REQUIRE_AUTHENTICATION', '1');
+            $tree->setPreference('title', 'Updated');
+            $tree->setPreference('gedcom_filename', 'updated.ged');
+            $tree->setPreference('MEDIA_DIRECTORY', 'updated/');
+
+            self::assertSame($user->id(), (int) DB::table('gedcom')->where('gedcom_id', '=', $tree->id())->value('contact_user_id'));
+            $tree->setPreference('CONTACT_USER_ID', '');
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame(8, $deprecations);
+        $row = DB::table('gedcom')->where('gedcom_id', '=', $tree->id())->first();
+        self::assertNull($row->contact_user_id);
+        self::assertSame($user->id(), (int) $row->support_user_id);
+        self::assertFalse((bool) $row->imported);
+        self::assertTrue((bool) $row->private);
+        self::assertSame('Updated', $row->title);
+        self::assertSame('updated.ged', $row->gedcom_filename);
+        self::assertSame('updated/', $row->media_folder);
+
+        self::assertEquals($other_row, DB::table('gedcom')->where('gedcom_id', '=', $other->id())->first());
+    }
+
+    public function testTreeCommandUpdatesOnlyNamedTree(): void
+    {
+        $service = new TreeService(new GedcomImportService());
+        $service->create('first', 'First');
+        $service->create('second', 'Second');
+
+        $command = new CommandTester(new TreeEdit($service));
+        $command->execute(['name' => 'first', '--title' => 'Updated']);
+        $command->assertCommandIsSuccessful();
+
+        self::assertSame('Updated', $service->titles()['first']);
+        self::assertSame('Second', $service->titles()['second']);
     }
 
     public function testTreePreferences(): void

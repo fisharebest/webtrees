@@ -33,6 +33,8 @@ use function strtoupper;
 use function substr_replace;
 use function trigger_error;
 
+use const E_USER_DEPRECATED;
+
 /**
  * Provide an interface to the wt_gedcom table.
  */
@@ -152,34 +154,24 @@ class Tree
 
     public function setPreference(string $setting_name, string $setting_value): self
     {
-        switch ($setting_name) {
-            case 'CONTACT_USER_ID':
-            case 'WEBMASTER_USER_ID':
-                trigger_error('Deprecated since 2.2.6 - update the table directly');
-                DB::table('gedcom')
-                    ->where('gedcom_id', '=', $this->id)
-                    ->update(['support_user_id' => $setting_value === '' ? null : (int) $setting_value]);
+        $columns = match ($setting_name) {
+            'CONTACT_USER_ID'        => ['contact_user_id' => $setting_value === '' ? null : (int) $setting_value],
+            'WEBMASTER_USER_ID'      => ['support_user_id' => $setting_value === '' ? null : (int) $setting_value],
+            'imported'               => ['imported' => (int) $setting_value],
+            'REQUIRE_AUTHENTICATION' => ['private' => (int) $setting_value],
+            'gedcom_filename'        => ['gedcom_filename' => $setting_value],
+            'MEDIA_DIRECTORY'        => ['media_folder' => $setting_value],
+            'title'                  => ['title' => $setting_value],
+            default                  => [],
+        };
 
-                return $this;
+        if ($columns !== []) {
+            trigger_error('Deprecated since 2.2.6 - update the table directly', E_USER_DEPRECATED);
+            DB::table('gedcom')
+                ->where('gedcom_id', '=', $this->id)
+                ->update($columns);
 
-            case 'imported':
-            case 'REQUIRE_AUTHENTICATION':
-                trigger_error('Deprecated since 2.2.6 - update the table directly');
-                DB::table('gedcom')
-                    ->where('gedcom_id', '=', $this->id)
-                    ->update(['private' => (int) $setting_value]);
-
-                return $this;
-
-            case 'gedcom_filename':
-            case 'MEDIA_DIRECTORY':
-            case 'title':
-                trigger_error('Deprecated since 2.2.6 - update the table directly');
-                DB::table('gedcom')
-                    ->where('gedcom_id', '=', $this->id)
-                    ->update(['title' => $setting_value]);
-
-                return $this;
+            return $this;
         }
 
         if ($setting_value !== $this->getPreference($setting_name)) {
@@ -207,7 +199,7 @@ class Tree
                 return (string) $this->contactUserId();
 
             case 'gedcom_filename':
-                trigger_error('Deprecated since 2.2.6 - use Tree::gedcomFile().', E_USER_DEPRECATED);
+                trigger_error('Deprecated since 2.2.6 - use Tree::gedcomFilename().', E_USER_DEPRECATED);
 
                 return $this->gedcomFilename();
 
