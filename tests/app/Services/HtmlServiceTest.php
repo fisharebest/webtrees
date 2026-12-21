@@ -22,6 +22,9 @@ namespace Fisharebest\Webtrees\Services;
 use Fisharebest\Webtrees\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function html_entity_decode;
+use function str_repeat;
+
 #[CoversClass(HtmlService::class)]
 class HtmlServiceTest extends TestCase
 {
@@ -47,6 +50,24 @@ class HtmlServiceTest extends TestCase
         $clean = $this->html_service->sanitize($dirty);
 
         self::assertSame('<div class="foo">bar</div>', $clean);
+    }
+
+    public function testLongHtmlIsSanitizedToTheEnd(): void
+    {
+        $html = '<p>' . str_repeat('Généalogie ', 2000) . '</p>';
+
+        self::assertSame(
+            $html . '<p>End</p>',
+            $this->html_service->sanitize($html . '<p onclick="alert(123)">End</p>')
+        );
+    }
+
+    public function testRelativeLinks(): void
+    {
+        foreach (['/tree/demo', 'index.php?route=tree', '../photo', '#section'] as $url) {
+            $html = '<a href="' . $url . '">link</a>';
+            self::assertSame($html, html_entity_decode($this->html_service->sanitize($html)));
+        }
     }
 
     // --- Custom attribute: class on all elements ---
