@@ -34,7 +34,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use function str_repeat;
 
 #[CoversClass(GedcomImportService::class)]
-class SharedNoteTest extends TestCase
+class SharedNoteRoundTripTest extends TestCase
 {
     protected static bool $uses_database = true;
 
