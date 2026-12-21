@@ -21,11 +21,11 @@ namespace Fisharebest\Webtrees\Services;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Fisharebest\Encoding\EncodingInterface;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Database\Connection;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Encodings\EncodingInterface;
-use Fisharebest\Webtrees\Encodings\UTF8;
 use Fisharebest\Webtrees\Enums\Role;
 use Fisharebest\Webtrees\Registry;
 use PDO;

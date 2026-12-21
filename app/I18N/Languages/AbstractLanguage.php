@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\I18N\Languages;
 
 use Collator;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\ExtCalendar\CalendarInterface;
 use Fisharebest\ExtCalendar\GregorianCalendar;
 use Fisharebest\Webtrees\Contracts\LanguageInterface;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Date\AbstractCalendarDate;
 use Fisharebest\Webtrees\Date\JewishDate;
-use Fisharebest\Webtrees\Encodings\UTF8;
 use Fisharebest\Webtrees\Enums\CalendarEscape;
 use Fisharebest\Webtrees\Enums\DateType;
 use Fisharebest\Webtrees\Enums\PluralRule;

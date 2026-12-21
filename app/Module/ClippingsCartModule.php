@@ -19,14 +19,14 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use Fisharebest\Encoding\ANSEL;
+use Fisharebest\Encoding\ASCII;
+use Fisharebest\Encoding\UTF16BE;
+use Fisharebest\Encoding\UTF8;
+use Fisharebest\Encoding\Windows1252;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Comparators\GedcomRecordComparator;
-use Fisharebest\Webtrees\Encodings\ANSEL;
-use Fisharebest\Webtrees\Encodings\ASCII;
-use Fisharebest\Webtrees\Encodings\UTF16BE;
-use Fisharebest\Webtrees\Encodings\UTF8;
-use Fisharebest\Webtrees\Encodings\Windows1252;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;

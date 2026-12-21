@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Report;
 
 use Com\Tecnick\Pdf\Tcpdf;
-use Fisharebest\Webtrees\Encodings\UTF8;
+use Fisharebest\Encoding\UTF8;
 
 use function max;
 use function min;

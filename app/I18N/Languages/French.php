@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\I18N\Languages;
 
-use Fisharebest\Webtrees\Encodings\UTF8;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Webtrees\Report\PaperSize;
 
 final readonly class French extends AbstractFrench

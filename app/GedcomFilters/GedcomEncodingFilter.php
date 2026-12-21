@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\GedcomFilters;
 
-use Fisharebest\Webtrees\Encodings\EncodingInterface;
-use Fisharebest\Webtrees\Encodings\UTF16BE;
-use Fisharebest\Webtrees\Encodings\UTF16LE;
-use Fisharebest\Webtrees\Encodings\UTF8;
+use Fisharebest\Encoding\EncodingInterface;
+use Fisharebest\Encoding\UTF16BE;
+use Fisharebest\Encoding\UTF16LE;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Webtrees\Registry;
 use php_user_filter;
 use RuntimeException;

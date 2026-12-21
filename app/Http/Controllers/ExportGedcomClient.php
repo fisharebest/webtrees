@@ -19,11 +19,11 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Encodings\ANSEL;
-use Fisharebest\Webtrees\Encodings\ASCII;
-use Fisharebest\Webtrees\Encodings\UTF16BE;
-use Fisharebest\Webtrees\Encodings\UTF8;
-use Fisharebest\Webtrees\Encodings\Windows1252;
+use Fisharebest\Encoding\ANSEL;
+use Fisharebest\Encoding\ASCII;
+use Fisharebest\Encoding\UTF16BE;
+use Fisharebest\Encoding\UTF8;
+use Fisharebest\Encoding\Windows1252;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Services\GedcomExportService;
 use Fisharebest\Webtrees\Tree;

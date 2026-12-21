@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "981fa8ee9e220092963bef3a7a176d23",
+    "content-hash": "475e906166448308de92d9ed58bc7e88",
     "packages": [
         {
             "name": "brick/math",
@@ -547,6 +547,69 @@
             },
             "time": "2026-12-01T10:53:30+00:00",
             "published-time": "2026-12-01T10:53:56+00:00"
+        },
+        {
+            "name": "fisharebest/encoding",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://codeberg.org/fisharebest/encoding.git",
+                "reference": "3609e2cd75da2028250d3811565baba55c544706"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://codeberg.org/api/v1/repos/fisharebest/encoding/archive/3609e2cd75da2028250d3811565baba55c544706.zip",
+                "reference": "3609e2cd75da2028250d3811565baba55c544706",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "ext-pcre": "*",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "ext-ctype": "*",
+                "ext-iconv": "*",
+                "ext-intl": "*",
+                "fisharebest/badge": "1.0.3",
+                "fisharebest/figlet": "1.0.2",
+                "infection/infection": "0.35.12",
+                "phpstan/phpstan": "2.4.0",
+                "phpunit/phpunit": "12.5.50",
+                "squizlabs/php_codesniffer": "4.0.4",
+                "vimeo/psalm": "7.16.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Fisharebest\\Encoding\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "GPL-3.0-or-later"
+            ],
+            "authors": [
+                {
+                    "name": "Greg Roach",
+                    "email": "greg@subaqua.co.uk",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Convert between UTF-8 and legacy character encodings, including GEDCOM ANSEL",
+            "homepage": "https://codeberg.org/fisharebest/encoding",
+            "keywords": [
+                "ansel",
+                "encoding",
+                "gedcom",
+                "utf-8"
+            ],
+            "support": {
+                "issues": "https://codeberg.org/fisharebest/encoding/issues",
+                "source": "https://codeberg.org/fisharebest/encoding/tag/1.0.0"
+            },
+            "time": "2026-12-21T23:10:18+00:00",
+            "published-time": "2026-12-21T23:14:47+00:00"
         },
         {
             "name": "fisharebest/ext-calendar",
