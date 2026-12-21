@@ -108,21 +108,6 @@ use Fisharebest\Collection\Collection;
     </div>
 
     <div class="row mb-3">
-        <div class="col-sm-3">
-            <?= I18N::translate('Add spaces where long lines were wrapped') ?>
-        </div>
-
-        <div class="col-sm-9">
-            <div class="form-check">
-                <input type="checkbox" class="form-check-input" name="WORD_WRAPPED_NOTES" id="WORD_WRAPPED_NOTES" value="1" <?= $tree->getPreference('WORD_WRAPPED_NOTES') === '1' ? 'checked' : '' ?>>
-                <label for="WORD_WRAPPED_NOTES" class="form-check-label">
-                    <?= I18N::translate('If you created this GEDCOM file using genealogy software that omits spaces when splitting long lines, then select this option to reinsert the missing spaces.') ?>
-                </label>
-            </div>
-        </div>
-    </div>
-
-    <div class="row mb-3">
         <label for="GEDCOM_MEDIA_PATH" class="col-sm-3">
             <?= /* I18N: A media path (e.g. c:\aaa\bbb\ccc\ddd.jpeg) in a GEDCOM file */ I18N::translate('Remove the GEDCOM media path from filenames') ?>
         </label>

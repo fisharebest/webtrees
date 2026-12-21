@@ -1211,7 +1211,6 @@ class WebtreesSchema
             'USE_SILHOUETTE'             => '1',
             'WATERMARK_THUMB'            => '0',
             'WEBTREES_EMAIL'             => $email,
-            'WORD_WRAPPED_NOTES'         => '0',
         ];
         foreach ($defaults as $name => $value) {
             DB::query(table: 'gedcom_setting')->insertOrUpdate(

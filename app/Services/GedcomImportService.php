@@ -83,11 +83,23 @@ class GedcomImportService
         $num_matches = preg_match_all('/^[ \t]*(\d+)[ \t]*(@[^@]*@)?[ \t]*(\w+)[ \t]?(.*)$/m', $rec, $matches, PREG_SET_ORDER);
 
         // Process the record line-by-line
-        $newrec = '';
+        $newrec          = '';
+        $needs_separator = false;
         foreach ($matches as $n => $match) {
             [, $level, $xref, $tag, $data] = $match;
 
             $tag = $gedcom_service->canonicalTag($tag);
+
+            // CONC supplies text for the preceding line, not a new GEDCOM field.
+            // An empty tag (including an edited shared NOTE) needs its first delimiter.
+            if ($tag === 'CONC') {
+                if ($data !== '') {
+                    $newrec .= ($needs_separator ? ' ' : '') . $data;
+                    $needs_separator = false;
+                }
+
+                continue;
+            }
 
             switch ($tag) {
                 case 'DATE':
@@ -207,17 +219,9 @@ class GedcomImportService
 
                     $newrec .= ($newrec !== '' ? "\n" : '') . $level . ' ' . ($level === '0' && $xref !== '' ? $xref . ' ' : '') . $tag . ($data === '' ? '' : ' ' . $data);
                     break;
-                case 'CONC':
-                    // Special case - Note records uniquely have data in the level 0 line.
-                    // We move this data to a CONC line, so our normal edit tools work.
-                    // So we need to add a space for '0 @X@ NOTE\n1 CONC'.
-                    if ($n === 1 || $tree->getPreference('WORD_WRAPPED_NOTES') === '1') {
-                        $newrec .= ' ' . $data;
-                    } else {
-                        $newrec .= $data;
-                    }
-                    break;
             }
+
+            $needs_separator = $data === '';
         }
 
         return $newrec;

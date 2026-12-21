@@ -108,7 +108,6 @@ final readonly class PhpGedViewImportService
         'SHOW_LIVING_NAMES',
         'SHOW_MEDIA_DOWNLOAD',
         'SHOW_PRIVATE_RELATIONSHIPS',
-        'WORD_WRAPPED_NOTES',
     ];
 
     // We need these
@@ -124,7 +123,6 @@ final readonly class PhpGedViewImportService
         'SHOW_LIVING_NAMES',
         'SHOW_MEDIA_DOWNLOAD',
         'SHOW_PRIVATE_RELATIONSHIPS',
-        'WORD_WRAPPED_NOTES',
     ];
 
     /**
