@@ -43,7 +43,7 @@ use const PASSWORD_DEFAULT;
 /**
  * Functions for managing users.
  */
-readonly class UserService
+class UserService
 {
     /**
      * Change a password and revoke the user's sessions, except the explicitly preserved session.
