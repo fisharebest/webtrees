@@ -45,6 +45,7 @@ export default (env, argv) => {
 
     output: {
       path: path.resolve(__dirname, 'public'),
+      allowOutside: [path.resolve(__dirname, 'resources/fonts')],
       filename: '[name].js',
       clean: false,
     },
