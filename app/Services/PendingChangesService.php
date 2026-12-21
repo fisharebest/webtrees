@@ -189,7 +189,12 @@ class PendingChangesService
         }
     }
 
-    public function acceptChange(Tree $tree, string $xref, string $change_id): void
+    public function acceptChange(GedcomRecord $record, string $change_id): void
+    {
+        $this->acceptChangeByXref($record->tree(), $record->xref(), $change_id);
+    }
+
+    public function acceptChangeByXref(Tree $tree, string $xref, string $change_id): void
     {
         $changes = DB::table('change')
             ->where('gedcom_id', '=', $tree->id())
@@ -222,7 +227,12 @@ class PendingChangesService
             ->update(['status' => 'rejected']);
     }
 
-    public function rejectChange(Tree $tree, string $xref, string $change_id): void
+    public function rejectChange(GedcomRecord $record, string $change_id): void
+    {
+        $this->rejectChangeByXref($record->tree(), $record->xref(), $change_id);
+    }
+
+    public function rejectChangeByXref(Tree $tree, string $xref, string $change_id): void
     {
         DB::table('change')
             ->where('gedcom_id', '=', $tree->id())

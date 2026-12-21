@@ -19,14 +19,39 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(PendingChangesService::class)]
 class PendingChangesServiceTest extends TestCase
 {
-    public function testClass(): void
+    protected static bool $uses_database = true;
+
+    public function testAcceptAndRejectChangesForRecord(): void
     {
-        self::assertTrue(class_exists(PendingChangesService::class));
+        $import_service = new GedcomImportService();
+        $service        = new PendingChangesService($import_service);
+        $tree           = (new TreeService($import_service))->create('family', 'Family');
+        $user           = (new UserService())->create('editor', 'Editor', 'editor@example.com', 'secret');
+        $user->setPreference(UserInterface::PREF_AUTO_ACCEPT_EDITS, '0');
+        Auth::login($user);
+
+        $record = $tree->createIndividual("0 @@ INDI\n1 NAME First /Name/");
+        $record->updateRecord("0 @" . $record->xref() . "@ INDI\n1 NAME Second /Name/", false);
+
+        $changes = DB::table('change')
+            ->where('gedcom_id', '=', $tree->id())
+            ->where('xref', '=', $record->xref())
+            ->orderBy('change_id');
+        [$first, $second] = $changes->pluck('change_id')->all();
+
+        $service->acceptChange($record, (string) $first);
+        self::assertSame(['accepted', 'pending'], $changes->pluck('status')->all());
+
+        $service->rejectChange($record, (string) $second);
+        self::assertSame(['accepted', 'rejected'], $changes->pluck('status')->all());
     }
 }

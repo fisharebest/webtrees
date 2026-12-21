@@ -40,7 +40,7 @@ final class PendingChangesRejectChange implements RequestHandlerInterface
         $xref   = Validator::attributes($request)->isXref()->string('xref');
         $change = $request->getAttribute('change');
 
-        $this->pending_changes_service->rejectChange($tree, $xref, $change);
+        $this->pending_changes_service->rejectChangeByXref($tree, $xref, $change);
 
         return response();
     }
