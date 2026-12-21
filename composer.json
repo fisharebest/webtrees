@@ -62,7 +62,7 @@
         "middlewares/client-ip": "2.1.0",
         "mlocati/ip-lib": "1.22.3",
         "nesbot/carbon": "3.16.0",
-        "nyholm/psr7": "1.8.3",
+        "nyholm/psr7": "1.8.2",
         "nyholm/psr7-server": "1.1.0",
         "psr/cache": "3.0.0",
         "psr/http-message": "2.0",
