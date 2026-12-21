@@ -307,5 +307,4 @@ class Statistics {
   }
 }
 
-// Create singleton instance of class
-const statistics = new Statistics();
+window.statistics = new Statistics();

@@ -374,3 +374,5 @@ function readCookie (name) {
   }
   return null;
 }
+
+window.TreeViewHandler = TreeViewHandler;
