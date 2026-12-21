@@ -32,6 +32,24 @@ class GedcomImportServiceTest extends TestCase
         self::assertTrue(class_exists(GedcomImportService::class));
     }
 
+    public function testConcatenationPreservesNoteText(): void
+    {
+        $tree = self::createStub(Tree::class);
+        $tree->method('getPreference')->willReturn('0');
+        $method = new ReflectionMethod(GedcomImportService::class, 'reformatRecord');
+
+        $cases = [
+            "0 @N1@ NOTE genea\n1 CONC logy"    => '0 @N1@ NOTE genealogy',
+            "0 @N1@ NOTE first\n1 CONC  second" => '0 @N1@ NOTE first second',
+            "0 @N1@ NOTE\n1 CONC\n1 CONT text"  => "0 @N1@ NOTE\n1 CONT text",
+            "0 @I1@ INDI\n1 NOTE\n2 CONC text"  => "0 @I1@ INDI\n1 NOTE text",
+        ];
+
+        foreach ($cases as $input => $expected) {
+            self::assertSame($expected, $method->invoke(new GedcomImportService(), $input, $tree));
+        }
+    }
+
     public function testReformatNoteWithoutTrailingSpace(): void
     {
         $tree   = self::createStub(Tree::class);
@@ -73,6 +91,10 @@ class GedcomImportServiceTest extends TestCase
         $tree->method('getPreference')->willReturn('1');
         $method = new ReflectionMethod(GedcomImportService::class, 'reformatRecord');
 
+        self::assertSame(
+            '0 @N1@ NOTE first second',
+            $method->invoke(new GedcomImportService(), "0 @N1@ NOTE first\n1 CONC second", $tree)
+        );
         self::assertSame(
             "0 @N1@ NOTE first\n1 CONT second third",
             $method->invoke(new GedcomImportService(), "0 @N1@ NOTE first\n1 CONT second\n1 CONC third", $tree)

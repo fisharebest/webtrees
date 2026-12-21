@@ -209,16 +209,17 @@ class GedcomImportService
                     $newrec .= ($newrec ? "\n" : '') . $level . ' ' . ($level === '0' && $xref ? $xref . ' ' : '') . $tag . ($data === '' ? '' : ' ' . $data);
                     break;
                 case 'CONC':
-                    // Special case - Note records uniquely have data in the level 0 line.
-                    // We move this data to a CONC line, so our normal edit tools work.
-                    // So we need to add a space for '0 @X@ NOTE\n1 CONC'.
-                    // An empty text tag also needs a separator before concatenated data.
-                    $empty_text_tag = preg_match('/(?:^|\n)\d+(?: @[^@]+@)? (?:NOTE|TEXT|DATA|CONT)$/', $newrec) === 1;
-                    if ($n === 1 || $empty_text_tag || $tree->getPreference('WORD_WRAPPED_NOTES') === '1') {
-                        $newrec .= ' ' . $data;
-                    } else {
-                        $newrec .= $data;
+                    if ($data === '') {
+                        break;
                     }
+
+                    // The record editor puts shared note text in a CONC after an empty NOTE.
+                    // Only an empty tag needs a separator before its first text.
+                    $empty_text_tag = preg_match('/(?:^|\n)\d+(?: @[^@]+@)? (?:NOTE|TEXT|DATA|CONT)$/', $newrec) === 1;
+                    if ($empty_text_tag || $tree->getPreference('WORD_WRAPPED_NOTES') === '1') {
+                        $newrec .= ' ';
+                    }
+                    $newrec .= $data;
                     break;
             }
         }
