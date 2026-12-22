@@ -87,7 +87,7 @@
         const doc = parser.parseFromString(html, "text/html");
 
         // Append script elements to the end of the body.
-        Array.from(doc.body.childNodes).forEach(node => {
+        Array.from(doc.body.querySelectorAll('script')).forEach(node => {
           if (node.tagName === "SCRIPT") {
             let script = document.createElement('script');// Copy attributes (src, type, etc.)
             Array.from(node.attributes).forEach(attr => {
