@@ -41,6 +41,7 @@ class IndividualFactsService
     public function __construct(
         private readonly LinkedRecordService $linked_record_service,
         private readonly ModuleService $module_service,
+        private readonly RelationshipService $relationship_service,
     ) {
     }
 
@@ -710,7 +711,8 @@ class IndividualFactsService
                         }
                     }
                 }
-                foreach ($person->childStepFamilies() as $sfamily) {
+
+                foreach ($this->relationship_service->stepParentPaths($person->childFamilies()) as [, , $sfamily]) {
                     foreach ($sfamily->facts(['MARR']) as $fact) {
                         if ($this->includeFact($fact, $min_date, $max_date)) {
                             // marriage of a parent (to another spouse)

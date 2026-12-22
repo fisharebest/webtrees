@@ -6,29 +6,17 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Services\RelationshipService;
 
 /**
- * @var Individual $individual
+ * @var Individual          $individual
  * @var RelationshipService $relationship_service
  */
 
 ?>
 <div class="wt-sidebar-content wt-sidebar-family-navigator">
-    <!-- parent families -->
-    <?php foreach ($individual->childFamilies() as $family) : ?>
-        <?= view('modules/family-nav/sidebar-family', ['individual' => $individual, 'family' => $family, 'relationship_service' => $relationship_service, 'title' => $individual->getChildFamilyLabel($family)]) ?>
-    <?php endforeach ?>
-
-    <!-- step parents -->
-    <?php foreach ($individual->childStepFamilies() as $family) : ?>
-        <?= view('modules/family-nav/sidebar-family', ['individual' => $individual, 'family' => $family, 'relationship_service' => $relationship_service, 'title' => $individual->getStepFamilyLabel($family)]) ?>
-    <?php endforeach ?>
-
-    <!-- spouse and children -->
-    <?php foreach ($individual->spouseFamilies() as $family) : ?>
-        <?= view('modules/family-nav/sidebar-family', ['individual' => $individual, 'family' => $family, 'relationship_service' => $relationship_service, 'title' => $individual->getSpouseFamilyLabel($family)]) ?>
-    <?php endforeach ?>
-
-    <!-- step children -->
-    <?php foreach ($individual->spouseStepFamilies() as $family) : ?>
-        <?= view('modules/family-nav/sidebar-family', ['individual' => $individual, 'family' => $family, 'relationship_service' => $relationship_service, 'title' => $family->fullName()]) ?>
+    <?php foreach ($relationship_service->familyGroups($individual) as $group) : ?>
+        <?= view('modules/family-nav/sidebar-family', [
+            'label'                => $group['label'],
+            'path'                 => $group['path'],
+            'relationship_service' => $relationship_service,
+        ]) ?>
     <?php endforeach ?>
 </div>

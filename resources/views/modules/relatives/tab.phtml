@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Enums\Sex;
-use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Http\Controllers\AddChildToIndividual;
 use Fisharebest\Webtrees\Http\Controllers\AddParentToIndividual;
 use Fisharebest\Webtrees\Http\Controllers\AddSpouseToIndividual;
@@ -14,21 +13,13 @@ use Fisharebest\Webtrees\Http\Controllers\ReorderFamilies;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Services\RelationshipService;
-use Fisharebest\Collection\Collection;
 
 /**
- * @var bool                   $can_edit
- * @var AccessLevel            $fam_access_level
- * @var Individual             $individual
- * @var Collection<Family> $parent_families
- * @var RelationshipService    $relationship_service
- * @var Collection<Family> $spouse_families
- * @var Collection<Family> $step_child_families
- * @var Collection<Family> $step_parent_families
+ * @var AccessLevel         $fam_access_level
+ * @var Individual          $individual
+ * @var RelationshipService $relationship_service
  */
 
-?>
-<?php
 ?>
 
 <div class="wt-tab-relatives">
@@ -45,59 +36,21 @@ use Fisharebest\Collection\Collection;
     </tbody>
 </table>
 
-<!-- Parents -->
-<?php foreach ($parent_families as $family) : ?>
+<?php foreach ($relationship_service->familyGroups($individual) as $group) : ?>
     <?= view('modules/relatives/family', [
-        'individual'           => $individual,
-        'family'               => $family,
-        'type'                 => 'FAMC',
-        'label'                => $individual->getChildFamilyLabel($family),
         'fam_access_level'     => $fam_access_level,
+        'label'                => $group['label'],
+        'path'                 => $group['path'],
         'relationship_service' => $relationship_service,
+        'type'                 => $group['type'],
     ]) ?>
 <?php endforeach ?>
 
-<!-- step-parents -->
-<?php foreach ($step_parent_families as $family) : ?>
-    <?= view('modules/relatives/family', [
-        'individual'           => $individual,
-        'family'               => $family,
-        'type'                 => 'FAMC',
-        'label'                => $individual->getStepFamilyLabel($family),
-        'fam_access_level'     => $fam_access_level,
-        'relationship_service' => $relationship_service,
-    ]) ?>
-<?php endforeach ?>
-
-<!-- spouses -->
-<?php foreach ($spouse_families as $family) : ?>
-    <?= view('modules/relatives/family', [
-        'individual'           => $individual,
-        'family'               => $family,
-        'type'                 => 'FAMS',
-        'label'                => $individual->getSpouseFamilyLabel($family),
-        'fam_access_level'     => $fam_access_level,
-        'relationship_service' => $relationship_service,
-    ]) ?>
-<?php endforeach ?>
-
-<!-- step-children -->
-<?php foreach ($step_child_families as $family) : ?>
-    <?= view('modules/relatives/family', [
-        'individual'           => $individual,
-        'family'               => $family,
-        'type'                 => 'FAMS',
-        'label'                => $family->fullName(),
-        'fam_access_level'     => $fam_access_level,
-        'relationship_service' => $relationship_service,
-    ]) ?>
-<?php endforeach ?>
-
-<?php if ($can_edit) : ?>
+<?php if ($individual->canEdit()) : ?>
     <br>
     <table class="table table-sm wt-facts-table" role="presentation">
         <tbody>
-            <?php if ($spouse_families->count() > 1) : ?>
+            <?php if ($individual->spouseFamilies()->count() > 1) : ?>
                 <tr>
                     <td>
                         <a href="<?= e(route(ReorderFamilies::class, ['tree' => $individual->tree()->name(), 'xref' => $individual->xref()])) ?>">
@@ -108,7 +61,7 @@ use Fisharebest\Collection\Collection;
                 </tr>
             <?php endif ?>
 
-            <?php if ($parent_families->isEmpty()) : ?>
+            <?php if ($individual->childFamilies()->isEmpty()) : ?>
                 <tr>
                     <td>
                         <a href="<?= e(route(AddParentToIndividual::class, ['tree' => $individual->tree()->name(), 'xref' => $individual->xref(), 'sex' => 'M', 'url' => $individual->url() . '#tab-relatives'])) ?>">

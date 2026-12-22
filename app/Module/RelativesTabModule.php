@@ -65,13 +65,8 @@ class RelativesTabModule extends AbstractModule implements ModuleTabInterface
 
         return view('modules/relatives/tab', [
             'fam_access_level'     => $fam_access_level,
-            'can_edit'             => $individual->canEdit(),
             'individual'           => $individual,
-            'parent_families'      => $individual->childFamilies(),
             'relationship_service' => Registry::container()->get(RelationshipService::class),
-            'spouse_families'      => $individual->spouseFamilies(),
-            'step_child_families'  => $individual->spouseStepFamilies(),
-            'step_parent_families' => $individual->childStepFamilies(),
         ]);
     }
 
