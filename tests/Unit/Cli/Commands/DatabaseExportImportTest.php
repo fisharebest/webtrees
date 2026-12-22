@@ -23,15 +23,19 @@ use Fisharebest\Webtrees\Cli\Commands\DatabaseExport;
 use Fisharebest\Webtrees\Cli\Commands\DatabaseImport;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\MaintenanceModeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Webtrees;
 use Pdo\Sqlite;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Tester\CommandTester;
 
+use function dirname;
 use function is_file;
+use function mkdir;
 use function preg_match;
 use function preg_replace;
+use function rmdir;
 use function sys_get_temp_dir;
 use function uniqid;
 use function unlink;
@@ -42,6 +46,8 @@ class DatabaseExportImportTest extends TestCase
 {
     /** @var array<string> */
     private array $export_paths = [];
+
+    private MaintenanceModeService $maintenance_mode_service;
 
     private function exportDatabase(): string
     {
@@ -60,8 +66,22 @@ class DatabaseExportImportTest extends TestCase
         return $matches[1];
     }
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $directory = sys_get_temp_dir() . '/webtrees-maintenance-' . uniqid('', true);
+        mkdir($directory, 0700);
+
+        $this->maintenance_mode_service = new MaintenanceModeService($directory);
+        Registry::container()->set(MaintenanceModeService::class, $this->maintenance_mode_service);
+    }
+
     protected function tearDown(): void
     {
+        $this->maintenance_mode_service->online();
+        rmdir(dirname($this->maintenance_mode_service->file()));
+
         foreach ($this->export_paths as $path) {
             unlink($path);
         }
@@ -116,6 +136,7 @@ class DatabaseExportImportTest extends TestCase
 
         $import = new CommandTester(Registry::container()->get(DatabaseImport::class));
         self::assertSame(0, $import->execute(['filename' => $filename]), $import->getDisplay());
+        self::assertFalse($this->maintenance_mode_service->isOffline());
         self::assertSame(42, DB::query(table: 'gedcom')->whereEqual('gedcom_id', 42)->value('contact_user_id'));
         self::assertSame('original', DB::query(table: 'user_gedcom_setting')->whereEqual('user_id', 42)->value('setting_value'));
         self::assertSame(151, DB::query(table: 'name')->whereEqual('n_file', 42)->count());
@@ -146,8 +167,10 @@ class DatabaseExportImportTest extends TestCase
         $this->export_paths[] = $path;
         self::assertTrue(is_file($path));
 
+        $this->maintenance_mode_service->offline('Scheduled maintenance');
         $import = new CommandTester(Registry::container()->get(DatabaseImport::class));
         self::assertSame(0, $import->execute(['filename' => $path]), $import->getDisplay());
+        self::assertSame('Scheduled maintenance', $this->maintenance_mode_service->message());
         self::assertStringContainsString('Database imported from', $import->getDisplay());
     }
 
@@ -190,6 +213,7 @@ class DatabaseExportImportTest extends TestCase
         $import = new CommandTester(Registry::container()->get(DatabaseImport::class));
         self::assertSame(1, $import->execute(['filename' => $filename]));
         self::assertStringContainsString('Missing database table: name', $import->getDisplay());
+        self::assertTrue($this->maintenance_mode_service->isOffline());
         self::assertSame(1, DB::query(table: 'user')->whereEqual('user_id', -1)->count());
     }
 
@@ -204,6 +228,7 @@ class DatabaseExportImportTest extends TestCase
         $import = new CommandTester(Registry::container()->get(DatabaseImport::class));
         self::assertSame(1, $import->execute(['filename' => $filename]));
         self::assertStringContainsString('Backup database is incomplete', $import->getDisplay());
+        self::assertTrue($this->maintenance_mode_service->isOffline());
         self::assertSame(1, DB::query(table: 'user')->whereEqual('user_id', -1)->count());
     }
 }
