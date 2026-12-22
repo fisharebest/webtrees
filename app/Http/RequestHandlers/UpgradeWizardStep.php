@@ -222,25 +222,28 @@ readonly class UpgradeWizardStep implements RequestHandlerInterface
 
     private function wizardStepCopyAndCleanUp(string $zip_file): ResponseInterface
     {
+        // Prepare the cleanup and response before replacing the code they depend on.
         $source_filesystem = Registry::filesystem()->root(self::UPGRADE_FOLDER . self::ZIP_FILE_PREFIX);
         $root_filesystem   = Registry::filesystem()->root();
+
+        $files_to_keep    = $this->upgrade_service->webtreesZipContents($zip_file);
+        $folders_to_clean = new Collection(self::FOLDERS_TO_CLEAN);
+
+        $url    = route(ControlPanel::class);
+        $alert  = I18N::translate('The upgrade is complete.');
+        $button = '<a href="' . e($url) . '" class="btn btn-primary">' . I18N::translate('continue') . '</a>';
+
+        $response = response(view('components/alert-success', [
+            'alert' => $alert . ' ' . $button,
+        ]));
 
         $this->maintenance_mode_service->offline();
         $this->upgrade_service->moveFiles($source_filesystem, $root_filesystem);
         $this->maintenance_mode_service->online();
 
         // While we have time, clean up any old files.
-        $files_to_keep    = $this->upgrade_service->webtreesZipContents($zip_file);
-        $folders_to_clean = new Collection(self::FOLDERS_TO_CLEAN);
-
         $this->upgrade_service->cleanFiles($root_filesystem, $folders_to_clean, $files_to_keep);
 
-        $url    = route(ControlPanel::class);
-        $alert  = I18N::translate('The upgrade is complete.');
-        $button = '<a href="' . e($url) . '" class="btn btn-primary">' . I18N::translate('continue') . '</a>';
-
-        return response(view('components/alert-success', [
-            'alert' => $alert . ' ' . $button,
-        ]));
+        return $response;
     }
 }
