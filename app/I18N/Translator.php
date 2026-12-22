@@ -46,6 +46,18 @@ final readonly class Translator
     {
         $key = $singular . Translation::PLURAL_SEPARATOR . $plural;
 
+        return $this->lookupPlural($key, $singular, $plural, $number);
+    }
+
+    public function translatePluralContext(string $context, string $singular, string $plural, int $number): string
+    {
+        $key = $context . Translation::CONTEXT_SEPARATOR . $singular . Translation::PLURAL_SEPARATOR . $plural;
+
+        return $this->lookupPlural($key, $singular, $plural, $number);
+    }
+
+    private function lookupPlural(string $key, string $singular, string $plural, int $number): string
+    {
         if (isset($this->translations[$key])) {
             $plurals = explode(Translation::PLURAL_SEPARATOR, $this->translations[$key]);
 

@@ -27,6 +27,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 use function addcslashes;
 use function array_map;
+use function array_splice;
 use function array_values;
 use function basename;
 use function count;
@@ -41,6 +42,7 @@ use function is_string;
 use function preg_match;
 use function preg_match_all;
 use function sort;
+use function str_contains;
 use function str_replace;
 use function str_starts_with;
 use function stripcslashes;
@@ -102,7 +104,9 @@ final class WriteTranslation extends AbstractCommand
         }
 
         // Find the entry in the PO file
-        $entry = $this->findEntry($content, $msgid, $context);
+        $newline = str_contains($content, "\r\n") ? "\r\n" : "\n";
+        $lines   = explode($newline, $content);
+        $entry   = $this->findEntry($lines, $msgid, $context);
 
         if ($entry === null) {
             $io->error('The msgid was not found in the PO file: ' . $msgid);
@@ -198,10 +202,9 @@ final class WriteTranslation extends AbstractCommand
             }
         }
 
-        // Build the replacement entry
-        $new_entry = $this->buildEntry($entry, $translations);
-        $content   = str_replace($entry['raw'], $new_entry, $content);
-        $written   = file_put_contents($po_file, $content);
+        // A context-free entry can also be the suffix of a contextual entry.
+        array_splice($lines, $entry['start'], count($entry['lines']), $this->buildEntry($entry, $translations));
+        $written = file_put_contents($po_file, implode($newline, $lines));
 
         if ($written === false) {
             $io->error('Unable to write PO file: ' . $po_file);
@@ -220,14 +223,14 @@ final class WriteTranslation extends AbstractCommand
      * When $context is null, only entries WITHOUT a msgctxt are matched.
      * When $context is provided, only entries with that exact msgctxt are matched.
      *
-     * @return array{raw:string,msgid_plural:string|null,flags:list<string>,has_fuzzy:bool,msgstr:array<int,string>}|null
+     * @param list<string> $lines
+     * @return array{start:int,lines:list<string>,msgid_plural:string|null,flags:list<string>,has_fuzzy:bool,msgstr:array<int,string>}|null
      */
-    private function findEntry(string $content, string $msgid, string|null $context = null): array|null
+    private function findEntry(array $lines, string $msgid, string|null $context = null): array|null
     {
         $escaped_msgid = addcslashes($msgid, "\\\"\n\r\t");
-        $lines         = explode("\n", str_replace("\r\n", "\n", $content));
+        $start         = 0;
         $entry_lines   = [];
-        $in_entry      = false;
         $found_msgid   = false;
         $has_msgctxt   = false;
         $entry_context = null;
@@ -236,11 +239,14 @@ final class WriteTranslation extends AbstractCommand
         $msgstr        = [];
         $active_field  = null;
 
-        foreach ($lines as $line) {
+        $lines[] = '';
+
+        foreach ($lines as $line_number => $line) {
             if ($line === '') {
-                if ($in_entry && $found_msgid && $this->contextMatches($context, $has_msgctxt, $entry_context)) {
+                if ($found_msgid && $this->contextMatches($context, $has_msgctxt, $entry_context)) {
                     return [
-                        'raw'          => implode("\n", $entry_lines),
+                        'start'        => $start,
+                        'lines'        => $entry_lines,
                         'msgid_plural' => $msgid_plural,
                         'flags'        => $flags,
                         'has_fuzzy'    => in_array('fuzzy', $flags, true),
@@ -248,8 +254,8 @@ final class WriteTranslation extends AbstractCommand
                     ];
                 }
 
+                $start         = $line_number + 1;
                 $entry_lines   = [];
-                $in_entry      = false;
                 $found_msgid   = false;
                 $has_msgctxt   = false;
                 $entry_context = null;
@@ -259,10 +265,6 @@ final class WriteTranslation extends AbstractCommand
                 $active_field  = null;
 
                 continue;
-            }
-
-            if (!$in_entry) {
-                $in_entry = true;
             }
 
             $entry_lines[] = $line;
@@ -300,17 +302,6 @@ final class WriteTranslation extends AbstractCommand
             } elseif (str_starts_with($line, 'msgid ') || str_starts_with($line, 'msgid_plural ') || str_starts_with($line, 'msgctxt ') || str_starts_with($line, '#')) {
                 $active_field = null;
             }
-        }
-
-        // Handle entry at end of file without trailing blank line
-        if ($in_entry && $found_msgid && $this->contextMatches($context, $has_msgctxt, $entry_context)) {
-            return [
-                'raw'          => implode("\n", $entry_lines),
-                'msgid_plural' => $msgid_plural,
-                'flags'        => $flags,
-                'has_fuzzy'    => in_array('fuzzy', $flags, true),
-                'msgstr'       => $msgstr,
-            ];
         }
 
         return null;
@@ -379,12 +370,12 @@ final class WriteTranslation extends AbstractCommand
     /**
      * Build a replacement PO entry with the fuzzy flag and the new translation.
      *
-     * @param array{raw:string,msgid_plural:string|null,flags:list<string>,has_fuzzy:bool,msgstr:array<int,string>} $entry
+     * @param array{start:int,lines:list<string>,msgid_plural:string|null,flags:list<string>,has_fuzzy:bool,msgstr:array<int,string>} $entry
      * @param list<string> $translations
+     * @return list<string>
      */
-    private function buildEntry(array $entry, array $translations): string
+    private function buildEntry(array $entry, array $translations): array
     {
-        $lines     = explode("\n", $entry['raw']);
         $new_lines = [];
         $flags     = $entry['flags'];
 
@@ -396,7 +387,7 @@ final class WriteTranslation extends AbstractCommand
         $wrote_flags  = false;
         $skip_msgstr  = false;
 
-        foreach ($lines as $line) {
+        foreach ($entry['lines'] as $line) {
             // Skip existing flag lines; we will write our own
             if (preg_match('/^#, /', $line) === 1) {
                 continue;
@@ -433,7 +424,7 @@ final class WriteTranslation extends AbstractCommand
             $new_lines[] = $line;
         }
 
-        return implode("\n", $new_lines);
+        return $new_lines;
     }
 
     private static function quotePoString(string $value): string

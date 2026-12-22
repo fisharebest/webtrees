@@ -26,6 +26,12 @@ use Fisharebest\Webtrees\Tests\TestCase;
 #[CoversClass(I18N::class)]
 class I18NTest extends TestCase
 {
+    public function testPluralContextFormatsTheSelectedMessage(): void
+    {
+        I18N::init('en-US');
+        self::assertSame('3 years', I18N::pluralContext('duration', '%s year', '%s years', 3, '3'));
+    }
+
     public function testStrtoupper(): void
     {
         self::assertSame(I18N::strtoupper(''), '');
