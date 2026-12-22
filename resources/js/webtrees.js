@@ -86,21 +86,19 @@
         const parser = new DOMParser();
         const doc = parser.parseFromString(html, "text/html");
 
-        // Append script elements to the end of the body.
-        Array.from(doc.body.childNodes).forEach(node => {
-          if (node.tagName === "SCRIPT") {
-            let script = document.createElement('script');// Copy attributes (src, type, etc.)
-            Array.from(node.attributes).forEach(attr => {
-              script.setAttribute(attr.name, attr.value);
-            });
-            if (node.src) {
-              script.src = node.src;
-            } else {
-              script.textContent = node.textContent;
-            }
-            node.remove();
-            document.body.appendChild(script);
+        // Append script elements (at any depth) to the end of the body.
+        Array.from(doc.body.querySelectorAll('script')).forEach(node => {
+          let script = document.createElement('script');// Copy attributes (src, type, etc.)
+          Array.from(node.attributes).forEach(attr => {
+            script.setAttribute(attr.name, attr.value);
+          });
+          if (node.src) {
+            script.src = node.src;
+          } else {
+            script.textContent = node.textContent;
           }
+          node.remove();
+          document.body.appendChild(script);
         });
       });
   }
