@@ -42,15 +42,29 @@ export function initializeFeaturePanelMap(options) {
     inline: 'start',
   };
 
+  const padding = [50, 30];
   const markers = new window.MarkerClusterGroup({
+    maxClusterRadius: 32,
     showCoverageOnHover: false,
+    zoomToBoundsOnClick: false,
+  });
+
+  markers.on('clusterclick clusterkeypress', ({ type, layer, originalEvent }) => {
+    if (originalEvent.defaultPrevented || (type === 'clusterkeypress' && originalEvent.key !== 'Enter')) {
+      return;
+    }
+
+    // Leave expandable clusters to Leaflet so overlapping markers can be spread out and collapsed.
+    if (!layer.getElement().hasAttribute('aria-expanded')) {
+      layer.zoomToBounds({ padding });
+    }
   });
 
   const map = buildLeafletJsMap(mapElementId, leafletConfig, (event) => {
     event.preventDefault();
 
     if (markers.getLayers().length > 0) {
-      map.flyToBounds(markers.getBounds(), { padding: [50, 30], maxZoom: 15 });
+      map.flyToBounds(markers.getBounds(), { padding, maxZoom: 15 });
     } else if (resetWithoutMarkers === 'world') {
       map.fitWorld();
     }
@@ -68,7 +82,7 @@ export function initializeFeaturePanelMap(options) {
     }
 
     if (fitBounds !== null) {
-      map.fitBounds(fitBounds, { padding: [50, 30] });
+      map.fitBounds(fitBounds, { padding });
     } else {
       map.fitWorld();
     }
@@ -102,9 +116,9 @@ export function initializeFeaturePanelMap(options) {
   map.addLayer(markers);
 
   if (fitBounds !== null) {
-    map.fitBounds(fitBounds, { padding: [50, 30] });
+    map.fitBounds(fitBounds, { padding });
   } else {
-    map.fitBounds(markers.getBounds(), { padding: [50, 30], maxZoom: 15 });
+    map.fitBounds(markers.getBounds(), { padding, maxZoom: 15 });
   }
 
   return { map, markers, hasFeatures: true };
