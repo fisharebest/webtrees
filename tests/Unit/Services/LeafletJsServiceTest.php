@@ -19,15 +19,31 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Services;
 
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Module\OpenStreetMap;
+use Fisharebest\Webtrees\Services\LeafletJsService;
+use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Fisharebest\Webtrees\Services\LeafletJsService;
+
+use function json_encode;
+
+use const JSON_THROW_ON_ERROR;
 
 #[CoversClass(LeafletJsService::class)]
 class LeafletJsServiceTest extends TestCase
 {
-    public function testClass(): void
+    public function testOpenStreetMapLayersAreIncludedInJson(): void
     {
-        self::assertTrue(class_exists(LeafletJsService::class));
+        $provider = new OpenStreetMap();
+        $module_service = self::createStub(ModuleService::class);
+        $module_service->method('findByInterface')->willReturn(new Collection([$provider]));
+
+        $config = (new LeafletJsService($module_service))->config();
+
+        self::assertJsonStringEqualsJsonString(
+            json_encode([['label' => $provider->title(), 'collapsed' => true, 'children' => $provider->leafletJsTileLayers()]], JSON_THROW_ON_ERROR),
+            json_encode($config->mapProviders, JSON_THROW_ON_ERROR),
+        );
     }
 }
