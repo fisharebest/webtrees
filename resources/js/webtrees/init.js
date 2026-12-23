@@ -171,11 +171,13 @@ export function initializeWebtreesPage() {
 
   // Prevent form re-submission via accidental double-click.
   document.addEventListener('submit', function (event) {
-    if (event.target.method === 'POST') {
+    if (event.target.method === 'post' && !event.defaultPrevented) {
       if (event.target.classList.contains('form-is-submitting')) {
         event.preventDefault();
       } else {
         event.target.classList.add('form-is-submitting');
+        // Downloads and the "back" button leave us on the same page.
+        setTimeout(() => event.target.classList.remove('form-is-submitting'), 5000);
       }
     }
   });
