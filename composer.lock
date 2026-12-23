@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9d6b79975efb725c272b43f54cd2e169",
+    "content-hash": "a79d85b417491ffdf81863aa41b0be88",
     "packages": [
         {
             "name": "brick/math",
@@ -474,16 +474,16 @@
         },
         {
             "name": "fisharebest/database",
-            "version": "0.9.2",
+            "version": "0.9.4",
             "source": {
                 "type": "git",
                 "url": "https://codeberg.org/fisharebest/database.git",
-                "reference": "5337ef94364d5b7cc28a644dd48f609bcbc27c90"
+                "reference": "fb3e4f08bc7bce5925ea7c670c6fe1972d803a1c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://codeberg.org/api/v1/repos/fisharebest/database/archive/5337ef94364d5b7cc28a644dd48f609bcbc27c90.zip",
-                "reference": "5337ef94364d5b7cc28a644dd48f609bcbc27c90",
+                "url": "https://codeberg.org/api/v1/repos/fisharebest/database/archive/fb3e4f08bc7bce5925ea7c670c6fe1972d803a1c.zip",
+                "reference": "fb3e4f08bc7bce5925ea7c670c6fe1972d803a1c",
                 "shasum": ""
             },
             "require": {
@@ -543,10 +543,10 @@
             ],
             "support": {
                 "issues": "https://codeberg.org/fisharebest/database/issues",
-                "source": "https://codeberg.org/fisharebest/database/tag/0.9.2"
+                "source": "https://codeberg.org/fisharebest/database/tag/0.9.4"
             },
-            "time": "2026-12-01T10:53:30+00:00",
-            "published-time": "2026-12-01T10:53:56+00:00"
+            "time": "2026-12-23T01:01:03+00:00",
+            "published-time": "2026-12-23T01:01:32+00:00"
         },
         {
             "name": "fisharebest/encoding",

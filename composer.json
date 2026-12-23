@@ -45,7 +45,7 @@
         "ext-xml": "*",
         "fisharebest/algorithm": "1.6.0",
         "fisharebest/collection": "1.0.0",
-        "fisharebest/database": "0.9.2",
+        "fisharebest/database": "0.9.4",
         "fisharebest/encoding": "1.0.0",
         "fisharebest/ext-calendar": "2.6.1",
         "league/commonmark": "2.11.1",

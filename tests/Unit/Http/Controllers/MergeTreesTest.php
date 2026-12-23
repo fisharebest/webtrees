@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Controllers\MergeTrees;
+use Fisharebest\Webtrees\Place;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\AdminService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -35,7 +36,8 @@ class MergeTreesTest extends TestCase
     {
         self::createDatabase();
 
-        $tree_service = new TreeService(new GedcomImportService());
+        $import_service = new GedcomImportService();
+        $tree_service = new TreeService($import_service);
         $source = $tree_service->create('source', 'Source');
         $target = $tree_service->create('target', 'Target');
 
@@ -71,6 +73,17 @@ class MergeTreesTest extends TestCase
             'l_file' => $source->id(), 'l_from' => 'HEAD', 'l_type' => 'SOUR', 'l_to' => 'S1',
         ]);
 
+        $import_service->updatePlaces('X1', $source, "1 BIRT\n2 PLAC Richmond, Yorkshire, England");
+        $import_service->updatePlaces('F1', $source, "1 MARR\n2 PLAC Richmond, London, England");
+        $import_service->updatePlaces('X2', $target, "1 BIRT\n2 PLAC Richmond, London, England");
+        // Neither the implicit root nor a missing place should produce a link.
+        foreach ([0, 99999] as $place_id) {
+            DB::query(table: 'placelinks')->insert([
+                'pl_file' => $source->id(), 'pl_gid' => 'X1', 'pl_p_id' => $place_id,
+            ]);
+        }
+        $london = new Place('Richmond, London, England', $target);
+
         Registry::cache()->array()->forget('all-trees');
         $request = self::createRequest(params: ['tree1_name' => 'source', 'tree2_name' => 'target']);
         (new MergeTrees(new AdminService(), $tree_service))->post($request);
@@ -103,5 +116,15 @@ class MergeTreesTest extends TestCase
             ->whereEqual('l_file', $target->id())->whereEqual('l_from', 'X1')->count());
         self::assertSame(0, DB::query(table: 'link')
             ->whereEqual('l_file', $target->id())->whereEqual('l_from', 'HEAD')->count());
+
+        self::assertSame(5, DB::query(table: 'places')->whereEqual('p_file', $target->id())->count());
+        $links = DB::query(table: 'placelinks')->whereEqual('pl_file', $target->id());
+        self::assertSame(9, $links->count());
+        self::assertEqualsCanonicalizing(['F1', 'X2'], $links->whereEqual('pl_p_id', $london->id())->pluck('pl_gid'));
+        $places = [];
+        foreach ($links->whereEqual('pl_gid', 'X1')->pluck('pl_p_id') as $id) {
+            $places[] = Place::find((int) $id, $target)->gedcomName();
+        }
+        self::assertEqualsCanonicalizing(['England', 'Yorkshire, England', 'Richmond, Yorkshire, England'], $places);
     }
 }
