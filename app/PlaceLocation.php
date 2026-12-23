@@ -202,7 +202,8 @@ class PlaceLocation
                 ->orWhereEqual('id', $location_id))
             ->groupBy('latitude')
             ->pluck('latitude', in: Collection::class)
-            ->map(static fn (string $x): float => (float) $x);
+            // Some databases return floats as strings
+            ->map(static fn (float|string $x): float => (float) $x);
 
         $longitudes = DB::query()
             ->from('place_location')
@@ -212,7 +213,8 @@ class PlaceLocation
                 ->orWhereEqual('id', $location_id))
             ->groupBy('longitude')
             ->pluck('longitude', in: Collection::class)
-            ->map(static fn (string $x): float => (float) $x);
+            // Some databases return floats as strings
+            ->map(static fn (float|string $x): float => (float) $x);
 
         // No co-ordinates?  Use the parent place instead.
         if ($latitudes->isEmpty() || $longitudes->isEmpty()) {
