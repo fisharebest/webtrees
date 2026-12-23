@@ -304,18 +304,27 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
             ->findByComponent(ModuleChartInterface::class, $tree, Auth::user())
             ->first(static fn (ModuleInterface $module) => $module instanceof RelationshipsChartModule);
 
-        // A person has many names. Select the one that matches the searched surname
-        $person_name = '';
+        // Prefer an exact surname, then a match in the script of the search term.
+        $search_script = I18N::textScript($surname);
+        $person_name   = null;
+        $fallback_name = null;
         foreach ($individual->getAllNames() as $name) {
-            [$surn1] = explode(',', $name['sort']);
-            if ($this->surnamesMatch($surn1, $surname, $soundex_std, $soundex_dm)) {
+            if (I18N::compare($name['surn'], $surname) === 0 || I18N::compare($name['surname'], $surname) === 0) {
                 $person_name = $name['full'];
                 break;
             }
-        }
 
-        // No matching name? Typically children with a different surname. The branch stops here.
-        if ($person_name === '') {
+            if ($person_name === null && $this->surnamesMatch($name['surn'], $surname, $soundex_std, $soundex_dm)) {
+                $fallback_name ??= $name['full'];
+                if (I18N::textScript($name['surn']) === $search_script) {
+                    $person_name = $name['full'];
+                }
+            }
+        }
+        $person_name ??= $fallback_name;
+
+        // No matching name? Typically, children with a different surname. The branch stops here.
+        if ($person_name === null) {
             return '<li title="' . strip_tags($individual->fullName()) . '" class="wt-branch-split"><small>' . view('icons/sex', ['sex' => $individual->sex()]) . '</small>…</li>';
         }
 
@@ -374,7 +383,18 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
                     } else {
                         $fam_html .= ' <a href="' . e($family->url()) . '" title="' . I18N::translate('Not married') . '"><i class="icon-rings"></i></a>';
                     }
-                    $fam_html .= ' <small>' . view('icons/sex', ['sex' => $spouse->sex()]) . '</small><a class="' . $sosa_class . '" href="' . e($spouse->url()) . '">' . $spouse->fullName() . '</a> ' . $spouse->lifespan() . ' ' . $sosa_html;
+
+                    $spouse_name   = $spouse->fullName();
+                    $person_script = I18N::textScript($person_name);
+                    // Prefer a spouse's name that matches the script of the individual
+                    foreach ($spouse->getAllNames() as $name) {
+                        if (I18N::textScript($name['full']) === $person_script) {
+                            $spouse_name = $name['full'];
+                            break;
+                        }
+                    }
+
+                    $fam_html .= ' <small>' . view('icons/sex', ['sex' => $spouse->sex()]) . '</small><a class="' . $sosa_class . '" href="' . e($spouse->url()) . '">' . $spouse_name . '</a> ' . $spouse->lifespan() . ' ' . $sosa_html;
                 }
 
                 $fam_html .= '<ol>';

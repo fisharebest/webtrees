@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\BranchesListModule;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
@@ -33,6 +34,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionMethod;
 
 use function array_map;
+use function strip_tags;
+use function substr_count;
 
 #[CoversClass(BranchesListModule::class)]
 class BranchesListModuleTest extends TestCase
@@ -40,6 +43,32 @@ class BranchesListModuleTest extends TestCase
     public function testClass(): void
     {
         self::assertTrue(class_exists(BranchesListModule::class));
+    }
+
+    public function testBranchNamesPreferExactMatchesThenTheSearchScript(): void
+    {
+        self::createDatabase();
+        $import = new GedcomImportService();
+        $tree = (new TreeService($import))->create('branches', 'Branches');
+        $import->importRecord("0 @I1@ INDI\n1 NAME David /Levi/\n1 NAME דוד /לבי/\n1 NAME דוד /לוי/\n1 DEAT Y\n1 FAMS @F1@\n1 FAMS @F2@", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 NAME Sarah /Cohen/\n1 NAME שרה /כהן/\n1 DEAT Y\n1 FAMS @F1@", $tree, true);
+        $import->importRecord("0 @I3@ INDI\n1 NAME Jane /Smith/\n1 DEAT Y\n1 FAMS @F2@", $tree, true);
+        $import->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@", $tree, true);
+        $import->importRecord("0 @F2@ FAM\n1 HUSB @I1@\n1 WIFE @I3@", $tree, true);
+
+        $individual = Registry::individualFactory()->make('I1', $tree);
+        $module = new BranchesListModule(new ModuleService());
+        $method = new ReflectionMethod($module, 'getDescendantsHtml');
+        $exact = $method->invoke($module, $tree, [], [], 'לוי', true, false, $individual);
+        self::assertIsString($exact);
+        $exact = strip_tags($exact);
+        self::assertSame(2, substr_count($exact, 'דוד לוי'));
+        self::assertStringContainsString('שרה כהן', $exact);
+        self::assertStringContainsString('Jane Smith', $exact);
+
+        $phonetic = $method->invoke($module, $tree, [], [], 'ליווי', true, false, $individual);
+        self::assertIsString($phonetic);
+        self::assertSame(2, substr_count(strip_tags($phonetic), 'דוד לבי'));
     }
 
     public function testLoadsDistinctMatchingSurnamesAndSoundexMatches(): void
