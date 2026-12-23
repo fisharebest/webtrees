@@ -21,11 +21,11 @@ namespace Fisharebest\Webtrees\Services\Composer;
 
 use Composer\Autoload\ClassLoader;
 use Composer\InstalledVersions;
+use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
-use Illuminate\Support\Collection;
 use Throwable;
 
 use function dirname;
@@ -66,7 +66,7 @@ class VendorModuleService
      * during Webtrees' bootstrap process. It orchestrates the entire discovery and loading
      * process for Composer-installed modules.
      *
-     * @return Collection<string, ModuleCustomInterface|ModuleThemeInterface> A collection of successfully loaded
+     * @return Collection<ModuleCustomInterface|ModuleThemeInterface> A collection of successfully loaded
      *                                                   vendor modules and themes. Empty when none are found or on error.
      */
     public function getVendorModules(): Collection
@@ -76,7 +76,7 @@ class VendorModuleService
             return new Collection();
         }
 
-        return Collection::make($this->getInstalledWebtreesModules())
+        return (new Collection($this->getInstalledWebtreesModules()))
             ->map(function (string $packageName): ModuleCustomInterface|ModuleThemeInterface|null {
                 $module = $this->loadVendorModule($packageName);
 

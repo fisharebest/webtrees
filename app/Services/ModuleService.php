@@ -706,7 +706,7 @@ class ModuleService
     /**
      * All vendor modules in the system. Vendor modules are installed via Composer.
      *
-     * @return Collection<string, ModuleCustomInterface|ModuleThemeInterface>
+     * @return Collection<ModuleCustomInterface|ModuleThemeInterface>
      */
     private function vendorModules(): Collection
     {

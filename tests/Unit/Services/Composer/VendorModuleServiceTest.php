@@ -77,7 +77,7 @@ class VendorModuleServiceTest extends TestCase
         $modules = $service->getVendorModules();
 
         self::assertCount(1, $modules);
-        self::assertArrayHasKey('_real-module_', $modules->all());
+        self::assertTrue($modules->has('_real-module_'));
     }
 
     public function testSkipsARelocatedModule(): void
@@ -106,7 +106,7 @@ class VendorModuleServiceTest extends TestCase
         $modules = $service->getVendorModules();
 
         self::assertCount(1, $modules);
-        self::assertArrayHasKey('_real-theme_', $modules->all());
+        self::assertTrue($modules->has('_real-theme_'));
     }
 
     /**
