@@ -24,7 +24,6 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 
 use function e;
-use function in_array;
 use function view;
 
 /**
@@ -68,9 +67,6 @@ class NamePersonal extends AbstractElement
         'ROMN' => '0:M',
     ];
 
-    // For some languages, we want to show the surname field first.
-    protected const array SURNAME_FIRST_LANGUAGES = ['hu', 'ja', 'ko', 'vi', 'zh-Hans', 'zh-Hant'];
-
     protected const array SUBTAGS_SURNAME_FIRST = [
         'TYPE' => '0:1',
         'NPFX' => '0:1',
@@ -90,7 +86,7 @@ class NamePersonal extends AbstractElement
      */
     public function __construct(string $label, array|null $subtags = null)
     {
-        if ($subtags === null && in_array(I18N::languageTag(), static::SURNAME_FIRST_LANGUAGES, true)) {
+        if ($subtags === null && I18N::language()->surnameFirst()) {
             $subtags = static::SUBTAGS_SURNAME_FIRST;
         }
         parent::__construct($label, $subtags);

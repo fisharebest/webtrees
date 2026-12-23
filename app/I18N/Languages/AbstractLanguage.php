@@ -86,6 +86,7 @@ abstract readonly class AbstractLanguage implements LanguageInterface
     protected const PaperSize PAPER_SIZE              = PaperSize::A4;
     protected const PluralRule PLURAL_RULE             = PluralRule::OneForm;
     protected const Script    SCRIPT                  = Script::Latn;
+    protected const bool      SURNAME_FIRST           = false;
 
     /** @var array<int,string> */
     protected const array GREGORIAN_MONTHS_NOMINATIVE = [];
@@ -674,6 +675,11 @@ abstract readonly class AbstractLanguage implements LanguageInterface
     protected function startsWithVowel(string $text): bool
     {
         return $text !== '' && str_contains('aeiouAEIOU', $text[0]);
+    }
+
+    public function surnameFirst(): bool
+    {
+        return static::SURNAME_FIRST;
     }
 
     public function textDirection(): TextDirection

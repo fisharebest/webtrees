@@ -94,6 +94,8 @@ interface LanguageInterface
 
     public function script(): Script;
 
+    public function surnameFirst(): bool;
+
     public function textDirection(): TextDirection;
 
     public function strtolower(string $string): string;

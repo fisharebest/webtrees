@@ -34,6 +34,10 @@ use function array_key_exists;
 use function count;
 use function in_array;
 use function preg_match;
+use function str_replace;
+use function strpos;
+use function strrpos;
+use function substr_replace;
 
 /**
  * A GEDCOM individual (INDI) object.
@@ -790,17 +794,21 @@ class Individual extends GedcomRecord
             $GIVN = preg_replace('/^ | $/', '', $GIVN);
         }
 
-        // Add placeholder for unknown given name
+        // Keep the indexed name independent of the viewer's language.
+        $fullNN = $full;
         if ($GIVN === null || $GIVN === '') {
-            $GIVN = self::PRAENOMEN_NESCIO;
-            $pos  = (int) strpos($full, '/');
-            $full = substr($full, 0, $pos) . '@P.N. ' . substr($full, $pos);
-        }
+            $GIVN   = self::PRAENOMEN_NESCIO;
+            $fullNN = substr_replace($full, $GIVN . ' ', (int) strpos($full, '/'), 0);
 
-        // Remove slashes - they don’t get displayed
-        // $fullNN keeps the @N.N. placeholders, for the database
-        // $full is for display on-screen
-        $fullNN = str_replace('/', '', $full);
+            $east_asian = I18N::textScript($full)->isEastAsian();
+            $last_slash = strrpos($full, '/');
+            if ($last_slash !== false && ($east_asian || I18N::language()->surnameFirst())) {
+                $separator = $east_asian ? '' : ' ';
+                $full = substr_replace($full, $separator . $GIVN, $last_slash + 1, 0);
+            } else {
+                $full = $fullNN;
+            }
+        }
 
         // Insert placeholders for any missing/unknown names
         $full = str_replace(self::NOMEN_NESCIO, I18N::translateContext('Unknown surname', '…'), $full);
@@ -813,9 +821,9 @@ class Individual extends GedcomRecord
         // A suffix of “*” indicates a preferred name
         $full = preg_replace('/([^ >\x{200C}]*)\*/u', '<span class="starredname">\\1</span>', $full);
 
-        // Remove prefered-name indicater - they don’t go in the database
+        // Slashes and preferred-name markers are not part of the indexed name.
         $GIVN   = str_replace('*', '', $GIVN);
-        $fullNN = str_replace('*', '', $fullNN);
+        $fullNN = str_replace(['/', '*'], '', $fullNN);
 
         foreach ($SURNS as $sort_surn) {
             // Scottish 'Mc and Mac ' prefixes both sort under 'Mac'

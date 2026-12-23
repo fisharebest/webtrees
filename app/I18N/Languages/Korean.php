@@ -31,6 +31,7 @@ final readonly class Korean extends AbstractLanguage
     protected const string    LANGUAGE_TAG       = 'ko';
     protected const string    LOCALE_CODE        = 'ko_KR@collation=phonebook';
     protected const Script    SCRIPT             = Script::Kore;
+    protected const bool      SURNAME_FIRST      = true;
     protected const Weekday   FIRST_DAY          = Weekday::Sunday;
     protected const string    DATE_ABOUT         = '약 %s';
     protected const string    DATE_AFTER         = '%s 이후';

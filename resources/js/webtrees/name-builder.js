@@ -94,7 +94,7 @@ export function buildNameFromParts(npfx, givn, spfx, surn, nsfx, sex) {
   const script = detectScript(npfx + givn + spfx + surn + nsfx);
   const usesEastAsian = ['Han', 'Jpan', 'Kore'].includes(script);
   const separator = usesEastAsian ? '' : ' ';
-  const surnameFirst = usesEastAsian || ['hu', 'ja', 'ko', 'vi', 'zh-Hans', 'zh-Hant'].includes(lang);
+  const surnameFirst = usesEastAsian || document.documentElement.dataset.wtSurnameFirst === '1';
   const patronym = lang === 'is';
   const slash = patronym ? '' : '/';
 

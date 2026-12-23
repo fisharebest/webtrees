@@ -27,6 +27,7 @@ final readonly class Vietnamese extends AbstractLanguage
     protected const string    ENDONYM            = 'Tiếng Việt';
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'vi';
+    protected const bool      SURNAME_FIRST      = true;
     protected const string    LOCALE_CODE        = 'vi_VN@collation=phonebook';
     protected const string    DIGITS_SEPARATOR   = '.';
     protected const string    DECIMAL_SYMBOL     = ',';

@@ -34,6 +34,7 @@ final readonly class Hungarian extends AbstractLanguage
     protected const string    ENDONYM            = 'magyar';
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'hu';
+    protected const bool      SURNAME_FIRST      = true;
     protected const string    LOCALE_CODE        = 'hu_HU@collation=phonebook';
     protected const string    DIGITS_SEPARATOR   = UTF8::NARROW_NO_BREAK_SPACE;
     protected const string    DECIMAL_SYMBOL     = ',';

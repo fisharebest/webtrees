@@ -19,9 +19,15 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit;
 
-use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
+
+use function strip_tags;
 
 #[CoversClass(Individual::class)]
 class IndividualTest extends TestCase
@@ -29,5 +35,25 @@ class IndividualTest extends TestCase
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(Individual::class));
+    }
+
+    #[TestWith(['zh-Hans', '/张/', '张…', '@P.N. 张'])]
+    #[TestWith(['en-US', '/张/', '张…', '@P.N. 张'])]
+    #[TestWith(['zh-Hans', '/Zhang/', 'Zhang …', '@P.N. Zhang'])]
+    #[TestWith(['en-US', '/Zhang/', '… Zhang', '@P.N. Zhang'])]
+    #[TestWith(['hu', '/Nagy/', 'Nagy …', '@P.N. Nagy'])]
+    #[TestWith(['zh-Hans', 'San /Zhang/', 'San Zhang', 'San Zhang'])]
+    #[TestWith(['en-US', '/张/三', '张三', '张三'])]
+    public function testNameDisplayAndIndex(string $language, string $name, string $display, string $indexed): void
+    {
+        self::createDatabase();
+        $tree = (new TreeService(new GedcomImportService()))->create('names', 'Names');
+        I18N::init($language);
+
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 NAME " . $name . "\n1 DEAT Y", null, $tree);
+        $primary = $individual->getAllNames()[0];
+
+        self::assertSame($display, strip_tags($primary['full']));
+        self::assertSame($indexed, $primary['fullNN']);
     }
 }
