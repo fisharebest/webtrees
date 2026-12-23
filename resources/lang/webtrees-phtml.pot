@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 14:22+0000\n"
+"POT-Creation-Date: 2026-12-23 00:02+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,6 +25,7 @@ msgstr ""
 #: resources/views/admin/components.phtml
 #: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/data-fix-select.phtml
+#: resources/views/admin/database-information.phtml
 #: resources/views/admin/email-page.phtml
 #: resources/views/admin/fix-level-0-media.phtml
 #: resources/views/admin/map-import-form.phtml
@@ -489,11 +490,15 @@ msgid "Clean up data folder"
 msgstr ""
 
 #: resources/views/admin/control-panel.phtml
+msgid "GEDCOM tags"
+msgstr ""
+
+#: resources/views/admin/control-panel.phtml
 msgid "Server information"
 msgstr ""
 
 #: resources/views/admin/control-panel.phtml
-msgid "GEDCOM tags"
+msgid "Database information"
 msgstr ""
 
 #: resources/views/admin/control-panel.phtml resources/views/search-trees.phtml
@@ -853,7 +858,22 @@ msgstr ""
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "next"
+msgstr ""
+
+#: resources/views/admin/database-information.phtml
+#: resources/views/setup/step-3-database-type.phtml
+msgid "Database type"
+msgstr ""
+
+#: resources/views/admin/database-information.phtml
+msgid "Version"
+msgstr ""
+
+#: resources/views/admin/database-information.phtml
+msgid "Database tables"
 msgstr ""
 
 #: resources/views/admin/fix-level-0-media-action.phtml
@@ -1158,6 +1178,12 @@ msgstr ""
 #: resources/views/admin/media-upload.phtml
 #: resources/views/modals/media-file-fields.phtml
 msgid "Maximum upload size: "
+msgstr ""
+
+#: resources/views/admin/media-upload.phtml
+#: resources/views/modals/media-file-fields.phtml
+#, php-format
+msgid "%s KB"
 msgstr ""
 
 #: resources/views/admin/media-upload.phtml resources/views/admin/media.phtml
@@ -1884,14 +1910,6 @@ msgstr ""
 
 #: resources/views/admin/trees-import.phtml
 msgid "If you have created media objects in webtrees, and have subsequently edited this GEDCOM file using genealogy software that deletes media objects, then select this option to merge the current media objects with the new GEDCOM file."
-msgstr ""
-
-#: resources/views/admin/trees-import.phtml
-msgid "Add spaces where long lines were wrapped"
-msgstr ""
-
-#: resources/views/admin/trees-import.phtml
-msgid "If you created this GEDCOM file using genealogy software that omits spaces when splitting long lines, then select this option to reinsert the missing spaces."
 msgstr ""
 
 #. I18N: A media path (e.g. c:\aaa\bbb\ccc\ddd.jpeg) in a GEDCOM file
@@ -3878,6 +3896,8 @@ msgstr ""
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "previous"
 msgstr ""
 
@@ -5989,10 +6009,6 @@ msgstr ""
 msgid "webtrees needs a database to store your genealogy data."
 msgstr ""
 
-#: resources/views/setup/step-3-database-type.phtml
-msgid "Database type"
-msgstr ""
-
 #: resources/views/setup/step-4-database-firebird.phtml
 #: resources/views/setup/step-4-database-mysql.phtml
 #: resources/views/setup/step-4-database-pgsql.phtml
@@ -6119,6 +6135,46 @@ msgstr ""
 
 #: resources/views/setup/step-5-administrator.phtml
 msgid "This must be at least six characters long. It is case-sensitive."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "Import from PhpGedView"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView tables were found in this database. webtrees will be installed into new tables, and the data will be migrated across."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the migration, allow the GEDCOM import to complete and review each tree’s privacy settings."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. If you use a different media folder for a tree, move it into the webtrees data folder, keeping its subfolder structure. Media files are not moved automatically."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "If you used the PhpGedView media firewall, also move media files from its protected folder. Check each tree’s media folder setting after the upgrade."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView table prefix"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView index folder"
+msgstr ""
+
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "An existing webtrees installation was found in this database. All data will be preserved."
+msgstr ""
+
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "This database predates webtrees 1.4.0, which replaced the media firewall. After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. Media files already stored in the webtrees data folder do not need to be moved."
+msgstr ""
+
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "If you use a different media folder for a tree or a custom protected folder, you may need to move its media files into the webtrees data folder after the upgrade, keeping the tree’s media subfolder structure. Check each tree’s media folder setting after the upgrade. Media files are not moved automatically."
 msgstr ""
 
 #: resources/views/statistics/families/top10-list-age.phtml

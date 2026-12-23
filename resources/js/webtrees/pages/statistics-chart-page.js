@@ -1,7 +1,6 @@
 'use strict';
 
 import { requireElement } from '../dom';
-import { initializeStatisticsChartCustomPage } from './statistics-chart-custom-page';
 
 /**
  * Initialize statistics chart tab loading.
@@ -35,7 +34,6 @@ export function initializeStatisticsChartPage (root) {
       const url = tab.dataset.wtHref;
 
       window.webtrees.load(target, url).then(() => {
-        initializeStatisticsChartCustomPage(target);
         tab.dataset.wtHref = '';
       }).catch((error) => {
         console.error('Failed to load statistics tab', { url, error });

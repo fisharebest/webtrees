@@ -152,14 +152,9 @@ export function initializeStatisticsChartCustomPage (root) {
       event.preventDefault();
       chartTarget.innerHTML = spinnerMarkup;
 
-      window.webtrees.httpPost(form.action, new FormData(form))
-        .then((response) => response.text())
-        .then((html) => {
-          chartTarget.innerHTML = html;
-        })
-        .catch((error) => {
-          chartTarget.textContent = String(error);
-        });
+      window.webtrees.load(chartTarget, form.action, new FormData(form)).catch((error) => {
+        chartTarget.textContent = String(error);
+      });
     });
 
     window.webtrees.autocomplete('#' + surnameInput.id, form);

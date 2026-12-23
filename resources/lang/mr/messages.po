@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 00:58+0000\n"
+"POT-Creation-Date: 2026-12-23 10:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -108,9 +108,9 @@ msgid "%s BCE"
 msgstr ""
 
 #. I18N: size of file in KB
-#: app/Http/Controllers/ManageMediaData.php
-#: app/Http/Controllers/UploadMedia.php app/MediaFile.php
-#: app/Services/MediaFileService.php
+#: app/Http/Controllers/ManageMediaData.php app/MediaFile.php
+#: resources/views/admin/media-upload.phtml
+#: resources/views/modals/media-file-fields.phtml
 #, php-format
 msgid "%s KB"
 msgstr ""
@@ -1191,10 +1191,6 @@ msgstr ""
 msgid "Add new, and update existing records"
 msgstr ""
 
-#: resources/views/admin/trees-import.phtml
-msgid "Add spaces where long lines were wrapped"
-msgstr ""
-
 #. I18N: Description of the “CSS and JS” module.
 #: app/Module/CustomCssJsModule.php
 msgid "Add styling and scripts to every page."
@@ -1402,6 +1398,14 @@ msgstr "आफ्रिका"
 msgid "After creating the family tree, you will be able to import data from a GEDCOM file."
 msgstr ""
 
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the migration, allow the GEDCOM import to complete and review each tree’s privacy settings."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. If you use a different media folder for a tree, move it into the webtrees data folder, keeping its subfolder structure. Media files are not moved automatically."
+msgstr ""
+
 #: app/Gedcom.php app/Statistics.php resources/views/fact-date.phtml
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
@@ -1587,6 +1591,10 @@ msgstr ""
 msgid "An alternative way to sign in and sign out."
 msgstr ""
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "An existing webtrees installation was found in this database. All data will be preserved."
+msgstr ""
+
 #. I18N: Description of the “HourglassChart” module
 #: app/Module/HourglassChartModule.php
 msgid "An hourglass chart of an individual’s ancestors and descendants."
@@ -1662,8 +1670,9 @@ msgstr "अंगोला"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Anguilla"
-msgstr ""
+msgstr "अँग्विला"
 
 #: resources/views/lists/anniversaries-table.phtml
 #: resources/views/lists/families-table.phtml
@@ -1832,11 +1841,6 @@ msgstr ""
 msgid "Asunción, Paraguay"
 msgstr "असुन्सिओन, पेराग्वे"
 
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "At sea"
-msgstr ""
-
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Atlanta, Georgia, United States"
@@ -1970,11 +1974,6 @@ msgstr ""
 #: app/StatisticsData.php
 msgid "Azerbaijan"
 msgstr "अझरबैजान"
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Azores"
-msgstr "अझोर्स"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -2348,6 +2347,12 @@ msgstr "बोईस, इडाहो"
 msgid "Bolivia"
 msgstr "बोलिव्हिया"
 
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Bonaire, Sint Eustatius and Saba"
+msgstr "कॅरिबियन नेदरलँड्स"
+
 #. I18N: Type of media object
 #: app/Elements/SourceMediaType.php
 msgid "Book"
@@ -2389,8 +2394,9 @@ msgstr "बौन्तिफुल, उटाह"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Bouvet Island"
-msgstr ""
+msgstr "बोउवेट बेट"
 
 #. I18N: Name of a module/list
 #. I18N: Branches of a family tree
@@ -2433,8 +2439,9 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "British Indian Ocean Territory"
-msgstr ""
+msgstr "ब्रिटिश हिंद महासागर प्रदेश"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -2970,6 +2977,10 @@ msgstr "चीन"
 msgid "Choose a report to run"
 msgstr ""
 
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "Choose a valid PhpGedView table prefix and index folder"
+msgstr ""
+
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/missing_facts_report.xml
 #: resources/xml/reports/relative_ext_report.xml
@@ -3272,6 +3283,7 @@ msgstr ""
 #: resources/views/admin/components.phtml
 #: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/data-fix-select.phtml
+#: resources/views/admin/database-information.phtml
 #: resources/views/admin/email-page.phtml
 #: resources/views/admin/fix-level-0-media.phtml
 #: resources/views/admin/map-import-form.phtml
@@ -3622,8 +3634,9 @@ msgstr "क्युबा"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Curaçao"
-msgstr ""
+msgstr "क्युरासाओ"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -3755,6 +3768,11 @@ msgstr ""
 msgid "Database connection"
 msgstr ""
 
+#: app/Http/Controllers/DatabaseInformation.php
+#: resources/views/admin/control-panel.phtml
+msgid "Database information"
+msgstr ""
+
 #: app/CustomTags/PhpGedView.php
 #: resources/views/setup/step-4-database-firebird.phtml
 #: resources/views/setup/step-4-database-mysql.phtml
@@ -3772,6 +3790,11 @@ msgstr "databaseचे नाव"
 msgid "Database password"
 msgstr "database संपर्क शब्द"
 
+#: resources/views/admin/database-information.phtml
+msgid "Database tables"
+msgstr ""
+
+#: resources/views/admin/database-information.phtml
 #: resources/views/setup/step-3-database-type.phtml
 msgid "Database type"
 msgstr ""
@@ -5000,8 +5023,9 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Falkland Islands"
-msgstr ""
+msgstr "फॉकलंड बेटे"
 
 #. I18N: Name of a module
 #. I18N: Name of a module/list
@@ -5133,16 +5157,16 @@ msgid "Family trees"
 msgstr "वंशवृक्ष"
 
 #. I18N: %s is the spouse name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Family with %s"
 msgstr ""
 
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with adoptive parents"
 msgstr ""
 
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with foster parents"
 msgstr ""
 
@@ -5151,18 +5175,19 @@ msgstr ""
 msgid "Family with husband"
 msgstr "पतीसह कुटुंब"
 
-#: app/Individual.php resources/xml/reports/individual_ext_report.xml
+#: app/Services/RelationshipService.php
+#: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/individual_report.xml
 msgid "Family with parents"
 msgstr ""
 
 #. I18N: “rada” is an Arabic word, pronounced “ra DAH”. It is child-to-parent pedigree, established by wet-nursing.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with rada parents"
 msgstr ""
 
 #. I18N: “sealing” is a Mormon ceremony.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with sealing parents"
 msgstr ""
 
@@ -5221,13 +5246,12 @@ msgid "Father’s age"
 msgstr "वडिलांचे वय"
 
 #. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Father’s family with %s"
 msgstr ""
 
-#. I18N: A step-family.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Father’s family with an unknown individual"
 msgstr ""
 
@@ -5402,11 +5426,6 @@ msgstr ""
 msgid "Flag"
 msgstr ""
 
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Flanders"
-msgstr ""
-
 #: resources/views/modals/media-file-fields.phtml
 #: resources/views/modules/media-list/page.phtml
 msgid "Folder"
@@ -5556,8 +5575,9 @@ msgstr "फ्रेंच पोलीनेशिया"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "French Southern Territories"
-msgstr ""
+msgstr "फ्रेंच दाक्षिणात्य प्रदेश"
 
 #: app/Module/FrequentlyAskedQuestionsModule.php
 #: resources/views/modules/faq/config.phtml
@@ -5899,8 +5919,9 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Guadeloupe"
-msgstr ""
+msgstr "ग्वाडेलोउपे"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -5938,8 +5959,9 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Guernsey"
-msgstr ""
+msgstr "ग्वेर्नसे"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -5948,8 +5970,9 @@ msgstr "गिनी"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Guinea-Bissau"
-msgstr ""
+msgstr "गिनी-बिसाउ"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -6024,8 +6047,9 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Heard Island and McDonald Islands"
-msgstr ""
+msgstr "हर्ड आणि मॅक्डोनाल्ड बेटे"
 
 #: app/Http/Controllers/HelpText.php
 msgid "Hebrew"
@@ -6312,10 +6336,6 @@ msgstr ""
 msgid "If you cannot resolve the problem yourself, you can ask for help on the forums at %s."
 msgstr ""
 
-#: resources/views/admin/trees-import.phtml
-msgid "If you created this GEDCOM file using genealogy software that omits spaces when splitting long lines, then select this option to reinsert the missing spaces."
-msgstr ""
-
 #: resources/views/emails/password-request-html.phtml
 #: resources/views/emails/password-request-text.phtml
 msgid "If you did not request a new password, please ignore this message."
@@ -6361,8 +6381,16 @@ msgstr ""
 msgid "If you try to exceed these limits, you may experience server time-outs and blank pages."
 msgstr ""
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "If you use a different media folder for a tree or a custom protected folder, you may need to move its media files into the webtrees data folder after the upgrade, keeping the tree’s media subfolder structure. Check each tree’s media folder setting after the upgrade. Media files are not moved automatically."
+msgstr ""
+
 #: app/Http/Controllers/ModulesAnalytics.php
 msgid "If you use one of the following tracking and analytics services, webtrees can add the tracking codes automatically."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "If you used the PhpGedView media firewall, also move media files from its protected folder. Check each tree’s media folder setting after the upgrade."
 msgstr ""
 
 #: resources/views/setup/step-4-database-mysql.phtml
@@ -6388,6 +6416,10 @@ msgstr ""
 
 #: app/Http/Controllers/ImportGedcom.php
 msgid "Import a GEDCOM file"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "Import from PhpGedView"
 msgstr ""
 
 #: app/Http/Controllers/MapDataImport.php
@@ -6666,8 +6698,9 @@ msgstr "ईराक़"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Ireland"
-msgstr ""
+msgstr "आयर्लंड"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -6712,6 +6745,12 @@ msgstr "जानेवारी"
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Japan"
 msgstr "जपान"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Jersey"
+msgstr "जर्सी"
 
 #. I18N: The Hebrew/Jewish calendar
 #: app/Factories/CalendarDateFactory.php app/Module/YahrzeitModule.php
@@ -8083,13 +8122,12 @@ msgid "Mother’s age"
 msgstr "आईचे वय"
 
 #. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Mother’s family with %s"
 msgstr "%s सह आईचे कुटुंब"
 
-#. I18N: A step-family.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Mother’s family with an unknown individual"
 msgstr "एका अज्ञात व्यक्ती सह आईचे कुटुंब"
 
@@ -8350,8 +8388,9 @@ msgstr "नाईजेरिया"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Niue"
-msgstr ""
+msgstr "नीयू"
 
 #: app/Statistics.php resources/views/admin/users-edit.phtml
 msgid "No"
@@ -9163,6 +9202,18 @@ msgstr "छायाचित्र"
 msgid "Photograph"
 msgstr ""
 
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView index folder"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView table prefix"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView tables were found in this database. webtrees will be installed into new tables, and the data will be migrated across."
+msgstr ""
+
 #: app/CustomTags/Gedcom7.php
 msgid "Phrase"
 msgstr ""
@@ -9174,8 +9225,9 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Pitcairn"
-msgstr ""
+msgstr "पिटकैर्न बेटे"
 
 #: app/CustomTags/Ancestry.php app/CustomTags/FamilyTreeBuilder.php
 #: app/CustomTags/GedcomL.php app/CustomTags/Legacy.php app/Gedcom.php
@@ -10112,9 +10164,11 @@ msgstr "साक्रामेंटो, कॅलिफोर्निया"
 msgid "Sage"
 msgstr "सुज्ञ मनुष्य"
 
+#. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Saint Barthélemy"
-msgstr ""
+msgstr "सेंट बार्थेलेमी"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -10133,13 +10187,21 @@ msgstr "सेंट लुसिया"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Saint Pierre and Miquelon"
-msgstr ""
+#, fuzzy
+msgid "Saint Martin"
+msgstr "सेंट मार्टिन"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
+msgid "Saint Pierre and Miquelon"
+msgstr "सेंट पियरे आणि मिक्वेलोन"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
 msgid "Saint Vincent and the Grenadines"
-msgstr ""
+msgstr "सेंट व्हिन्सेंट आणि ग्रेनडाइन्स"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -11022,6 +11084,12 @@ msgstr ""
 msgid "Singapore"
 msgstr "सिंगापूर"
 
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Sint Maarten"
+msgstr "सिंट मार्टेन"
+
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/individual_report.xml
 msgid "Sister"
@@ -11533,8 +11601,9 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Svalbard and Jan Mayen"
-msgstr ""
+msgstr "स्वालबर्ड आणि जान मायेन"
 
 #. I18N: Reverse the order of two individuals
 #: resources/views/modules/relationships-chart/page.phtml
@@ -11839,6 +11908,11 @@ msgstr ""
 msgid "The family “%s” has been deleted because the last member has been deleted."
 msgstr ""
 
+#. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
+#: app/Exceptions/FileUploadException.php
+msgid "The file was only partially uploaded. Please try again."
+msgstr ""
+
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "The file “%s” already exists. Use another filename."
@@ -11854,6 +11928,14 @@ msgstr ""
 msgid "The file “%s” could not be deleted."
 msgstr ""
 
+#. I18N: %s is a filename
+#: app/Http/RequestHandlers/SetupWizard.php
+#: resources/views/media-page-details.phtml
+#: resources/views/modules/media-list/page.phtml
+#, php-format
+msgid "The file “%s” does not exist."
+msgstr ""
+
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The file “%s” has been deleted."
@@ -11864,26 +11946,22 @@ msgstr ""
 msgid "The file “%s” has been uploaded."
 msgstr ""
 
-#. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
-#: app/Exceptions/FileUploadException.php
-msgid "The file was only partially uploaded. Please try again."
-msgstr ""
-
-#. I18N: %s is a filename
-#: app/Http/RequestHandlers/SetupWizard.php
-#: resources/views/media-page-details.phtml
-#: resources/views/modules/media-list/page.phtml
-#, php-format
-msgid "The file “%s” does not exist."
-msgstr ""
-
 #: resources/views/edit/reorder-families.phtml
 msgid "The first family in the list will be used in charts, lists, reports, etc."
+msgstr ""
+
+#: resources/views/admin/site-preferences.phtml
+msgid "The folder can be specified in full (e.g. /home/user_name/webtrees_data/) or relative to the installation folder (e.g. ../../webtrees_data/)."
 msgstr ""
 
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The folder “%s” could not be deleted."
+msgstr ""
+
+#: app/Http/Controllers/SitePreferences.php
+#, php-format
+msgid "The folder “%s” does not exist."
 msgstr ""
 
 #: app/Http/Controllers/UpgradeWizardStep.php
@@ -11894,15 +11972,6 @@ msgstr ""
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The folder “%s” has been deleted."
-msgstr ""
-
-#: resources/views/admin/site-preferences.phtml
-msgid "The folder can be specified in full (e.g. /home/user_name/webtrees_data/) or relative to the installation folder (e.g. ../../webtrees_data/)."
-msgstr ""
-
-#: app/Http/Controllers/SitePreferences.php
-#, php-format
-msgid "The folder “%s” does not exist."
 msgstr ""
 
 #: resources/views/admin/merge-records-step-2.phtml
@@ -12328,6 +12397,10 @@ msgstr ""
 msgid "This block will show editors a list of records with pending changes that need to be reviewed by a moderator. It also generates daily emails to moderators whenever pending changes exist."
 msgstr ""
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "This database predates webtrees 1.4.0, which replaced the media firewall. After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. Media files already stored in the webtrees data folder do not need to be moved."
+msgstr ""
+
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
 #: resources/views/edit-account-page.phtml resources/views/register-page.phtml
@@ -12643,6 +12716,10 @@ msgid "This record has been edited. You should review the changes and then %1$s 
 msgstr ""
 
 #: app/Auth.php
+msgid "This record is locked."
+msgstr ""
+
+#: app/Auth.php
 msgid "This record is private."
 msgstr ""
 
@@ -12812,8 +12889,9 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Timor-Leste"
-msgstr ""
+msgstr "तिमोर-लेस्ते"
 
 #. I18N: Name of a module. TinyMCE is a trademark. Do not translate it? https://www.tiny.cloud
 #: app/Module/TinymceModule.php
@@ -13105,8 +13183,9 @@ msgstr "तुर्कमेनिस्तान"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Turks and Caicos Islands"
-msgstr ""
+msgstr "टर्क्स आणि कैकोस बेटे"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -13194,8 +13273,9 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "US Minor Outlying Islands"
-msgstr ""
+msgstr "यू.एस. आउटलाइंग बेटे"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -13244,8 +13324,9 @@ msgstr "युनाईटेड किंग्डम"
 
 #. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
+#, fuzzy
 msgid "United States"
-msgstr ""
+msgstr "युनायटेड स्टेट्स"
 
 #: app/Module/PrivacyPolicy.php
 msgid "United States — CA"
@@ -13255,10 +13336,8 @@ msgstr ""
 msgid "United States — CO, CT, DE, IN, IA, KY, MD, MN, MT, NE, NH, NJ, OR, RI, TN, TX, UT, VA"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/CustomTags/FamilyTreeMaker.php app/Elements/FamilyStatusText.php
 #: app/Enums/Sex.php app/GedcomRecord.php app/Statistics.php
-#: app/StatisticsData.php
 msgid "Unknown"
 msgstr ""
 
@@ -13540,6 +13619,7 @@ msgid "Vernal, Utah, United States"
 msgstr ""
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
+#: resources/views/admin/database-information.phtml
 msgid "Version"
 msgstr ""
 
@@ -13605,8 +13685,9 @@ msgstr "वेल्स"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Wallis and Futuna"
-msgstr ""
+msgstr "वालिस आणि फ्यूचूना"
 
 #: app/Elements/RelationIsDescriptor.php
 msgid "Ward"
@@ -14603,6 +14684,8 @@ msgstr ""
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "next"
 msgstr "पुढील"
 
@@ -14711,6 +14794,8 @@ msgstr ""
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "previous"
 msgstr "मागील"
 
@@ -15081,6 +15166,10 @@ msgstr "त्यांचा जन्म झाला"
 msgid "webtrees"
 msgstr ""
 
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "webtrees and PhpGedView must use different table prefixes"
+msgstr ""
+
 #: app/Http/Controllers/CheckTree.php
 msgid "webtrees cannot create thumbnails for this file format."
 msgstr ""
@@ -15147,8 +15236,9 @@ msgstr[1] ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Åland Islands"
-msgstr ""
+msgstr "अ‍ॅलँड बेटे"
 
 #: app/Http/Controllers/CheckTree.php
 #, php-format

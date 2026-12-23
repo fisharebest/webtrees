@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 00:58+0000\n"
+"POT-Creation-Date: 2026-12-23 10:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -110,9 +110,9 @@ msgid "%s BCE"
 msgstr "%s մ.թ.ա"
 
 #. I18N: size of file in KB
-#: app/Http/Controllers/ManageMediaData.php
-#: app/Http/Controllers/UploadMedia.php app/MediaFile.php
-#: app/Services/MediaFileService.php
+#: app/Http/Controllers/ManageMediaData.php app/MediaFile.php
+#: resources/views/admin/media-upload.phtml
+#: resources/views/modals/media-file-fields.phtml
 #, php-format
 msgid "%s KB"
 msgstr "%s ԿԲ"
@@ -1193,10 +1193,6 @@ msgstr "Տոհմածառի անհատներին ավելացրեք պատմող�
 msgid "Add new, and update existing records"
 msgstr "Ավելացնել նոր և թարմացնել առկա գրառումները"
 
-#: resources/views/admin/trees-import.phtml
-msgid "Add spaces where long lines were wrapped"
-msgstr "Ավելացնել բացատներ, որտեղ երկար տողեր են փաթաթված"
-
 #. I18N: Description of the “CSS and JS” module.
 #: app/Module/CustomCssJsModule.php
 msgid "Add styling and scripts to every page."
@@ -1404,6 +1400,14 @@ msgstr "Աֆրիկա"
 msgid "After creating the family tree, you will be able to import data from a GEDCOM file."
 msgstr "Տոհմածառը ստեղծելուց հետո դուք կկարողանաք տվյալներ ներմուծել GEDCOM ֆայլից:"
 
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the migration, allow the GEDCOM import to complete and review each tree’s privacy settings."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. If you use a different media folder for a tree, move it into the webtrees data folder, keeping its subfolder structure. Media files are not moved automatically."
+msgstr ""
+
 #: app/Gedcom.php app/Statistics.php resources/views/fact-date.phtml
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
@@ -1588,6 +1592,10 @@ msgstr "Նոր թեմա ընտրելու այլընտրանքային միջոց
 #: app/Module/LoginBlockModule.php
 msgid "An alternative way to sign in and sign out."
 msgstr "Մուտք գործելու և դուրս գալու այլընտրանքային միջոց:"
+
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "An existing webtrees installation was found in this database. All data will be preserved."
+msgstr ""
 
 #. I18N: Description of the “HourglassChart” module
 #: app/Module/HourglassChartModule.php
@@ -1834,11 +1842,6 @@ msgstr "Առնչվող իրադարձություններ"
 msgid "Asunción, Paraguay"
 msgstr "Ասունսիոն, Պարագվայ"
 
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "At sea"
-msgstr "Ծովում"
-
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Atlanta, Georgia, United States"
@@ -1972,11 +1975,6 @@ msgstr "Խուսափեք բացատներից և կետադրական նշանն
 #: app/StatisticsData.php
 msgid "Azerbaijan"
 msgstr "Ադրբեջան"
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Azores"
-msgstr "Ազորյան կղզիներ"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -2349,6 +2347,12 @@ msgstr "Boise, Այդահո, Ամերիկայի Միացյալ Նահանգնե�
 #: app/StatisticsData.php
 msgid "Bolivia"
 msgstr "Բոլիվիա"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Bonaire, Sint Eustatius and Saba"
+msgstr "Կարիբյան Նիդեռլանդներ"
 
 #. I18N: Type of media object
 #: app/Elements/SourceMediaType.php
@@ -2972,6 +2976,10 @@ msgstr "Չինաստան"
 msgid "Choose a report to run"
 msgstr "Ընտրեք հաշվետվություն գործարկման համար"
 
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "Choose a valid PhpGedView table prefix and index folder"
+msgstr ""
+
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/missing_facts_report.xml
 #: resources/xml/reports/relative_ext_report.xml
@@ -3274,6 +3282,7 @@ msgstr "Շարունակություն"
 #: resources/views/admin/components.phtml
 #: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/data-fix-select.phtml
+#: resources/views/admin/database-information.phtml
 #: resources/views/admin/email-page.phtml
 #: resources/views/admin/fix-level-0-media.phtml
 #: resources/views/admin/map-import-form.phtml
@@ -3757,6 +3766,11 @@ msgstr ""
 msgid "Database connection"
 msgstr "Տվյալների բազայի միացում"
 
+#: app/Http/Controllers/DatabaseInformation.php
+#: resources/views/admin/control-panel.phtml
+msgid "Database information"
+msgstr ""
+
 #: app/CustomTags/PhpGedView.php
 #: resources/views/setup/step-4-database-firebird.phtml
 #: resources/views/setup/step-4-database-mysql.phtml
@@ -3774,6 +3788,11 @@ msgstr "Տվյալների բազայի անվանումը"
 msgid "Database password"
 msgstr "Տվյալների բազայի գաղտնաբառը"
 
+#: resources/views/admin/database-information.phtml
+msgid "Database tables"
+msgstr ""
+
+#: resources/views/admin/database-information.phtml
 #: resources/views/setup/step-3-database-type.phtml
 msgid "Database type"
 msgstr "Տվյալների բազայի տեսակը"
@@ -5137,16 +5156,16 @@ msgid "Family trees"
 msgstr "Տոհմածառեր"
 
 #. I18N: %s is the spouse name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Family with %s"
 msgstr "Ընտանիք %s-ով"
 
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with adoptive parents"
 msgstr "Ընտանիք որդեգրող ծնողներով"
 
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with foster parents"
 msgstr "Ընտանիք խնամատար ծնողներով"
 
@@ -5155,18 +5174,19 @@ msgstr "Ընտանիք խնամատար ծնողներով"
 msgid "Family with husband"
 msgstr "Ընտանիք ամուսնու հետ"
 
-#: app/Individual.php resources/xml/reports/individual_ext_report.xml
+#: app/Services/RelationshipService.php
+#: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/individual_report.xml
 msgid "Family with parents"
 msgstr "Ընտանիք ծնողների հետ"
 
 #. I18N: “rada” is an Arabic word, pronounced “ra DAH”. It is child-to-parent pedigree, established by wet-nursing.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with rada parents"
 msgstr "Ընտանիք ռադայի ծնողներով"
 
 #. I18N: “sealing” is a Mormon ceremony.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with sealing parents"
 msgstr "Ընտանիք կնքող ծնողներով"
 
@@ -5225,13 +5245,12 @@ msgid "Father’s age"
 msgstr "Հոր տարիքը"
 
 #. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Father’s family with %s"
 msgstr "Հոր ընտանիքը %s-ով"
 
-#. I18N: A step-family.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Father’s family with an unknown individual"
 msgstr "Հոր ընտանիքը անհայտ անձի հետ"
 
@@ -5405,11 +5424,6 @@ msgstr "Ուղղել անունների շեղերը և բացատները"
 #: resources/views/admin/locations.phtml
 msgid "Flag"
 msgstr "Դրոշ"
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Flanders"
-msgstr "Ֆլանդրիա"
 
 #: resources/views/modals/media-file-fields.phtml
 #: resources/views/modules/media-list/page.phtml
@@ -6316,10 +6330,6 @@ msgstr "Եթե դուք կայքի ադմինիստրատորն եք, ապա պ�
 msgid "If you cannot resolve the problem yourself, you can ask for help on the forums at %s."
 msgstr "Եթե դուք ինքներդ չեք կարող լուծել խնդիրը, կարող եք օգնություն խնդրել %s ֆորումներում:"
 
-#: resources/views/admin/trees-import.phtml
-msgid "If you created this GEDCOM file using genealogy software that omits spaces when splitting long lines, then select this option to reinsert the missing spaces."
-msgstr "Եթե դուք ստեղծել եք այս GEDCOM ֆայլը՝ օգտագործելով ծագումնաբանական ծրագրակազմ, որը բաց է թողնում երկար տողերը բաժանելիս, ապա ընտրեք այս տարբերակը՝ բացակայող բացերը նորից զետեղելու համար:"
-
 #: resources/views/emails/password-request-html.phtml
 #: resources/views/emails/password-request-text.phtml
 msgid "If you did not request a new password, please ignore this message."
@@ -6365,9 +6375,17 @@ msgstr "Եթե այցելուներին ցույց եք տալիս կենդան�
 msgid "If you try to exceed these limits, you may experience server time-outs and blank pages."
 msgstr "Եթե փորձեք գերազանցել այս սահմանները, դուք կարող եք հանդիպել սերվերի ժամանակի դադարեցման և դատարկ էջերի հետ:"
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "If you use a different media folder for a tree or a custom protected folder, you may need to move its media files into the webtrees data folder after the upgrade, keeping the tree’s media subfolder structure. Check each tree’s media folder setting after the upgrade. Media files are not moved automatically."
+msgstr ""
+
 #: app/Http/Controllers/ModulesAnalytics.php
 msgid "If you use one of the following tracking and analytics services, webtrees can add the tracking codes automatically."
 msgstr "Եթե դուք օգտագործում եք հետևյալ հետևման և վերլուծական ծառայություններից մեկը, webtrees-ը կարող է ավտոմատ կերպով ավելացնել հետագծման կոդերը:"
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "If you used the PhpGedView media firewall, also move media files from its protected folder. Check each tree’s media folder setting after the upgrade."
+msgstr ""
 
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "If your database uses an encrypted connection, provide the names of the files containing the SSL certificate and key."
@@ -6393,6 +6411,10 @@ msgstr "Ներմուծում"
 #: app/Http/Controllers/ImportGedcom.php
 msgid "Import a GEDCOM file"
 msgstr "Ներմուծեք GEDCOM ֆայլ"
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "Import from PhpGedView"
+msgstr ""
 
 #: app/Http/Controllers/MapDataImport.php
 msgid "Import geographic data"
@@ -6716,6 +6738,12 @@ msgstr "հունվար"
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Japan"
 msgstr "Ճապոնիա"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Jersey"
+msgstr "Ջերսի"
 
 #. I18N: The Hebrew/Jewish calendar
 #: app/Factories/CalendarDateFactory.php app/Module/YahrzeitModule.php
@@ -8087,13 +8115,12 @@ msgid "Mother’s age"
 msgstr "մոր տարիքը"
 
 #. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Mother’s family with %s"
 msgstr "Մոր ընտանիքը %s-ով"
 
-#. I18N: A step-family.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Mother’s family with an unknown individual"
 msgstr "Մոր ընտանիքը անհայտ անձի հետ"
 
@@ -9168,6 +9195,18 @@ msgstr "Լուսանկարը"
 msgid "Photograph"
 msgstr "Լուսանկարը"
 
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView index folder"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView table prefix"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView tables were found in this database. webtrees will be installed into new tables, and the data will be migrated across."
+msgstr ""
+
 #: app/CustomTags/Gedcom7.php
 msgid "Phrase"
 msgstr "Արտահայտություն"
@@ -10117,6 +10156,7 @@ msgstr "Սակրամենտո, Կալիֆորնիա, Ամերիկայի Միաց�
 msgid "Sage"
 msgstr "իմաստուն"
 
+#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Barthélemy"
 msgstr "Սուրբ Բարթելեմի"
@@ -10135,6 +10175,12 @@ msgstr "Սենթ Քիթս և Նևիս"
 #: app/StatisticsData.php
 msgid "Saint Lucia"
 msgstr "Սուրբ Լուչիա"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Saint Martin"
+msgstr "Սեն Մարտեն"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -11027,6 +11073,12 @@ msgstr "Ենթադրվում է, որ պարզ ամսաթվերը գրված ե�
 msgid "Singapore"
 msgstr "Սինգապուր"
 
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Sint Maarten"
+msgstr "Սինտ Մարտեն"
+
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/individual_report.xml
 msgid "Sister"
@@ -11843,6 +11895,11 @@ msgstr "«%s» ընտանիքը ջնջվել է, քանի որ այն ունի �
 msgid "The family “%s” has been deleted because the last member has been deleted."
 msgstr ""
 
+#. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
+#: app/Exceptions/FileUploadException.php
+msgid "The file was only partially uploaded. Please try again."
+msgstr "Ֆայլը միայն մասամբ է վերբեռնվել: Խնդրում ենք կրկին փորձել:"
+
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "The file “%s” already exists. Use another filename."
@@ -11858,6 +11915,14 @@ msgstr "«%s» ֆայլը չհաջողվեց ստեղծել:"
 msgid "The file “%s” could not be deleted."
 msgstr "«%s» ֆայլը չհաջողվեց ջնջել:"
 
+#. I18N: %s is a filename
+#: app/Http/RequestHandlers/SetupWizard.php
+#: resources/views/media-page-details.phtml
+#: resources/views/modules/media-list/page.phtml
+#, php-format
+msgid "The file “%s” does not exist."
+msgstr "«%s» ֆայլը գոյություն չունի:"
+
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The file “%s” has been deleted."
@@ -11868,27 +11933,23 @@ msgstr "«%s» ֆայլը ջնջվել է:"
 msgid "The file “%s” has been uploaded."
 msgstr "«%s» ֆայլը վերբեռնվել է:"
 
-#. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
-#: app/Exceptions/FileUploadException.php
-msgid "The file was only partially uploaded. Please try again."
-msgstr "Ֆայլը միայն մասամբ է վերբեռնվել: Խնդրում ենք կրկին փորձել:"
-
-#. I18N: %s is a filename
-#: app/Http/RequestHandlers/SetupWizard.php
-#: resources/views/media-page-details.phtml
-#: resources/views/modules/media-list/page.phtml
-#, php-format
-msgid "The file “%s” does not exist."
-msgstr "«%s» ֆայլը գոյություն չունի:"
-
 #: resources/views/edit/reorder-families.phtml
 msgid "The first family in the list will be used in charts, lists, reports, etc."
 msgstr "Ցանկի առաջին ընտանիքը կօգտագործվի գծապատկերներում, ցուցակներում, հաշվետվություններում և այլն:"
+
+#: resources/views/admin/site-preferences.phtml
+msgid "The folder can be specified in full (e.g. /home/user_name/webtrees_data/) or relative to the installation folder (e.g. ../../webtrees_data/)."
+msgstr "Թղթապանակը կարելի է ամբողջությամբ նշել (օրինակ՝ /home/user_name/webtrees_data/) կամ հարաբերական լինել տեղադրման թղթապանակին (օրինակ՝ ../../webtrees_data/):"
 
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The folder “%s” could not be deleted."
 msgstr "«%s» պանակը չհաջողվեց ջնջել:"
+
+#: app/Http/Controllers/SitePreferences.php
+#, php-format
+msgid "The folder “%s” does not exist."
+msgstr "«%s» պանակը գոյություն չունի:"
 
 #: app/Http/Controllers/UpgradeWizardStep.php
 #, php-format
@@ -11899,15 +11960,6 @@ msgstr "«%s» պանակը ստեղծվել է։"
 #, php-format
 msgid "The folder “%s” has been deleted."
 msgstr "«%s» պանակը ջնջվել է:"
-
-#: resources/views/admin/site-preferences.phtml
-msgid "The folder can be specified in full (e.g. /home/user_name/webtrees_data/) or relative to the installation folder (e.g. ../../webtrees_data/)."
-msgstr "Թղթապանակը կարելի է ամբողջությամբ նշել (օրինակ՝ /home/user_name/webtrees_data/) կամ հարաբերական լինել տեղադրման թղթապանակին (օրինակ՝ ../../webtrees_data/):"
-
-#: app/Http/Controllers/SitePreferences.php
-#, php-format
-msgid "The folder “%s” does not exist."
-msgstr "«%s» պանակը գոյություն չունի:"
 
 #: resources/views/admin/merge-records-step-2.phtml
 msgid "The following facts and events were found in both records."
@@ -12332,6 +12384,10 @@ msgstr "Այս հաշիվը չի հաստատվել: Խնդրում ենք ստ�
 msgid "This block will show editors a list of records with pending changes that need to be reviewed by a moderator. It also generates daily emails to moderators whenever pending changes exist."
 msgstr "Այս բլոկը խմբագիրներին ցույց կտա սպասվող փոփոխություններով գրառումների ցանկ, որոնք պետք է վերանայվեն մոդերատորի կողմից: Այն նաև ստեղծում է ամենօրյա նամակներ մոդերատորներին, երբ առկա են սպասվող փոփոխություններ:"
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "This database predates webtrees 1.4.0, which replaced the media firewall. After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. Media files already stored in the webtrees data folder do not need to be moved."
+msgstr ""
+
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
 #: resources/views/edit-account-page.phtml resources/views/register-page.phtml
@@ -12645,6 +12701,10 @@ msgstr "Այս գրառումը խմբագրվել է։ Փոփոխություն
 #, php-format
 msgid "This record has been edited. You should review the changes and then %1$s or %2$s them."
 msgstr "Այս գրառումը խմբագրվել է։ Դուք պետք է վերանայեք փոփոխությունները, այնուհետև %1$s կամ %2$s դրանք:"
+
+#: app/Auth.php
+msgid "This record is locked."
+msgstr ""
 
 #: app/Auth.php
 msgid "This record is private."
@@ -13259,10 +13319,8 @@ msgstr ""
 msgid "United States — CO, CT, DE, IN, IA, KY, MD, MN, MT, NE, NH, NJ, OR, RI, TN, TX, UT, VA"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/CustomTags/FamilyTreeMaker.php app/Elements/FamilyStatusText.php
 #: app/Enums/Sex.php app/GedcomRecord.php app/Statistics.php
-#: app/StatisticsData.php
 msgid "Unknown"
 msgstr "Անհայտ"
 
@@ -13544,6 +13602,7 @@ msgid "Vernal, Utah, United States"
 msgstr "Vernal, Յուտա, Ամերիկայի Միացյալ Նահանգներ"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
+#: resources/views/admin/database-information.phtml
 msgid "Version"
 msgstr "Տարբերակ"
 
@@ -14607,6 +14666,8 @@ msgstr "ցանց"
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "next"
 msgstr "հաջորդ"
 
@@ -14713,6 +14774,8 @@ msgstr "քաղաքական"
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "previous"
 msgstr "նախորդ"
 
@@ -15082,6 +15145,10 @@ msgstr "ծնվել է"
 #: app/Module/WebtreesTheme.php
 msgid "webtrees"
 msgstr "վեբ ծառեր"
+
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "webtrees and PhpGedView must use different table prefixes"
+msgstr ""
 
 #: app/Http/Controllers/CheckTree.php
 msgid "webtrees cannot create thumbnails for this file format."
