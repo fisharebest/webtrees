@@ -110,6 +110,11 @@ class CompressResponse implements MiddlewareInterface
             return false;
         }
 
+        // An empty body would become a non-empty stream, which a 204 response must not announce.
+        if ($response->getBody()->getSize() === 0) {
+            return false;
+        }
+
         $content_type = $response->getHeaderLine('content-type');
         $content_type = strtr($content_type, [' ' => '']);
         $content_type = explode(';', $content_type, 2)[0];
