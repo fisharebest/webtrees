@@ -204,19 +204,8 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
         $baseyear    = (int) date('Y');
         $topyear     = 0;
         $indifacts   = new Collection();
-        $birthyears  = [];
-        $birthmonths = [];
-        $birthdays   = [];
 
         foreach ($individuals as $individual) {
-            $bdate = $individual->getBirthDate();
-            if ($bdate->isOK()) {
-                $date = new GregorianDate($bdate->minimumJulianDay());
-
-                $birthyears [$individual->xref()] = $date->year();
-                $birthmonths[$individual->xref()] = max(1, $date->month());
-                $birthdays  [$individual->xref()] = max(1, $date->day());
-            }
             // find all the fact information
             $facts = $individual->facts();
             foreach ($individual->spouseFamilies() as $family) {
@@ -266,12 +255,8 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
         $html = view('modules/timeline-chart/chart', [
             'baseyear'    => $baseyear,
             'bheight'     => self::BOX_HEIGHT,
-            'birthdays'   => $birthdays,
-            'birthmonths' => $birthmonths,
-            'birthyears'  => $birthyears,
             'indifacts'   => $indifacts,
             'individuals' => $individuals,
-            'placements'  => [],
             'scale'       => $scale,
             'topyear'     => $topyear,
         ]);

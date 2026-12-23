@@ -19,9 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
-use Fisharebest\Webtrees\Tests\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use DOMDocument;
 use Fisharebest\Webtrees\Module\TimelineChartModule;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(TimelineChartModule::class)]
 class TimelineChartModuleTest extends TestCase
@@ -29,5 +33,39 @@ class TimelineChartModuleTest extends TestCase
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(TimelineChartModule::class));
+    }
+
+    public function testCoincidentEventsShareAnAnchorButNotALabelPosition(): void
+    {
+        self::createDatabase();
+        $import = new GedcomImportService();
+        $tree = (new TreeService($import))->create('timeline', 'Timeline');
+        $import->importRecord("0 @I1@ INDI\n1 BIRT\n2 DATE 29 FEB 1904\n1 CHR\n2 DATE @#DJULIAN@ 16 FEB 1904\n1 DEAT\n2 DATE 1 MAR 1904", $tree, true);
+
+        $module = new class () extends TimelineChartModule {
+            public function chartHtml(Tree $tree): string
+            {
+                return (string) $this->chart($tree, ['I1'], 10)->getBody();
+            }
+        };
+        $document = new DOMDocument();
+        $document->loadHTML($module->chartHtml($tree));
+        $chart = $document->getElementById('timeline_chart');
+        $cursor = $document->getElementById('agebox0');
+        $birth_event = $document->getElementById('fact0');
+        $christening = $document->getElementById('fact1');
+        $death = $document->getElementById('fact2');
+        self::assertNotNull($chart);
+        self::assertNotNull($cursor);
+        self::assertNotNull($birth_event);
+        self::assertNotNull($christening);
+        self::assertNotNull($death);
+
+        $scale = (float) $chart->getAttribute('data-wt-timeline-pixels-per-day');
+        $birth = (int) $cursor->getAttribute('data-wt-timeline-birth-day') - (int) $chart->getAttribute('data-wt-timeline-base-day');
+        self::assertEqualsWithDelta($birth * $scale, (float) $birth_event->getAttribute('data-wt-timeline-mean-y'), 0.000001);
+        self::assertSame($birth_event->getAttribute('data-wt-timeline-mean-y'), $christening->getAttribute('data-wt-timeline-mean-y'));
+        self::assertNotSame($birth_event->getAttribute('style'), $christening->getAttribute('style'));
+        self::assertEqualsWithDelta(($birth + 1) * $scale, (float) $death->getAttribute('data-wt-timeline-mean-y'), 0.000001);
     }
 }
