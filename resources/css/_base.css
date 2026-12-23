@@ -66,6 +66,12 @@ a:focus {
     text-decoration: underline;
 }
 
+/* Keep even an empty textarea visibly taller than a single-line input. */
+textarea.form-control {
+    field-sizing: content;
+    min-height: 2lh;
+}
+
 /* Scrollbars */
 .wt-global {
     /* Prevent redraws when dynamic content requires a scrollbar. */
