@@ -160,6 +160,20 @@ class VendorModuleServiceTest extends TestCase
         );
     }
 
+    public function testABrokenModuleReservesItsName(): void
+    {
+        $this->loginAsAdministrator();
+
+        $this->install($this->main_vendor, 'acme/foo', '<?php throw new RuntimeException("defect");');
+        $this->install($this->main_vendor, 'other/foo', $this->moduleSource('Second'));
+
+        self::assertCount(0, $this->loadVendorModules());
+        self::assertContains(
+            'The package other/foo was not loaded, because another module has the same name.',
+            $this->messages()
+        );
+    }
+
     /**
      * @return array<string, array{string}>
      */

@@ -81,6 +81,8 @@ class VendorModuleService
                 continue;
             }
 
+            // Reserve the name before loading. A package that fails may already have declared its classes,
+            // and a second copy of them would end the request.
             $taken_names[] = $module_name;
 
             $module = ModuleService::load($module_file);
