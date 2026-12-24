@@ -107,6 +107,7 @@ class DebugLogger implements MiddlewareInterface
                 $sql = preg_replace('/\?/', $binding, $sql, 1);
             }
 
+            $sql      = preg_replace('/[\x00-\x1F\x7F]+/', ' ', $sql);
             $message  = sprintf('%s (%.3f ms)', $sql, $time);
             $response = $response->withAddedHeader('x-debug-sql', $message);
         }
