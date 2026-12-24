@@ -53,7 +53,7 @@ class VendorModuleService
      *
      * @return Collection<ModuleCustomInterface> Keyed by module name
      */
-    public function getVendorModules(array $taken_names = []): Collection
+    public function getVendorModules(array $taken_names): Collection
     {
         // Names that differ only in case are treated as the same module. Composer reports lower case names.
         $taken_names      = array_map(strtolower(...), $taken_names);
