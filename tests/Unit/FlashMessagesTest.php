@@ -23,11 +23,29 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Tests\TestCase;
 
+use function array_map;
+
 #[CoversClass(FlashMessages::class)]
 class FlashMessagesTest extends TestCase
 {
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(FlashMessages::class));
+    }
+
+    public function testKeepsAWaitingMessageOnlyOnce(): void
+    {
+        FlashMessages::addMessage('foo');
+        FlashMessages::addMessage('foo', 'danger');
+        FlashMessages::addMessage('foo');
+        FlashMessages::addMessage('bar');
+
+        $messages = array_map(
+            static fn (object $message): array => [$message->text, $message->status],
+            FlashMessages::getMessages()
+        );
+
+        self::assertSame([['foo', 'info'], ['foo', 'danger'], ['bar', 'info']], $messages);
+        self::assertSame([], FlashMessages::getMessages());
     }
 }
