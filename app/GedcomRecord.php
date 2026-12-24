@@ -794,15 +794,7 @@ class GedcomRecord
      */
     protected function canShowByType(AccessLevel $access_level): bool
     {
-        $fact_privacy = $this->tree->getFactPrivacy();
-
-        if (isset($fact_privacy[static::RECORD_TYPE])) {
-            // Restriction found
-            return $fact_privacy[static::RECORD_TYPE]->allows($access_level);
-        }
-
-        // No restriction found - must be public:
-        return true;
+        return $this->tree->canShowTag(static::RECORD_TYPE, $access_level);
     }
 
     /**
@@ -923,9 +915,9 @@ class GedcomRecord
         }
 
         // Does this record have a default RESN?
-        $individual_privacy = $this->tree->getIndividualPrivacy();
-        if (isset($individual_privacy[$this->xref()])) {
-            return $individual_privacy[$this->xref()]->allows($access_level);
+        $can_show = $this->tree->canShowRecord($this->xref(), $access_level);
+        if ($can_show !== null) {
+            return $can_show;
         }
 
         // Privacy rules do not apply to admins

@@ -94,14 +94,14 @@ class Tree
 
     private bool $default_resn_loaded = false;
 
-    /** @var array<AccessLevel> Default access rules for facts in this tree */
-    private array $fact_privacy = [];
+    /** @var array<AccessLevel> Default access rules for record types and fact tags */
+    private array $tag_privacy = [];
 
-    /** @var array<AccessLevel> Default access rules for individuals in this tree */
-    private array $individual_privacy = [];
+    /** @var array<AccessLevel> Default access rules for specific records */
+    private array $record_privacy = [];
 
-    /** @var array<array<AccessLevel>> Default access rules for individual facts in this tree */
-    private array $individual_fact_privacy = [];
+    /** @var array<array<AccessLevel>> Default access rules for fact tags on specific records */
+    private array $record_tag_privacy = [];
 
     /** @var array<string> Cached copy of the wt_gedcom_setting table. */
     private array $preferences = [];
@@ -221,49 +221,40 @@ class Tree
     }
 
     /**
-     * The fact-level privacy for this tree.
-     *
-     * @return array<AccessLevel>
+     * Return null if no record-specific rule applies and other privacy checks must continue.
      */
-    public function getFactPrivacy(): array
+    public function canShowRecord(string $xref, AccessLevel $access_level): bool|null
     {
-        if (!$this->default_resn_loaded) {
-            $this->loadDefaultResn();
-        }
+        $this->loadDefaultResn();
 
-        return $this->fact_privacy;
+        $restriction = $this->record_privacy[$xref] ?? null;
+
+        return $restriction?->allows($access_level);
     }
 
     /**
-     * The individual-level privacy for this tree.
-     *
-     * @return array<AccessLevel>
+     * Record types and fact tags share the same tree-wide defaults.
+     * For a fact, a rule for its parent record takes precedence.
      */
-    public function getIndividualPrivacy(): array
+    public function canShowTag(string $tag, AccessLevel $access_level, string|null $xref = null): bool
     {
-        if (!$this->default_resn_loaded) {
-            $this->loadDefaultResn();
+        $this->loadDefaultResn();
+
+        if ($xref !== null && isset($this->record_tag_privacy[$xref][$tag])) {
+            return $this->record_tag_privacy[$xref][$tag]->allows($access_level);
         }
 
-        return $this->individual_privacy;
-    }
+        $restriction = $this->tag_privacy[$tag] ?? AccessLevel::Public;
 
-    /**
-     * The individual-fact-level privacy for this tree.
-     *
-     * @return array<array<AccessLevel>>
-     */
-    public function getIndividualFactPrivacy(): array
-    {
-        if (!$this->default_resn_loaded) {
-            $this->loadDefaultResn();
-        }
-
-        return $this->individual_fact_privacy;
+        return $restriction->allows($access_level);
     }
 
     private function loadDefaultResn(): void
     {
+        if ($this->default_resn_loaded) {
+            return;
+        }
+
         $rows = DB::query()
             ->select('*')
             ->from('default_resn')
@@ -276,12 +267,12 @@ class Tree
 
             if ($row->xref !== null) {
                 if ($row->tag_type !== null) {
-                    $this->individual_fact_privacy[$row->xref][$row->tag_type] = $row->resn;
+                    $this->record_tag_privacy[$row->xref][$row->tag_type] = $row->resn;
                 } else {
-                    $this->individual_privacy[$row->xref] = $row->resn;
+                    $this->record_privacy[$row->xref] = $row->resn;
                 }
             } else {
-                $this->fact_privacy[$row->tag_type] = $row->resn;
+                $this->tag_privacy[$row->tag_type] = $row->resn;
             }
         }
 

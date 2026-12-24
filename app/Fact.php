@@ -209,19 +209,7 @@ class Fact
             return $target->canShow($access_level);
         }
 
-        // Does this record have a default RESN?
-        $xref                    = $this->record->xref();
-        $fact_privacy            = $this->record->tree()->getFactPrivacy();
-        $individual_fact_privacy = $this->record->tree()->getIndividualFactPrivacy();
-        if (isset($individual_fact_privacy[$xref][$this->tag])) {
-            return $individual_fact_privacy[$xref][$this->tag]->allows($access_level);
-        }
-        if (isset($fact_privacy[$this->tag])) {
-            return $fact_privacy[$this->tag]->allows($access_level);
-        }
-
-        // No restrictions - it must be public
-        return true;
+        return $this->record->tree()->canShowTag($this->tag, $access_level, $this->record->xref());
     }
 
     /**
