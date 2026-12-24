@@ -169,10 +169,10 @@ class Date
                             $different = true;
                         }
                     }
+                }
 
-                    if ($different) {
-                        $date .= ' [' . I18N::language()->formatDate($conv) . ']';
-                    }
+                if ($different) {
+                    $date .= ' [' . I18N::language()->formatDate($conv) . ']';
                 }
             }
         }
