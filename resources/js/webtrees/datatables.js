@@ -96,6 +96,9 @@ function initializeTables() {
  * Configure DataTables and initialize matching tables on initial load and DOM updates.
  */
 export function initializeDatatables() {
+    // The usual bootstrap table-responsive wrapper doesn't work with datatables, as it also scrolls any
+    // pagination/filter/etc. controls.
+    DataTable.ext.classes.layout.tableCell += ' table-responsive';
     DataTable.ext.oSort['text-asc'] = (x, y) => x.localeCompare(y, document.documentElement.lang, {sensitivity: 'base'});
     DataTable.ext.oSort['text-desc'] = (x, y) => y.localeCompare(x, document.documentElement.lang, {sensitivity: 'base'});
 
