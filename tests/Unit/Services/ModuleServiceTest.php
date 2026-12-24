@@ -22,11 +22,13 @@ namespace Fisharebest\Webtrees\Tests\Unit\Services;
 use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Module\AbstractModule;
 use Fisharebest\Webtrees\Module\ModuleAnalyticsInterface;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Fisharebest\Webtrees\Module\ModuleConfigInterface;
 use Fisharebest\Webtrees\Module\ModuleCustomInterface;
+use Fisharebest\Webtrees\Module\ModuleCustomTrait;
 use Fisharebest\Webtrees\Module\ModuleDataFixInterface;
 use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Module\ModuleMenuInterface;
@@ -76,6 +78,27 @@ class ModuleServiceTest extends TestCase
         $module_service = new ModuleService($vendor_module_service);
 
         self::assertSame($module, $module_service->all(true)->get('_vendor-module_'));
+    }
+
+    public function testAppliesThePersistedStatusToVendorModules(): void
+    {
+        DB::query(table: 'module')->insert(values: [
+            'module_name' => '_vendor-module_',
+            'status' => 'disabled',
+        ]);
+        Registry::cache()->array()->forget('all-modules');
+
+        $module = new class () extends AbstractModule implements ModuleCustomInterface {
+            use ModuleCustomTrait;
+        };
+        $module->setName('_vendor-module_');
+
+        $vendor_module_service = self::createStub(VendorModuleService::class);
+        $vendor_module_service->method('getVendorModules')->willReturn(new Collection(['_vendor-module_' => $module]));
+
+        $module_service = new ModuleService($vendor_module_service);
+
+        self::assertFalse($module_service->all(true)->get('_vendor-module_')->isEnabled());
     }
 
     public function testCustomModuleNamesAreReservedForVendorModules(): void
