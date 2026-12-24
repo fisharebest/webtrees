@@ -577,15 +577,17 @@ class GedcomRecord
      */
     public function missingFacts(): array
     {
+        $access_level  = Auth::accessLevel($this->tree);
         $missing_facts = [];
 
         foreach (Registry::elementFactory()->make($this->tag())->subtags() as $subtag => $repeat) {
-            [, $max] = explode(':', $repeat);
-            $max = $max === 'M' ? PHP_INT_MAX : (int) $max;
+            if ($this->tree->canShowTag($subtag, $access_level, $this->xref)) {
+                [, $max] = explode(':', $repeat);
+                $max = $max === 'M' ? PHP_INT_MAX : (int) $max;
 
-            if ($this->facts([$subtag], false, null, true)->count() < $max) {
-                $missing_facts[$subtag] = $subtag;
-                $missing_facts[$subtag] = Registry::elementFactory()->make($this->tag() . ':' . $subtag)->label();
+                if ($this->facts([$subtag], false, null, true)->count() < $max) {
+                    $missing_facts[$subtag] = Registry::elementFactory()->make($this->tag() . ':' . $subtag)->label();
+                }
             }
         }
 

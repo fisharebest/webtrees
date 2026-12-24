@@ -78,6 +78,11 @@ switch ($record->tag()) {
         break;
 }
 
+$access_level = Auth::accessLevel($record->tree());
+$can_show_tag = static fn (string $tag): bool => $record->tree()->canShowTag($tag, $access_level, $record->xref());
+$add_facts    = array_filter($add_facts, $can_show_tag);
+$quick_facts  = array_filter($quick_facts, $can_show_tag);
+
 // Filter existing tags
 $filter_fn = static fn (string $tag): bool => !in_array($tag, $unique_facts, true) || $record->facts([$tag])->isEmpty();
 
