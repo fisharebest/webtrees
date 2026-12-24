@@ -200,16 +200,21 @@ class Age
      */
     public function ageYearsString(): string
     {
+        return $this->withWarningIfImplausible($this->anniversaryYearsString());
+    }
+
+    /**
+     * How many years since an event, as a localized string?
+     * Shows a warning icon for future events.  Large values are normal for anniversaries.
+     */
+    public function anniversaryYearsString(): string
+    {
         if (!$this->is_valid) {
             return '';
         }
 
         if ($this->max_years < 0) {
             return view('icons/warning');
-        }
-
-        if ($this->max_years > 120) {
-            return I18N::number($this->max_years) . ' ' . view('icons/warning');
         }
 
         return I18N::number($this->max_years);

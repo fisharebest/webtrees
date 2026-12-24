@@ -173,7 +173,7 @@ $module = Registry::container()->get(ModuleService::class)
 
                 <!-- Birth anniversary -->
                 <td class="text-center" data-sort="<?= - $estimated_birth_date->julianDay() ?>">
-                    <?= (new Age($birth_dates[0] ?? new Date(''), $today))->ageYearsString() ?>
+                    <?= (new Age($birth_dates[0] ?? new Date(''), $today))->anniversaryYearsString() ?>
                 </td>
 
                 <!-- birthplace -->
@@ -202,7 +202,7 @@ $module = Registry::container()->get(ModuleService::class)
 
                 <!-- Death anniversary -->
                 <td class="text-center" data-sort="<?= - $individual->getEstimatedDeathDate()->julianDay() ?>">
-                    <?= (new Age($death_dates[0] ?? new Date(''), $today))->ageYearsString() ?>
+                    <?= (new Age($death_dates[0] ?? new Date(''), $today))->anniversaryYearsString() ?>
                 </td>
 
                 <!-- Age at death -->

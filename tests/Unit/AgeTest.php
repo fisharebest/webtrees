@@ -320,6 +320,17 @@ class AgeTest extends TestCase
         self::assertSame('50', $age->ageYearsString());
     }
 
+    public function testAnniversaryYearsString(): void
+    {
+        $old     = new Age(new Date('1 JAN 1800'), new Date('1 JAN 1950'));
+        $future  = new Age(new Date('1 JAN 1950'), new Date('1 JAN 1800'));
+        $unknown = new Age(new Date(''), new Date('1 JAN 1950'));
+
+        self::assertSame('150', $old->anniversaryYearsString());
+        self::assertSame(view('icons/warning'), $future->anniversaryYearsString());
+        self::assertSame('', $unknown->anniversaryYearsString());
+    }
+
     public function testBeforeBirthDate(): void
     {
         $x = new Date('BEF 1850');

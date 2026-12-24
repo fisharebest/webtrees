@@ -194,7 +194,7 @@ $hundred_years_ago = Registry::timestampFactory()->todayJulianDay() - 36525;
                 <!-- Marriage anniversary -->
                 <?php $age = new Age($family->getMarriageDate(), $today) ?>
                 <td class="text-center" data-sort="<?= $age->ageDays() ?>">
-                    <?= $age->ageYearsString() ?>
+                    <?= $age->anniversaryYearsString() ?>
                 </td>
 
                 <!-- Marriage place -->
