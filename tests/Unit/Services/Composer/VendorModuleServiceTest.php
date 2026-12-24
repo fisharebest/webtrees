@@ -19,146 +19,292 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Services\Composer;
 
+use Composer\Autoload\ClassLoader;
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Services\Composer\VendorModuleService;
+use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClass;
 
+use function array_map;
+use function basename;
+use function dirname;
 use function file_put_contents;
 use function is_dir;
 use function mkdir;
 use function rmdir;
 use function scandir;
+use function str_repeat;
 use function sys_get_temp_dir;
 use function uniqid;
 use function unlink;
+use function var_export;
 
-/**
- * Test that vendor-module discovery loads only packages at their standard
- * vendor location, supports themes, and skips relocated / nested self-entries.
- */
 #[CoversClass(VendorModuleService::class)]
 class VendorModuleServiceTest extends TestCase
 {
-    private string $vendorRoot;
+    private string $main_vendor;
 
-    private string $relocatedRoot;
+    // The vendor directory that a module brings along.
+    private string $nested_vendor;
+
+    /** @var array<string, array<string, array{dev_requirement: bool, type: string, install_path: string}>> */
+    private array $packages = [];
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->vendorRoot    = sys_get_temp_dir() . '/wt-vms-vendor-' . uniqid();
-        $this->relocatedRoot = sys_get_temp_dir() . '/wt-vms-relocated-' . uniqid();
+        self::createDatabase();
 
-        // Packages at their standard <vendor>/<package> location.
-        $this->writeModuleFixture($this->vendorRoot . '/acme/real-module', $this->customModuleSource());
-        $this->writeModuleFixture($this->vendorRoot . '/acme/real-theme', $this->themeModuleSource());
-
-        // A package relocated away from its standard location (e.g. moved into
-        // modules_v4/ by the installer-plugin, or a nested-vendor self-entry).
-        $this->writeModuleFixture($this->relocatedRoot . '/reloc-module', $this->customModuleSource());
+        $this->main_vendor   = sys_get_temp_dir() . '/wt-vms-main-' . uniqid();
+        $this->nested_vendor = sys_get_temp_dir() . '/wt-vms-nested-' . uniqid();
     }
 
     protected function tearDown(): void
     {
-        $this->removeRecursively($this->vendorRoot);
-        $this->removeRecursively($this->relocatedRoot);
+        $this->removeRecursively($this->main_vendor);
+        $this->removeRecursively($this->nested_vendor);
 
         parent::tearDown();
     }
 
-    public function testLoadsAModuleAtItsStandardVendorPath(): void
+    public function testLoadsModulesAndThemes(): void
     {
-        $service = $this->serviceFor(
-            ['acme/real-module'],
-            ['acme/real-module' => $this->vendorRoot . '/acme/real-module'],
-        );
+        $this->install($this->main_vendor, 'acme/foo', $this->moduleSource('Module'));
+        $this->install($this->main_vendor, 'acme/bar', $this->moduleSource('Theme'), 'webtrees-theme');
+        $this->install($this->main_vendor, 'acme/baz', $this->moduleSource('Library'), 'library');
 
-        $modules = $service->getVendorModules();
+        $modules = $this->loadVendorModules();
 
-        self::assertCount(1, $modules);
-        self::assertTrue($modules->has('_real-module_'));
+        self::assertCount(2, $modules);
+        self::assertSame('Module', $modules->get('_foo_')->title());
+        self::assertSame('Theme', $modules->get('_bar_')->title());
     }
 
-    public function testSkipsARelocatedModule(): void
+    public function testIgnoresAModuleWithoutTheCustomModuleInterface(): void
     {
-        $service = $this->serviceFor(
-            ['acme/reloc-module'],
-            ['acme/reloc-module' => $this->relocatedRoot . '/reloc-module'],
+        $this->install(
+            $this->main_vendor,
+            'acme/foo',
+            '<?php return new class extends Fisharebest\Webtrees\Module\MinimalTheme {};',
+            'webtrees-theme'
         );
 
-        $modules = $service->getVendorModules();
-
-        // The package does not sit at <vendor>/acme/reloc-module, so it was
-        // relocated (installer-plugin) or is a nested-vendor self-entry —
-        // ModuleService::customModules() already loads it, and loading it
-        // again here would redeclare its class.
-        self::assertCount(0, $modules);
+        self::assertCount(0, $this->loadVendorModules());
     }
 
-    public function testLoadsAThemeAtItsStandardVendorPath(): void
+    public function testIgnoresAPackageInTheVendorDirectoryOfAModule(): void
     {
-        $service = $this->serviceFor(
-            ['acme/real-theme'],
-            ['acme/real-theme' => $this->vendorRoot . '/acme/real-theme'],
-        );
+        $this->install($this->main_vendor, 'acme/library', null, 'library');
+        $this->install($this->nested_vendor, 'acme/foo', $this->moduleSource('Nested'));
 
-        $modules = $service->getVendorModules();
+        self::assertCount(0, $this->loadVendorModules());
+    }
+
+    public function testLoadsAPackageOnceWhenAModuleBringsACopyOfIt(): void
+    {
+        $this->loginAsAdministrator();
+
+        $this->install($this->main_vendor, 'acme/foo', $this->moduleSource('Main'));
+        $this->install($this->nested_vendor, 'acme/foo', $this->moduleSource('Nested'));
+
+        $modules = $this->loadVendorModules();
 
         self::assertCount(1, $modules);
-        self::assertTrue($modules->has('_real-theme_'));
+        self::assertSame('Main', $modules->get('_foo_')->title());
+        self::assertSame([], $this->messages());
     }
 
     /**
-     * Build a service whose Composer seams return the supplied fixtures and
-     * whose main vendor directory is the test's temporary vendor root.
-     *
-     * @param list<string>          $packages
-     * @param array<string, string> $installPaths
+     * @return array<string, array{string, bool}>
      */
-    private function serviceFor(array $packages, array $installPaths): VendorModuleService
+    public static function packageNames(): array
     {
-        return new class ($packages, $installPaths, $this->vendorRoot) extends VendorModuleService {
-            /**
-             * @param list<string>          $packages
-             * @param array<string, string> $installPaths
-             */
-            public function __construct(
-                private readonly array $packages,
-                private readonly array $installPaths,
-                private readonly string $vendorRoot,
-            ) {
-            }
-
-            /**
-             * @return list<string>
-             */
-            protected function getInstalledWebtreesModules(): array
-            {
-                return $this->packages;
-            }
-
-            protected function getPackageInstallPath(string $packageName): ?string
-            {
-                return $this->installPaths[$packageName] ?? null;
-            }
-
-            protected function mainVendorDirectory(): string
-            {
-                return $this->vendorRoot;
-            }
-        };
+        return [
+            'longest supported name' => ['acme/' . str_repeat('a', 30), true],
+            'name too long'          => ['acme/' . str_repeat('a', 31), false],
+            'name with a dot'        => ['acme/foo.example', false],
+        ];
     }
 
-    private function writeModuleFixture(string $directory, string $source): void
+    #[DataProvider('packageNames')]
+    public function testLoadsOnlyModulesWithASupportedName(string $package, bool $is_loaded): void
     {
-        mkdir($directory, 0o777, true);
-        file_put_contents($directory . '/module.php', $source);
+        $this->install($this->main_vendor, $package, $this->moduleSource('Module'));
+
+        self::assertSame($is_loaded, $this->loadVendorModules()->has('_' . basename($package) . '_'));
     }
 
-    private function customModuleSource(): string
+    public function testKeepsTheFirstOfTwoPackagesWithTheSameName(): void
     {
-        return <<<'PHP'
+        $this->loginAsAdministrator();
+
+        $this->install($this->main_vendor, 'acme/foo', $this->moduleSource('First'));
+        $this->install($this->main_vendor, 'other/foo', $this->moduleSource('Second'));
+
+        $modules = $this->loadVendorModules();
+
+        self::assertCount(1, $modules);
+        self::assertSame('First', $modules->get('_foo_')->title());
+        self::assertSame(
+            ['The package other/foo was not loaded, because another module has the same name.'],
+            $this->messages()
+        );
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function takenNames(): array
+    {
+        return [
+            'same case'  => ['foo'],
+            'upper case' => ['Foo'],
+        ];
+    }
+
+    #[DataProvider('takenNames')]
+    public function testSkipsAPackageWithTheNameOfACustomModule(string $taken_name): void
+    {
+        $this->loginAsAdministrator();
+
+        $this->install($this->main_vendor, 'acme/foo', '<?php throw new RuntimeException("included");');
+
+        self::assertCount(0, $this->loadVendorModules([$taken_name]));
+        self::assertSame(
+            ['The package acme/foo was not loaded, because another module has the same name.'],
+            $this->messages()
+        );
+    }
+
+    public function testShowsASkippedPackageOnlyToAdministrators(): void
+    {
+        $this->install($this->main_vendor, 'acme/foo', $this->moduleSource('Module'));
+
+        self::assertCount(0, $this->loadVendorModules(['foo']));
+        self::assertSame([], $this->messages());
+    }
+
+    public function testIgnoresAPackageThatIsInstalledInModulesV4(): void
+    {
+        $this->loginAsAdministrator();
+
+        // An installer plugin puts the package into modules_v4/, so its name is taken by the package itself.
+        $this->install($this->main_vendor, 'acme/foo', null);
+
+        self::assertCount(0, $this->loadVendorModules(['foo']));
+        self::assertSame([], $this->messages());
+    }
+
+    public function testABrokenModuleDoesNotAffectTheOthers(): void
+    {
+        $this->install($this->main_vendor, 'acme/broken', '<?php throw new RuntimeException("defect");');
+        $this->install($this->main_vendor, 'acme/empty', null);
+        $this->install($this->main_vendor, 'acme/foo', $this->moduleSource('Module'));
+
+        $modules  = $this->loadVendorModules();
+        $messages = $this->messages();
+
+        self::assertCount(1, $modules);
+        self::assertTrue($modules->has('_foo_'));
+        self::assertCount(1, $messages);
+        self::assertStringContainsString('defect', $messages[0]);
+    }
+
+    /**
+     * Create a package and register it like Composer does.
+     *
+     * @param string|null $source The content of module.php, or null for a package without this file
+     */
+    private function install(string $vendor, string $package, string|null $source, string $type = 'webtrees-module'): void
+    {
+        mkdir($vendor . '/' . $package, 0o777, true);
+
+        if ($source !== null) {
+            file_put_contents($vendor . '/' . $package . '/module.php', $source);
+        }
+
+        $this->packages[$vendor][$package] = [
+            'dev_requirement' => false,
+            'type'            => $type,
+            'install_path'    => $vendor . '/composer/../' . $package,
+        ];
+    }
+
+    /**
+     * Run the service with a class loader for each vendor directory that contains a package.
+     *
+     * @param array<string> $taken_names
+     *
+     * @return Collection<ModuleCustomInterface>
+     */
+    private function loadVendorModules(array $taken_names = []): Collection
+    {
+        // This also loads the class, so that the class loaders of the test are never used to load it.
+        $service_file = (string) (new ReflectionClass(VendorModuleService::class))->getFileName();
+
+        // Composer builds the path of a class file from the directory of the class loader.
+        $class_files = [
+            $this->main_vendor   => dirname($service_file) . '/../Composer/VendorModuleService.php',
+            $this->nested_vendor => $this->nested_vendor . '/fisharebest/webtrees/VendorModuleService.php',
+        ];
+
+        $loaders = [];
+
+        // The class loader that is registered last is asked first.
+        foreach ($class_files as $vendor => $class_file) {
+            if (!isset($this->packages[$vendor])) {
+                continue;
+            }
+
+            $installed = ['root' => [], 'versions' => $this->packages[$vendor]];
+
+            mkdir($vendor . '/composer');
+            file_put_contents($vendor . '/composer/installed.php', '<?php return ' . var_export($installed, true) . ';');
+
+            $loader = new ClassLoader($vendor);
+            $loader->addClassMap([VendorModuleService::class => $class_file]);
+            $loader->register(true);
+
+            $loaders[] = $loader;
+        }
+
+        try {
+            return (new VendorModuleService())->getVendorModules($taken_names);
+        } finally {
+            foreach ($loaders as $loader) {
+                $loader->unregister();
+            }
+        }
+    }
+
+    private function loginAsAdministrator(): void
+    {
+        $user = (new UserService(new SystemClock()))->create('admin', 'Admin', 'admin@example.com', 'secret');
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+
+        Auth::login($user);
+    }
+
+    /**
+     * @return array<string>
+     */
+    private function messages(): array
+    {
+        return array_map(static fn (object $message): string => $message->text, FlashMessages::getMessages());
+    }
+
+    private function moduleSource(string $title): string
+    {
+        return <<<PHP
             <?php
 
             use Fisharebest\Webtrees\Module\AbstractModule;
@@ -170,27 +316,7 @@ class VendorModuleServiceTest extends TestCase
 
                 public function title(): string
                 {
-                    return 'Fixture Custom Module';
-                }
-            };
-            PHP;
-    }
-
-    private function themeModuleSource(): string
-    {
-        return <<<'PHP'
-            <?php
-
-            use Fisharebest\Webtrees\Module\AbstractModule;
-            use Fisharebest\Webtrees\Module\ModuleThemeInterface;
-            use Fisharebest\Webtrees\Module\ModuleThemeTrait;
-
-            return new class extends AbstractModule implements ModuleThemeInterface {
-                use ModuleThemeTrait;
-
-                public function title(): string
-                {
-                    return 'Fixture Theme';
+                    return '$title';
                 }
             };
             PHP;

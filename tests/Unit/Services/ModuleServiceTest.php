@@ -19,7 +19,9 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Services;
 
+use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Module\ModuleAnalyticsInterface;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Fisharebest\Webtrees\Module\ModuleChartInterface;
@@ -33,10 +35,19 @@ use Fisharebest\Webtrees\Module\ModuleSidebarInterface;
 use Fisharebest\Webtrees\Module\ModuleTabInterface;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\Composer\VendorModuleService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Webtrees;
 use PHPUnit\Framework\Attributes\CoversClass;
+
+use function bin2hex;
+use function file_put_contents;
+use function mkdir;
+use function random_bytes;
+use function rmdir;
+use function unlink;
 
 #[CoversClass(ModuleService::class)]
 class ModuleServiceTest extends TestCase
@@ -52,6 +63,62 @@ class ModuleServiceTest extends TestCase
         $module_service = new ModuleService();
 
         self::assertNotEmpty($module_service->all()->array());
+    }
+
+    public function testAllIncludesVendorModules(): void
+    {
+        $module = self::createStub(ModuleCustomInterface::class);
+        $module->method('name')->willReturn('_vendor-module_');
+
+        $vendor_module_service = self::createStub(VendorModuleService::class);
+        $vendor_module_service->method('getVendorModules')->willReturn(new Collection(['_vendor-module_' => $module]));
+
+        $module_service = new ModuleService($vendor_module_service);
+
+        self::assertSame($module, $module_service->all(true)->get('_vendor-module_'));
+    }
+
+    public function testCustomModuleNamesAreReservedForVendorModules(): void
+    {
+        $module_name = 'test-' . bin2hex(random_bytes(8));
+        $directory   = Webtrees::MODULES_DIR . $module_name;
+
+        $vendor_module_service = $this->createMock(VendorModuleService::class);
+        $vendor_module_service
+            ->expects($this->once())
+            ->method('getVendorModules')
+            ->with(self::containsIdentical($module_name))
+            ->willReturn(new Collection([]));
+
+        mkdir($directory);
+
+        try {
+            file_put_contents($directory . '/module.php', '<?php return null;');
+
+            (new ModuleService($vendor_module_service))->all(true);
+        } finally {
+            unlink($directory . '/module.php');
+            rmdir($directory);
+        }
+    }
+
+    public function testIgnoresACustomModuleWithAnUnsupportedName(): void
+    {
+        $module_name = 'test.' . bin2hex(random_bytes(8));
+        $directory   = Webtrees::MODULES_DIR . $module_name;
+
+        mkdir($directory);
+
+        try {
+            file_put_contents($directory . '/module.php', '<?php throw new RuntimeException("included");');
+
+            (new ModuleService())->all(true);
+        } finally {
+            unlink($directory . '/module.php');
+            rmdir($directory);
+        }
+
+        self::assertSame([], FlashMessages::getMessages());
     }
 
     public function testAllAppliesPersistedModuleStatus(): void
