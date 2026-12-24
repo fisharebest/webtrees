@@ -191,7 +191,7 @@ final class TreePreferences
         $show_counter                = Validator::parsedBody($request)->boolean('SHOW_COUNTER');
         $show_est_list_dates         = Validator::parsedBody($request)->boolean('SHOW_EST_LIST_DATES');
         $show_fact_icons             = Validator::parsedBody($request)->boolean('SHOW_FACT_ICONS');
-        $show_gedcom_record          = Validator::parsedBody($request)->boolean('SHOW_GEDCOM_RECORD');
+        $show_gedcom_record          = Validator::parsedBody($request)->isBetween(AccessLevel::Hidden->value, AccessLevel::Member->value)->integer('SHOW_GEDCOM_RECORD');
         $show_highlight_images       = Validator::parsedBody($request)->boolean('SHOW_HIGHLIGHT_IMAGES');
         $show_last_change            = Validator::parsedBody($request)->boolean('SHOW_LAST_CHANGE');
         $show_media_download         = Validator::parsedBody($request)->integer('SHOW_MEDIA_DOWNLOAD');

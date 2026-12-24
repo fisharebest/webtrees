@@ -71,6 +71,7 @@ final class FamilyPage
             ->filter(static fn (Fact $fact): bool => !in_array($fact->tag(), ['FAM:HUSB', 'FAM:WIFE', 'FAM:CHIL'], true));
 
         return $this->viewResponse('family-page', [
+            'can_edit_raw'     => Auth::canEditRawGedcom($tree, $this->user),
             'can_upload_media' => Auth::canUploadMedia($tree, $this->user),
             'clipboard_facts'  => $clipboard_facts,
             'facts'            => $facts,

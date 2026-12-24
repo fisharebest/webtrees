@@ -647,23 +647,6 @@ use Fisharebest\Collection\Collection;
 
     <h2><?= I18N::translate('General') ?></h2>
 
-    <!-- SHOW_GEDCOM_RECORD -->
-    <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Allow users to see raw GEDCOM records') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Allow users to see raw GEDCOM records') ?>
-        </div>
-        <div class="col-sm-9">
-            <?= view('components/radios-inline', ['name' => 'SHOW_GEDCOM_RECORD', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $tree->getPreference('SHOW_GEDCOM_RECORD')]) ?>
-            <div class="form-text">
-                <?= /* I18N: Help text for the “Allow users to see raw GEDCOM records” configuration setting */ I18N::translate('Setting this to <b>Yes</b> will place links on individuals, sources, and families to let users bring up another window containing the raw data taken right out of the GEDCOM file.') ?>
-            </div>
-        </div>
-    </fieldset>
-
     <!-- HIDE_GEDCOM_ERRORS -->
     <fieldset class="row mb-3">
         <!-- For Safari -->
@@ -699,6 +682,16 @@ use Fisharebest\Collection\Collection;
     </fieldset>
 
     <h2><?= /* I18N: Options for editing */ I18N::translate('Edit preferences') ?></h2>
+
+    <!-- SHOW_GEDCOM_RECORD -->
+    <div class="row mb-3">
+        <label class="col-sm-3 col-form-label" for="SHOW_GEDCOM_RECORD">
+            <?= /* I18N: A configuration setting */ I18N::translate('Who can edit raw GEDCOM data') ?>
+        </label>
+        <div class="col-sm-9">
+            <?= view('components/select', ['name' => 'SHOW_GEDCOM_RECORD', 'selected' => $tree->getPreference('SHOW_GEDCOM_RECORD'), 'options' => $privacy_options]) ?>
+        </div>
+    </div>
 
     <h2><?= I18N::translate('Facts for individual records') ?></h2>
 

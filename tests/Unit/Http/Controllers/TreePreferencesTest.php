@@ -51,7 +51,7 @@ class TreePreferencesTest extends TestCase
         $parameters = array_fill_keys([
             'EXPAND_NOTES', 'EXPAND_SOURCES', 'GENERATE_UIDS', 'HIDE_GEDCOM_ERRORS',
             'NO_UPDATE_CHAN', 'SHOW_COUNTER', 'SHOW_EST_LIST_DATES', 'SHOW_FACT_ICONS',
-            'SHOW_GEDCOM_RECORD', 'SHOW_HIGHLIGHT_IMAGES', 'SHOW_LAST_CHANGE',
+            'SHOW_HIGHLIGHT_IMAGES', 'SHOW_LAST_CHANGE',
             'SHOW_PARENTS_AGE', 'USE_SILHOUETTE',
         ], '0') + array_fill_keys([
             'MEDIA_UPLOAD', 'SHOW_MEDIA_DOWNLOAD', 'SHOW_NO_WATERMARK', 'SHOW_PEDIGREE_PLACES',
@@ -64,6 +64,7 @@ class TreePreferencesTest extends TestCase
             'META_DESCRIPTION'    => '',
             'META_TITLE'          => '',
             'PEDIGREE_ROOT_ID'    => '',
+            'SHOW_GEDCOM_RECORD'  => '-1',
             'SURNAME_LIST_STYLE'  => 'style1',
             'SURNAME_TRADITION'   => 'paternal',
             'title'               => 'Updated',
@@ -79,5 +80,6 @@ class TreePreferencesTest extends TestCase
         $controller->post($request, $tree);
 
         self::assertSame('renamed', DB::query(table: 'gedcom')->whereEqual('gedcom_id', $tree->id())->value('gedcom_name'));
+        self::assertSame('-1', $tree->getPreference('SHOW_GEDCOM_RECORD'));
     }
 }

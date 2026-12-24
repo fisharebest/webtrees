@@ -20,7 +20,9 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
@@ -37,8 +39,12 @@ final class EditRawFact
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
     {
+        if (!Auth::canEditRawGedcom($tree, $user)) {
+            throw new HttpForbiddenException();
+        }
+
         $xref    = Validator::attributes($request)->isXref()->string('xref');
         $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
         $record  = Auth::checkRecordAccess($record, true);
@@ -60,8 +66,12 @@ final class EditRawFact
         return redirect($record->url());
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
     {
+        if (!Auth::canEditRawGedcom($tree, $user)) {
+            throw new HttpForbiddenException();
+        }
+
         $xref    = Validator::attributes($request)->isXref()->string('xref');
         $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
         $record  = Auth::checkRecordAccess($record, true);
@@ -71,7 +81,6 @@ final class EditRawFact
         // Cleanup the client’s bad editing?
         $gedcom = preg_replace('/[\r\n]+/', "\n", $gedcom); // Empty lines
         $gedcom = trim($gedcom); // Leading/trailing spaces
-        $record = Auth::checkRecordAccess($record, true);
 
         foreach ($record->facts([], false, null, true) as $fact) {
             if ($fact->id() === $fact_id && $fact->canEdit()) {

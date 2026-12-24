@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Individual;
@@ -44,7 +45,7 @@ final class EditFact
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
     {
         $xref           = Validator::attributes($request)->isXref()->string('xref');
         $fact_id        = Validator::attributes($request)->string('fact_id');
@@ -59,8 +60,6 @@ final class EditFact
         if ($fact === null) {
             return redirect($record->url());
         }
-
-        $can_edit_raw = Auth::isAdmin() || $tree->getPreference('SHOW_GEDCOM_RECORD') === '1';
 
         $gedcom = $this->gedcom_edit_service->insertMissingFactSubtags($fact, $include_hidden);
         $hidden = $this->gedcom_edit_service->insertMissingFactSubtags($fact, true);
@@ -81,7 +80,7 @@ final class EditFact
         $title = $record->fullName() . ' - ' . $fact->label();
 
         return $this->viewResponse('edit/edit-fact', [
-            'can_edit_raw' => $can_edit_raw,
+            'can_edit_raw' => Auth::canEditRawGedcom($tree, $user),
             'fact'         => $fact,
             'gedcom'       => $gedcom,
             'hidden_url'   => $hidden_url,

@@ -75,7 +75,7 @@ class Tree
         'SHOW_DEAD_PEOPLE'            => '2', // AccessLevel::Public
         'SHOW_EST_LIST_DATES'         => '0',
         'SHOW_FACT_ICONS'             => '1',
-        'SHOW_GEDCOM_RECORD'          => '0',
+        'SHOW_GEDCOM_RECORD'          => '0', // AccessLevel::Manager
         'SHOW_HIGHLIGHT_IMAGES'       => '1',
         'SHOW_LEVEL2_NOTES'           => '1',
         'SHOW_LIVING_NAMES'           => '1', // AccessLevel::Member

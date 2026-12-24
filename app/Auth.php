@@ -435,6 +435,15 @@ class Auth
         return $submission;
     }
 
+    public static function canEditRawGedcom(Tree $tree, UserInterface $user): bool
+    {
+        $level = AccessLevel::fromTreePreference($tree, 'SHOW_GEDCOM_RECORD');
+
+        return
+            self::isEditor($tree, $user) &&
+            $level->allows(self::accessLevel($tree, $user));
+    }
+
     public static function canUploadMedia(Tree $tree, UserInterface $user): bool
     {
         $upload_level = AccessLevel::fromTreePreference($tree, 'MEDIA_UPLOAD');
