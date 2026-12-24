@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 00:58+0000\n"
+"POT-Creation-Date: 2026-12-23 10:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -120,9 +120,9 @@ msgstr "公元前 %s"
 
 # I18N: size of file in KB
 #. I18N: size of file in KB
-#: app/Http/Controllers/ManageMediaData.php
-#: app/Http/Controllers/UploadMedia.php app/MediaFile.php
-#: app/Services/MediaFileService.php
+#: app/Http/Controllers/ManageMediaData.php app/MediaFile.php
+#: resources/views/admin/media-upload.phtml
+#: resources/views/modals/media-file-fields.phtml
 #, php-format
 msgid "%s KB"
 msgstr "%s KB"
@@ -1266,10 +1266,6 @@ msgstr "为家谱中的人的添加故事。"
 msgid "Add new, and update existing records"
 msgstr "添加新记录，并更新已存在的记录"
 
-#: resources/views/admin/trees-import.phtml
-msgid "Add spaces where long lines were wrapped"
-msgstr "长段落拼接时增加空格"
-
 # I18N: Description of the “CSS and JS” module.
 #. I18N: Description of the “CSS and JS” module.
 #: app/Module/CustomCssJsModule.php
@@ -1490,6 +1486,14 @@ msgstr "非洲"
 msgid "After creating the family tree, you will be able to import data from a GEDCOM file."
 msgstr "创建家谱后，您可以通过GEDCOM文件导入数据。"
 
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the migration, allow the GEDCOM import to complete and review each tree’s privacy settings."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. If you use a different media folder for a tree, move it into the webtrees data folder, keeping its subfolder structure. Media files are not moved automatically."
+msgstr ""
+
 # I18N: gedcom tag AGE
 #: app/Gedcom.php app/Statistics.php resources/views/fact-date.phtml
 #: resources/views/lists/families-table.phtml
@@ -1695,6 +1699,10 @@ msgstr "选择一个新的主题的另一种方式。"
 #: app/Module/LoginBlockModule.php
 msgid "An alternative way to sign in and sign out."
 msgstr "登录和注销的另一种方式。"
+
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "An existing webtrees installation was found in this database. All data will be preserved."
+msgstr ""
 
 # I18N: Description of the “HourglassChart” module
 #. I18N: Description of the “HourglassChart” module
@@ -1966,12 +1974,6 @@ msgstr "关联事件"
 msgid "Asunción, Paraguay"
 msgstr "Asunción, 巴拉圭"
 
-# I18N: Name of a country or state
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "At sea"
-msgstr "在海上"
-
 # I18N: Location of an LDS church temple
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -2115,12 +2117,6 @@ msgstr "避免使用空格和标点符号。使用家族的姓也许是个比较
 #: app/StatisticsData.php
 msgid "Azerbaijan"
 msgstr "阿塞拜疆"
-
-# I18N: Name of a country or state
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Azores"
-msgstr "亚述尔群岛"
 
 # I18N: Name of a country or state
 #. I18N: Name of a country or state
@@ -2523,6 +2519,12 @@ msgstr "博伊西，爱达荷州"
 #: app/StatisticsData.php
 msgid "Bolivia"
 msgstr "玻利维亚"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Bonaire, Sint Eustatius and Saba"
+msgstr "荷属加勒比区"
 
 # I18N: Type of media object
 #. I18N: Type of media object
@@ -3212,6 +3214,10 @@ msgstr "中国"
 msgid "Choose a report to run"
 msgstr "选择一个报告来运行"
 
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "Choose a valid PhpGedView table prefix and index folder"
+msgstr ""
+
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/missing_facts_report.xml
 #: resources/xml/reports/relative_ext_report.xml
@@ -3541,6 +3547,7 @@ msgstr "延续"
 #: resources/views/admin/components.phtml
 #: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/data-fix-select.phtml
+#: resources/views/admin/database-information.phtml
 #: resources/views/admin/email-page.phtml
 #: resources/views/admin/fix-level-0-media.phtml
 #: resources/views/admin/map-import-form.phtml
@@ -4054,6 +4061,11 @@ msgstr "数据存储位置"
 msgid "Database connection"
 msgstr "数据库连接"
 
+#: app/Http/Controllers/DatabaseInformation.php
+#: resources/views/admin/control-panel.phtml
+msgid "Database information"
+msgstr ""
+
 #: app/CustomTags/PhpGedView.php
 #: resources/views/setup/step-4-database-firebird.phtml
 #: resources/views/setup/step-4-database-mysql.phtml
@@ -4071,6 +4083,11 @@ msgstr "数据库名称"
 msgid "Database password"
 msgstr "数据库密码"
 
+#: resources/views/admin/database-information.phtml
+msgid "Database tables"
+msgstr ""
+
+#: resources/views/admin/database-information.phtml
 #: resources/views/setup/step-3-database-type.phtml
 msgid "Database type"
 msgstr "数据库名称"
@@ -5525,16 +5542,16 @@ msgstr "家谱"
 
 # I18N: %s is the spouse name
 #. I18N: %s is the spouse name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Family with %s"
 msgstr "和 %s 的家庭"
 
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with adoptive parents"
 msgstr "养父母家庭"
 
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with foster parents"
 msgstr "养父母的家庭"
 
@@ -5543,20 +5560,21 @@ msgstr "养父母的家庭"
 msgid "Family with husband"
 msgstr "丈夫的家庭"
 
-#: app/Individual.php resources/xml/reports/individual_ext_report.xml
+#: app/Services/RelationshipService.php
+#: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/individual_report.xml
 msgid "Family with parents"
 msgstr "父母家庭"
 
 # I18N: “rada” is an Arabic word, pronounced “ra DAH”. It is child-to-parent pedigree, established by wet-nursing.
 #. I18N: “rada” is an Arabic word, pronounced “ra DAH”. It is child-to-parent pedigree, established by wet-nursing.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with rada parents"
 msgstr "抚育父母家庭"
 
 # I18N: “sealing” is a Mormon ceremony.
 #. I18N: “sealing” is a Mormon ceremony.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with sealing parents"
 msgstr "密封父母家庭"
 
@@ -5620,14 +5638,13 @@ msgstr "父亲的年龄"
 
 # I18N: A step-family. %s is an individual’s name
 #. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Father’s family with %s"
 msgstr "父亲和%s的家庭"
 
 # I18N: A step-family.
-#. I18N: A step-family.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Father’s family with an unknown individual"
 msgstr "父亲和某个人的家庭"
 
@@ -5807,12 +5824,6 @@ msgstr "修复姓名斜杠和空格"
 #: resources/views/admin/locations.phtml
 msgid "Flag"
 msgstr "标志"
-
-# I18N: Name of a country or state
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Flanders"
-msgstr "弗兰德斯"
 
 #: resources/views/modals/media-file-fields.phtml
 #: resources/views/modules/media-list/page.phtml
@@ -6806,10 +6817,6 @@ msgstr "如果你是网站管理员,你应该检查:"
 msgid "If you cannot resolve the problem yourself, you can ask for help on the forums at %s."
 msgstr "如果你不能自己解决问题,你可以在%s论坛寻求帮助。"
 
-#: resources/views/admin/trees-import.phtml
-msgid "If you created this GEDCOM file using genealogy software that omits spaces when splitting long lines, then select this option to reinsert the missing spaces."
-msgstr "如果您使用分割长行的时候忽略空格族谱软件创造了这个GEDCOM文件，然后选择此选项，重新插入缺失的空间。"
-
 #: resources/views/emails/password-request-html.phtml
 #: resources/views/emails/password-request-text.phtml
 msgid "If you did not request a new password, please ignore this message."
@@ -6858,9 +6865,17 @@ msgstr "如果你对游客显示在世人员信息，其他的所有隐私限制
 msgid "If you try to exceed these limits, you may experience server time-outs and blank pages."
 msgstr "如果超过这些限制,你可能会遇到服务器访问超时或空白页。"
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "If you use a different media folder for a tree or a custom protected folder, you may need to move its media files into the webtrees data folder after the upgrade, keeping the tree’s media subfolder structure. Check each tree’s media folder setting after the upgrade. Media files are not moved automatically."
+msgstr ""
+
 #: app/Http/Controllers/ModulesAnalytics.php
 msgid "If you use one of the following tracking and analytics services, webtrees can add the tracking codes automatically."
 msgstr "如果您使用下面的跟踪和分析服务之一，webtrees可以自动添加跟踪代码。"
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "If you used the PhpGedView media firewall, also move media files from its protected folder. Check each tree’s media folder setting after the upgrade."
+msgstr ""
 
 #: resources/views/setup/step-4-database-mysql.phtml
 #, fuzzy
@@ -6888,6 +6903,10 @@ msgstr "导入"
 #: app/Http/Controllers/ImportGedcom.php
 msgid "Import a GEDCOM file"
 msgstr "导入GEDCOM文件"
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "Import from PhpGedView"
+msgstr ""
 
 #: app/Http/Controllers/MapDataImport.php
 msgid "Import geographic data"
@@ -7236,6 +7255,12 @@ msgstr "一月"
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Japan"
 msgstr "日本"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Jersey"
+msgstr "泽西岛"
 
 # I18N: The Hebrew/Jewish calendar
 #. I18N: The Hebrew/Jewish calendar
@@ -8751,14 +8776,13 @@ msgstr "母亲的年龄"
 
 # I18N: A step-family. %s is an individual’s name
 #. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Mother’s family with %s"
 msgstr "母亲和%s的家庭"
 
 # I18N: A step-family.
-#. I18N: A step-family.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Mother’s family with an unknown individual"
 msgstr "母亲与某个人的家庭"
 
@@ -9928,6 +9952,18 @@ msgstr "照片"
 msgid "Photograph"
 msgstr "照片"
 
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView index folder"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView table prefix"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView tables were found in this database. webtrees will be installed into new tables, and the data will be migrated across."
+msgstr ""
+
 #: app/CustomTags/Gedcom7.php
 msgid "Phrase"
 msgstr "成语"
@@ -10959,6 +10995,7 @@ msgstr "萨克拉门托，加利福尼亚"
 msgid "Sage"
 msgstr "圣人"
 
+#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Barthélemy"
 msgstr "圣巴塞勒米"
@@ -10980,6 +11017,12 @@ msgstr "圣基茨和尼维斯"
 #: app/StatisticsData.php
 msgid "Saint Lucia"
 msgstr "圣卢西亚"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Saint Martin"
+msgstr "法属圣马丁"
 
 # I18N: Name of a country or state
 #. I18N: Name of a country or state
@@ -11937,6 +11980,12 @@ msgstr "阳历被认为是更简单的日期。指定一个日期,可以在日�
 msgid "Singapore"
 msgstr "新加坡"
 
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Sint Maarten"
+msgstr "荷属圣马丁"
+
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/individual_report.xml
 msgid "Sister"
@@ -12838,6 +12887,12 @@ msgstr "因为它只有一个成员，家庭“%s”已被删除。"
 msgid "The family “%s” has been deleted because the last member has been deleted."
 msgstr ""
 
+# I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
+#. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
+#: app/Exceptions/FileUploadException.php
+msgid "The file was only partially uploaded. Please try again."
+msgstr "文件只是部分上传,请重新上传。"
+
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "The file “%s” already exists. Use another filename."
@@ -12853,6 +12908,15 @@ msgstr "无法创建文件 “%s”。"
 msgid "The file “%s” could not be deleted."
 msgstr "文件 “%s” 不能被删除。"
 
+# I18N: %s is a filename
+#. I18N: %s is a filename
+#: app/Http/RequestHandlers/SetupWizard.php
+#: resources/views/media-page-details.phtml
+#: resources/views/modules/media-list/page.phtml
+#, php-format
+msgid "The file “%s” does not exist."
+msgstr "文件“%s”不存在。"
+
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The file “%s” has been deleted."
@@ -12863,29 +12927,23 @@ msgstr "文件 “%s” 已经被删除。"
 msgid "The file “%s” has been uploaded."
 msgstr "文件 “%s” 已经上传。"
 
-# I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
-#. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
-#: app/Exceptions/FileUploadException.php
-msgid "The file was only partially uploaded. Please try again."
-msgstr "文件只是部分上传,请重新上传。"
-
-# I18N: %s is a filename
-#. I18N: %s is a filename
-#: app/Http/RequestHandlers/SetupWizard.php
-#: resources/views/media-page-details.phtml
-#: resources/views/modules/media-list/page.phtml
-#, php-format
-msgid "The file “%s” does not exist."
-msgstr "文件“%s”不存在。"
-
 #: resources/views/edit/reorder-families.phtml
 msgid "The first family in the list will be used in charts, lists, reports, etc."
 msgstr "列表中的第一个家庭将用于图表，列表，报告等。"
+
+#: resources/views/admin/site-preferences.phtml
+msgid "The folder can be specified in full (e.g. /home/user_name/webtrees_data/) or relative to the installation folder (e.g. ../../webtrees_data/)."
+msgstr "文件夹可以全路径（例如/home/user_name/webtrees_data/）或相对的安装文件夹（例如./../ webtrees_data/）。"
 
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The folder “%s” could not be deleted."
 msgstr "无法删除文件夹 “%s”。"
+
+#: app/Http/Controllers/SitePreferences.php
+#, php-format
+msgid "The folder “%s” does not exist."
+msgstr "文件夹“%s”不存在。"
 
 #: app/Http/Controllers/UpgradeWizardStep.php
 #, php-format
@@ -12896,15 +12954,6 @@ msgstr "文件夹 “%s” 已经被创建。"
 #, php-format
 msgid "The folder “%s” has been deleted."
 msgstr "文件夹 “%s” 已被删除。"
-
-#: resources/views/admin/site-preferences.phtml
-msgid "The folder can be specified in full (e.g. /home/user_name/webtrees_data/) or relative to the installation folder (e.g. ../../webtrees_data/)."
-msgstr "文件夹可以全路径（例如/home/user_name/webtrees_data/）或相对的安装文件夹（例如./../ webtrees_data/）。"
-
-#: app/Http/Controllers/SitePreferences.php
-#, php-format
-msgid "The folder “%s” does not exist."
-msgstr "文件夹“%s”不存在。"
 
 #: resources/views/admin/merge-records-step-2.phtml
 msgid "The following facts and events were found in both records."
@@ -13345,6 +13394,10 @@ msgstr "这个账户没有得到确认。请检查您的电子邮件是否收到
 msgid "This block will show editors a list of records with pending changes that need to be reviewed by a moderator. It also generates daily emails to moderators whenever pending changes exist."
 msgstr "这一块会显示需要通过管理员审核的修改或更改记录表。每当有待定的更改将给主编人发送电子邮件。"
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "This database predates webtrees 1.4.0, which replaced the media firewall. After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. Media files already stored in the webtrees data folder do not need to be moved."
+msgstr ""
+
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
 #: resources/views/edit-account-page.phtml resources/views/register-page.phtml
@@ -13687,6 +13740,10 @@ msgstr "这个人已经被修改。更改需要主编审批后，方可生效。
 #, php-format
 msgid "This record has been edited. You should review the changes and then %1$s or %2$s them."
 msgstr "此记录已被修改。 您应该检查此操作，然后决定是 %1$s 或 %2$s。"
+
+#: app/Auth.php
+msgid "This record is locked."
+msgstr ""
 
 #: app/Auth.php
 #, fuzzy
@@ -14355,10 +14412,8 @@ msgid "United States — CO, CT, DE, IN, IA, KY, MD, MN, MT, NE, NH, NJ, OR, RI,
 msgstr ""
 
 # I18N: Name of a country or state
-#. I18N: Name of a country or state
 #: app/CustomTags/FamilyTreeMaker.php app/Elements/FamilyStatusText.php
 #: app/Enums/Sex.php app/GedcomRecord.php app/Statistics.php
-#: app/StatisticsData.php
 msgid "Unknown"
 msgstr "未知"
 
@@ -14660,6 +14715,7 @@ msgstr "韦纳尔，犹他州"
 
 # I18N: gedcom tag VERS
 #: app/CustomTags/GedcomL.php app/Gedcom.php
+#: resources/views/admin/database-information.phtml
 msgid "Version"
 msgstr "版本"
 
@@ -15809,6 +15865,8 @@ msgstr "网络"
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "next"
 msgstr "下一页"
 
@@ -15919,6 +15977,8 @@ msgstr "政治的"
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "previous"
 msgstr "上一页"
 
@@ -16320,6 +16380,10 @@ msgstr "出生"
 #: app/Module/WebtreesTheme.php
 msgid "webtrees"
 msgstr "家谱树"
+
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "webtrees and PhpGedView must use different table prefixes"
+msgstr ""
 
 #: app/Http/Controllers/CheckTree.php
 msgid "webtrees cannot create thumbnails for this file format."

@@ -553,6 +553,7 @@ registerChartRenderer('geo', (canvas, rawData, options) => {
 
       return {
         feature: featureMatch,
+        label: entry.label,
         value: entry.value,
       };
     })
@@ -598,7 +599,7 @@ registerChartRenderer('geo', (canvas, rawData, options) => {
   return new Chart(canvas, {
     type: 'choropleth',
     data: {
-      labels: dataset.map((entry) => entry.feature.properties.name),
+      labels: dataset.map((entry) => entry.label),
       datasets: [
         {
           outline: outlineFeatureCollection,

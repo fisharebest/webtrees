@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use Fisharebest\ExtCalendar\GregorianCalendar;
 use Fisharebest\Webtrees\Age;
 use Fisharebest\Webtrees\Enums\Sex;
-use Fisharebest\Webtrees\Enums\TextDirection;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\I18N;
@@ -13,9 +13,6 @@ use Fisharebest\Webtrees\Individual;
 /**
  * @var int                   $baseyear
  * @var int                   $bheight
- * @var array<int>            $birthdays
- * @var array<int>            $birthmonths
- * @var array<int>            $birthyears
  * @var int                   $scale
  * @var int                   $topyear
  * @var array<int,Fact>       $indifacts
@@ -23,104 +20,53 @@ use Fisharebest\Webtrees\Individual;
  */
 
 $axis_offset = 25;
-$text_direction = I18N::textDirection();
-$is_ltr = $text_direction === TextDirection::LTR;
-$chart_height = (int) (($topyear - $baseyear) * $scale * 1.1);
-$timeline_bottom = ($topyear - $baseyear) * $scale - 5;
-$timeline_base_year_offset = $baseyear - 25 / $scale;
-$indexed_birthyears = [];
-$indexed_birthmonths = [];
-$indexed_birthdays = [];
-
-foreach ($individuals as $index => $individual) {
-    $xref = $individual->xref();
-    $indexed_birthyears[$index] = $birthyears[$xref] ?? null;
-    $indexed_birthmonths[$index] = $birthmonths[$xref] ?? null;
-    $indexed_birthdays[$index] = $birthdays[$xref] ?? null;
-}
+$calendar = new GregorianCalendar();
+$base_day = $calendar->ymdToJd($baseyear, 1, 1);
+// A Gregorian 400-year cycle contains exactly 146097 days.
+$pixels_per_day = $scale * 400 / 146097;
+$position = static fn (int $day): float => ($day - $base_day) * $pixels_per_day;
+$timeline_bottom = $position($calendar->ymdToJd($topyear, 1, 1));
+$label_offset = $axis_offset + 24;
 
 ?>
 
 <div
     id="timeline_chart"
     data-wt-timeline-chart
-    data-wt-timeline-direction="<?= e($text_direction->value) ?>"
+    data-wt-timeline-direction="<?= e(I18N::textDirection()->value) ?>"
     data-wt-timeline-axis-offset="<?= e((string) $axis_offset) ?>"
     data-wt-timeline-bottom-y="<?= e((string) $timeline_bottom) ?>"
-    data-wt-timeline-base-year-offset="<?= e((string) $timeline_base_year_offset) ?>"
-    data-wt-timeline-box-height="<?= e((string) $bheight) ?>"
-    data-wt-timeline-scale="<?= e((string) $scale) ?>"
+    data-wt-timeline-base-day="<?= $base_day ?>"
+    data-wt-timeline-pixels-per-day="<?= $pixels_per_day ?>"
+    data-wt-timeline-label-offset="<?= $label_offset ?>"
     data-wt-timeline-year-abbrev="<?= e(mb_strtolower(mb_substr(I18N::translate('Year:'), 0, 1))) ?>"
     data-wt-timeline-month-abbrev="<?= e(mb_strtolower(mb_substr(I18N::translate('Month:'), 0, 1))) ?>"
     data-wt-timeline-day-abbrev="<?= e(mb_strtolower(mb_substr(I18N::translate('Day:'), 0, 1))) ?>"
-    data-wt-timeline-birth-years="<?= e(json_encode($indexed_birthyears, JSON_THROW_ON_ERROR)) ?>"
-    data-wt-timeline-birth-months="<?= e(json_encode($indexed_birthmonths, JSON_THROW_ON_ERROR)) ?>"
-    data-wt-timeline-birth-days="<?= e(json_encode($indexed_birthdays, JSON_THROW_ON_ERROR)) ?>"
-    style="height:<?= $chart_height ?>px"
+    style="height:<?= $timeline_bottom ?>px"
 >
-    <svg class="wt-timeline-overlay" data-wt-timeline-overlay aria-hidden="true"></svg>
-    <div class="wt-timeline-axis" style="<?= $is_ltr ? 'left:22px;' : 'right:22px;' ?>"></div>
-
-    <!-- print divs for the grid -->
-    <div id="scale<?= e($baseyear) ?>"
-         style="position:absolute; <?= $is_ltr ? 'left' : 'right' ?>:0; top:-5px; font-size: 7pt; text-align: <?= $is_ltr ? 'left' : 'right' ?>;">
-        <?= $baseyear ?>
-    </div>
-    <?php
-    // at a scale of 25 or higher, show every year
-    $mod = intdiv(25, $scale);
-    if ($mod < 1) {
-        $mod = 1;
-    }
-    for ($i = $baseyear + 1; $i < $topyear; $i++) {
-        if ($i % $mod === 0) {
-            echo '<div id="scale' . $i . '" style="position:absolute; ' . ($is_ltr ? 'left:0;' : 'right:0;') . ' top:' . (($i - $baseyear) * $scale - $scale / 2) . 'px; font-size: 7pt; text-align:' . ($is_ltr ? 'left' : 'right') . ';">';
-            echo $i;
-            echo '</div>';
-        }
-    }
-    echo '';
-    ?>
-    <div id="scale<?= e($topyear) ?>"
-         style="position:absolute; <?= $is_ltr ? 'left' : 'right' ?>:0; top:<?= ($topyear - $baseyear) * $scale ?>px; font-size: 7pt; text-align:<?= $is_ltr ? 'left' : 'right' ?>;">
-        <?= e($topyear) ?>
-    </div>
+    <?php $interval = max(1, intdiv(25, $scale)) ?>
+    <?php for ($year = $baseyear; $year <= $topyear; $year++) : ?>
+        <?php if ($year % $interval === 0) : ?>
+            <div id="scale<?= $year ?>" class="wt-timeline-year" style="top:<?= $position($calendar->ymdToJd($year, 1, 1)) ?>px"><?= $year ?></div>
+        <?php endif ?>
+    <?php endfor ?>
 
     <?php $placements = [] ?>
     <?php foreach ($indifacts as $factcount => $event) : ?>
         <?php
-        $desc     = $event->value();
-        $gdate    = $event->date();
-        $date     = $gdate->minimumDate();
-        $date     = $date->convertToCalendar('gregorian');
-        $year     = $date->year();
-        $month    = max(1, $date->month());
-        $day      = max(1, $date->day());
-        $xoffset  = 0 + 22;
-        $yoffset  = 0 + ($year - $baseyear) * $scale - $scale;
-        $yoffset  = $yoffset + $month / 12 * $scale;
-        $yoffset  = $yoffset + $day / 30 * ($scale / 12);
-        $yoffset  = (int) $yoffset;
-        $place    = (int) ($yoffset / $bheight);
-        $i        = 1;
-        $j        = 0;
-        $tyoffset = 0;
-        while (isset($placements[$place])) {
-            if ($i === $j) {
-                $tyoffset = $bheight * $i;
-                $i++;
-            } else {
-                $tyoffset = -1 * $bheight * $j;
-                $j++;
-            }
-            $place = (int) (($yoffset + $tyoffset) / $bheight);
-        }
-        $yoffset            += $tyoffset;
-        $xoffset            += abs($tyoffset);
-        $placements[$place] = $yoffset;
+        $desc    = $event->value();
+        $gdate   = $event->date();
+        $event_y = $position($gdate->minimumJulianDay());
 
-        ?>
-        <?php
+        // Try label positions alternately below and above the event.
+        $offset = 0;
+        while ($event_y + $offset < 0 || isset($placements[(int) (($event_y + $offset) / $bheight)])) {
+            $offset = $offset > 0 ? -$offset : $bheight - $offset;
+        }
+        $yoffset = $event_y + $offset;
+        $xoffset = $label_offset + abs($offset);
+        $placements[(int) ($yoffset / $bheight)] = true;
+
         if ($event->record() instanceof Family) {
             // Marriage event - use the color of the husband
             $col = array_search($event->record()->husband(), $individuals, true);
@@ -138,13 +84,10 @@ foreach ($individuals as $index => $individual) {
             id="fact<?= e((string) $factcount) ?>"
             class="wt-timeline-fact"
             data-wt-timeline-fact
-            data-wt-timeline-fact-index="<?= e((string) $factcount) ?>"
-            data-wt-timeline-mean-y="<?= e((string) ($yoffset - $tyoffset)) ?>"
-            style="<?= $is_ltr ? 'left: ' . $xoffset : 'right: ' . $xoffset ?>px; top:<?= $yoffset ?>px; height:<?= $bheight ?>px; position:absolute; font-size:8pt;"
+            data-wt-timeline-mean-y="<?= $event_y ?>"
+            style="inset-inline-start:<?= $xoffset ?>px; top:<?= $yoffset ?>px"
         >
-            <div class="wt-timeline-fact-handle">
-                <span class="wt-timeline-fact-line-marker"></span>
-                <div class="wt-timeline-fact-content person<?= e((string) $col) ?>">
+            <div class="wt-timeline-fact-content person<?= e((string) $col) ?>">
         <?php
         if (count($individuals) > 8) {
             // We only have 8 colors, so show names if more than this number
@@ -178,31 +121,26 @@ foreach ($individuals as $index => $individual) {
             echo ' — <a href="', e($event->record()->url()), '">', $event->record()->fullName(), '</a>';
         }
         ?>
-                </div>
             </div>
         </div>
     <?php endforeach ?>
 
     <!-- age cursors -->
     <?php foreach ($individuals as $p => $indi) : ?>
-        <?php $ageyoffset = 0 + $bheight * $p; ?>
+        <?php $birth_date = $indi->getBirthDate() ?>
+        <?php if (!$birth_date->isOK()) {
+            continue;
+        } ?>
         <div
             id="agebox<?= e((string) $p) ?>"
             data-wt-timeline-agebox
             data-wt-timeline-person-index="<?= e((string) $p) ?>"
-            style="cursor:move; position:absolute; <?= $is_ltr ? 'left:20px;' : 'right:20px;' ?> top:<?= $ageyoffset ?>px; height:<?= $bheight ?>px; display:none;"
+            data-wt-timeline-birth-day="<?= $birth_date->minimumJulianDay() ?>"
+            style="inset-inline-start:<?= $label_offset ?>px; top:<?= min($timeline_bottom, $bheight * $p) ?>px; display:none;"
         >
-            <div class="wt-timeline-age-handle">
-                <span class="wt-timeline-age-line-marker"></span>
-                <div>
-                    <?php if (isset($birthyears[$indi->xref()])) : ?>
-                        <?php $tyear = round(($ageyoffset + $bheight / 2) / $scale) + $baseyear; ?>
-                        <div class="wt-timeline-age-content person<?= $p % 8 ?>" style="cursor: grab;">
-                            <div><?= I18N::translate('Date') ?>: <span id="yearform<?= $p ?>"><?= $tyear ?></span></div>
-                            <div>(<?= I18N::translate('Age') ?>: <span id="ageform<?= $p ?>"><?= $tyear - $birthyears[$indi->xref()] ?></span>)</div>
-                        </div>
-                    <?php endif ?>
-                </div>
+            <div class="wt-timeline-age-content person<?= $p % 8 ?>">
+                <div><?= I18N::translate('Date') ?>: <span id="yearform<?= $p ?>"></span></div>
+                <div>(<?= I18N::translate('Age') ?>: <span id="ageform<?= $p ?>"></span>)</div>
             </div>
         </div>
     <?php endforeach ?>

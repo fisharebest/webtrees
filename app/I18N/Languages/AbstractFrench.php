@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\I18N\Languages;
 
-use Fisharebest\Webtrees\Encodings\UTF8;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Webtrees\Enums\PluralRule;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Relationship;

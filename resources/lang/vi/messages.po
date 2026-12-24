@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 00:58+0000\n"
+"POT-Creation-Date: 2026-12-23 10:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -111,9 +111,9 @@ msgid "%s BCE"
 msgstr "%s BCE"
 
 #. I18N: size of file in KB
-#: app/Http/Controllers/ManageMediaData.php
-#: app/Http/Controllers/UploadMedia.php app/MediaFile.php
-#: app/Services/MediaFileService.php
+#: app/Http/Controllers/ManageMediaData.php app/MediaFile.php
+#: resources/views/admin/media-upload.phtml
+#: resources/views/modals/media-file-fields.phtml
 #, php-format
 msgid "%s KB"
 msgstr "%s KB"
@@ -1182,10 +1182,6 @@ msgstr "Thêm các câu chuyện kể về các cá nhân trong cây gia đình.
 msgid "Add new, and update existing records"
 msgstr "Thêm mới, và cập nhật các bản ghi hiện có"
 
-#: resources/views/admin/trees-import.phtml
-msgid "Add spaces where long lines were wrapped"
-msgstr "Thêm khoảng cách nơi dòng dài bị ngắt cuốn"
-
 #. I18N: Description of the “CSS and JS” module.
 #: app/Module/CustomCssJsModule.php
 msgid "Add styling and scripts to every page."
@@ -1393,6 +1389,14 @@ msgstr "Châu Phi"
 msgid "After creating the family tree, you will be able to import data from a GEDCOM file."
 msgstr "Sau khi tạo cây gia đình, bạn có thể nhập dữ liệu từ tập tin GEDCOM vào."
 
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the migration, allow the GEDCOM import to complete and review each tree’s privacy settings."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. If you use a different media folder for a tree, move it into the webtrees data folder, keeping its subfolder structure. Media files are not moved automatically."
+msgstr ""
+
 #: app/Gedcom.php app/Statistics.php resources/views/fact-date.phtml
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
@@ -1578,6 +1582,10 @@ msgstr "Một cách khác để chọn lựa kiểu trình bày mới."
 #: app/Module/LoginBlockModule.php
 msgid "An alternative way to sign in and sign out."
 msgstr "Tùy chọn cách truy cập và thóat khác."
+
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "An existing webtrees installation was found in this database. All data will be preserved."
+msgstr ""
 
 #. I18N: Description of the “HourglassChart” module
 #: app/Module/HourglassChartModule.php
@@ -1824,11 +1832,6 @@ msgstr ""
 msgid "Asunción, Paraguay"
 msgstr "Asunción, Paraguay"
 
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "At sea"
-msgstr "At sea"
-
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Atlanta, Georgia, United States"
@@ -1962,11 +1965,6 @@ msgstr "Tránh dùng dấu cách và dấu chấm câu. Một tên gia đình c�
 #: app/StatisticsData.php
 msgid "Azerbaijan"
 msgstr "Azerbaijan"
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Azores"
-msgstr "Azores"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -2340,6 +2338,12 @@ msgstr "Boise, Idaho, Hoa Kỳ"
 #: app/StatisticsData.php
 msgid "Bolivia"
 msgstr "Bolivia"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Bonaire, Sint Eustatius and Saba"
+msgstr "Ca-ri-bê Hà Lan"
 
 #. I18N: Type of media object
 #: app/Elements/SourceMediaType.php
@@ -2964,6 +2968,10 @@ msgstr "Trung quốc"
 msgid "Choose a report to run"
 msgstr "Chọn một loại báo cáo"
 
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "Choose a valid PhpGedView table prefix and index folder"
+msgstr ""
+
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/missing_facts_report.xml
 #: resources/xml/reports/relative_ext_report.xml
@@ -3266,6 +3274,7 @@ msgstr ""
 #: resources/views/admin/components.phtml
 #: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/data-fix-select.phtml
+#: resources/views/admin/database-information.phtml
 #: resources/views/admin/email-page.phtml
 #: resources/views/admin/fix-level-0-media.phtml
 #: resources/views/admin/map-import-form.phtml
@@ -3616,8 +3625,9 @@ msgstr "Cuba"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Curaçao"
-msgstr ""
+msgstr "Curaçao"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -3754,6 +3764,11 @@ msgstr "Vị trí lưu trữ dữ liệu"
 msgid "Database connection"
 msgstr "Kết nối với CSDL"
 
+#: app/Http/Controllers/DatabaseInformation.php
+#: resources/views/admin/control-panel.phtml
+msgid "Database information"
+msgstr ""
+
 #: app/CustomTags/PhpGedView.php
 #: resources/views/setup/step-4-database-firebird.phtml
 #: resources/views/setup/step-4-database-mysql.phtml
@@ -3771,6 +3786,11 @@ msgstr "Tên CSDL"
 msgid "Database password"
 msgstr "Mật khẩu CSDL"
 
+#: resources/views/admin/database-information.phtml
+msgid "Database tables"
+msgstr ""
+
+#: resources/views/admin/database-information.phtml
 #: resources/views/setup/step-3-database-type.phtml
 msgid "Database type"
 msgstr "Loại cơ sở dữ liệu (CSDL)"
@@ -5136,16 +5156,16 @@ msgid "Family trees"
 msgstr "Các cây gia đình"
 
 #. I18N: %s is the spouse name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Family with %s"
 msgstr "Gia đình với %s"
 
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with adoptive parents"
 msgstr "gia đình với bố mẹ nuôi"
 
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with foster parents"
 msgstr "gia đình với bộ mẹ nuôi"
 
@@ -5154,18 +5174,19 @@ msgstr "gia đình với bộ mẹ nuôi"
 msgid "Family with husband"
 msgstr "Gia đình và chồng"
 
-#: app/Individual.php resources/xml/reports/individual_ext_report.xml
+#: app/Services/RelationshipService.php
+#: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/individual_report.xml
 msgid "Family with parents"
 msgstr "Gia đình của cha mẹ"
 
 #. I18N: “rada” is an Arabic word, pronounced “ra DAH”. It is child-to-parent pedigree, established by wet-nursing.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with rada parents"
 msgstr "Gia đình với cha mẹ rada"
 
 #. I18N: “sealing” is a Mormon ceremony.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with sealing parents"
 msgstr "Gia đình với bố mẹ ràng buộc"
 
@@ -5224,13 +5245,12 @@ msgid "Father’s age"
 msgstr "Tuổi cha"
 
 #. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Father’s family with %s"
 msgstr "Gia đình cha với %s"
 
-#. I18N: A step-family.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Father’s family with an unknown individual"
 msgstr "Gia đình cha với một người không biết"
 
@@ -5404,11 +5424,6 @@ msgstr "Sửa các dấu cách và gạch chéo"
 #: resources/views/admin/locations.phtml
 msgid "Flag"
 msgstr "Cờ"
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Flanders"
-msgstr "Flanders"
 
 #: resources/views/modals/media-file-fields.phtml
 #: resources/views/modules/media-list/page.phtml
@@ -6319,10 +6334,6 @@ msgstr "Nếu bạn là quản trị site, phải phải kiểm tra:"
 msgid "If you cannot resolve the problem yourself, you can ask for help on the forums at %s."
 msgstr "Nếu bạn không thể giải quyết vấn đề, bạn có thể yêu cầu hỗ trợ trên diễn đàn tại %s."
 
-#: resources/views/admin/trees-import.phtml
-msgid "If you created this GEDCOM file using genealogy software that omits spaces when splitting long lines, then select this option to reinsert the missing spaces."
-msgstr "Nếu bạn tạo ra tập tin GEDCOM này bằng phần mềm gia phả đã loại bỏ khoảng cách khi tách dòng dài, thì chọn tùy chọn này để tạo lại dấu cách bị bỏ mất này."
-
 #: resources/views/emails/password-request-html.phtml
 #: resources/views/emails/password-request-text.phtml
 msgid "If you did not request a new password, please ignore this message."
@@ -6369,9 +6380,17 @@ msgstr "Nếu bạn hiển thị các các nhân còn sống cho khách viếng,
 msgid "If you try to exceed these limits, you may experience server time-outs and blank pages."
 msgstr "Nếu bạn cố làm quá giới hạn này, bạn có thể làm máy chủ quá tải thời gian hay trang bị xóa trắng."
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "If you use a different media folder for a tree or a custom protected folder, you may need to move its media files into the webtrees data folder after the upgrade, keeping the tree’s media subfolder structure. Check each tree’s media folder setting after the upgrade. Media files are not moved automatically."
+msgstr ""
+
 #: app/Http/Controllers/ModulesAnalytics.php
 msgid "If you use one of the following tracking and analytics services, webtrees can add the tracking codes automatically."
 msgstr "Nếu bạn dùng các dịch vụ theo dõi và phân tích sau đây, webtrees có thể thêm mã theo dõi tự động."
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "If you used the PhpGedView media firewall, also move media files from its protected folder. Check each tree’s media folder setting after the upgrade."
+msgstr ""
 
 #: resources/views/setup/step-4-database-mysql.phtml
 #, fuzzy
@@ -6398,6 +6417,10 @@ msgstr "Nhập"
 #: app/Http/Controllers/ImportGedcom.php
 msgid "Import a GEDCOM file"
 msgstr "Nhập một tập tin GEDCOM"
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "Import from PhpGedView"
+msgstr ""
 
 #: app/Http/Controllers/MapDataImport.php
 msgid "Import geographic data"
@@ -6725,6 +6748,12 @@ msgstr "Tháng Giêng"
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Japan"
 msgstr "Japan"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Jersey"
+msgstr "Jersey"
 
 #. I18N: The Hebrew/Jewish calendar
 #: app/Factories/CalendarDateFactory.php app/Module/YahrzeitModule.php
@@ -8101,13 +8130,12 @@ msgid "Mother’s age"
 msgstr "Tuổi mẹ"
 
 #. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Mother’s family with %s"
 msgstr "Gia đình mẹ với %s"
 
-#. I18N: A step-family.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Mother’s family with an unknown individual"
 msgstr "Gia đình mẹ với một người không biết"
 
@@ -9183,6 +9211,18 @@ msgstr "Hình"
 msgid "Photograph"
 msgstr ""
 
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView index folder"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView table prefix"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView tables were found in this database. webtrees will be installed into new tables, and the data will be migrated across."
+msgstr ""
+
 #: app/CustomTags/Gedcom7.php
 msgid "Phrase"
 msgstr ""
@@ -10146,9 +10186,11 @@ msgstr "Sacramento, California, United States"
 msgid "Sage"
 msgstr "Sage"
 
+#. I18N: Name of a country or state
 #: app/StatisticsData.php
+#, fuzzy
 msgid "Saint Barthélemy"
-msgstr ""
+msgstr "St. Barthélemy"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -10164,6 +10206,12 @@ msgstr "Saint Kitts ve Nevis"
 #: app/StatisticsData.php
 msgid "Saint Lucia"
 msgstr "Saint Lucia"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Saint Martin"
+msgstr "St. Martin"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -11062,6 +11110,12 @@ msgstr "Ngày tháng đơn giản được xem ngày lịch gregorian. Để đ�
 msgid "Singapore"
 msgstr "Singapore"
 
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Sint Maarten"
+msgstr "Sint Maarten"
+
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/individual_report.xml
 msgid "Sister"
@@ -11884,6 +11938,11 @@ msgstr "Gia đình “%s” đã bị xóa, vì nó chỉ có một thành viên
 msgid "The family “%s” has been deleted because the last member has been deleted."
 msgstr ""
 
+#. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
+#: app/Exceptions/FileUploadException.php
+msgid "The file was only partially uploaded. Please try again."
+msgstr "Tập tin chỉ gửi lên nửa chừng, xin làm lại."
+
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "The file “%s” already exists. Use another filename."
@@ -11899,6 +11958,14 @@ msgstr "Tập tin “%s” không thể tạo."
 msgid "The file “%s” could not be deleted."
 msgstr "Tập tin “%s” không xóa được."
 
+#. I18N: %s is a filename
+#: app/Http/RequestHandlers/SetupWizard.php
+#: resources/views/media-page-details.phtml
+#: resources/views/modules/media-list/page.phtml
+#, php-format
+msgid "The file “%s” does not exist."
+msgstr "Tập tin “%s”không tồn tại."
+
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The file “%s” has been deleted."
@@ -11909,27 +11976,23 @@ msgstr "Tập tin “%s” được xóa."
 msgid "The file “%s” has been uploaded."
 msgstr "Tập tin “%s” được tải lên."
 
-#. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
-#: app/Exceptions/FileUploadException.php
-msgid "The file was only partially uploaded. Please try again."
-msgstr "Tập tin chỉ gửi lên nửa chừng, xin làm lại."
-
-#. I18N: %s is a filename
-#: app/Http/RequestHandlers/SetupWizard.php
-#: resources/views/media-page-details.phtml
-#: resources/views/modules/media-list/page.phtml
-#, php-format
-msgid "The file “%s” does not exist."
-msgstr "Tập tin “%s”không tồn tại."
-
 #: resources/views/edit/reorder-families.phtml
 msgid "The first family in the list will be used in charts, lists, reports, etc."
 msgstr ""
+
+#: resources/views/admin/site-preferences.phtml
+msgid "The folder can be specified in full (e.g. /home/user_name/webtrees_data/) or relative to the installation folder (e.g. ../../webtrees_data/)."
+msgstr "Thư mục có thể ghi cụ thể đầy đủ (thí dụ, /home/user_name/webtrees_data/) hay tương đối với thư mục cài đặt (thí dụ, ../../webtrees_data/)."
 
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The folder “%s” could not be deleted."
 msgstr "Thư mục “%s” không thể xóa bỏ."
+
+#: app/Http/Controllers/SitePreferences.php
+#, php-format
+msgid "The folder “%s” does not exist."
+msgstr ""
 
 #: app/Http/Controllers/UpgradeWizardStep.php
 #, php-format
@@ -11940,15 +12003,6 @@ msgstr "Thư mục “%s” đã được tạo."
 #, php-format
 msgid "The folder “%s” has been deleted."
 msgstr "Thư m ku5c “%s” được xóa."
-
-#: resources/views/admin/site-preferences.phtml
-msgid "The folder can be specified in full (e.g. /home/user_name/webtrees_data/) or relative to the installation folder (e.g. ../../webtrees_data/)."
-msgstr "Thư mục có thể ghi cụ thể đầy đủ (thí dụ, /home/user_name/webtrees_data/) hay tương đối với thư mục cài đặt (thí dụ, ../../webtrees_data/)."
-
-#: app/Http/Controllers/SitePreferences.php
-#, php-format
-msgid "The folder “%s” does not exist."
-msgstr ""
 
 #: resources/views/admin/merge-records-step-2.phtml
 msgid "The following facts and events were found in both records."
@@ -12373,6 +12427,10 @@ msgstr "Tài khoản này đã chưa được xác minh. Xin kiểm tra email xe
 msgid "This block will show editors a list of records with pending changes that need to be reviewed by a moderator. It also generates daily emails to moderators whenever pending changes exist."
 msgstr "Block này sẽ hiển thị cho người chỉnh sửa danh sách các bản ghi có các thay đổi đang chờ xử lý cần được người kiểm duyệt xem xét. Nó cũng tạo email hàng ngày cho người kiểm duyệt bất cứ khi nào có các thay đổi đang chờ xử lý."
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "This database predates webtrees 1.4.0, which replaced the media firewall. After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. Media files already stored in the webtrees data folder do not need to be moved."
+msgstr ""
+
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
 #: resources/views/edit-account-page.phtml resources/views/register-page.phtml
@@ -12687,6 +12745,10 @@ msgstr "Bản ghi này đã được chỉnh sửa. Các thay đổi cần đư�
 #, php-format
 msgid "This record has been edited. You should review the changes and then %1$s or %2$s them."
 msgstr "Bản ghi này đã được chỉnh sửa. Bạn nên xem lại các thay đổi và sau đó %1$s hoặc %2$s họ."
+
+#: app/Auth.php
+msgid "This record is locked."
+msgstr ""
 
 #: app/Auth.php
 msgid "This record is private."
@@ -13307,10 +13369,8 @@ msgstr ""
 msgid "United States — CO, CT, DE, IN, IA, KY, MD, MN, MT, NE, NH, NJ, OR, RI, TN, TX, UT, VA"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/CustomTags/FamilyTreeMaker.php app/Elements/FamilyStatusText.php
 #: app/Enums/Sex.php app/GedcomRecord.php app/Statistics.php
-#: app/StatisticsData.php
 msgid "Unknown"
 msgstr "Không biết"
 
@@ -13594,6 +13654,7 @@ msgid "Vernal, Utah, United States"
 msgstr "Vernal, Utah, United States"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
+#: resources/views/admin/database-information.phtml
 msgid "Version"
 msgstr "Phiên bản"
 
@@ -14666,6 +14727,8 @@ msgstr ""
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "next"
 msgstr "tiếp theo"
 
@@ -14772,6 +14835,8 @@ msgstr ""
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "previous"
 msgstr "trước"
 
@@ -15145,6 +15210,10 @@ msgstr "sinh"
 #: app/Module/WebtreesTheme.php
 msgid "webtrees"
 msgstr "webtrees"
+
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "webtrees and PhpGedView must use different table prefixes"
+msgstr ""
 
 #: app/Http/Controllers/CheckTree.php
 msgid "webtrees cannot create thumbnails for this file format."

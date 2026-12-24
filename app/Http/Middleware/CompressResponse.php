@@ -41,6 +41,7 @@ class CompressResponse implements MiddlewareInterface
         'application/javascript',
         'application/json',
         'application/pdf',
+        'application/geo+json',
         'application/vnd.geo+json',
         'application/xml',
         'image/svg+xml',

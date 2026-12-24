@@ -22,6 +22,8 @@ namespace Fisharebest\Webtrees;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use NoDiscard;
 use Psr\Http\Message\ServerRequestInterface;
+use Uri\WhatWg\InvalidUrlException;
+use Uri\WhatWg\Url;
 
 use function in_array;
 use function preg_match;
@@ -35,7 +37,19 @@ final class Validate
         $base_url = Registry::container()->get(ServerRequestInterface::class)
             ->getAttribute('base_url');
 
-        return $url !== '' && str_starts_with($url, $base_url);
+        try {
+            // The slash prevents /application from matching /app
+            $base_url = new Url($base_url . '/');
+            $test_url = new Url($url);
+        } catch (InvalidUrlException) {
+            return false;
+        }
+
+        return
+            $test_url->getScheme() === $base_url->getScheme() &&
+            $test_url->getAsciiHost() === $base_url->getAsciiHost() &&
+            $test_url->getPort() === $base_url->getPort() &&
+            str_starts_with($test_url->getPath(), $base_url->getPath());
     }
 
     #[NoDiscard('No validation occurs unless you use the return value.')]
@@ -53,7 +67,7 @@ final class Validate
     #[NoDiscard('No validation occurs unless you use the return value.')]
     public function isXref(string $value): bool
     {
-        return $value === ''  || preg_match('/^' . Gedcom::REGEX_XREF . '$/', $value) === 1;
+        return $value === '' || preg_match('/^' . Gedcom::REGEX_XREF . '$/', $value) === 1;
     }
 
 

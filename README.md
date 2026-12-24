@@ -65,6 +65,14 @@ PHP memory and execution time should be scaled to your tree size:
 2. Navigate to the URL in your browser — the setup wizard starts automatically.
 3. Create your first family tree and optionally import a GEDCOM file.
 
+If the setup detects an existing webtrees database (or a PhpGedView installation),
+the wizard will recover/upgrade it.
+
+PhpGedView imports include accepted GEDCOM records, accounts, tree privacy settings,
+favourites, news and messages. Recognised home-page blocks retain their layout and
+supported settings, including HTML content and titles. Unsupported blocks are
+skipped; media files must be moved separately.
+
 Full installation and upgrade guides are available at <https://webtrees.net/>.
 
 ---

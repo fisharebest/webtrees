@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Database\Query\Value;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Header;
@@ -69,6 +70,68 @@ final class MergeTrees
             'title'     => $title,
             'xrefs'     => $xrefs,
         ]);
+    }
+
+    private function mergePlaces(Tree $source, Tree $target): void
+    {
+        // The implicit root has ID zero in every tree.
+        $root = DB::query()
+            ->distinct()
+            ->select('p_parent_id', 'p_parent_id')
+            ->from('places')
+            ->whereEqual('p_file', $source->id())
+            ->whereEqual('p_parent_id', 0);
+
+        $children = DB::query()
+            ->from('place_map')
+            ->join('places AS source', ['source.p_parent_id' => 'place_map.source_id'])
+            ->whereNotNull('source.p_place')
+            ->whereEqual('source.p_file', $source->id());
+
+        $match = [
+            'target.p_file'      => new Value($target->id()),
+            'target.p_parent_id' => 'place_map.target_id',
+            'target.p_place'     => 'source.p_place',
+        ];
+
+        $mapped = $children
+            ->join('places AS target', $match)
+            ->select('source.p_id', 'target.p_id');
+
+        $missing = $children
+            ->withRecursiveCte('place_map', $root, $mapped, ['source_id', 'target_id'])
+            ->leftJoin('places AS target', $match)
+            ->whereNull('target.p_id')
+            ->select(
+                DB::value($target->id()),
+                'place_map.target_id',
+                'source.p_place',
+                'source.p_std_soundex',
+                'source.p_dm_soundex',
+            );
+
+        // Each pass makes the newly generated parent IDs available to their children.
+        do {
+            $inserted = DB::query(table: 'places')->insertFrom([
+                'p_file',
+                'p_parent_id',
+                'p_place',
+                'p_std_soundex',
+                'p_dm_soundex',
+            ], $missing);
+        } while ($inserted > 0);
+
+        DB::query(table: 'placelinks')->insertFrom([
+            'pl_file',
+            'pl_p_id',
+            'pl_gid',
+        ], DB::query()
+            ->withRecursiveCte('place_map', $root, $mapped, ['source_id', 'target_id'])
+            ->select(DB::value($target->id()), 'place_map.target_id', 'pl_gid')
+            ->from('placelinks')
+            ->join('place_map', ['place_map.source_id' => 'pl_p_id'])
+            ->whereNotEqual('pl_p_id', 0)
+            ->whereEqual('pl_file', $source->id()));
     }
 
     public function post(ServerRequestInterface $request): ResponseInterface
@@ -222,6 +285,8 @@ final class MergeTrees
                 ->from('link')
                 ->whereNotIn('l_from', [Header::RECORD_TYPE, 'TRLR'])
                 ->whereEqual('l_file', $tree1->id()));
+
+            $this->mergePlaces($tree1, $tree2);
 
             FlashMessages::addMessage(I18N::translate('The family trees have been merged successfully.'), 'success');
 

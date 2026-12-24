@@ -70,6 +70,14 @@ class TranslatorTest extends TestCase
         self::assertSame('Hello', $translator->translateContext('greeting', 'Hello'));
     }
 
+    public function testTranslatePluralContextFallsBackToEnglishWithoutContextPrefix(): void
+    {
+        $translator = new Translator(["year\x00years" => '岁'], PluralRule::OneForm);
+
+        self::assertSame('year', $translator->translatePluralContext('duration', 'year', 'years', 1));
+        self::assertSame('years', $translator->translatePluralContext('duration', 'year', 'years', 2));
+    }
+
     public function testTranslatePluralSingularEnglishRule(): void
     {
         // English: plural=n!=1

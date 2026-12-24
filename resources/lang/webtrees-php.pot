@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 00:58+0000\n"
+"POT-Creation-Date: 2026-12-23 10:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -56,6 +56,10 @@ msgstr ""
 
 #: app/Auth.php
 msgid "This family is private."
+msgstr ""
+
+#: app/Auth.php
+msgid "This record is locked."
 msgstr ""
 
 #: app/Auth.php
@@ -558,10 +562,8 @@ msgstr ""
 msgid "Namesake"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/CustomTags/FamilyTreeMaker.php app/Elements/FamilyStatusText.php
 #: app/Enums/Sex.php app/GedcomRecord.php app/Statistics.php
-#: app/StatisticsData.php
 msgid "Unknown"
 msgstr ""
 
@@ -3820,6 +3822,10 @@ msgstr ""
 msgid "Update"
 msgstr ""
 
+#: app/Http/Controllers/DatabaseInformation.php
+msgid "Database information"
+msgstr ""
+
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The file “%s” could not be deleted."
@@ -4106,9 +4112,7 @@ msgid "There are no links to this media object."
 msgstr ""
 
 #. I18N: size of file in KB
-#: app/Http/Controllers/ManageMediaData.php
-#: app/Http/Controllers/UploadMedia.php app/MediaFile.php
-#: app/Services/MediaFileService.php
+#: app/Http/Controllers/ManageMediaData.php app/MediaFile.php
 #, php-format
 msgid "%s KB"
 msgstr ""
@@ -4830,6 +4834,14 @@ msgid "The file “%s” does not exist."
 msgstr ""
 
 #: app/Http/RequestHandlers/SetupWizard.php
+msgid "webtrees and PhpGedView must use different table prefixes"
+msgstr ""
+
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "Choose a valid PhpGedView table prefix and index folder"
+msgstr ""
+
+#: app/Http/RequestHandlers/SetupWizard.php
 msgid "You must enter all the administrator account fields."
 msgstr ""
 
@@ -4855,56 +4867,6 @@ msgstr ""
 #: app/Individual.php app/Module/StatisticsChartModule.php
 #, php-format
 msgid "%1$s–%2$s"
-msgstr ""
-
-#: app/Individual.php
-msgid "Family with parents"
-msgstr ""
-
-#: app/Individual.php
-msgid "Family with adoptive parents"
-msgstr ""
-
-#: app/Individual.php
-msgid "Family with foster parents"
-msgstr ""
-
-#. I18N: “sealing” is a Mormon ceremony.
-#: app/Individual.php
-msgid "Family with sealing parents"
-msgstr ""
-
-#. I18N: “rada” is an Arabic word, pronounced “ra DAH”. It is child-to-parent pedigree, established by wet-nursing.
-#: app/Individual.php
-msgid "Family with rada parents"
-msgstr ""
-
-#. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
-#, php-format
-msgid "Father’s family with %s"
-msgstr ""
-
-#. I18N: A step-family.
-#: app/Individual.php
-msgid "Father’s family with an unknown individual"
-msgstr ""
-
-#. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
-#, php-format
-msgid "Mother’s family with %s"
-msgstr ""
-
-#. I18N: A step-family.
-#: app/Individual.php
-msgid "Mother’s family with an unknown individual"
-msgstr ""
-
-#. I18N: %s is the spouse name
-#: app/Individual.php
-#, php-format
-msgid "Family with %s"
 msgstr ""
 
 #: app/Module/AbstractIndividualListModule.php
@@ -7754,6 +7716,28 @@ msgid "Send a message to users who have not signed in for 6 months"
 msgstr ""
 
 #: app/Services/RelationshipService.php
+msgid "Family with adoptive parents"
+msgstr ""
+
+#: app/Services/RelationshipService.php
+msgid "Family with foster parents"
+msgstr ""
+
+#. I18N: “sealing” is a Mormon ceremony.
+#: app/Services/RelationshipService.php
+msgid "Family with sealing parents"
+msgstr ""
+
+#. I18N: “rada” is an Arabic word, pronounced “ra DAH”. It is child-to-parent pedigree, established by wet-nursing.
+#: app/Services/RelationshipService.php
+msgid "Family with rada parents"
+msgstr ""
+
+#: app/Services/RelationshipService.php
+msgid "Family with parents"
+msgstr ""
+
+#: app/Services/RelationshipService.php
 msgid "himself"
 msgstr ""
 
@@ -7763,6 +7747,32 @@ msgstr ""
 
 #: app/Services/RelationshipService.php
 msgid "themself"
+msgstr ""
+
+#. I18N: %s is the spouse name
+#: app/Services/RelationshipService.php
+#, php-format
+msgid "Family with %s"
+msgstr ""
+
+#: app/Services/RelationshipService.php
+msgid "Father’s family with an unknown individual"
+msgstr ""
+
+#. I18N: A step-family. %s is an individual’s name
+#: app/Services/RelationshipService.php
+#, php-format
+msgid "Father’s family with %s"
+msgstr ""
+
+#: app/Services/RelationshipService.php
+msgid "Mother’s family with an unknown individual"
+msgstr ""
+
+#. I18N: A step-family. %s is an individual’s name
+#: app/Services/RelationshipService.php
+#, php-format
+msgid "Mother’s family with %s"
 msgstr ""
 
 #: app/Services/SearchService.php
@@ -8081,27 +8091,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Aruba"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Afghanistan"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Angola"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Anguilla"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Åland Islands"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8111,22 +8101,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Andorra"
+msgid "Antarctica"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "United Arab Emirates"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Argentina"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Armenia"
+msgid "Algeria"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8136,17 +8116,27 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Antarctica"
+msgid "Andorra"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "French Southern Territories"
+msgid "Angola"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Antigua and Barbuda"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Azerbaijan"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Argentina"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8161,42 +8151,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Azerbaijan"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Azores"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Burundi"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Belgium"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Benin"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Burkina Faso"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Bangladesh"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Bulgaria"
+msgid "Bahamas"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8206,36 +8161,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Bahamas"
+msgid "Bangladesh"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Bosnia and Herzegovina"
-msgstr ""
-
-#: app/StatisticsData.php
-msgid "Saint Barthélemy"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Belarus"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Belize"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Bermuda"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Bolivia"
+msgid "Armenia"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8245,7 +8176,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Brunei Darussalam"
+msgid "Belgium"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Bermuda"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8255,7 +8191,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Bouvet Island"
+msgid "Bolivia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Bosnia and Herzegovina"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8265,22 +8206,57 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Central African Republic"
+msgid "Bouvet Island"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Cocos (Keeling) Islands"
+msgid "Belize"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Chile"
+msgid "British Indian Ocean Territory"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Côte d’Ivoire"
+msgid "Solomon Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "British Virgin Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Brunei Darussalam"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Bulgaria"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Myanmar"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Burundi"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Belarus"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Cambodia"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8290,17 +8266,47 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Democratic Republic of the Congo"
+msgid "Cape Verde"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Republic of the Congo"
+msgid "Cayman Islands"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Cook Islands"
+msgid "Central African Republic"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Sri Lanka"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Chad"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Chile"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Taiwan"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Christmas Island"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Cocos (Keeling) Islands"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8315,7 +8321,22 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Cape Verde"
+msgid "Mayotte"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Republic of the Congo"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Democratic Republic of the Congo"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Cook Islands"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8325,22 +8346,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+msgid "Croatia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
 msgid "Cuba"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Curaçao"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Christmas Island"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Cayman Islands"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8355,17 +8366,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Germany"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Djibouti"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Dominica"
+msgid "Benin"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8375,12 +8376,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Dominican Republic"
+msgid "Dominica"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Algeria"
+msgid "Dominican Republic"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8390,32 +8391,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Egypt"
+msgid "El Salvador"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "England"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Eritrea"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Western Sahara"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Spain"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Estonia"
+msgid "Equatorial Guinea"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8425,22 +8406,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Finland"
+msgid "Eritrea"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Fiji"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Flanders"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Falkland Islands"
+msgid "Estonia"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8450,7 +8421,47 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Micronesia"
+msgid "Falkland Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "South Georgia and the South Sandwich Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Fiji"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Finland"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Åland Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "French Guiana"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "French Polynesia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "French Southern Territories"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Djibouti"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8460,17 +8471,22 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "United Kingdom"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Georgia"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Guernsey"
+msgid "Gambia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Occupied Palestinian Territory"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Germany"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8485,27 +8501,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Guinea"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Guadeloupe"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Gambia"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Guinea-Bissau"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Equatorial Guinea"
+msgid "Kiribati"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8515,22 +8511,17 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Grenada"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Greenland"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Guatemala"
+msgid "Grenada"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "French Guiana"
+msgid "Guadeloupe"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8540,22 +8531,17 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+msgid "Guatemala"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Guinea"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
 msgid "Guyana"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Heard Island and McDonald Islands"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Honduras"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Croatia"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8565,27 +8551,32 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+msgid "Heard Island and McDonald Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Vatican City"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Honduras"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
 msgid "Hungary"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+msgid "Iceland"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
 msgid "Indonesia"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Isle of Man"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "British Indian Ocean Territory"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Ireland"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8600,7 +8591,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Iceland"
+msgid "Ireland"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8615,12 +8606,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Jamaica"
+msgid "Côte d’Ivoire"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Jordan"
+msgid "Jamaica"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8630,27 +8621,17 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+msgid "Jordan"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
 msgid "Kenya"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Kyrgyzstan"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Cambodia"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Kiribati"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Saint Kitts and Nevis"
+msgid "North Korea"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8665,12 +8646,27 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+msgid "Kyrgyzstan"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
 msgid "Laos"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Lebanon"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Lesotho"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Latvia"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8685,22 +8681,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Saint Lucia"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Liechtenstein"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Sri Lanka"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Lesotho"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8715,107 +8696,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Latvia"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Macau"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Morocco"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Monaco"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Moldova"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Madagascar"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Maldives"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Mexico"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Marshall Islands"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Macedonia"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Mali"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Malta"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Myanmar"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Mongolia"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Northern Mariana Islands"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Montenegro"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Mozambique"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Mauritania"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Montserrat"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Martinique"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Mauritius"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8830,7 +8716,77 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Mayotte"
+msgid "Maldives"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Mali"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Malta"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Martinique"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Mauritania"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Mauritius"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Mexico"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Monaco"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Mongolia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Moldova"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Montenegro"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Montserrat"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Morocco"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Mozambique"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Oman"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8840,47 +8796,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "New Caledonia"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Niger"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Norfolk Island"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Nigeria"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Nicaragua"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Northern Ireland"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Niue"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Netherlands"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Norway"
+msgid "Nauru"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8890,7 +8806,37 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Nauru"
+msgid "Netherlands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Curaçao"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Aruba"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Sint Maarten"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Bonaire, Sint Eustatius and Saba"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "New Caledonia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Vanuatu"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8900,7 +8846,57 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Oman"
+msgid "Nicaragua"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Niger"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Nigeria"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Niue"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Norfolk Island"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Norway"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Northern Mariana Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "US Minor Outlying Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Micronesia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Marshall Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Palau"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8915,7 +8911,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Pitcairn"
+msgid "Papua New Guinea"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Paraguay"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8930,12 +8931,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Palau"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Papua New Guinea"
+msgid "Pitcairn"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8945,32 +8941,22 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Puerto Rico"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "North Korea"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Portugal"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Paraguay"
+msgid "Guinea-Bissau"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Occupied Palestinian Territory"
+msgid "Timor-Leste"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "French Polynesia"
+msgid "Puerto Rico"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -8995,17 +8981,52 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Scotland"
+msgid "Saint Barthélemy"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Sudan"
+msgid "Saint Helena"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "At sea"
+msgid "Saint Kitts and Nevis"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Anguilla"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Saint Lucia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Saint Martin"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Saint Pierre and Miquelon"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Saint Vincent and the Grenadines"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "San Marino"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Sao Tome and Principe"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -9020,22 +9041,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "South Georgia and the South Sandwich Islands"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Saint Helena"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Svalbard and Jan Mayen"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Solomon Islands"
+msgid "Seychelles"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -9045,42 +9051,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "El Salvador"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "San Marino"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Somalia"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Saint Pierre and Miquelon"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "South Sudan"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Sao Tome and Principe"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Suriname"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Slovakia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Vietnam"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -9090,7 +9066,42 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Sweden"
+msgid "Somalia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Zimbabwe"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Spain"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "South Sudan"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Sudan"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Western Sahara"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Suriname"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Svalbard and Jan Mayen"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -9100,7 +9111,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Seychelles"
+msgid "Sweden"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -9110,12 +9121,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Turks and Caicos Islands"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Chad"
+msgid "Tajikistan"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -9125,22 +9131,7 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Tajikistan"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Tokelau"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Turkmenistan"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Timor-Leste"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -9155,6 +9146,11 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+msgid "United Arab Emirates"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
 msgid "Tunisia"
 msgstr ""
 
@@ -9165,17 +9161,17 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
+msgid "Turkmenistan"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Turks and Caicos Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
 msgid "Tuvalu"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Taiwan"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Tanzania"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -9190,7 +9186,67 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "US Minor Outlying Islands"
+msgid "Macedonia"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Egypt"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "United Kingdom"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "England"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Northern Ireland"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Scotland"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Wales"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Guernsey"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Jersey"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Isle of Man"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Tanzania"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "US Virgin Islands"
+msgstr ""
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+msgid "Burkina Faso"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -9205,47 +9261,12 @@ msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "Vatican City"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Saint Vincent and the Grenadines"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Venezuela"
 msgstr ""
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
-msgid "British Virgin Islands"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "US Virgin Islands"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Vietnam"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Vanuatu"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
 msgid "Wallis and Futuna"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Wales"
 msgstr ""
 
 #. I18N: Name of a country or state
@@ -9261,11 +9282,6 @@ msgstr ""
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Zambia"
-msgstr ""
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Zimbabwe"
 msgstr ""
 
 #: app/SurnameTradition/DefaultSurnameTradition.php

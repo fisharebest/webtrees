@@ -82,6 +82,7 @@ final class ChangeFamilyMembers
                 // Remove old FAMS link
                 foreach ($old_father->facts(['FAMS']) as $fact) {
                     if ($fact->target() === $family) {
+                        Auth::checkIndividualAccess($old_father, true);
                         $old_father->deleteFact($fact->id(), true);
                     }
                 }
@@ -94,6 +95,7 @@ final class ChangeFamilyMembers
             }
             if ($new_father instanceof Individual) {
                 // Add new FAMS link
+                Auth::checkIndividualAccess($new_father, true);
                 $before = $this->famsFactOfLaterMarriage($new_father, $family);
                 $new_father->createFact('1 FAMS @' . $family->xref() . '@', true, $before);
                 // Add new HUSB link
@@ -106,6 +108,7 @@ final class ChangeFamilyMembers
                 // Remove old FAMS link
                 foreach ($old_mother->facts(['FAMS']) as $fact) {
                     if ($fact->target() === $family) {
+                        Auth::checkIndividualAccess($old_mother, true);
                         $old_mother->deleteFact($fact->id(), true);
                     }
                 }
@@ -118,6 +121,7 @@ final class ChangeFamilyMembers
             }
             if ($new_mother instanceof Individual) {
                 // Add new FAMS link
+                Auth::checkIndividualAccess($new_mother, true);
                 $before = $this->famsFactOfLaterMarriage($new_mother, $family);
                 $new_mother->createFact('1 FAMS @' . $family->xref() . '@', true, $before);
                 // Add new WIFE link
@@ -130,6 +134,7 @@ final class ChangeFamilyMembers
                 // Remove old FAMC link
                 foreach ($old_child->facts(['FAMC']) as $fact) {
                     if ($fact->target() === $family) {
+                        Auth::checkIndividualAccess($old_child, true);
                         $old_child->deleteFact($fact->id(), true);
                     }
                 }
@@ -145,6 +150,7 @@ final class ChangeFamilyMembers
         foreach ($new_children as $new_child) {
             if ($new_child instanceof Individual && !$old_children->contains($new_child)) {
                 // Add new FAMC link
+                Auth::checkIndividualAccess($new_child, true);
                 $new_child->createFact('1 FAMC @' . $family->xref() . '@', true);
                 // Add new CHIL link
                 $before = $this->childFactOfYoungerSibling($family, $new_child);

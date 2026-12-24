@@ -36,16 +36,39 @@ use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use SensitiveParameter;
 
 use function max;
+
+use const PASSWORD_DEFAULT;
 
 /**
  * Functions for managing users.
  */
-class UserService
+readonly class UserService
 {
-    public function __construct(private readonly ClockInterface $clock)
+    public function __construct(private ClockInterface $clock)
     {
+    }
+
+    /**
+     * Change a password and revoke the user's sessions, except the explicitly preserved session.
+     */
+    public function changePassword(
+        User $user,
+        #[SensitiveParameter] string $password,
+        string|null $preserved_session_id = null,
+    ): void {
+        $sessions = DB::query(table: 'session')
+            ->whereEqual('user_id', $user->id());
+
+        if ($preserved_session_id !== null) {
+            $sessions = $sessions->whereNotEqual('session_id', $preserved_session_id);
+        }
+
+        $sessions->delete();
+
+        $user->setPassword($password);
     }
 
     public function find(int|null $user_id): User|null
@@ -283,8 +306,12 @@ class UserService
             ->map(User::rowMapper());
     }
 
-    public function create(string $user_name, string $real_name, string $email, #[\SensitiveParameter] string $password): User
-    {
+    public function create(
+        string $user_name,
+        string $real_name,
+        string $email,
+        #[SensitiveParameter] string $password,
+    ): User {
         $user_id = DB::query(table: 'user')->insertGetId([
             'user_name' => $user_name,
             'real_name' => $real_name,

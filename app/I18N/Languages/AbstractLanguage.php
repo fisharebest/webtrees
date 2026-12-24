@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\I18N\Languages;
 
 use Collator;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\ExtCalendar\CalendarInterface;
 use Fisharebest\ExtCalendar\GregorianCalendar;
 use Fisharebest\Webtrees\Contracts\LanguageInterface;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Date\AbstractCalendarDate;
 use Fisharebest\Webtrees\Date\JewishDate;
-use Fisharebest\Webtrees\Encodings\UTF8;
 use Fisharebest\Webtrees\Enums\CalendarEscape;
 use Fisharebest\Webtrees\Enums\DateType;
 use Fisharebest\Webtrees\Enums\PluralRule;
@@ -86,6 +86,7 @@ abstract readonly class AbstractLanguage implements LanguageInterface
     protected const PaperSize PAPER_SIZE              = PaperSize::A4;
     protected const PluralRule PLURAL_RULE             = PluralRule::OneForm;
     protected const Script    SCRIPT                  = Script::Latn;
+    protected const bool      SURNAME_FIRST           = false;
 
     /** @var array<int,string> */
     protected const array GREGORIAN_MONTHS_NOMINATIVE = [];
@@ -674,6 +675,11 @@ abstract readonly class AbstractLanguage implements LanguageInterface
     protected function startsWithVowel(string $text): bool
     {
         return $text !== '' && str_contains('aeiouAEIOU', $text[0]);
+    }
+
+    public function surnameFirst(): bool
+    {
+        return static::SURNAME_FIRST;
     }
 
     public function textDirection(): TextDirection

@@ -31,7 +31,7 @@ use Psr\Http\Message\ServerRequestInterface;
 ?>
 
 <!DOCTYPE html>
-<html dir="<?= I18N::textDirection()->value ?>" lang="<?= I18N::languageTag() ?>" data-bs-theme="<?= $theme->bootstrapColorScheme() ?>">
+<html dir="<?= I18N::textDirection()->value ?>" lang="<?= I18N::languageTag() ?>" data-wt-surname-first="<?= (int) I18N::language()->surnameFirst() ?>" data-bs-theme="<?= $theme->bootstrapColorScheme() ?>">
     <head>
         <meta charset="UTF-8">
         <meta name="csrf" content="<?= e(csrf_token()) ?>">

@@ -644,7 +644,7 @@ class NepaleseTest extends AbstractLanguageTestCase
         // Core family: husband + wife with son and daughter
         $husband = self::male('h', "1 FAMS @fm@\n1 FAMC @fp@\n1 BIRT\n2 DATE 1 JAN 1970");
         $wife = self::female('w', "1 FAMS @fm@\n1 FAMC @fw@");
-        $son = self::male('s', "1 FAMC @fm@\n1 BIRT\n2 DATE 1 JAN 2000");
+        $son = self::male('s', "1 FAMC @fm@\n1 FAMS @fson@\n1 BIRT\n2 DATE 1 JAN 2000");
         $daughter = self::female('d', "1 FAMC @fm@\n1 FAMS @fdau@\n1 BIRT\n2 DATE 1 JAN 1998");
         $child = self::unknown('c', "1 FAMC @fm@");
 

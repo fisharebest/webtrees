@@ -31,6 +31,7 @@ final readonly class Japanese extends AbstractLanguage
     protected const string    LANGUAGE_TAG       = 'ja';
     protected const string    LOCALE_CODE        = 'ja_JP@collation=phonebook';
     protected const Script    SCRIPT             = Script::Jpan;
+    protected const bool      SURNAME_FIRST      = true;
     protected const Weekday   FIRST_DAY          = Weekday::Sunday;
     protected const string    LIST_SEPARATOR     = '、';
     protected const string    LIST_SEPARATOR_AND = '、';

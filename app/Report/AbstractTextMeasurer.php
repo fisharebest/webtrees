@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Report;
 
-use Fisharebest\Webtrees\Encodings\UTF8;
+use Fisharebest\Encoding\UTF8;
 
 use function mb_substr;
 use function str_repeat;

@@ -29,6 +29,7 @@ use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\IndividualFactsService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
@@ -66,7 +67,7 @@ class IndividualFactsServiceTest extends TestCase
         $individual = Registry::individualFactory()->make('I1', $tree);
         self::assertInstanceOf(Individual::class, $individual);
 
-        $facts = (new IndividualFactsService(new LinkedRecordService(), new ModuleService()))->relativeFacts($individual);
+        $facts = (new IndividualFactsService(new LinkedRecordService(), new ModuleService(), new RelationshipService()))->relativeFacts($individual);
 
         self::assertCount(3, $facts);
         self::assertSame(['I2', 'I2', 'I3'], array_map(

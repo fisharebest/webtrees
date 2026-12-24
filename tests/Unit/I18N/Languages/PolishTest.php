@@ -651,8 +651,8 @@ class PolishTest extends AbstractLanguageTestCase
         $motherOfH = self::female('mh', "1 FAMS @fp@");
         $fatherOfW = self::male('fw_h', "1 FAMS @fw@");
         $motherOfW = self::female('fw_w', "1 FAMS @fw@");
-        $brotherOfH = self::male('bh', "1 FAMC @fp@");
-        $sisterOfH = self::female('sh', "1 FAMC @fp@");
+        $brotherOfH = self::male('bh', "1 FAMC @fp@\n1 FAMS @fbro@");
+        $sisterOfH = self::female('sh', "1 FAMC @fp@\n1 FAMS @fsis@");
         $nieceFromSis = self::female('nb', "1 FAMC @fsis@");
         $nephewFromSis = self::male('npb', "1 FAMC @fsis@");
         $nieceFromBro = self::female('nbr', "1 FAMC @fbro@");

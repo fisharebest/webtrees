@@ -36,6 +36,8 @@ use Fisharebest\Webtrees\StatisticsData;
 use Fisharebest\Webtrees\StatisticsFormat;
 use Fisharebest\Webtrees\Tests\TestCase;
 
+use function html_entity_decode;
+
 #[CoversClass(Statistics::class)]
 #[CoversClass(StatisticsData::class)]
 #[CoversClass(StatisticsFormat::class)]
@@ -492,5 +494,23 @@ class EmbeddedVariablesTest extends TestCase
             $text = $statistics->embedTags($placeholder);
             self::assertNotEquals($placeholder, $text);
         }
+    }
+
+    public function testDistributionChartGroupsCountryNamesAndCodes(): void
+    {
+        $import_service = new GedcomImportService();
+        $tree = (new TreeService($import_service))->create('name', 'title');
+
+        foreach (['SK', 'SVK', 'Slovakia', '703', 'GB', 'ENG', 'Scotland', 'ROU', 'ROM', 'AT'] as $index => $country) {
+            $import_service->importRecord("0 @I$index@ INDI\n1 BIRT\n2 PLAC Town, $country", $tree, false);
+        }
+
+        $statistics = new StatisticsData($tree, new UserService(new SystemClock()));
+        $chart = html_entity_decode($statistics->chartDistribution());
+
+        self::assertStringContainsString('{"id":"703","label":"Slovakia","value":3}', $chart);
+        self::assertStringContainsString('{"id":"826","label":"United Kingdom","value":3}', $chart);
+        self::assertStringContainsString('{"id":"642","label":"Romania","value":1}', $chart);
+        self::assertStringContainsString('{"id":"040","label":"Austria","value":1}', $chart);
     }
 }

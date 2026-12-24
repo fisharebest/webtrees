@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
+use Fisharebest\Collection\Collection;
 use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Charts\GeoChartData;
 use Fisharebest\Webtrees\Contracts\UserInterface;
@@ -32,14 +33,12 @@ use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Module\ModuleListInterface;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\UserService;
-use Fisharebest\Collection\Collection;
 use SortDirection;
 
 use function abs;
 use function array_keys;
 use function array_map;
 use function array_reverse;
-use function array_search;
 use function array_shift;
 use function array_slice;
 use function arsort;
@@ -53,6 +52,7 @@ use function in_array;
 use function preg_match;
 use function preg_quote;
 use function route;
+use function sprintf;
 use function str_replace;
 use function strip_tags;
 use function uksort;
@@ -440,7 +440,7 @@ readonly class StatisticsData
             'NOV' => 0,
             'DEC' => 0,
         ];
-        $seen = [];
+        $seen   = [];
 
         foreach ($rows as $row) {
             if (!in_array($row->husb, $seen, true) && !in_array($row->wife, $seen, true)) {
@@ -896,7 +896,7 @@ readonly class StatisticsData
      */
     public function firstEventRecord(array $events, SortDirection $order): string
     {
-        $row = $this->firstEvent($events, $order);
+        $row    = $this->firstEvent($events, $order);
         $result = I18N::translate('This information is not available.');
 
         if ($row !== null) {
@@ -957,10 +957,10 @@ readonly class StatisticsData
     public function isUserLoggedIn(int|null $user_id): bool
     {
         return $user_id !== null && DB::query()
-            ->select('session_id')
-            ->from('session')
-            ->whereEqual('user_id', $user_id)
-            ->exists();
+                ->select('session_id')
+                ->from('session')
+                ->whereEqual('user_id', $user_id)
+                ->exists();
     }
 
     public function latestUserId(): int|null
@@ -1091,10 +1091,13 @@ readonly class StatisticsData
     {
         $rows = DB::query()
             ->select(
-                DB::alias(DB::divide(
-                    DB::avg(DB::subtract(DB::column('death.d_julianday2'), DB::column('birth.d_julianday1'))),
-                    DB::value(365.25),
-                ), 'age'),
+                DB::alias(
+                    DB::divide(
+                        DB::avg(DB::subtract(DB::column('death.d_julianday2'), DB::column('birth.d_julianday1'))),
+                        DB::value(365.25),
+                    ),
+                    'age'
+                ),
                 DB::alias(DB::round(DB::divide(DB::add(DB::column('death.d_year'), DB::value(49)), DB::value(100)), 0), 'century'),
                 'i_sex AS sex',
             )
@@ -1177,7 +1180,7 @@ readonly class StatisticsData
             ->get(in: Collection::class)
             ->map(fn (object $row): object => (object) [
                 'individual' => Registry::individualFactory()->mapper($this->tree)($row),
-                'days'       => (int) $row->days
+                'days'       => (int) $row->days,
             ])
             ->first();
     }
@@ -1199,13 +1202,12 @@ readonly class StatisticsData
             ->get(in: Collection::class)
             ->map(fn (object $row): object => (object) [
                 'individual' => Registry::individualFactory()->mapper($this->tree)($row),
-                'days'       => (int) $row->days
+                'days'       => (int) $row->days,
             ]);
     }
 
     /**
-     * Build a lookup from country names and alpha-3 codes to ISO 3166-1 numeric codes.
-     * The numeric codes match the feature IDs used by world-atlas topology data.
+     * Match country codes and names in any supported language to world-atlas feature IDs.
      *
      * @return array<string,int>
      */
@@ -1215,18 +1217,19 @@ readonly class StatisticsData
 
         $current_language = I18N::languageTag();
 
-        foreach (I18N::allLanguages() as $language_tag => $endonym) {
-            I18N::init($language_tag);
+        try {
+            foreach (I18N::allLanguages() as $language_tag => $endonym) {
+                I18N::init($language_tag);
 
-            $countries = $this->getAllCountries();
-
-            foreach ($this->iso3166Numeric() as $three => $numeric) {
-                $country_to_numeric[$three]             = $numeric;
-                $country_to_numeric[$countries[$three]] = $numeric;
+                foreach ($this->getAllCountries() as $numeric_code => $aliases) {
+                    foreach ($aliases as $alias) {
+                        $country_to_numeric[$alias] = $numeric_code;
+                    }
+                }
             }
+        } finally {
+            I18N::init($current_language);
         }
-
-        I18N::init($current_language);
 
         return $country_to_numeric;
     }
@@ -1236,12 +1239,13 @@ readonly class StatisticsData
      */
     private function createChartData(array $places): GeoChartData
     {
-        $features = [];
+        $countries = $this->getAllCountries();
+        $features  = [];
 
         foreach ($places as $numeric_code => $count) {
             $features[] = [
                 'id'    => sprintf('%03d', $numeric_code),
-                'label' => $this->mapNumericToName($numeric_code),
+                'label' => $countries[$numeric_code][0],
                 'value' => $count,
             ];
         }
@@ -1846,51 +1850,46 @@ readonly class StatisticsData
             return [];
         }
 
+        $birth_dates = DB::query()
+            ->select('d_gid', 'd_file', DB::alias(DB::min('d_julianday1'), 'birth_jd'))
+            ->from('dates')
+            ->whereEqual('d_file', $this->tree->id())
+            ->whereEqual('d_fact', 'BIRT')
+            ->whereNotEqual('d_julianday1', 0)
+            ->groupBy('d_gid', 'd_file');
+
         $query = DB::query()
-            ->select('families.*')
+            ->withCte('birth_dates', $birth_dates)
             ->from('families')
-            ->join('dates AS wife', ['wife.d_gid' => 'f_wife', 'wife.d_file' => 'f_file'])
-            ->join('dates AS husb', ['husb.d_gid' => 'f_husb', 'husb.d_file' => 'f_file'])
-            ->whereEqual('f_file', $this->tree->id())
-            ->whereEqual('wife.d_fact', 'BIRT')
-            ->whereNotEqual('wife.d_julianday1', 0)
-            ->whereEqual('husb.d_fact', 'BIRT')
-            ->whereNotEqual('husb.d_julianday1', 0);
+            ->join('birth_dates AS wife', ['wife.d_gid' => 'f_wife', 'wife.d_file' => 'f_file'])
+            ->join('birth_dates AS husb', ['husb.d_gid' => 'f_husb', 'husb.d_file' => 'f_file'])
+            ->whereEqual('f_file', $this->tree->id());
 
         if ($order === SortDirection::Descending) {
             $query = $query
-                ->whereGreaterThanOrEqual('wife.d_julianday1', DB::column('husb.d_julianday1'));
+                ->whereGreaterThanOrEqual('wife.birth_jd', DB::column('husb.birth_jd'));
         } else {
             $query = $query
-                ->whereGreaterThanOrEqual('husb.d_julianday1', DB::column('wife.d_julianday1'));
+                ->whereGreaterThanOrEqual('husb.birth_jd', DB::column('wife.birth_jd'));
         }
 
-        $age = $order === SortDirection::Descending
-            ? DB::subtract(DB::min('wife.d_julianday1'), DB::min('husb.d_julianday1'))
-            : DB::subtract(DB::min('husb.d_julianday1'), DB::min('wife.d_julianday1'));
+        $age = match ($order) {
+            SortDirection::Descending => DB::subtract(DB::column('wife.birth_jd'), DB::column('husb.birth_jd')),
+            SortDirection::Ascending  => DB::subtract(DB::column('husb.birth_jd'), DB::column('wife.birth_jd')),
+        };
 
         return $query
-            ->groupBy('f_id', 'f_file', 'f_husb', 'f_wife', 'f_gedcom', 'f_numchil')
+            ->select('families.*', DB::alias($age, 'age'))
             ->orderBy(DB::descending($age))
             ->limit($limit)
             ->get(in: Collection::class)
-            ->map(Registry::familyFactory()->mapper($this->tree))
-            ->filter(GedcomRecord::accessFilter())
-            ->map(function (Family $family) use ($order): array {
-                $husb_birt_jd = $family->husband()->getBirthDate()->minimumJulianDay();
-                $wife_birt_jd = $family->wife()->getBirthDate()->minimumJulianDay();
-
-                if ($order === SortDirection::Descending) {
-                    $diff = $wife_birt_jd - $husb_birt_jd;
-                } else {
-                    $diff = $husb_birt_jd - $wife_birt_jd;
-                }
-
+            ->map(function (object $row): array {
                 return [
-                    'family' => $family,
-                    'age'    => $this->calculateAge($diff),
+                    'family' => Registry::familyFactory()->mapper($this->tree)($row),
+                    'age'    => $this->calculateAge((int) $row->age),
                 ];
             })
+            ->filter(static fn (array $record): bool => $record['family']->canShow())
             ->array();
     }
 
@@ -1965,7 +1964,7 @@ readonly class StatisticsData
     /**
      * Query the database for marriage tags.
      *
-     * @param string $show    "full", "name" or "age"
+     * @param string $show "full", "name" or "age"
      */
     public function marriageQuery(string $show, SortDirection $order, Sex $sex, bool $show_years): string
     {
@@ -2124,816 +2123,300 @@ readonly class StatisticsData
 
         // The current chart engine (Google charts) can't handle <sup></sup> markup
         return match ($century) {
-            21 => strip_tags(I18N::translateContext('CENTURY', '21st')),
-            20 => strip_tags(I18N::translateContext('CENTURY', '20th')),
-            19 => strip_tags(I18N::translateContext('CENTURY', '19th')),
-            18 => strip_tags(I18N::translateContext('CENTURY', '18th')),
-            17 => strip_tags(I18N::translateContext('CENTURY', '17th')),
-            16 => strip_tags(I18N::translateContext('CENTURY', '16th')),
-            15 => strip_tags(I18N::translateContext('CENTURY', '15th')),
-            14 => strip_tags(I18N::translateContext('CENTURY', '14th')),
-            13 => strip_tags(I18N::translateContext('CENTURY', '13th')),
-            12 => strip_tags(I18N::translateContext('CENTURY', '12th')),
-            11 => strip_tags(I18N::translateContext('CENTURY', '11th')),
-            10 => strip_tags(I18N::translateContext('CENTURY', '10th')),
-            9 => strip_tags(I18N::translateContext('CENTURY', '9th')),
-            8 => strip_tags(I18N::translateContext('CENTURY', '8th')),
-            7 => strip_tags(I18N::translateContext('CENTURY', '7th')),
-            6 => strip_tags(I18N::translateContext('CENTURY', '6th')),
-            5 => strip_tags(I18N::translateContext('CENTURY', '5th')),
-            4 => strip_tags(I18N::translateContext('CENTURY', '4th')),
-            3 => strip_tags(I18N::translateContext('CENTURY', '3rd')),
-            2 => strip_tags(I18N::translateContext('CENTURY', '2nd')),
-            1 => strip_tags(I18N::translateContext('CENTURY', '1st')),
+            21      => strip_tags(I18N::translateContext('CENTURY', '21st')),
+            20      => strip_tags(I18N::translateContext('CENTURY', '20th')),
+            19      => strip_tags(I18N::translateContext('CENTURY', '19th')),
+            18      => strip_tags(I18N::translateContext('CENTURY', '18th')),
+            17      => strip_tags(I18N::translateContext('CENTURY', '17th')),
+            16      => strip_tags(I18N::translateContext('CENTURY', '16th')),
+            15      => strip_tags(I18N::translateContext('CENTURY', '15th')),
+            14      => strip_tags(I18N::translateContext('CENTURY', '14th')),
+            13      => strip_tags(I18N::translateContext('CENTURY', '13th')),
+            12      => strip_tags(I18N::translateContext('CENTURY', '12th')),
+            11      => strip_tags(I18N::translateContext('CENTURY', '11th')),
+            10      => strip_tags(I18N::translateContext('CENTURY', '10th')),
+            9       => strip_tags(I18N::translateContext('CENTURY', '9th')),
+            8       => strip_tags(I18N::translateContext('CENTURY', '8th')),
+            7       => strip_tags(I18N::translateContext('CENTURY', '7th')),
+            6       => strip_tags(I18N::translateContext('CENTURY', '6th')),
+            5       => strip_tags(I18N::translateContext('CENTURY', '5th')),
+            4       => strip_tags(I18N::translateContext('CENTURY', '4th')),
+            3       => strip_tags(I18N::translateContext('CENTURY', '3rd')),
+            2       => strip_tags(I18N::translateContext('CENTURY', '2nd')),
+            1       => strip_tags(I18N::translateContext('CENTURY', '1st')),
             default => ($century - 1) . '01-' . $century . '00',
         };
     }
 
     /**
-     * @return array<string>
+     * ISO 3166-1 numeric code => translated chart label, alpha-2 and alpha-3 codes, and other aliases.
+     *
+     * @return array<int,non-empty-list<string>>
      */
     private function getAllCountries(): array
     {
         return [
-            /* I18N: Name of a country or state */
-            '???' => I18N::translate('Unknown'),
-            /* I18N: Name of a country or state */
-            'ABW' => I18N::translate('Aruba'),
-            /* I18N: Name of a country or state */
-            'AFG' => I18N::translate('Afghanistan'),
-            /* I18N: Name of a country or state */
-            'AGO' => I18N::translate('Angola'),
-            /* I18N: Name of a country or state */
-            'AIA' => I18N::translate('Anguilla'),
-            /* I18N: Name of a country or state */
-            'ALA' => I18N::translate('Åland Islands'),
-            /* I18N: Name of a country or state */
-            'ALB' => I18N::translate('Albania'),
-            /* I18N: Name of a country or state */
-            'AND' => I18N::translate('Andorra'),
-            /* I18N: Name of a country or state */
-            'ARE' => I18N::translate('United Arab Emirates'),
-            /* I18N: Name of a country or state */
-            'ARG' => I18N::translate('Argentina'),
-            /* I18N: Name of a country or state */
-            'ARM' => I18N::translate('Armenia'),
-            /* I18N: Name of a country or state */
-            'ASM' => I18N::translate('American Samoa'),
-            /* I18N: Name of a country or state */
-            'ATA' => I18N::translate('Antarctica'),
-            /* I18N: Name of a country or state */
-            'ATF' => I18N::translate('French Southern Territories'),
-            /* I18N: Name of a country or state */
-            'ATG' => I18N::translate('Antigua and Barbuda'),
-            /* I18N: Name of a country or state */
-            'AUS' => I18N::translate('Australia'),
-            /* I18N: Name of a country or state */
-            'AUT' => I18N::translate('Austria'),
-            /* I18N: Name of a country or state */
-            'AZE' => I18N::translate('Azerbaijan'),
-            /* I18N: Name of a country or state */
-            'AZR' => I18N::translate('Azores'),
-            /* I18N: Name of a country or state */
-            'BDI' => I18N::translate('Burundi'),
-            /* I18N: Name of a country or state */
-            'BEL' => I18N::translate('Belgium'),
-            /* I18N: Name of a country or state */
-            'BEN' => I18N::translate('Benin'),
-            // BES => Bonaire, Sint Eustatius and Saba
-            /* I18N: Name of a country or state */
-            'BFA' => I18N::translate('Burkina Faso'),
-            /* I18N: Name of a country or state */
-            'BGD' => I18N::translate('Bangladesh'),
-            /* I18N: Name of a country or state */
-            'BGR' => I18N::translate('Bulgaria'),
-            /* I18N: Name of a country or state */
-            'BHR' => I18N::translate('Bahrain'),
-            /* I18N: Name of a country or state */
-            'BHS' => I18N::translate('Bahamas'),
-            /* I18N: Name of a country or state */
-            'BIH' => I18N::translate('Bosnia and Herzegovina'),
-            // BLM => Saint Barthélemy
-            'BLM' => I18N::translate('Saint Barthélemy'),
-            /* I18N: Name of a country or state */
-            'BLR' => I18N::translate('Belarus'),
-            /* I18N: Name of a country or state */
-            'BLZ' => I18N::translate('Belize'),
-            /* I18N: Name of a country or state */
-            'BMU' => I18N::translate('Bermuda'),
-            /* I18N: Name of a country or state */
-            'BOL' => I18N::translate('Bolivia'),
-            /* I18N: Name of a country or state */
-            'BRA' => I18N::translate('Brazil'),
-            /* I18N: Name of a country or state */
-            'BRB' => I18N::translate('Barbados'),
-            /* I18N: Name of a country or state */
-            'BRN' => I18N::translate('Brunei Darussalam'),
-            /* I18N: Name of a country or state */
-            'BTN' => I18N::translate('Bhutan'),
-            /* I18N: Name of a country or state */
-            'BVT' => I18N::translate('Bouvet Island'),
-            /* I18N: Name of a country or state */
-            'BWA' => I18N::translate('Botswana'),
-            /* I18N: Name of a country or state */
-            'CAF' => I18N::translate('Central African Republic'),
-            /* I18N: Name of a country or state */
-            'CAN' => I18N::translate('Canada'),
-            /* I18N: Name of a country or state */
-            'CCK' => I18N::translate('Cocos (Keeling) Islands'),
-            /* I18N: Name of a country or state */
-            'CHE' => I18N::translate('Switzerland'),
-            /* I18N: Name of a country or state */
-            'CHL' => I18N::translate('Chile'),
-            /* I18N: Name of a country or state */
-            'CHN' => I18N::translate('China'),
-            /* I18N: Name of a country or state */
-            'CIV' => I18N::translate('Côte d’Ivoire'),
-            /* I18N: Name of a country or state */
-            'CMR' => I18N::translate('Cameroon'),
-            /* I18N: Name of a country or state */
-            'COD' => I18N::translate('Democratic Republic of the Congo'),
-            /* I18N: Name of a country or state */
-            'COG' => I18N::translate('Republic of the Congo'),
-            /* I18N: Name of a country or state */
-            'COK' => I18N::translate('Cook Islands'),
-            /* I18N: Name of a country or state */
-            'COL' => I18N::translate('Colombia'),
-            /* I18N: Name of a country or state */
-            'COM' => I18N::translate('Comoros'),
-            /* I18N: Name of a country or state */
-            'CPV' => I18N::translate('Cape Verde'),
-            /* I18N: Name of a country or state */
-            'CRI' => I18N::translate('Costa Rica'),
-            /* I18N: Name of a country or state */
-            'CUB' => I18N::translate('Cuba'),
-            /* I18N: Name of a country or state */
-            'CUW' => I18N::translate('Curaçao'),
-            /* I18N: Name of a country or state */
-            'CXR' => I18N::translate('Christmas Island'),
-            /* I18N: Name of a country or state */
-            'CYM' => I18N::translate('Cayman Islands'),
-            /* I18N: Name of a country or state */
-            'CYP' => I18N::translate('Cyprus'),
-            /* I18N: Name of a country or state */
-            'CZE' => I18N::translate('Czech Republic'),
-            /* I18N: Name of a country or state */
-            'DEU' => I18N::translate('Germany'),
-            /* I18N: Name of a country or state */
-            'DJI' => I18N::translate('Djibouti'),
-            /* I18N: Name of a country or state */
-            'DMA' => I18N::translate('Dominica'),
-            /* I18N: Name of a country or state */
-            'DNK' => I18N::translate('Denmark'),
-            /* I18N: Name of a country or state */
-            'DOM' => I18N::translate('Dominican Republic'),
-            /* I18N: Name of a country or state */
-            'DZA' => I18N::translate('Algeria'),
-            /* I18N: Name of a country or state */
-            'ECU' => I18N::translate('Ecuador'),
-            /* I18N: Name of a country or state */
-            'EGY' => I18N::translate('Egypt'),
-            /* I18N: Name of a country or state */
-            'ENG' => I18N::translate('England'),
-            /* I18N: Name of a country or state */
-            'ERI' => I18N::translate('Eritrea'),
-            /* I18N: Name of a country or state */
-            'ESH' => I18N::translate('Western Sahara'),
-            /* I18N: Name of a country or state */
-            'ESP' => I18N::translate('Spain'),
-            /* I18N: Name of a country or state */
-            'EST' => I18N::translate('Estonia'),
-            /* I18N: Name of a country or state */
-            'ETH' => I18N::translate('Ethiopia'),
-            /* I18N: Name of a country or state */
-            'FIN' => I18N::translate('Finland'),
-            /* I18N: Name of a country or state */
-            'FJI' => I18N::translate('Fiji'),
-            /* I18N: Name of a country or state */
-            'FLD' => I18N::translate('Flanders'),
-            /* I18N: Name of a country or state */
-            'FLK' => I18N::translate('Falkland Islands'),
-            /* I18N: Name of a country or state */
-            'FRA' => I18N::translate('France'),
-            /* I18N: Name of a country or state */
-            'FRO' => I18N::translate('Faroe Islands'),
-            /* I18N: Name of a country or state */
-            'FSM' => I18N::translate('Micronesia'),
-            /* I18N: Name of a country or state */
-            'GAB' => I18N::translate('Gabon'),
-            /* I18N: Name of a country or state */
-            'GBR' => I18N::translate('United Kingdom'),
-            /* I18N: Name of a country or state */
-            'GEO' => I18N::translate('Georgia'),
-            /* I18N: Name of a country or state */
-            'GGY' => I18N::translate('Guernsey'),
-            /* I18N: Name of a country or state */
-            'GHA' => I18N::translate('Ghana'),
-            /* I18N: Name of a country or state */
-            'GIB' => I18N::translate('Gibraltar'),
-            /* I18N: Name of a country or state */
-            'GIN' => I18N::translate('Guinea'),
-            /* I18N: Name of a country or state */
-            'GLP' => I18N::translate('Guadeloupe'),
-            /* I18N: Name of a country or state */
-            'GMB' => I18N::translate('Gambia'),
-            /* I18N: Name of a country or state */
-            'GNB' => I18N::translate('Guinea-Bissau'),
-            /* I18N: Name of a country or state */
-            'GNQ' => I18N::translate('Equatorial Guinea'),
-            /* I18N: Name of a country or state */
-            'GRC' => I18N::translate('Greece'),
-            /* I18N: Name of a country or state */
-            'GRD' => I18N::translate('Grenada'),
-            /* I18N: Name of a country or state */
-            'GRL' => I18N::translate('Greenland'),
-            /* I18N: Name of a country or state */
-            'GTM' => I18N::translate('Guatemala'),
-            /* I18N: Name of a country or state */
-            'GUF' => I18N::translate('French Guiana'),
-            /* I18N: Name of a country or state */
-            'GUM' => I18N::translate('Guam'),
-            /* I18N: Name of a country or state */
-            'GUY' => I18N::translate('Guyana'),
-            /* I18N: Name of a country or state */
-            'HKG' => I18N::translate('Hong Kong'),
-            /* I18N: Name of a country or state */
-            'HMD' => I18N::translate('Heard Island and McDonald Islands'),
-            /* I18N: Name of a country or state */
-            'HND' => I18N::translate('Honduras'),
-            /* I18N: Name of a country or state */
-            'HRV' => I18N::translate('Croatia'),
-            /* I18N: Name of a country or state */
-            'HTI' => I18N::translate('Haiti'),
-            /* I18N: Name of a country or state */
-            'HUN' => I18N::translate('Hungary'),
-            /* I18N: Name of a country or state */
-            'IDN' => I18N::translate('Indonesia'),
-            /* I18N: Name of a country or state */
-            'IND' => I18N::translate('India'),
-            /* I18N: Name of a country or state */
-            'IOM' => I18N::translate('Isle of Man'),
-            /* I18N: Name of a country or state */
-            'IOT' => I18N::translate('British Indian Ocean Territory'),
-            /* I18N: Name of a country or state */
-            'IRL' => I18N::translate('Ireland'),
-            /* I18N: Name of a country or state */
-            'IRN' => I18N::translate('Iran'),
-            /* I18N: Name of a country or state */
-            'IRQ' => I18N::translate('Iraq'),
-            /* I18N: Name of a country or state */
-            'ISL' => I18N::translate('Iceland'),
-            /* I18N: Name of a country or state */
-            'ISR' => I18N::translate('Israel'),
-            /* I18N: Name of a country or state */
-            'ITA' => I18N::translate('Italy'),
-            /* I18N: Name of a country or state */
-            'JAM' => I18N::translate('Jamaica'),
-            //'JEY' => Jersey
-            /* I18N: Name of a country or state */
-            'JOR' => I18N::translate('Jordan'),
-            /* I18N: Name of a country or state */
-            'JPN' => I18N::translate('Japan'),
-            /* I18N: Name of a country or state */
-            'KAZ' => I18N::translate('Kazakhstan'),
-            /* I18N: Name of a country or state */
-            'KEN' => I18N::translate('Kenya'),
-            /* I18N: Name of a country or state */
-            'KGZ' => I18N::translate('Kyrgyzstan'),
-            /* I18N: Name of a country or state */
-            'KHM' => I18N::translate('Cambodia'),
-            /* I18N: Name of a country or state */
-            'KIR' => I18N::translate('Kiribati'),
-            /* I18N: Name of a country or state */
-            'KNA' => I18N::translate('Saint Kitts and Nevis'),
-            /* I18N: Name of a country or state */
-            'KOR' => I18N::translate('Korea'),
-            /* I18N: Name of a country or state */
-            'KWT' => I18N::translate('Kuwait'),
-            /* I18N: Name of a country or state */
-            'LAO' => I18N::translate('Laos'),
-            /* I18N: Name of a country or state */
-            'LBN' => I18N::translate('Lebanon'),
-            /* I18N: Name of a country or state */
-            'LBR' => I18N::translate('Liberia'),
-            /* I18N: Name of a country or state */
-            'LBY' => I18N::translate('Libya'),
-            /* I18N: Name of a country or state */
-            'LCA' => I18N::translate('Saint Lucia'),
-            /* I18N: Name of a country or state */
-            'LIE' => I18N::translate('Liechtenstein'),
-            /* I18N: Name of a country or state */
-            'LKA' => I18N::translate('Sri Lanka'),
-            /* I18N: Name of a country or state */
-            'LSO' => I18N::translate('Lesotho'),
-            /* I18N: Name of a country or state */
-            'LTU' => I18N::translate('Lithuania'),
-            /* I18N: Name of a country or state */
-            'LUX' => I18N::translate('Luxembourg'),
-            /* I18N: Name of a country or state */
-            'LVA' => I18N::translate('Latvia'),
-            /* I18N: Name of a country or state */
-            'MAC' => I18N::translate('Macau'),
-            // MAF => Saint Martin
-            /* I18N: Name of a country or state */
-            'MAR' => I18N::translate('Morocco'),
-            /* I18N: Name of a country or state */
-            'MCO' => I18N::translate('Monaco'),
-            /* I18N: Name of a country or state */
-            'MDA' => I18N::translate('Moldova'),
-            /* I18N: Name of a country or state */
-            'MDG' => I18N::translate('Madagascar'),
-            /* I18N: Name of a country or state */
-            'MDV' => I18N::translate('Maldives'),
-            /* I18N: Name of a country or state */
-            'MEX' => I18N::translate('Mexico'),
-            /* I18N: Name of a country or state */
-            'MHL' => I18N::translate('Marshall Islands'),
-            /* I18N: Name of a country or state */
-            'MKD' => I18N::translate('Macedonia'),
-            /* I18N: Name of a country or state */
-            'MLI' => I18N::translate('Mali'),
-            /* I18N: Name of a country or state */
-            'MLT' => I18N::translate('Malta'),
-            /* I18N: Name of a country or state */
-            'MMR' => I18N::translate('Myanmar'),
-            /* I18N: Name of a country or state */
-            'MNG' => I18N::translate('Mongolia'),
-            /* I18N: Name of a country or state */
-            'MNP' => I18N::translate('Northern Mariana Islands'),
-            /* I18N: Name of a country or state */
-            'MNT' => I18N::translate('Montenegro'),
-            /* I18N: Name of a country or state */
-            'MOZ' => I18N::translate('Mozambique'),
-            /* I18N: Name of a country or state */
-            'MRT' => I18N::translate('Mauritania'),
-            /* I18N: Name of a country or state */
-            'MSR' => I18N::translate('Montserrat'),
-            /* I18N: Name of a country or state */
-            'MTQ' => I18N::translate('Martinique'),
-            /* I18N: Name of a country or state */
-            'MUS' => I18N::translate('Mauritius'),
-            /* I18N: Name of a country or state */
-            'MWI' => I18N::translate('Malawi'),
-            /* I18N: Name of a country or state */
-            'MYS' => I18N::translate('Malaysia'),
-            /* I18N: Name of a country or state */
-            'MYT' => I18N::translate('Mayotte'),
-            /* I18N: Name of a country or state */
-            'NAM' => I18N::translate('Namibia'),
-            /* I18N: Name of a country or state */
-            'NCL' => I18N::translate('New Caledonia'),
-            /* I18N: Name of a country or state */
-            'NER' => I18N::translate('Niger'),
-            /* I18N: Name of a country or state */
-            'NFK' => I18N::translate('Norfolk Island'),
-            /* I18N: Name of a country or state */
-            'NGA' => I18N::translate('Nigeria'),
-            /* I18N: Name of a country or state */
-            'NIC' => I18N::translate('Nicaragua'),
-            /* I18N: Name of a country or state */
-            'NIR' => I18N::translate('Northern Ireland'),
-            /* I18N: Name of a country or state */
-            'NIU' => I18N::translate('Niue'),
-            /* I18N: Name of a country or state */
-            'NLD' => I18N::translate('Netherlands'),
-            /* I18N: Name of a country or state */
-            'NOR' => I18N::translate('Norway'),
-            /* I18N: Name of a country or state */
-            'NPL' => I18N::translate('Nepal'),
-            /* I18N: Name of a country or state */
-            'NRU' => I18N::translate('Nauru'),
-            /* I18N: Name of a country or state */
-            'NZL' => I18N::translate('New Zealand'),
-            /* I18N: Name of a country or state */
-            'OMN' => I18N::translate('Oman'),
-            /* I18N: Name of a country or state */
-            'PAK' => I18N::translate('Pakistan'),
-            /* I18N: Name of a country or state */
-            'PAN' => I18N::translate('Panama'),
-            /* I18N: Name of a country or state */
-            'PCN' => I18N::translate('Pitcairn'),
-            /* I18N: Name of a country or state */
-            'PER' => I18N::translate('Peru'),
-            /* I18N: Name of a country or state */
-            'PHL' => I18N::translate('Philippines'),
-            /* I18N: Name of a country or state */
-            'PLW' => I18N::translate('Palau'),
-            /* I18N: Name of a country or state */
-            'PNG' => I18N::translate('Papua New Guinea'),
-            /* I18N: Name of a country or state */
-            'POL' => I18N::translate('Poland'),
-            /* I18N: Name of a country or state */
-            'PRI' => I18N::translate('Puerto Rico'),
-            /* I18N: Name of a country or state */
-            'PRK' => I18N::translate('North Korea'),
-            /* I18N: Name of a country or state */
-            'PRT' => I18N::translate('Portugal'),
-            /* I18N: Name of a country or state */
-            'PRY' => I18N::translate('Paraguay'),
-            /* I18N: Name of a country or state */
-            'PSE' => I18N::translate('Occupied Palestinian Territory'),
-            /* I18N: Name of a country or state */
-            'PYF' => I18N::translate('French Polynesia'),
-            /* I18N: Name of a country or state */
-            'QAT' => I18N::translate('Qatar'),
-            /* I18N: Name of a country or state */
-            'REU' => I18N::translate('Réunion'),
-            /* I18N: Name of a country or state */
-            'ROM' => I18N::translate('Romania'),
-            /* I18N: Name of a country or state */
-            'RUS' => I18N::translate('Russia'),
-            /* I18N: Name of a country or state */
-            'RWA' => I18N::translate('Rwanda'),
-            /* I18N: Name of a country or state */
-            'SAU' => I18N::translate('Saudi Arabia'),
-            /* I18N: Name of a country or state */
-            'SCT' => I18N::translate('Scotland'),
-            /* I18N: Name of a country or state */
-            'SDN' => I18N::translate('Sudan'),
-            /* I18N: Name of a country or state */
-            'SEA' => I18N::translate('At sea'),
-            /* I18N: Name of a country or state */
-            'SEN' => I18N::translate('Senegal'),
-            /* I18N: Name of a country or state */
-            'SER' => I18N::translate('Serbia'),
-            /* I18N: Name of a country or state */
-            'SGP' => I18N::translate('Singapore'),
-            /* I18N: Name of a country or state */
-            'SGS' => I18N::translate('South Georgia and the South Sandwich Islands'),
-            /* I18N: Name of a country or state */
-            'SHN' => I18N::translate('Saint Helena'),
-            /* I18N: Name of a country or state */
-            'SJM' => I18N::translate('Svalbard and Jan Mayen'),
-            /* I18N: Name of a country or state */
-            'SLB' => I18N::translate('Solomon Islands'),
-            /* I18N: Name of a country or state */
-            'SLE' => I18N::translate('Sierra Leone'),
-            /* I18N: Name of a country or state */
-            'SLV' => I18N::translate('El Salvador'),
-            /* I18N: Name of a country or state */
-            'SMR' => I18N::translate('San Marino'),
-            /* I18N: Name of a country or state */
-            'SOM' => I18N::translate('Somalia'),
-            /* I18N: Name of a country or state */
-            'SPM' => I18N::translate('Saint Pierre and Miquelon'),
-            /* I18N: Name of a country or state */
-            'SSD' => I18N::translate('South Sudan'),
-            /* I18N: Name of a country or state */
-            'STP' => I18N::translate('Sao Tome and Principe'),
-            /* I18N: Name of a country or state */
-            'SUR' => I18N::translate('Suriname'),
-            /* I18N: Name of a country or state */
-            'SVK' => I18N::translate('Slovakia'),
-            /* I18N: Name of a country or state */
-            'SVN' => I18N::translate('Slovenia'),
-            /* I18N: Name of a country or state */
-            'SWE' => I18N::translate('Sweden'),
-            /* I18N: Name of a country or state */
-            'SWZ' => I18N::translate('Swaziland'),
-            // SXM => Sint Maarten
-            /* I18N: Name of a country or state */
-            'SYC' => I18N::translate('Seychelles'),
-            /* I18N: Name of a country or state */
-            'SYR' => I18N::translate('Syria'),
-            /* I18N: Name of a country or state */
-            'TCA' => I18N::translate('Turks and Caicos Islands'),
-            /* I18N: Name of a country or state */
-            'TCD' => I18N::translate('Chad'),
-            /* I18N: Name of a country or state */
-            'TGO' => I18N::translate('Togo'),
-            /* I18N: Name of a country or state */
-            'THA' => I18N::translate('Thailand'),
-            /* I18N: Name of a country or state */
-            'TJK' => I18N::translate('Tajikistan'),
-            /* I18N: Name of a country or state */
-            'TKL' => I18N::translate('Tokelau'),
-            /* I18N: Name of a country or state */
-            'TKM' => I18N::translate('Turkmenistan'),
-            /* I18N: Name of a country or state */
-            'TLS' => I18N::translate('Timor-Leste'),
-            /* I18N: Name of a country or state */
-            'TON' => I18N::translate('Tonga'),
-            /* I18N: Name of a country or state */
-            'TTO' => I18N::translate('Trinidad and Tobago'),
-            /* I18N: Name of a country or state */
-            'TUN' => I18N::translate('Tunisia'),
-            /* I18N: Name of a country or state */
-            'TUR' => I18N::translate('Turkey'),
-            /* I18N: Name of a country or state */
-            'TUV' => I18N::translate('Tuvalu'),
-            /* I18N: Name of a country or state */
-            'TWN' => I18N::translate('Taiwan'),
-            /* I18N: Name of a country or state */
-            'TZA' => I18N::translate('Tanzania'),
-            /* I18N: Name of a country or state */
-            'UGA' => I18N::translate('Uganda'),
-            /* I18N: Name of a country or state */
-            'UKR' => I18N::translate('Ukraine'),
-            /* I18N: Name of a country or state */
-            'UMI' => I18N::translate('US Minor Outlying Islands'),
-            /* I18N: Name of a country or state */
-            'URY' => I18N::translate('Uruguay'),
-            /* I18N: Name of a country or state */
-            'USA' => I18N::translate('United States'),
-            /* I18N: Name of a country or state */
-            'UZB' => I18N::translate('Uzbekistan'),
-            /* I18N: Name of a country or state */
-            'VAT' => I18N::translate('Vatican City'),
-            /* I18N: Name of a country or state */
-            'VCT' => I18N::translate('Saint Vincent and the Grenadines'),
-            /* I18N: Name of a country or state */
-            'VEN' => I18N::translate('Venezuela'),
-            /* I18N: Name of a country or state */
-            'VGB' => I18N::translate('British Virgin Islands'),
-            /* I18N: Name of a country or state */
-            'VIR' => I18N::translate('US Virgin Islands'),
-            /* I18N: Name of a country or state */
-            'VNM' => I18N::translate('Vietnam'),
-            /* I18N: Name of a country or state */
-            'VUT' => I18N::translate('Vanuatu'),
-            /* I18N: Name of a country or state */
-            'WLF' => I18N::translate('Wallis and Futuna'),
-            /* I18N: Name of a country or state */
-            'WLS' => I18N::translate('Wales'),
-            /* I18N: Name of a country or state */
-            'WSM' => I18N::translate('Samoa'),
-            /* I18N: Name of a country or state */
-            'YEM' => I18N::translate('Yemen'),
-            /* I18N: Name of a country or state */
-            'ZAF' => I18N::translate('South Africa'),
-            /* I18N: Name of a country or state */
-            'ZMB' => I18N::translate('Zambia'),
-            /* I18N: Name of a country or state */
-            'ZWE' => I18N::translate('Zimbabwe'),
+            4   => [I18N::translate('Afghanistan'), 'AF', 'AFG'],
+            8   => [I18N::translate('Albania'), 'AL', 'ALB'],
+            10  => [I18N::translate('Antarctica'), 'AQ', 'ATA'],
+            12  => [I18N::translate('Algeria'), 'DZ', 'DZA'],
+            16  => [I18N::translate('American Samoa'), 'AS', 'ASM'],
+            20  => [I18N::translate('Andorra'), 'AD', 'AND'],
+            24  => [I18N::translate('Angola'), 'AO', 'AGO'],
+            28  => [I18N::translate('Antigua and Barbuda'), 'AG', 'ATG'],
+            31  => [I18N::translate('Azerbaijan'), 'AZ', 'AZE'],
+            32  => [I18N::translate('Argentina'), 'AR', 'ARG'],
+            36  => [I18N::translate('Australia'), 'AU', 'AUS'],
+            40  => [I18N::translate('Austria'), 'AT', 'AUT'],
+            44  => [I18N::translate('Bahamas'), 'BS', 'BHS'],
+            48  => [I18N::translate('Bahrain'), 'BH', 'BHR'],
+            50  => [I18N::translate('Bangladesh'), 'BD', 'BGD'],
+            51  => [I18N::translate('Armenia'), 'AM', 'ARM'],
+            52  => [I18N::translate('Barbados'), 'BB', 'BRB'],
+            56  => [I18N::translate('Belgium'), 'BE', 'BEL'],
+            60  => [I18N::translate('Bermuda'), 'BM', 'BMU'],
+            64  => [I18N::translate('Bhutan'), 'BT', 'BTN'],
+            68  => [I18N::translate('Bolivia'), 'BO', 'BOL'],
+            70  => [I18N::translate('Bosnia and Herzegovina'), 'BA', 'BIH'],
+            72  => [I18N::translate('Botswana'), 'BW', 'BWA'],
+            74  => [I18N::translate('Bouvet Island'), 'BV', 'BVT'],
+            76  => [I18N::translate('Brazil'), 'BR', 'BRA'],
+            84  => [I18N::translate('Belize'), 'BZ', 'BLZ'],
+            86  => [I18N::translate('British Indian Ocean Territory'), 'IO', 'IOT'],
+            90  => [I18N::translate('Solomon Islands'), 'SB', 'SLB'],
+            92  => [I18N::translate('British Virgin Islands'), 'VG', 'VGB'],
+            96  => [I18N::translate('Brunei Darussalam'), 'BN', 'BRN'],
+            100 => [I18N::translate('Bulgaria'), 'BG', 'BGR'],
+            104 => [I18N::translate('Myanmar'), 'MM', 'MMR'],
+            108 => [I18N::translate('Burundi'), 'BI', 'BDI'],
+            112 => [I18N::translate('Belarus'), 'BY', 'BLR'],
+            116 => [I18N::translate('Cambodia'), 'KH', 'KHM'],
+            120 => [I18N::translate('Cameroon'), 'CM', 'CMR'],
+            124 => [I18N::translate('Canada'), 'CA', 'CAN'],
+            132 => [I18N::translate('Cape Verde'), 'CV', 'CPV'],
+            136 => [I18N::translate('Cayman Islands'), 'KY', 'CYM'],
+            140 => [I18N::translate('Central African Republic'), 'CF', 'CAF'],
+            144 => [I18N::translate('Sri Lanka'), 'LK', 'LKA'],
+            148 => [I18N::translate('Chad'), 'TD', 'TCD'],
+            152 => [I18N::translate('Chile'), 'CL', 'CHL'],
+            156 => [I18N::translate('China'), 'CN', 'CHN'],
+            158 => [I18N::translate('Taiwan'), 'TW', 'TWN'],
+            162 => [I18N::translate('Christmas Island'), 'CX', 'CXR'],
+            166 => [I18N::translate('Cocos (Keeling) Islands'), 'CC', 'CCK'],
+            170 => [I18N::translate('Colombia'), 'CO', 'COL'],
+            174 => [I18N::translate('Comoros'), 'KM', 'COM'],
+            175 => [I18N::translate('Mayotte'), 'YT', 'MYT'],
+            178 => [I18N::translate('Republic of the Congo'), 'CG', 'COG'],
+            180 => [I18N::translate('Democratic Republic of the Congo'), 'CD', 'COD'],
+            184 => [I18N::translate('Cook Islands'), 'CK', 'COK'],
+            188 => [I18N::translate('Costa Rica'), 'CR', 'CRI'],
+            191 => [I18N::translate('Croatia'), 'HR', 'HRV'],
+            192 => [I18N::translate('Cuba'), 'CU', 'CUB'],
+            196 => [I18N::translate('Cyprus'), 'CY', 'CYP'],
+            203 => [I18N::translate('Czech Republic'), 'CZ', 'CZE'],
+            204 => [I18N::translate('Benin'), 'BJ', 'BEN'],
+            208 => [I18N::translate('Denmark'), 'DK', 'DNK'],
+            212 => [I18N::translate('Dominica'), 'DM', 'DMA'],
+            214 => [I18N::translate('Dominican Republic'), 'DO', 'DOM'],
+            218 => [I18N::translate('Ecuador'), 'EC', 'ECU'],
+            222 => [I18N::translate('El Salvador'), 'SV', 'SLV'],
+            226 => [I18N::translate('Equatorial Guinea'), 'GQ', 'GNQ'],
+            231 => [I18N::translate('Ethiopia'), 'ET', 'ETH'],
+            232 => [I18N::translate('Eritrea'), 'ER', 'ERI'],
+            233 => [I18N::translate('Estonia'), 'EE', 'EST'],
+            234 => [I18N::translate('Faroe Islands'), 'FO', 'FRO'],
+            238 => [I18N::translate('Falkland Islands'), 'FK', 'FLK'],
+            239 => [I18N::translate('South Georgia and the South Sandwich Islands'), 'GS', 'SGS'],
+            242 => [I18N::translate('Fiji'), 'FJ', 'FJI'],
+            246 => [I18N::translate('Finland'), 'FI', 'FIN'],
+            248 => [I18N::translate('Åland Islands'), 'AX', 'ALA'],
+            250 => [I18N::translate('France'), 'FR', 'FRA'],
+            254 => [I18N::translate('French Guiana'), 'GF', 'GUF'],
+            258 => [I18N::translate('French Polynesia'), 'PF', 'PYF'],
+            260 => [I18N::translate('French Southern Territories'), 'TF', 'ATF'],
+            262 => [I18N::translate('Djibouti'), 'DJ', 'DJI'],
+            266 => [I18N::translate('Gabon'), 'GA', 'GAB'],
+            268 => [I18N::translate('Georgia'), 'GE', 'GEO'],
+            270 => [I18N::translate('Gambia'), 'GM', 'GMB'],
+            275 => [I18N::translate('Occupied Palestinian Territory'), 'PS', 'PSE'],
+            276 => [I18N::translate('Germany'), 'DE', 'DEU'],
+            288 => [I18N::translate('Ghana'), 'GH', 'GHA'],
+            292 => [I18N::translate('Gibraltar'), 'GI', 'GIB'],
+            296 => [I18N::translate('Kiribati'), 'KI', 'KIR'],
+            300 => [I18N::translate('Greece'), 'GR', 'GRC'],
+            304 => [I18N::translate('Greenland'), 'GL', 'GRL'],
+            308 => [I18N::translate('Grenada'), 'GD', 'GRD'],
+            312 => [I18N::translate('Guadeloupe'), 'GP', 'GLP'],
+            316 => [I18N::translate('Guam'), 'GU', 'GUM'],
+            320 => [I18N::translate('Guatemala'), 'GT', 'GTM'],
+            324 => [I18N::translate('Guinea'), 'GN', 'GIN'],
+            328 => [I18N::translate('Guyana'), 'GY', 'GUY'],
+            332 => [I18N::translate('Haiti'), 'HT', 'HTI'],
+            334 => [I18N::translate('Heard Island and McDonald Islands'), 'HM', 'HMD'],
+            336 => [I18N::translate('Vatican City'), 'VA', 'VAT'],
+            340 => [I18N::translate('Honduras'), 'HN', 'HND'],
+            344 => [I18N::translate('Hong Kong'), 'HK', 'HKG'],
+            348 => [I18N::translate('Hungary'), 'HU', 'HUN'],
+            352 => [I18N::translate('Iceland'), 'IS', 'ISL'],
+            356 => [I18N::translate('India'), 'IN', 'IND'],
+            360 => [I18N::translate('Indonesia'), 'ID', 'IDN'],
+            364 => [I18N::translate('Iran'), 'IR', 'IRN'],
+            368 => [I18N::translate('Iraq'), 'IQ', 'IRQ'],
+            372 => [I18N::translate('Ireland'), 'IE', 'IRL'],
+            376 => [I18N::translate('Israel'), 'IL', 'ISR'],
+            380 => [I18N::translate('Italy'), 'IT', 'ITA'],
+            384 => [I18N::translate('Côte d’Ivoire'), 'CI', 'CIV'],
+            388 => [I18N::translate('Jamaica'), 'JM', 'JAM'],
+            392 => [I18N::translate('Japan'), 'JP', 'JPN'],
+            398 => [I18N::translate('Kazakhstan'), 'KZ', 'KAZ'],
+            400 => [I18N::translate('Jordan'), 'JO', 'JOR'],
+            404 => [I18N::translate('Kenya'), 'KE', 'KEN'],
+            408 => [I18N::translate('North Korea'), 'KP', 'PRK'],
+            410 => [I18N::translate('Korea'), 'KR', 'KOR'],
+            414 => [I18N::translate('Kuwait'), 'KW', 'KWT'],
+            417 => [I18N::translate('Kyrgyzstan'), 'KG', 'KGZ'],
+            418 => [I18N::translate('Laos'), 'LA', 'LAO'],
+            422 => [I18N::translate('Lebanon'), 'LB', 'LBN'],
+            426 => [I18N::translate('Lesotho'), 'LS', 'LSO'],
+            428 => [I18N::translate('Latvia'), 'LV', 'LVA'],
+            430 => [I18N::translate('Liberia'), 'LR', 'LBR'],
+            434 => [I18N::translate('Libya'), 'LY', 'LBY'],
+            438 => [I18N::translate('Liechtenstein'), 'LI', 'LIE'],
+            440 => [I18N::translate('Lithuania'), 'LT', 'LTU'],
+            442 => [I18N::translate('Luxembourg'), 'LU', 'LUX'],
+            446 => [I18N::translate('Macau'), 'MO', 'MAC'],
+            450 => [I18N::translate('Madagascar'), 'MG', 'MDG'],
+            454 => [I18N::translate('Malawi'), 'MW', 'MWI'],
+            458 => [I18N::translate('Malaysia'), 'MY', 'MYS'],
+            462 => [I18N::translate('Maldives'), 'MV', 'MDV'],
+            466 => [I18N::translate('Mali'), 'ML', 'MLI'],
+            470 => [I18N::translate('Malta'), 'MT', 'MLT'],
+            474 => [I18N::translate('Martinique'), 'MQ', 'MTQ'],
+            478 => [I18N::translate('Mauritania'), 'MR', 'MRT'],
+            480 => [I18N::translate('Mauritius'), 'MU', 'MUS'],
+            484 => [I18N::translate('Mexico'), 'MX', 'MEX'],
+            492 => [I18N::translate('Monaco'), 'MC', 'MCO'],
+            496 => [I18N::translate('Mongolia'), 'MN', 'MNG'],
+            498 => [I18N::translate('Moldova'), 'MD', 'MDA'],
+            499 => [I18N::translate('Montenegro'), 'ME', 'MNE'],
+            500 => [I18N::translate('Montserrat'), 'MS', 'MSR'],
+            504 => [I18N::translate('Morocco'), 'MA', 'MAR'],
+            508 => [I18N::translate('Mozambique'), 'MZ', 'MOZ'],
+            512 => [I18N::translate('Oman'), 'OM', 'OMN'],
+            516 => [I18N::translate('Namibia'), 'NA', 'NAM'],
+            520 => [I18N::translate('Nauru'), 'NR', 'NRU'],
+            524 => [I18N::translate('Nepal'), 'NP', 'NPL'],
+            528 => [I18N::translate('Netherlands'), 'NL', 'NLD'],
+            531 => [I18N::translate('Curaçao'), 'CW', 'CUW'],
+            533 => [I18N::translate('Aruba'), 'AW', 'ABW'],
+            534 => [I18N::translate('Sint Maarten'), 'SX', 'SXM'],
+            535 => [I18N::translate('Bonaire, Sint Eustatius and Saba'), 'BQ', 'BES'],
+            540 => [I18N::translate('New Caledonia'), 'NC', 'NCL'],
+            548 => [I18N::translate('Vanuatu'), 'VU', 'VUT'],
+            554 => [I18N::translate('New Zealand'), 'NZ', 'NZL'],
+            558 => [I18N::translate('Nicaragua'), 'NI', 'NIC'],
+            562 => [I18N::translate('Niger'), 'NE', 'NER'],
+            566 => [I18N::translate('Nigeria'), 'NG', 'NGA'],
+            570 => [I18N::translate('Niue'), 'NU', 'NIU'],
+            574 => [I18N::translate('Norfolk Island'), 'NF', 'NFK'],
+            578 => [I18N::translate('Norway'), 'NO', 'NOR'],
+            580 => [I18N::translate('Northern Mariana Islands'), 'MP', 'MNP'],
+            581 => [I18N::translate('US Minor Outlying Islands'), 'UM', 'UMI'],
+            583 => [I18N::translate('Micronesia'), 'FM', 'FSM'],
+            584 => [I18N::translate('Marshall Islands'), 'MH', 'MHL'],
+            585 => [I18N::translate('Palau'), 'PW', 'PLW'],
+            586 => [I18N::translate('Pakistan'), 'PK', 'PAK'],
+            591 => [I18N::translate('Panama'), 'PA', 'PAN'],
+            598 => [I18N::translate('Papua New Guinea'), 'PG', 'PNG'],
+            600 => [I18N::translate('Paraguay'), 'PY', 'PRY'],
+            604 => [I18N::translate('Peru'), 'PE', 'PER'],
+            608 => [I18N::translate('Philippines'), 'PH', 'PHL'],
+            612 => [I18N::translate('Pitcairn'), 'PN', 'PCN'],
+            616 => [I18N::translate('Poland'), 'PL', 'POL'],
+            620 => [I18N::translate('Portugal'), 'PT', 'PRT'],
+            624 => [I18N::translate('Guinea-Bissau'), 'GW', 'GNB'],
+            626 => [I18N::translate('Timor-Leste'), 'TL', 'TLS'],
+            630 => [I18N::translate('Puerto Rico'), 'PR', 'PRI'],
+            634 => [I18N::translate('Qatar'), 'QA', 'QAT'],
+            638 => [I18N::translate('Réunion'), 'RE', 'REU'],
+            642 => [I18N::translate('Romania'), 'RO', 'ROU'],
+            643 => [I18N::translate('Russia'), 'RU', 'RUS'],
+            646 => [I18N::translate('Rwanda'), 'RW', 'RWA'],
+            652 => [I18N::translate('Saint Barthélemy'), 'BL', 'BLM'],
+            654 => [I18N::translate('Saint Helena'), 'SH', 'SHN'],
+            659 => [I18N::translate('Saint Kitts and Nevis'), 'KN', 'KNA'],
+            660 => [I18N::translate('Anguilla'), 'AI', 'AIA'],
+            662 => [I18N::translate('Saint Lucia'), 'LC', 'LCA'],
+            663 => [I18N::translate('Saint Martin'), 'MF', 'MAF'],
+            666 => [I18N::translate('Saint Pierre and Miquelon'), 'PM', 'SPM'],
+            670 => [I18N::translate('Saint Vincent and the Grenadines'), 'VC', 'VCT'],
+            674 => [I18N::translate('San Marino'), 'SM', 'SMR'],
+            678 => [I18N::translate('Sao Tome and Principe'), 'ST', 'STP'],
+            682 => [I18N::translate('Saudi Arabia'), 'SA', 'SAU'],
+            686 => [I18N::translate('Senegal'), 'SN', 'SEN'],
+            688 => [I18N::translate('Serbia'), 'RS', 'SRB'],
+            690 => [I18N::translate('Seychelles'), 'SC', 'SYC'],
+            694 => [I18N::translate('Sierra Leone'), 'SL', 'SLE'],
+            702 => [I18N::translate('Singapore'), 'SG', 'SGP'],
+            703 => [I18N::translate('Slovakia'), 'SK', 'SVK'],
+            704 => [I18N::translate('Vietnam'), 'VN', 'VNM'],
+            705 => [I18N::translate('Slovenia'), 'SI', 'SVN'],
+            706 => [I18N::translate('Somalia'), 'SO', 'SOM'],
+            710 => [I18N::translate('South Africa'), 'ZA', 'ZAF'],
+            716 => [I18N::translate('Zimbabwe'), 'ZW', 'ZWE'],
+            724 => [I18N::translate('Spain'), 'ES', 'ESP'],
+            728 => [I18N::translate('South Sudan'), 'SS', 'SSD'],
+            729 => [I18N::translate('Sudan'), 'SD', 'SDN'],
+            732 => [I18N::translate('Western Sahara'), 'EH', 'ESH'],
+            740 => [I18N::translate('Suriname'), 'SR', 'SUR'],
+            744 => [I18N::translate('Svalbard and Jan Mayen'), 'SJ', 'SJM'],
+            748 => [I18N::translate('Swaziland'), 'SZ', 'SWZ'],
+            752 => [I18N::translate('Sweden'), 'SE', 'SWE'],
+            756 => [I18N::translate('Switzerland'), 'CH', 'CHE'],
+            760 => [I18N::translate('Syria'), 'SY', 'SYR'],
+            762 => [I18N::translate('Tajikistan'), 'TJ', 'TJK'],
+            764 => [I18N::translate('Thailand'), 'TH', 'THA'],
+            768 => [I18N::translate('Togo'), 'TG', 'TGO'],
+            772 => [I18N::translate('Tokelau'), 'TK', 'TKL'],
+            776 => [I18N::translate('Tonga'), 'TO', 'TON'],
+            780 => [I18N::translate('Trinidad and Tobago'), 'TT', 'TTO'],
+            784 => [I18N::translate('United Arab Emirates'), 'AE', 'ARE'],
+            788 => [I18N::translate('Tunisia'), 'TN', 'TUN'],
+            792 => [I18N::translate('Turkey'), 'TR', 'TUR'],
+            795 => [I18N::translate('Turkmenistan'), 'TM', 'TKM'],
+            796 => [I18N::translate('Turks and Caicos Islands'), 'TC', 'TCA'],
+            798 => [I18N::translate('Tuvalu'), 'TV', 'TUV'],
+            800 => [I18N::translate('Uganda'), 'UG', 'UGA'],
+            804 => [I18N::translate('Ukraine'), 'UA', 'UKR'],
+            807 => [I18N::translate('Macedonia'), 'MK', 'MKD'],
+            818 => [I18N::translate('Egypt'), 'EG', 'EGY'],
+            826 => [
+                I18N::translate('United Kingdom'),
+                'GB',
+                'GBR',
+                'ENG',
+                'NIR',
+                'SCT',
+                'WLS',
+                I18N::translate('England'),
+                I18N::translate('Northern Ireland'),
+                I18N::translate('Scotland'),
+                I18N::translate('Wales'),
+            ],
+            831 => [I18N::translate('Guernsey'), 'GG', 'GGY'],
+            832 => [I18N::translate('Jersey'), 'JE', 'JEY'],
+            833 => [I18N::translate('Isle of Man'), 'IM', 'IMN'],
+            834 => [I18N::translate('Tanzania'), 'TZ', 'TZA'],
+            840 => [I18N::translate('United States'), 'US', 'USA'],
+            850 => [I18N::translate('US Virgin Islands'), 'VI', 'VIR'],
+            854 => [I18N::translate('Burkina Faso'), 'BF', 'BFA'],
+            858 => [I18N::translate('Uruguay'), 'UY', 'URY'],
+            860 => [I18N::translate('Uzbekistan'), 'UZ', 'UZB'],
+            862 => [I18N::translate('Venezuela'), 'VE', 'VEN'],
+            876 => [I18N::translate('Wallis and Futuna'), 'WF', 'WLF'],
+            882 => [I18N::translate('Samoa'), 'WS', 'WSM'],
+            887 => [I18N::translate('Yemen'), 'YE', 'YEM'],
+            894 => [I18N::translate('Zambia'), 'ZM', 'ZMB'],
         ];
-    }
-
-    /**
-     * Map ISO 3166-1 alpha-3 country codes to numeric codes.
-     * The numeric codes are the feature IDs used by world-atlas topology data.
-     * Countries that share a numeric code (e.g. ENG, NIR, SCT, WLS → 826/GBR)
-     * are listed after the primary entry.
-     *
-     * @return array<string,int>
-     */
-    private function iso3166Numeric(): array
-    {
-        return [
-            'GBR' => 826, // Must come before ENG, NIR, SCT and WLS
-            'ABW' => 533,
-            'AFG' => 4,
-            'AGO' => 24,
-            'AIA' => 660,
-            'ALA' => 248,
-            'ALB' => 8,
-            'AND' => 20,
-            'ARE' => 784,
-            'ARG' => 32,
-            'ARM' => 51,
-            'ASM' => 16,
-            'ATA' => 10,
-            'ATF' => 260,
-            'ATG' => 28,
-            'AUS' => 36,
-            'AUT' => 40,
-            'AZE' => 31,
-            'BDI' => 108,
-            'BEL' => 56,
-            'BEN' => 204,
-            'BFA' => 854,
-            'BGD' => 50,
-            'BGR' => 100,
-            'BHR' => 48,
-            'BHS' => 44,
-            'BIH' => 70,
-            'BLR' => 112,
-            'BLZ' => 84,
-            'BMU' => 60,
-            'BOL' => 68,
-            'BRA' => 76,
-            'BRB' => 52,
-            'BRN' => 96,
-            'BTN' => 64,
-            'BVT' => 74,
-            'BWA' => 72,
-            'CAF' => 140,
-            'CAN' => 124,
-            'CCK' => 166,
-            'CHE' => 756,
-            'CHL' => 152,
-            'CHN' => 156,
-            'CIV' => 384,
-            'CMR' => 120,
-            'COD' => 180,
-            'COG' => 178,
-            'COK' => 184,
-            'COL' => 170,
-            'COM' => 174,
-            'CPV' => 132,
-            'CRI' => 188,
-            'CUB' => 192,
-            'CXR' => 162,
-            'CYM' => 136,
-            'CYP' => 196,
-            'CZE' => 203,
-            'DEU' => 276,
-            'DJI' => 262,
-            'DMA' => 212,
-            'DNK' => 208,
-            'DOM' => 214,
-            'DZA' => 12,
-            'ECU' => 218,
-            'EGY' => 818,
-            'ENG' => 826,
-            'ERI' => 232,
-            'ESH' => 732,
-            'ESP' => 724,
-            'EST' => 233,
-            'ETH' => 231,
-            'FIN' => 246,
-            'FJI' => 242,
-            'FLK' => 238,
-            'FRA' => 250,
-            'FRO' => 234,
-            'FSM' => 583,
-            'GAB' => 266,
-            'GEO' => 268,
-            'GHA' => 288,
-            'GIB' => 292,
-            'GIN' => 324,
-            'GLP' => 312,
-            'GMB' => 270,
-            'GNB' => 624,
-            'GNQ' => 226,
-            'GRC' => 300,
-            'GRD' => 308,
-            'GRL' => 304,
-            'GTM' => 320,
-            'GUF' => 254,
-            'GUM' => 316,
-            'GUY' => 328,
-            'HKG' => 344,
-            'HMD' => 334,
-            'HND' => 340,
-            'HRV' => 191,
-            'HTI' => 332,
-            'HUN' => 348,
-            'IDN' => 360,
-            'IND' => 356,
-            'IOT' => 86,
-            'IRL' => 372,
-            'IRN' => 364,
-            'IRQ' => 368,
-            'ISL' => 352,
-            'ISR' => 376,
-            'ITA' => 380,
-            'JAM' => 388,
-            'JOR' => 400,
-            'JPN' => 392,
-            'KAZ' => 398,
-            'KEN' => 404,
-            'KGZ' => 417,
-            'KHM' => 116,
-            'KIR' => 296,
-            'KNA' => 659,
-            'KOR' => 410,
-            'KWT' => 414,
-            'LAO' => 418,
-            'LBN' => 422,
-            'LBR' => 430,
-            'LBY' => 434,
-            'LCA' => 662,
-            'LIE' => 438,
-            'LKA' => 144,
-            'LSO' => 426,
-            'LTU' => 440,
-            'LUX' => 442,
-            'LVA' => 428,
-            'MAC' => 446,
-            'MAR' => 504,
-            'MCO' => 492,
-            'MDA' => 498,
-            'MDG' => 450,
-            'MDV' => 462,
-            'MEX' => 484,
-            'MHL' => 584,
-            'MKD' => 807,
-            'MLI' => 466,
-            'MLT' => 470,
-            'MMR' => 104,
-            'MNG' => 496,
-            'MNP' => 580,
-            'MNT' => 499,
-            'MOZ' => 508,
-            'MRT' => 478,
-            'MSR' => 500,
-            'MTQ' => 474,
-            'MUS' => 480,
-            'MWI' => 454,
-            'MYS' => 458,
-            'MYT' => 175,
-            'NAM' => 516,
-            'NCL' => 540,
-            'NER' => 562,
-            'NFK' => 574,
-            'NGA' => 566,
-            'NIC' => 558,
-            'NIR' => 826,
-            'NIU' => 570,
-            'NLD' => 528,
-            'NOR' => 578,
-            'NPL' => 524,
-            'NRU' => 520,
-            'NZL' => 554,
-            'OMN' => 512,
-            'PAK' => 586,
-            'PAN' => 591,
-            'PCN' => 612,
-            'PER' => 604,
-            'PHL' => 608,
-            'PLW' => 585,
-            'PNG' => 598,
-            'POL' => 616,
-            'PRI' => 630,
-            'PRK' => 408,
-            'PRT' => 620,
-            'PRY' => 600,
-            'PSE' => 275,
-            'PYF' => 258,
-            'QAT' => 634,
-            'REU' => 638,
-            'ROM' => 642,
-            'RUS' => 643,
-            'RWA' => 646,
-            'SAU' => 682,
-            'SCT' => 826,
-            'SDN' => 729,
-            'SEN' => 686,
-            'SER' => 688,
-            'SGP' => 702,
-            'SGS' => 239,
-            'SHN' => 654,
-            'SJM' => 744,
-            'SLB' => 90,
-            'SLE' => 694,
-            'SLV' => 222,
-            'SMR' => 674,
-            'SOM' => 706,
-            'SPM' => 666,
-            'STP' => 678,
-            'SUR' => 740,
-            'SVK' => 703,
-            'SVN' => 705,
-            'SWE' => 752,
-            'SWZ' => 748,
-            'SYC' => 690,
-            'SYR' => 760,
-            'TCA' => 796,
-            'TCD' => 148,
-            'TGO' => 768,
-            'THA' => 764,
-            'TJK' => 762,
-            'TKL' => 772,
-            'TKM' => 795,
-            'TLS' => 626,
-            'TON' => 776,
-            'TTO' => 780,
-            'TUN' => 788,
-            'TUR' => 792,
-            'TUV' => 798,
-            'TWN' => 158,
-            'TZA' => 834,
-            'UGA' => 800,
-            'UKR' => 804,
-            'UMI' => 581,
-            'URY' => 858,
-            'USA' => 840,
-            'UZB' => 860,
-            'VAT' => 336,
-            'VCT' => 670,
-            'VEN' => 862,
-            'VGB' => 92,
-            'VIR' => 850,
-            'VNM' => 704,
-            'VUT' => 548,
-            'WLF' => 876,
-            'WLS' => 826,
-            'WSM' => 882,
-            'YEM' => 887,
-            'ZAF' => 710,
-            'ZMB' => 894,
-            'ZWE' => 716,
-        ];
-    }
-
-    /**
-     * Returns the translated country name for the given ISO 3166-1 numeric code.
-     */
-    private function mapNumericToName(int $numeric_code): string
-    {
-        $three_letter_code = array_search($numeric_code, $this->iso3166Numeric(), true);
-        $three_letter_code = $three_letter_code !== false ? $three_letter_code : '???';
-
-        return $this->getAllCountries()[$three_letter_code];
     }
 }

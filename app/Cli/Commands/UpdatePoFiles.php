@@ -962,6 +962,7 @@ final class UpdatePoFiles extends AbstractCommand
             '--keyword=translate:1',
             '--keyword=translateContext:1c,2',
             '--keyword=plural:1,2',
+            '--keyword=pluralContext:1c,2,3',
         ], $files);
     }
 

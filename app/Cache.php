@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees;
 
 use Closure;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 
@@ -29,9 +30,9 @@ use Symfony\Contracts\Cache\ItemInterface;
  */
 class Cache
 {
-    private CacheInterface $cache;
+    private CacheInterface&CacheItemPoolInterface $cache;
 
-    public function __construct(CacheInterface $cache)
+    public function __construct(CacheInterface&CacheItemPoolInterface $cache)
     {
         $this->cache = $cache;
     }
@@ -52,6 +53,14 @@ class Cache
 
             return $closure();
         });
+    }
+
+    /**
+     * Is an item in the cache?  Does not create it.
+     */
+    public function has(string $key): bool
+    {
+        return $this->cache->hasItem(md5($key));
     }
 
     /**

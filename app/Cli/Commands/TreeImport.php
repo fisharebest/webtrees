@@ -55,7 +55,6 @@ final class TreeImport extends AbstractCommand
             ->addArgument(name: 'gedcom-file', mode: InputArgument::REQUIRED, description: 'Path to the GEDCOM file')
             ->addOption(name: 'encoding', mode: InputOption::VALUE_REQUIRED, description: 'Encoding of the GEDCOM file')
             ->addOption(name: 'keep-media', mode: InputOption::VALUE_OPTIONAL, description: 'Merge existing media with the new file')
-            ->addOption(name: 'conc-spaces', mode: InputOption::VALUE_OPTIONAL, description: 'Add spaces when wrapping CONC tags')
             ->addOption(name: 'gedcom-media-path', mode: InputOption::VALUE_OPTIONAL, description: 'Strip media path from OBJE records')
             ->setDescription(description: 'Import a tree from a GEDCOM file');
     }
@@ -75,12 +74,11 @@ final class TreeImport extends AbstractCommand
     {
         $io = new SymfonyStyle(input: $input, output: $output);
 
-        $tree_name          = $this->stringArgument(input: $input, name: 'tree-name');
-        $gedcom_file        = $this->stringArgument(input: $input, name: 'gedcom-file');
-        $keep_media         = $this->boolOption(input: $input, name: 'keep-media');
-        $word_wrapped_notes = $this->boolOption(input: $input, name: 'conc-spaces');
-        $gedcom_media_path  = $this->stringOption(input: $input, name: 'gedcom-media-path');
-        $encoding           = $this->stringOption(input: $input, name: 'encoding');
+        $tree_name         = $this->stringArgument(input: $input, name: 'tree-name');
+        $gedcom_file       = $this->stringArgument(input: $input, name: 'gedcom-file');
+        $keep_media        = $this->boolOption(input: $input, name: 'keep-media');
+        $gedcom_media_path = $this->stringOption(input: $input, name: 'gedcom-media-path');
+        $encoding          = $this->stringOption(input: $input, name: 'encoding');
 
         $tree = $this->tree_service->all()->get($tree_name);
 
@@ -97,10 +95,9 @@ final class TreeImport extends AbstractCommand
         }
 
         try {
-            DB::transaction(function () use ($tree, $encoding, $keep_media, $word_wrapped_notes, $gedcom_file, $gedcom_media_path, $io, $output) {
+            DB::transaction(function () use ($tree, $encoding, $keep_media, $gedcom_file, $gedcom_media_path, $io, $output) {
                 DB::query(table: 'gedcom')->whereEqual('gedcom_id', $tree->id())->update(['imported' => 0]);
                 $tree->setPreference('keep_media', $keep_media ? '1' : '0');
-                $tree->setPreference('WORD_WRAPPED_NOTES', $word_wrapped_notes ? '1' : '0');
                 $tree->setPreference('GEDCOM_MEDIA_PATH', $gedcom_media_path);
 
                 $queries = [

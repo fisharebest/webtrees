@@ -270,6 +270,16 @@ class I18N
     }
 
     /**
+     * Translate a plural string in a specific context.
+     *
+     * @param string ...$args
+     */
+    public static function pluralContext(string $context, string $singular, string $plural, int $count, ...$args): string
+    {
+        return sprintf(self::$translator->translatePluralContext($context, $singular, $plural, $count), ...$args);
+    }
+
+    /**
      * UTF8 version of PHP::strrev()
      * Reverse RTL text for third-party libraries such as GD2 and googlechart.
      * These do not support UTF8 text direction, so we must mimic it for them.

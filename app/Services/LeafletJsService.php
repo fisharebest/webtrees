@@ -43,8 +43,7 @@ class LeafletJsService
                 'children'  => $map_provider->leafletJsTileLayers(),
                 'collapsed' => true,
                 'label'     => $map_provider->title(),
-            ])
-            ->values();
+            ]);
 
         if ($map_providers->isEmpty()) {
             $message = I18N::translate('To display a map, you need to enable a map-provider in the control panel.');
@@ -67,7 +66,7 @@ class LeafletJsService
                 'reset'      => view('icons/undo'),
                 'fullScreen' => $enter_fullscreen_icon . $exit_fullscreen_icon,
             ],
-            'mapProviders' => $map_providers,
+            'mapProviders' => $map_providers->array(),
         ];
     }
 }

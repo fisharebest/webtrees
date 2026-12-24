@@ -33,7 +33,6 @@ use function in_array;
 use function is_array;
 use function is_int;
 use function is_string;
-use function parse_url;
 use function preg_match;
 use function sprintf;
 use function str_starts_with;
@@ -47,15 +46,13 @@ class Validator
     /** @var array<int|string|Tree|Route|UserInterface|array<mixed>> */
     private array $parameters;
 
-    private ServerRequestInterface $request;
-
     /** @var array<Closure> */
     private array $rules = [];
 
     /**
      * @param array<int|string|Tree|UserInterface|array<mixed>> $parameters
      */
-    private function __construct(array $parameters, ServerRequestInterface $request, string $encoding)
+    private function __construct(array $parameters, string $encoding)
     {
         if ($encoding === 'UTF-8') {
             // All keys and values must be valid UTF-8
@@ -72,29 +69,28 @@ class Validator
         }
 
         $this->parameters = $parameters;
-        $this->request    = $request;
     }
 
     public static function attributes(ServerRequestInterface $request): self
     {
-        return new self($request->getAttributes(), $request, 'UTF-8');
+        return new self($request->getAttributes(), 'UTF-8');
     }
 
     public static function parsedBody(ServerRequestInterface $request): self
     {
-        return new self((array) $request->getParsedBody(), $request, 'UTF-8');
+        return new self((array) $request->getParsedBody(), 'UTF-8');
     }
 
     public static function queryParams(ServerRequestInterface $request): self
     {
-        return new self($request->getQueryParams(), $request, 'UTF-8');
+        return new self($request->getQueryParams(), 'UTF-8');
     }
 
     public static function serverParams(ServerRequestInterface $request): self
     {
         // Headers should be ASCII.
         // However, we cannot enforce this as some servers add GEOIP headers with non-ASCII placenames.
-        return new self($request->getServerParams(), $request, 'ASCII');
+        return new self($request->getServerParams(), 'ASCII');
     }
 
     public function isBetween(int $minimum, int $maximum): self
@@ -137,23 +133,12 @@ class Validator
 
     public function isLocalUrl(): self
     {
-        $base_url = $this->request->getAttribute('base_url', '');
-
-        $this->rules[] = static function (string|null $value) use ($base_url): string|null {
+        $this->rules[] = static function (string|null $value): string|null {
             if ($value !== null) {
-                $value_info    = parse_url($value);
-                $base_url_info = parse_url($base_url);
+                $validate = new Validate();
 
-                if (is_array($value_info) && is_array($base_url_info)) {
-                    $scheme_ok = ($value_info['scheme'] ?? 'http') === ($base_url_info['scheme'] ?? 'http');
-                    $host_ok   = ($value_info['host'] ?? '') === ($base_url_info['host'] ?? '');
-                    $port_ok   = ($value_info['port'] ?? '') === ($base_url_info['port'] ?? '');
-                    $user_ok   = ($value_info['user'] ?? '') === ($base_url_info['user'] ?? '');
-                    $path_ok   = str_starts_with($value_info['path'] ?? '/', $base_url_info['path'] ?? '/');
-
-                    if ($scheme_ok && $host_ok && $port_ok && $user_ok && $path_ok) {
-                        return $value;
-                    }
+                if ($validate->isLocalUrl($value)) {
+                    return $value;
                 }
             }
 

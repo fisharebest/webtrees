@@ -20,11 +20,10 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees;
 
 use Closure;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\ExtCalendar\GregorianCalendar;
 use Fisharebest\Webtrees\Comparators\IndividualComparator;
 use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\Elements\PedigreeLinkageType;
-use Fisharebest\Webtrees\Encodings\UTF8;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Enums\DateType;
 use Fisharebest\Webtrees\Enums\Sex;
@@ -35,6 +34,10 @@ use function array_key_exists;
 use function count;
 use function in_array;
 use function preg_match;
+use function str_replace;
+use function strpos;
+use function strrpos;
+use function substr_replace;
 
 /**
  * A GEDCOM individual (INDI) object.
@@ -692,137 +695,6 @@ class Individual extends GedcomRecord
     }
 
     /**
-     * Get a list of step-parent families.
-     *
-     * @return Collection<Family>
-     */
-    public function childStepFamilies(): Collection
-    {
-        $step_families = new Collection();
-        $families      = $this->childFamilies();
-        foreach ($families as $family) {
-            foreach ($family->spouses() as $parent) {
-                foreach ($parent->spouseFamilies() as $step_family) {
-                    if (!$families->contains($step_family)) {
-                        $step_families->push($step_family);
-                    }
-                }
-            }
-        }
-
-        return $step_families->unique();
-    }
-
-    /**
-     * Get a list of step-parent families.
-     *
-     * @return Collection<Family>
-     */
-    public function spouseStepFamilies(): Collection
-    {
-        $step_families = [];
-        $families      = $this->spouseFamilies();
-
-        foreach ($families as $family) {
-            $spouse = $family->spouse($this);
-
-            if ($spouse instanceof self) {
-                foreach ($family->spouse($this)->spouseFamilies() as $step_family) {
-                    if (!$families->contains($step_family)) {
-                        $step_families[] = $step_family;
-                    }
-                }
-            }
-        }
-
-        return new Collection($step_families);
-    }
-
-    /**
-     * A label for a parental family group
-     */
-    public function getChildFamilyLabel(Family $family): string
-    {
-        $fact = $this->facts(['FAMC'])->first(static fn (Fact $fact): bool => $fact->target() === $family);
-
-        if ($fact instanceof Fact) {
-            $pedigree = $fact->attribute('PEDI');
-        } else {
-            $pedigree = '';
-        }
-
-        $values = [
-            PedigreeLinkageType::VALUE_BIRTH   => I18N::translate('Family with parents'),
-            PedigreeLinkageType::VALUE_ADOPTED => I18N::translate('Family with adoptive parents'),
-            PedigreeLinkageType::VALUE_FOSTER  => I18N::translate('Family with foster parents'),
-            /* I18N: “sealing” is a Mormon ceremony. */
-            PedigreeLinkageType::VALUE_SEALING => I18N::translate('Family with sealing parents'),
-            /* I18N: “rada” is an Arabic word, pronounced “ra DAH”. It is child-to-parent pedigree, established by wet-nursing. */
-            PedigreeLinkageType::VALUE_RADA    => I18N::translate('Family with rada parents'),
-        ];
-
-        return $values[$pedigree] ?? $values[PedigreeLinkageType::VALUE_BIRTH];
-    }
-
-    /**
-     * Create a label for a step family
-     */
-    public function getStepFamilyLabel(Family $step_family): string
-    {
-        foreach ($this->childFamilies() as $family) {
-            if ($family !== $step_family) {
-                // Must be a step-family
-                foreach ($family->spouses() as $parent) {
-                    foreach ($step_family->spouses() as $step_parent) {
-                        if ($parent === $step_parent) {
-                            // One common parent - must be a step family
-                            if ($parent->sex() === Sex::Male) {
-                                // Father’s family with someone else
-                                if ($step_family->spouse($step_parent) instanceof Individual) {
-                                    /* I18N: A step-family. %s is an individual’s name */
-                                    return I18N::translate('Father’s family with %s', $step_family->spouse($step_parent)->fullName());
-                                }
-
-                                /* I18N: A step-family. */
-                                return I18N::translate('Father’s family with an unknown individual');
-                            }
-
-                            // Mother’s family with someone else
-                            if ($step_family->spouse($step_parent) instanceof Individual) {
-                                /* I18N: A step-family. %s is an individual’s name */
-                                return I18N::translate('Mother’s family with %s', $step_family->spouse($step_parent)->fullName());
-                            }
-
-                            /* I18N: A step-family. */
-                            return I18N::translate('Mother’s family with an unknown individual');
-                        }
-                    }
-                }
-            }
-        }
-
-        // Perahps same parents - but a different family record?
-        return I18N::translate('Family with parents');
-    }
-
-    /**
-     * Get the description for the family.
-     *
-     * For example, "XXX's family with new wife".
-     */
-    public function getSpouseFamilyLabel(Family $family): string
-    {
-        $spouse = $family->spouse($this);
-
-        if ($spouse instanceof Individual) {
-            /* I18N: %s is the spouse name */
-            return I18N::translate('Family with %s', $spouse->fullName());
-        }
-
-        return $family->fullName();
-    }
-
-    /**
      * If this object has no name, what do we call it?
      */
     public function getFallBackName(): string
@@ -922,17 +794,21 @@ class Individual extends GedcomRecord
             $GIVN = preg_replace('/^ | $/', '', $GIVN);
         }
 
-        // Add placeholder for unknown given name
+        // Keep the indexed name independent of the viewer's language.
+        $fullNN = $full;
         if ($GIVN === null || $GIVN === '') {
-            $GIVN = self::PRAENOMEN_NESCIO;
-            $pos  = (int) strpos($full, '/');
-            $full = substr($full, 0, $pos) . '@P.N. ' . substr($full, $pos);
-        }
+            $GIVN   = self::PRAENOMEN_NESCIO;
+            $fullNN = substr_replace($full, $GIVN . ' ', (int) strpos($full, '/'), 0);
 
-        // Remove slashes - they don’t get displayed
-        // $fullNN keeps the @N.N. placeholders, for the database
-        // $full is for display on-screen
-        $fullNN = str_replace('/', '', $full);
+            $east_asian = I18N::textScript($full)->isEastAsian();
+            $last_slash = strrpos($full, '/');
+            if ($last_slash !== false && ($east_asian || I18N::language()->surnameFirst())) {
+                $separator = $east_asian ? '' : ' ';
+                $full = substr_replace($full, $separator . $GIVN, $last_slash + 1, 0);
+            } else {
+                $full = $fullNN;
+            }
+        }
 
         // Insert placeholders for any missing/unknown names
         $full = str_replace(self::NOMEN_NESCIO, I18N::translateContext('Unknown surname', '…'), $full);
@@ -945,9 +821,9 @@ class Individual extends GedcomRecord
         // A suffix of “*” indicates a preferred name
         $full = preg_replace('/([^ >\x{200C}]*)\*/u', '<span class="starredname">\\1</span>', $full);
 
-        // Remove prefered-name indicater - they don’t go in the database
+        // Slashes and preferred-name markers are not part of the indexed name.
         $GIVN   = str_replace('*', '', $GIVN);
-        $fullNN = str_replace('*', '', $fullNN);
+        $fullNN = str_replace(['/', '*'], '', $fullNN);
 
         foreach ($SURNS as $sort_surn) {
             // Scottish 'Mc and Mac ' prefixes both sort under 'Mac'

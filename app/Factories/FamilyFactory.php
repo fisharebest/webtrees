@@ -28,6 +28,7 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 
+use function array_filter;
 use function preg_match;
 
 /**
@@ -52,15 +53,25 @@ class FamilyFactory extends AbstractGedcomRecordFactory implements FamilyFactory
 
             $xref = $this->extractXref($gedcom ?? $pending, $xref);
 
-            // Preload all the family members using a single database query.
+            // Preload all the family members that are not loaded yet using a single database query.
             preg_match_all('/\n1 (?:HUSB|WIFE|CHIL) @(' . Gedcom::REGEX_XREF . ')@/', $gedcom . "\n" . $pending, $match);
-            DB::query()
-                ->select('*')
-                ->from('individuals')
-                ->whereEqual('i_file', $tree->id())
-                ->whereIn('i_id', $match[1])
-                ->get(in: Collection::class)
-                ->map(Registry::individualFactory()->mapper($tree));
+
+            // The key must match the one used by IndividualFactory::make(), otherwise every member is queried again.
+            $cache = Registry::cache()->array();
+            $xrefs = array_filter(
+                $match[1],
+                static fn (string $member_xref): bool => !$cache->has(IndividualFactory::class . $member_xref . '@' . $tree->id()),
+            );
+
+            if ($xrefs !== []) {
+                DB::query()
+                    ->select('*')
+                    ->from('individuals')
+                    ->whereEqual('i_file', $tree->id())
+                    ->whereIn('i_id', $xrefs)
+                    ->get(in: Collection::class)
+                    ->map(Registry::individualFactory()->mapper($tree));
+            }
 
             return $this->new($xref, $gedcom ?? '', $pending, $tree);
         });

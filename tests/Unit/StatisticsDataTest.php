@@ -96,4 +96,26 @@ class StatisticsDataTest extends TestCase
         self::assertSame('1700', $this->statistics->firstEventYear(['BIRT'], SortDirection::Ascending));
         self::assertSame('2000', $this->statistics->firstEventYear(['BIRT'], SortDirection::Descending));
     }
+
+    public function testSpouseAgeRankingsUseEarliestBirthDates(): void
+    {
+        $import_service = new GedcomImportService();
+        $import_service->importRecord("0 @I1@ INDI\n1 NAME Range /Husband/\n1 SEX M\n1 BIRT\n2 DATE BET 1871 AND 1899", $this->tree, true);
+        $import_service->importRecord("0 @I2@ INDI\n1 NAME Range /Wife/\n1 SEX F\n1 BIRT\n2 DATE 11 JAN 1891", $this->tree, true);
+        $import_service->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@", $this->tree, true);
+        $import_service->importRecord("0 @I3@ INDI\n1 NAME Earlier /Husband/\n1 SEX M\n1 BIRT\n2 DATE 1 JAN 1900\n1 BIRT\n2 DATE 1 JAN 1898", $this->tree, true);
+        $import_service->importRecord("0 @I4@ INDI\n1 NAME Earlier /Wife/\n1 SEX F\n1 BIRT\n2 DATE 1 JAN 1890", $this->tree, true);
+        $import_service->importRecord("0 @F2@ FAM\n1 HUSB @I3@\n1 WIFE @I4@", $this->tree, true);
+
+        $younger_husband = $this->statistics->ageBetweenSpousesFMList();
+        self::assertStringContainsString('Earlier', $younger_husband);
+        self::assertStringContainsString('8 years', $younger_husband);
+        self::assertStringNotContainsString('Range', $younger_husband);
+        self::assertStringNotContainsString('10 years', $younger_husband);
+
+        $younger_wife = $this->statistics->ageBetweenSpousesMFList();
+        self::assertStringContainsString('Range', $younger_wife);
+        self::assertStringContainsString('20 years', $younger_wife);
+        self::assertStringNotContainsString('Earlier', $younger_wife);
+    }
 }

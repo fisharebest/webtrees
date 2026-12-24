@@ -26,16 +26,17 @@
 
 .wt-timeline-overlay {
     inset: 0;
+    overflow: visible;
     pointer-events: none;
     position: absolute;
     z-index: 1;
 }
 
-.wt-timeline-axis {
-    border-inline-start: 3px solid var(--bs-border-color);
-    inset-block: 0;
+.wt-timeline-year {
+    font-size: 7pt;
+    inset-inline-start: 0;
     position: absolute;
-    z-index: 0;
+    transform: translateY(-50%);
 }
 
 .wt-timeline-axis-line,
@@ -43,6 +44,7 @@
 .wt-timeline-age-line {
     fill: none;
     stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .wt-timeline-axis-line {
@@ -56,34 +58,26 @@
     stroke-width: 1.5;
 }
 
-.wt-timeline-fact {
-    cursor: move;
-    font-size: 8pt;
+.wt-timeline-fact,
+[data-wt-timeline-agebox] {
+    cursor: grab;
     position: absolute;
+    touch-action: none;
+    transform: translateY(-50%);
+}
+
+.wt-timeline-fact {
+    font-size: 8pt;
     z-index: 2;
 }
 
 [data-wt-timeline-agebox] {
-    position: absolute;
     z-index: 4;
-}
-
-.wt-timeline-fact-handle {
-    align-items: center;
-    cursor: grab;
-    display: flex;
-    gap: 0.25rem;
-}
-
-.wt-timeline-age-handle {
-    align-items: center;
-    display: flex;
-    gap: 0.25rem;
 }
 
 .wt-timeline-fact-content,
 .wt-timeline-age-content {
-    display: inline-flex;
+    display: flex;
     gap: 0.35rem;
     padding: 0 0.2rem;
 }
@@ -91,25 +85,6 @@
 .wt-timeline-age-content {
     align-items: center;
     flex-wrap: wrap;
-}
-
-.wt-timeline-fact-line-marker,
-.wt-timeline-age-line-marker {
-    background-color: color-mix(in srgb, var(--bs-body-color) 55%, transparent);
-    border-radius: 999px;
-    display: block;
-    height: 3px;
-    width: 20px;
-}
-
-[dir="rtl"] .wt-timeline-fact-line-marker,
-[dir="rtl"] .wt-timeline-age-line-marker {
-    margin-inline-end: 3px;
-}
-
-[dir="ltr"] .wt-timeline-fact-line-marker,
-[dir="ltr"] .wt-timeline-age-line-marker {
-    margin-inline-start: 3px;
 }
 
 .person0, .person1, .person2, .person3,

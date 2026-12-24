@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\I18N\Languages;
 
-use Fisharebest\Webtrees\Encodings\UTF8;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Webtrees\Relationship;
 use Fisharebest\Webtrees\Report\PaperSize;
 use Fisharebest\Webtrees\Enums\PluralRule;
@@ -244,7 +244,7 @@ final readonly class Danish extends AbstractLanguage
      */
     private function gen(string $nominative): array
     {
-        return [$nominative, '%s ' . $nominative . 's'];
+        return [$nominative, $nominative . 's %s'];
     }
 
     /**

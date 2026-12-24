@@ -19,12 +19,12 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Webtrees\Charts\BarChartData;
 use Fisharebest\Webtrees\Charts\ChartDataInterface;
 use Fisharebest\Webtrees\Charts\ComboChartData;
 use Fisharebest\Webtrees\Charts\PieChartData;
 use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\Encodings\UTF8;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;

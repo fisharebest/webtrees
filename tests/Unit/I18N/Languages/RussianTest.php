@@ -643,19 +643,19 @@ class RussianTest extends AbstractLanguageTestCase
 
         // Create individuals
         $husband = self::male('h', "1 FAMS @fm@\n1 FAMC @fp@");
-        $wife = self::female('w', "1 FAMS @fm@\n1 FAMC @fw@");
+        $wife = self::female('w', "1 FAMS @fm@\n1 FAMC @fw@\n1 FAMS @fd@");
         $son = self::male('s', "1 FAMC @fm@\n1 BIRT\n2 DATE 2000");
         $daughter = self::female('d', "1 FAMC @fm@\n1 BIRT\n2 DATE 2001");
         $child = self::unknown('c', "1 FAMC @fm@\n1 BIRT\n2 DATE 2002");
         $exHusband = self::male('ex', "1 FAMS @fd@");
         $adoptedSon = self::male('as', "1 FAMC @fd@\n2 PEDI adopted");
         $stepDaughter = self::female('sd', "1 FAMC @fd@");
-        $fatherOfH = self::male('fh', "1 FAMS @fp@");
+        $fatherOfH = self::male('fh', "1 FAMS @fp@\n1 FAMC @fgp@");
         $motherOfH = self::female('mh', "1 FAMS @fp@");
         $fatherOfW = self::male('fw_h', "1 FAMS @fw@");
         $motherOfW = self::female('fw_w', "1 FAMS @fw@");
-        $brotherOfH = self::male('bh', "1 FAMC @fp@");
-        $sisterOfH = self::female('sh', "1 FAMC @fp@");
+        $brotherOfH = self::male('bh', "1 FAMC @fp@\n1 FAMS @fbro@");
+        $sisterOfH = self::female('sh', "1 FAMC @fp@\n1 FAMS @fsis@");
         $nieceFromBro = self::female('nb', "1 FAMC @fbro@");
         $nephewFromBro = self::male('npb', "1 FAMC @fbro@");
         $cousinFemale = self::female('cf', "1 FAMC @fbro@");

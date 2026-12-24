@@ -38,6 +38,7 @@ use function array_combine;
 use function assert;
 use function redirect;
 use function route;
+use function session_id;
 
 final class Account
 {
@@ -95,7 +96,7 @@ final class Account
 
         // Change the password
         if ($password !== '') {
-            $this->user->setPassword($password);
+            $this->user_service->changePassword($this->user, $password, session_id());
         }
 
         // Changing the email address - make sure it isn't used by another user.

@@ -35,7 +35,7 @@ abstract class AbstractFrenchTestCase extends AbstractLanguageTestCase
         $motherOfH = self::female('mh', "1 FAMS @fp@");
         $fatherOfW = self::male('fw_h', "1 FAMS @fw@");
         $motherOfW = self::female('fw_w', "1 FAMS @fw@");
-        $brotherOfH = self::male('bh', "1 FAMC @fp@");
+        $brotherOfH = self::male('bh', "1 FAMC @fp@\n1 FAMS @fbro@");
         $sisterOfH = self::female('sh', "1 FAMC @fp@");
         $nieceFromBro = self::female('nb', "1 FAMC @fbro@");
         $nephewFromBro = self::male('npb', "1 FAMC @fbro@");

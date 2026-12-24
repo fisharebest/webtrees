@@ -54,6 +54,14 @@ enum Script: string
         return self::Latn;
     }
 
+    public function isEastAsian(): bool
+    {
+        return match ($this) {
+            self::Hans, self::Hant, self::Jpan, self::Kore => true,
+            default => false,
+        };
+    }
+
     private function regex(): string
     {
         return match ($this) {

@@ -15,13 +15,16 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Services\RelationshipService;
 
 /**
- * @var Family              $family
+ * @var array{Individual, Family}|array{Individual, Family, Individual, Family} $path
  * @var AccessLevel         $fam_access_level
- * @var Individual          $individual
  * @var string              $label
  * @var RelationshipService $relationship_service
  * @var string              $type
  */
+
+$individual = $path[0];
+$family     = end($path);
+$via        = prev($path);
 
 ?>
 
@@ -46,9 +49,13 @@ use Fisharebest\Webtrees\Services\RelationshipService;
                 ?>
                 <tr class="<?= $row_class ?>">
                     <th scope="row">
-                        <?= $relationship_service->getCloseRelationshipName($individual, $person) ?>
                         <?php if ($individual === $person) : ?>
+                            <?= $relationship_service->nameFromPath([$individual], I18N::language()) ?>
                             <span class="icon-selected"><?= view('icons/user') ?></span>
+                        <?php elseif ($person === $via) : ?>
+                            <?= $relationship_service->nameFromPath(array_slice($path, 0, -1), I18N::language()) ?>
+                        <?php else : ?>
+                            <?= $relationship_service->nameFromPath([...$path, $person], I18N::language()) ?>
                         <?php endif ?>
                     </th>
                     <td class="border-0 p-0">
@@ -86,9 +93,13 @@ use Fisharebest\Webtrees\Services\RelationshipService;
 
                 <tr class="<?= $row_class ?>">
                     <th scope="row">
-                        <?= $relationship_service->getCloseRelationshipName($individual, $person) ?>
                         <?php if ($individual === $person) : ?>
+                            <?= $relationship_service->nameFromPath([$individual], I18N::language()) ?>
                             <span class="icon-selected"><?= view('icons/user') ?></span>
+                        <?php elseif ($person === $via) : ?>
+                            <?= $relationship_service->nameFromPath(array_slice($path, 0, -1), I18N::language()) ?>
+                        <?php else : ?>
+                            <?= $relationship_service->nameFromPath([...$path, $person], I18N::language()) ?>
                         <?php endif ?>
                     </th>
                     <td class="border-0 p-0">
@@ -200,10 +211,11 @@ use Fisharebest\Webtrees\Services\RelationshipService;
                             </div>
                         <?php endif ?>
 
-                        <?= $relationship_service->getCloseRelationshipName($individual, $person) ?>
-
                         <?php if ($individual === $person) : ?>
+                            <?= $relationship_service->nameFromPath([$individual], I18N::language()) ?>
                             <span class="icon-selected"><?= view('icons/user') ?></span>
+                        <?php else : ?>
+                            <?= $relationship_service->nameFromPath([...$path, $person], I18N::language()) ?>
                         <?php endif ?>
                     </th>
                     <td class="border-0 p-0">

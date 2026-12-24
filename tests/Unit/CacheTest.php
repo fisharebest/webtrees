@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Tests\Unit;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Fisharebest\Webtrees\Cache;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
 #[CoversClass(Cache::class)]
 class CacheTest extends TestCase
@@ -29,5 +30,46 @@ class CacheTest extends TestCase
     public function testClass(): void
     {
         self::assertTrue(class_exists(Cache::class));
+    }
+
+    public function testHasReportsOnlyItemsThatWereRemembered(): void
+    {
+        $cache = new Cache(new ArrayAdapter(0, false));
+
+        self::assertFalse($cache->has('key'));
+
+        $cache->remember('key', static fn (): string => 'value');
+
+        self::assertTrue($cache->has('key'));
+        self::assertFalse($cache->has('other key'));
+
+        $cache->forget('key');
+
+        self::assertFalse($cache->has('key'));
+    }
+
+    public function testHasDoesNotCreateTheItem(): void
+    {
+        $cache = new Cache(new ArrayAdapter(0, false));
+        $calls = 0;
+
+        self::assertFalse($cache->has('key'));
+
+        $cache->remember('key', static function () use (&$calls): string {
+            $calls++;
+
+            return 'value';
+        });
+
+        self::assertSame(1, $calls);
+    }
+
+    public function testHasFindsAnItemThatWasRememberedAsNull(): void
+    {
+        $cache = new Cache(new ArrayAdapter(0, false));
+
+        $cache->remember('key', static fn (): null => null);
+
+        self::assertTrue($cache->has('key'));
     }
 }

@@ -49,6 +49,7 @@ export function initializeLocationEditPage () {
     placeholder: placeNameField.labels?.[0]?.textContent?.trim() ?? 'Place',
     errorMessage: nothingFound,
     iconLabel: searchLabel,
+    inputLabel: searchLabel,
   });
 
   const map = buildLeafletJsMap('wt-map', leafletConfig, resetCallback)
@@ -100,4 +101,3 @@ export function initializeLocationEditPage () {
     geocoderIcon.setAttribute('title', searchLabel);
   }
 }
-

@@ -652,7 +652,7 @@ class CzechTest extends AbstractLanguageTestCase
         $fatherOfW = self::male('fw_h', "1 FAMS @fw@");
         $motherOfW = self::female('fw_w', "1 FAMS @fw@");
         $brotherOfH = self::male('bh', "1 FAMC @fp@");
-        $sisterOfH = self::female('sh', "1 FAMC @fp@");
+        $sisterOfH = self::female('sh', "1 FAMC @fp@\n1 FAMS @fsis@");
         $nieceFromSis = self::female('nb', "1 FAMC @fsis@");
         $nephewFromSis = self::male('npb', "1 FAMC @fsis@");
         $paternalGF = self::male('pgf', "1 FAMS @fgp@");

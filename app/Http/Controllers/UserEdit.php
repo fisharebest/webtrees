@@ -41,6 +41,7 @@ use function array_column;
 use function array_map;
 use function redirect;
 use function route;
+use function session_id;
 
 final class UserEdit
 {
@@ -140,7 +141,7 @@ final class UserEdit
         $edit_user->setPreference(UserInterface::PREF_IS_ACCOUNT_APPROVED, (string) $approved);
 
         if ($password !== '') {
-            $edit_user->setPassword($password);
+            $this->user_service->changePassword($edit_user, $password, session_id());
         }
 
         // We cannot change our own admin status. Another admin will need to do it.

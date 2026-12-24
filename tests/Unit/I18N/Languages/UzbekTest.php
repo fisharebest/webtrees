@@ -126,8 +126,8 @@ class UzbekTest extends AbstractLanguageTestCase
 
         $husband = self::male('h', "1 FAMS @fm@\n1 FAMC @fp@");
         $wife = self::female('w', "1 FAMS @fm@\n1 FAMS @fd@\n1 FAMC @fw@");
-        $son = self::male('s', "1 FAMC @fm@\n1 BIRT\n2 DATE 2000");
-        $daughter = self::female('d', "1 FAMC @fm@\n1 BIRT\n2 DATE 2001");
+        $son = self::male('s', "1 FAMC @fm@\n1 FAMS @fson@\n1 BIRT\n2 DATE 2000");
+        $daughter = self::female('d', "1 FAMC @fm@\n1 FAMS @fdau@\n1 BIRT\n2 DATE 2001");
         $child = self::unknown('c', "1 FAMC @fm@\n1 BIRT\n2 DATE 2002");
         $exHusband = self::male('ex', "1 FAMS @fd@");
         $stepDaughter = self::female('sd', "1 FAMC @fd@");
@@ -135,7 +135,7 @@ class UzbekTest extends AbstractLanguageTestCase
         $motherOfH = self::female('mh', "1 FAMS @fp@");
         $fatherOfW = self::male('fw_h', "1 FAMS @fw@");
         $motherOfW = self::female('fw_w', "1 FAMS @fw@");
-        $brotherOfH = self::male('bh', "1 FAMC @fp@\n1 BIRT\n2 DATE 1968");
+        $brotherOfH = self::male('bh', "1 FAMC @fp@\n1 FAMS @fbro@\n1 BIRT\n2 DATE 1968");
         $sisterOfH = self::female('sh', "1 FAMC @fp@");
         $wifeOfSon = self::female('ws', "1 FAMS @fson@");
         $husbandOfDaughter = self::male('hd', "1 FAMS @fdau@");

@@ -25,6 +25,7 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\Role;
 use Fisharebest\Webtrees\Services\UserService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Cache\Adapter\NullAdapter;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Cache;
@@ -44,6 +45,63 @@ class UserServiceTest extends TestCase
         $cache_factory = self::createStub(CacheFactoryInterface::class);
         $cache_factory->method('array')->willReturn(new Cache(new NullAdapter()));
         Registry::cache($cache_factory);
+    }
+
+    /**
+     * @return array<string,array{string|null,list<string>}>
+     */
+    public static function changePasswordSessionsProvider(): array
+    {
+        return [
+            'preserve current session' => ['first', ['first', 'other']],
+            'revoke all sessions'      => [null, ['other']],
+            'another user session'     => ['other', ['other']],
+            'unknown session'          => ['unknown', ['other']],
+            'no active session'        => ['', ['other']],
+        ];
+    }
+
+    /**
+     * @param list<string> $expected_session_ids
+     */
+    #[DataProvider('changePasswordSessionsProvider')]
+    public function testChangePassword(string|null $preserved_session_id, array $expected_session_ids): void
+    {
+        $user_service = new UserService(new \Fisharebest\Webtrees\Clock\SystemClock());
+        $user         = $user_service->create('user', 'User', 'user@example.com', 'secret');
+        $other_user   = $user_service->create('other', 'Other', 'other@example.com', 'other-secret');
+
+        foreach (['first' => $user, 'second' => $user, 'other' => $other_user] as $session_id => $session_user) {
+            DB::query(table: 'session')->insert(values: [
+                'session_id'   => $session_id,
+                'session_time' => DB::now(),
+                'user_id'      => $session_user->id(),
+                'ip_address'   => '127.0.0.1',
+                'session_data' => '',
+            ]);
+        }
+
+        $user_service->changePassword($user, 'new-secret', $preserved_session_id);
+
+        self::assertTrue($user->checkPassword('new-secret'));
+        self::assertFalse($user->checkPassword('secret'));
+        self::assertTrue($other_user->checkPassword('other-secret'));
+        self::assertSame($expected_session_ids, DB::query()
+            ->from('session')
+            ->orderBy(DB::ascending('session_id'))
+            ->pluck('session_id'));
+    }
+
+    public function testChangePasswordWithoutSessions(): void
+    {
+        $user_service = new UserService(new \Fisharebest\Webtrees\Clock\SystemClock());
+        $user         = $user_service->create('user', 'User', 'user@example.com', 'secret');
+
+        $user_service->changePassword($user, 'new-secret');
+
+        self::assertTrue($user->checkPassword('new-secret'));
+        self::assertFalse($user->checkPassword('secret'));
+        self::assertSame(0, DB::query()->from('session')->count());
     }
 
     public function testCreate(): void

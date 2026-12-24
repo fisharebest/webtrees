@@ -90,7 +90,6 @@ class Tree
         'SURNAME_LIST_STYLE'          => 'style2',
         'SURNAME_TRADITION'           => 'paternal',
         'USE_SILHOUETTE'              => '1',
-        'WORD_WRAPPED_NOTES'          => '0',
     ];
 
     private bool $default_resn_loaded = false;

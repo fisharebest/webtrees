@@ -18,7 +18,7 @@ export function parseJsonDataset(json, description) {
 /**
  * Find a feature marker in a marker cluster by feature id.
  *
- * @param {L.MarkerClusterGroup} markers
+ * @param {import('leaflet.markercluster').MarkerClusterGroup} markers
  * @param {number} featureId
  * @returns {L.Layer|null}
  */
@@ -29,7 +29,7 @@ export function findFeatureLayer(markers, featureId) {
 /**
  * Zoom to and open the popup for a feature id.
  *
- * @param {L.MarkerClusterGroup} markers
+ * @param {import('leaflet.markercluster').MarkerClusterGroup} markers
  * @param {number} featureId
  * @returns {boolean}
  */
@@ -57,4 +57,3 @@ export function stopNestedLinkClicks(item) {
     });
   });
 }
-

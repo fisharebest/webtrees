@@ -33,6 +33,8 @@ class CensusColumnRelationToHeadTest extends TestCase
 {
     public function testNull(): void
     {
+        self::createDatabase();
+
         $individual1 = self::createStub(Individual::class);
         $individual2 = self::createStub(Individual::class);
 

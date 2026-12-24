@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\I18N\Languages;
 
-use Fisharebest\Webtrees\Encodings\UTF8;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Webtrees\Enums\Script;
 use Fisharebest\Webtrees\Relationship;
 use Fisharebest\Webtrees\Report\PaperSize;
@@ -31,6 +31,7 @@ final readonly class ChineseSimplified extends AbstractLanguage
     protected const string    LANGUAGE_TAG       = 'zh-Hans';
     protected const string    LOCALE_CODE        = 'zh_CN@collation=phonebook';
     protected const Script    SCRIPT             = Script::Hans;
+    protected const bool      SURNAME_FIRST      = true;
     protected const string    DATE_ABOUT         = '关于 %s';
     protected const string    DATE_AFTER         = '在%s 之后';
     protected const string    DATE_BEFORE        = '在%s 之前';

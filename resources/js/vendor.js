@@ -66,10 +66,11 @@ import 'moment';
 
 
 import 'leaflet';
-import 'leaflet.markercluster';
+import { MarkerClusterGroup } from 'leaflet.markercluster';
 import 'beautifymarker';
 import 'leaflet-control-geocoder';
 import 'leaflet.control.layers.tree';
+window.MarkerClusterGroup = MarkerClusterGroup;
 
 library.add(
   // For resources/views/icons/*

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 00:58+0000\n"
+"POT-Creation-Date: 2026-12-23 10:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -112,9 +112,9 @@ msgid "%s BCE"
 msgstr "%s BCE"
 
 #. I18N: size of file in KB
-#: app/Http/Controllers/ManageMediaData.php
-#: app/Http/Controllers/UploadMedia.php app/MediaFile.php
-#: app/Services/MediaFileService.php
+#: app/Http/Controllers/ManageMediaData.php app/MediaFile.php
+#: resources/views/admin/media-upload.phtml
+#: resources/views/modals/media-file-fields.phtml
 #, php-format
 msgid "%s KB"
 msgstr "%s KB"
@@ -1265,10 +1265,6 @@ msgstr "Ychwanegu straeon naratif i unigolion yn y cart achau."
 msgid "Add new, and update existing records"
 msgstr "Ychwanegu cofnodion newydd, a diweddaru'r rhai presennol"
 
-#: resources/views/admin/trees-import.phtml
-msgid "Add spaces where long lines were wrapped"
-msgstr "Ychwanegu bylchau lle roedd llinellau hir wedi'u lapio"
-
 #. I18N: Description of the “CSS and JS” module.
 #: app/Module/CustomCssJsModule.php
 msgid "Add styling and scripts to every page."
@@ -1476,6 +1472,14 @@ msgstr "Affrica"
 msgid "After creating the family tree, you will be able to import data from a GEDCOM file."
 msgstr "Ar ôl creu'r cart achau, byddwch yn gallu mewnforio data o ffeil GEDCOM."
 
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the migration, allow the GEDCOM import to complete and review each tree’s privacy settings."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. If you use a different media folder for a tree, move it into the webtrees data folder, keeping its subfolder structure. Media files are not moved automatically."
+msgstr ""
+
 #: app/Gedcom.php app/Statistics.php resources/views/fact-date.phtml
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
@@ -1661,6 +1665,10 @@ msgstr "Ffordd arall o ddewis thema newydd."
 #: app/Module/LoginBlockModule.php
 msgid "An alternative way to sign in and sign out."
 msgstr "Ffordd arall o fewngofnodi ac allgofnodi."
+
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "An existing webtrees installation was found in this database. All data will be preserved."
+msgstr ""
 
 #. I18N: Description of the “HourglassChart” module
 #: app/Module/HourglassChartModule.php
@@ -1907,11 +1915,6 @@ msgstr "Digwyddiadau cysylltiedig"
 msgid "Asunción, Paraguay"
 msgstr "Asunción, Paraguay"
 
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "At sea"
-msgstr "Ar y môr"
-
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Atlanta, Georgia, United States"
@@ -2045,11 +2048,6 @@ msgstr "Osgoi bylchau ac atalnodi. Efallai y bydd enw teulu yn ddewis da."
 #: app/StatisticsData.php
 msgid "Azerbaijan"
 msgstr "Azerbaijan"
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Azores"
-msgstr "Azores"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -2422,6 +2420,12 @@ msgstr "Boise, Idaho, Unol Daleithiau"
 #: app/StatisticsData.php
 msgid "Bolivia"
 msgstr "Bolifia"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Bonaire, Sint Eustatius and Saba"
+msgstr "Bonaire, Sint Eustatius a Saba"
 
 #. I18N: Type of media object
 #: app/Elements/SourceMediaType.php
@@ -3049,6 +3053,10 @@ msgstr "Tsieina"
 msgid "Choose a report to run"
 msgstr "Dewis adroddiad i'w rhedeg"
 
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "Choose a valid PhpGedView table prefix and index folder"
+msgstr ""
+
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/missing_facts_report.xml
 #: resources/xml/reports/relative_ext_report.xml
@@ -3351,6 +3359,7 @@ msgstr "Parhad"
 #: resources/views/admin/components.phtml
 #: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/data-fix-select.phtml
+#: resources/views/admin/database-information.phtml
 #: resources/views/admin/email-page.phtml
 #: resources/views/admin/fix-level-0-media.phtml
 #: resources/views/admin/map-import-form.phtml
@@ -3834,6 +3843,11 @@ msgstr ""
 msgid "Database connection"
 msgstr "Cysylltiad cronfa ddata"
 
+#: app/Http/Controllers/DatabaseInformation.php
+#: resources/views/admin/control-panel.phtml
+msgid "Database information"
+msgstr ""
+
 #: app/CustomTags/PhpGedView.php
 #: resources/views/setup/step-4-database-firebird.phtml
 #: resources/views/setup/step-4-database-mysql.phtml
@@ -3851,6 +3865,11 @@ msgstr "Enw cronfa ddata"
 msgid "Database password"
 msgstr "Cyfrinair cronfa ddata"
 
+#: resources/views/admin/database-information.phtml
+msgid "Database tables"
+msgstr ""
+
+#: resources/views/admin/database-information.phtml
 #: resources/views/setup/step-3-database-type.phtml
 msgid "Database type"
 msgstr "Math o gronfa ddata"
@@ -5213,16 +5232,16 @@ msgid "Family trees"
 msgstr "Cartau achau"
 
 #. I18N: %s is the spouse name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Family with %s"
 msgstr "Teulu gyda %s"
 
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with adoptive parents"
 msgstr "Teulu gyda rhieni mabwysiadol"
 
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with foster parents"
 msgstr "Teulu gyda rhieni maeth"
 
@@ -5231,18 +5250,19 @@ msgstr "Teulu gyda rhieni maeth"
 msgid "Family with husband"
 msgstr "Teulu gyda'r gŵr"
 
-#: app/Individual.php resources/xml/reports/individual_ext_report.xml
+#: app/Services/RelationshipService.php
+#: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/individual_report.xml
 msgid "Family with parents"
 msgstr "Teulu'r rhieni"
 
 #. I18N: “rada” is an Arabic word, pronounced “ra DAH”. It is child-to-parent pedigree, established by wet-nursing.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with rada parents"
 msgstr "Teulu gyda rhieni rada"
 
 #. I18N: “sealing” is a Mormon ceremony.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Family with sealing parents"
 msgstr "Teulu gyda rhieni selio"
 
@@ -5301,13 +5321,12 @@ msgid "Father’s age"
 msgstr "Oed y tad"
 
 #. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Father’s family with %s"
 msgstr "Teulu tad gyda %s"
 
-#. I18N: A step-family.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Father’s family with an unknown individual"
 msgstr "Teulu tad gydag unigolyn anhysbys"
 
@@ -5481,11 +5500,6 @@ msgstr "Trwsio slaesau a bylchau"
 #: resources/views/admin/locations.phtml
 msgid "Flag"
 msgstr "Baner"
-
-#. I18N: Name of a country or state
-#: app/StatisticsData.php
-msgid "Flanders"
-msgstr "Fflandrys"
 
 #: resources/views/modals/media-file-fields.phtml
 #: resources/views/modules/media-list/page.phtml
@@ -6392,10 +6406,6 @@ msgstr "Os mai chi yw gweinyddwr y wefan, dylech wirio:"
 msgid "If you cannot resolve the problem yourself, you can ask for help on the forums at %s."
 msgstr "Os na allwch ddatrys y broblem eich hun, gallwch ofyn am help ar y fforymau yn %s ."
 
-#: resources/views/admin/trees-import.phtml
-msgid "If you created this GEDCOM file using genealogy software that omits spaces when splitting long lines, then select this option to reinsert the missing spaces."
-msgstr "Os ydych wedi creu'r ffeil GEDCOM hon gan ddefnyddio rhaglen achau sy'n hepgor bylchau wrth rannu llinellau hir, yna dewiswch yr opsiwn hwn i ail fewnosod y bylchau coll."
-
 #: resources/views/emails/password-request-html.phtml
 #: resources/views/emails/password-request-text.phtml
 msgid "If you did not request a new password, please ignore this message."
@@ -6441,9 +6451,17 @@ msgstr "Os ydych chi'n dangos unigolion byw i ymwelwyr, bydd yr holl gyfyngiadau
 msgid "If you try to exceed these limits, you may experience server time-outs and blank pages."
 msgstr "Os fyddwch yn ceisiwch mynd dros y terfynau hyn, efallai y byddwch yn profi oedi gan y gweinydd a thudalennau gwag."
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "If you use a different media folder for a tree or a custom protected folder, you may need to move its media files into the webtrees data folder after the upgrade, keeping the tree’s media subfolder structure. Check each tree’s media folder setting after the upgrade. Media files are not moved automatically."
+msgstr ""
+
 #: app/Http/Controllers/ModulesAnalytics.php
 msgid "If you use one of the following tracking and analytics services, webtrees can add the tracking codes automatically."
 msgstr "Os ydych chi'n defnyddio un o'r gwasanaethau tracio a dadansoddeg canlynol, gall gwefannau ychwanegu'r codau tracio'n awtomatig."
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "If you used the PhpGedView media firewall, also move media files from its protected folder. Check each tree’s media folder setting after the upgrade."
+msgstr ""
 
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "If your database uses an encrypted connection, provide the names of the files containing the SSL certificate and key."
@@ -6469,6 +6487,10 @@ msgstr "Mewnforio"
 #: app/Http/Controllers/ImportGedcom.php
 msgid "Import a GEDCOM file"
 msgstr "Mewnforio ffeil GEDCOM"
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "Import from PhpGedView"
+msgstr ""
 
 #: app/Http/Controllers/MapDataImport.php
 msgid "Import geographic data"
@@ -6795,6 +6817,12 @@ msgstr "Ionawr"
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Japan"
 msgstr "Japan"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Jersey"
+msgstr "Jersey"
 
 #. I18N: The Hebrew/Jewish calendar
 #: app/Factories/CalendarDateFactory.php app/Module/YahrzeitModule.php
@@ -8166,13 +8194,12 @@ msgid "Mother’s age"
 msgstr "Oed y fam"
 
 #. I18N: A step-family. %s is an individual’s name
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 #, php-format
 msgid "Mother’s family with %s"
 msgstr "Teulu mam gyda %s"
 
-#. I18N: A step-family.
-#: app/Individual.php
+#: app/Services/RelationshipService.php
 msgid "Mother’s family with an unknown individual"
 msgstr "Teulu mam gydag unigolyn anhysbys"
 
@@ -9256,6 +9283,18 @@ msgstr "Llun"
 msgid "Photograph"
 msgstr "Ffotograff"
 
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView index folder"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView table prefix"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView tables were found in this database. webtrees will be installed into new tables, and the data will be migrated across."
+msgstr ""
+
 #: app/CustomTags/Gedcom7.php
 msgid "Phrase"
 msgstr "Ymadrodd"
@@ -10204,6 +10243,7 @@ msgstr "Sacramento, California, Unol Daleithiau"
 msgid "Sage"
 msgstr "Sage"
 
+#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Barthélemy"
 msgstr "Sant Barthélemy"
@@ -10222,6 +10262,12 @@ msgstr "Saint Kitts a Nevis"
 #: app/StatisticsData.php
 msgid "Saint Lucia"
 msgstr "Saint Lucia"
+
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Saint Martin"
+msgstr "Saint Martin"
 
 #. I18N: Name of a country or state
 #: app/StatisticsData.php
@@ -11114,6 +11160,12 @@ msgstr "Mae dyddiadau syml yn cael eu tybio o fewn y calendr Gregoraidd. I nodi 
 msgid "Singapore"
 msgstr "Singapôr"
 
+#. I18N: Name of a country or state
+#: app/StatisticsData.php
+#, fuzzy
+msgid "Sint Maarten"
+msgstr "Sint Maarten"
+
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/individual_report.xml
 msgid "Sister"
@@ -11930,6 +11982,11 @@ msgstr "Mae'r teulu “%s” wedi'i ddileu oherwydd mai dim ond un aelod sydd ga
 msgid "The family “%s” has been deleted because the last member has been deleted."
 msgstr ""
 
+#. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
+#: app/Exceptions/FileUploadException.php
+msgid "The file was only partially uploaded. Please try again."
+msgstr "Dim ond yn rhannol y mae'r ffeil wedi'i llwytho. Rhowch gynnig arall arni."
+
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "The file “%s” already exists. Use another filename."
@@ -11945,6 +12002,14 @@ msgstr "Nid oedd modd creu'r ffeil “%s”."
 msgid "The file “%s” could not be deleted."
 msgstr "Nid oedd modd dileu'r ffeil “%s”."
 
+#. I18N: %s is a filename
+#: app/Http/RequestHandlers/SetupWizard.php
+#: resources/views/media-page-details.phtml
+#: resources/views/modules/media-list/page.phtml
+#, php-format
+msgid "The file “%s” does not exist."
+msgstr "Nid yw'r ffeil “%s” yn bodoli."
+
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The file “%s” has been deleted."
@@ -11955,27 +12020,23 @@ msgstr "Mae'r ffeil “%s” wedi'i dileu."
 msgid "The file “%s” has been uploaded."
 msgstr "Mae'r ffeil “%s” wedi'i llwytho."
 
-#. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
-#: app/Exceptions/FileUploadException.php
-msgid "The file was only partially uploaded. Please try again."
-msgstr "Dim ond yn rhannol y mae'r ffeil wedi'i llwytho. Rhowch gynnig arall arni."
-
-#. I18N: %s is a filename
-#: app/Http/RequestHandlers/SetupWizard.php
-#: resources/views/media-page-details.phtml
-#: resources/views/modules/media-list/page.phtml
-#, php-format
-msgid "The file “%s” does not exist."
-msgstr "Nid yw'r ffeil “%s” yn bodoli."
-
 #: resources/views/edit/reorder-families.phtml
 msgid "The first family in the list will be used in charts, lists, reports, etc."
 msgstr "Bydd y teulu cyntaf ar y rhestr yn cael ei ddefnyddio mewn siartiau, rhestrau, adroddiadau, ac ati."
+
+#: resources/views/admin/site-preferences.phtml
+msgid "The folder can be specified in full (e.g. /home/user_name/webtrees_data/) or relative to the installation folder (e.g. ../../webtrees_data/)."
+msgstr "Mae modd nodi'r ffolder yn llawn (e.e. / home / user_name / webtrees_data /) neu'n gymharol â'r ffolder gosod (e.e. ../../webtrees_data/)."
 
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The folder “%s” could not be deleted."
 msgstr "Nid oedd modd dileu'r ffolder “%s”."
+
+#: app/Http/Controllers/SitePreferences.php
+#, php-format
+msgid "The folder “%s” does not exist."
+msgstr "Nid yw'r ffolder “%s” yn bodoli."
 
 #: app/Http/Controllers/UpgradeWizardStep.php
 #, php-format
@@ -11986,15 +12047,6 @@ msgstr "Mae'r ffolder “%s” wedi'i greu."
 #, php-format
 msgid "The folder “%s” has been deleted."
 msgstr "Mae'r ffolder “%s” wedi'i ddileu."
-
-#: resources/views/admin/site-preferences.phtml
-msgid "The folder can be specified in full (e.g. /home/user_name/webtrees_data/) or relative to the installation folder (e.g. ../../webtrees_data/)."
-msgstr "Mae modd nodi'r ffolder yn llawn (e.e. / home / user_name / webtrees_data /) neu'n gymharol â'r ffolder gosod (e.e. ../../webtrees_data/)."
-
-#: app/Http/Controllers/SitePreferences.php
-#, php-format
-msgid "The folder “%s” does not exist."
-msgstr "Nid yw'r ffolder “%s” yn bodoli."
 
 #: resources/views/admin/merge-records-step-2.phtml
 msgid "The following facts and events were found in both records."
@@ -12427,6 +12479,10 @@ msgstr "Nid yw'r cyfrif hwn wedi'i wirio. Gwiriwch eich e-bost am neges ddilysu.
 msgid "This block will show editors a list of records with pending changes that need to be reviewed by a moderator. It also generates daily emails to moderators whenever pending changes exist."
 msgstr "Bydd y bloc hwn yn dangos i olygyddion restr o gofnodion gyda chynigion newydd y mae angen i gymedrolwr eu hadolygu. Mae hefyd yn cynhyrchu e-byst dyddiol i gymedrolwyr pryd bynnag y bydd yna gynigion newydd."
 
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "This database predates webtrees 1.4.0, which replaced the media firewall. After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. Media files already stored in the webtrees data folder do not need to be moved."
+msgstr ""
+
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
 #: resources/views/edit-account-page.phtml resources/views/register-page.phtml
@@ -12748,6 +12804,10 @@ msgstr "Mae'r cofnod hwn wedi'i olygu. Mae angen i'r cymedrolwr adolygu'r newidi
 #, php-format
 msgid "This record has been edited. You should review the changes and then %1$s or %2$s them."
 msgstr "Mae'r cofnod hwn wedi'i olygu. Dylech adolygu'r newidiadau ac yna eu %1$s neu eu %2$s nhw."
+
+#: app/Auth.php
+msgid "This record is locked."
+msgstr ""
 
 #: app/Auth.php
 msgid "This record is private."
@@ -13370,10 +13430,8 @@ msgstr ""
 msgid "United States — CO, CT, DE, IN, IA, KY, MD, MN, MT, NE, NH, NJ, OR, RI, TN, TX, UT, VA"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/CustomTags/FamilyTreeMaker.php app/Elements/FamilyStatusText.php
 #: app/Enums/Sex.php app/GedcomRecord.php app/Statistics.php
-#: app/StatisticsData.php
 msgid "Unknown"
 msgstr "Anhysbys"
 
@@ -13659,6 +13717,7 @@ msgid "Vernal, Utah, United States"
 msgstr "Vernal, Utah, Unol Daleithiau"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
+#: resources/views/admin/database-information.phtml
 msgid "Version"
 msgstr "Fersiwn"
 
@@ -14730,6 +14789,8 @@ msgstr "rhwydwaith"
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "next"
 msgstr "nesaf"
 
@@ -14836,6 +14897,8 @@ msgstr "gwleidyddol"
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "previous"
 msgstr "blaenorol"
 
@@ -15205,6 +15268,10 @@ msgstr "wedi ei eni"
 #: app/Module/WebtreesTheme.php
 msgid "webtrees"
 msgstr "webtrees"
+
+#: app/Http/RequestHandlers/SetupWizard.php
+msgid "webtrees and PhpGedView must use different table prefixes"
+msgstr ""
 
 #: app/Http/Controllers/CheckTree.php
 msgid "webtrees cannot create thumbnails for this file format."

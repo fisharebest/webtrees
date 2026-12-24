@@ -19,9 +19,9 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\GedcomFilters;
 
-use Fisharebest\Webtrees\Encodings\UTF16BE;
-use Fisharebest\Webtrees\Encodings\UTF16LE;
-use Fisharebest\Webtrees\Encodings\UTF8;
+use Fisharebest\Encoding\UTF16BE;
+use Fisharebest\Encoding\UTF16LE;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Webtrees\GedcomFilters\GedcomEncodingFilter;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;

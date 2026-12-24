@@ -76,16 +76,14 @@ final class ImportGedcom
 
     public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
-        $keep_media         = Validator::parsedBody($request)->boolean('keep_media', false);
-        $word_wrapped_notes = Validator::parsedBody($request)->boolean('WORD_WRAPPED_NOTES', false);
-        $gedcom_media_path  = Validator::parsedBody($request)->string('GEDCOM_MEDIA_PATH');
-        $encodings          = ['' => ''] + Registry::encodingFactory()->list();
-        $encoding           = Validator::parsedBody($request)->isInArrayKeys($encodings)->string('encoding');
-        $source             = Validator::parsedBody($request)->isInArray(['client', 'server'])->string('source');
+        $keep_media        = Validator::parsedBody($request)->boolean('keep_media', false);
+        $gedcom_media_path = Validator::parsedBody($request)->string('GEDCOM_MEDIA_PATH');
+        $encodings         = ['' => ''] + Registry::encodingFactory()->list();
+        $encoding          = Validator::parsedBody($request)->isInArrayKeys($encodings)->string('encoding');
+        $source            = Validator::parsedBody($request)->isInArray(['client', 'server'])->string('source');
 
         // Save these choices as defaults
         $tree->setPreference('keep_media', $keep_media ? '1' : '0');
-        $tree->setPreference('WORD_WRAPPED_NOTES', $word_wrapped_notes ? '1' : '0');
         $tree->setPreference('GEDCOM_MEDIA_PATH', $gedcom_media_path);
 
         if ($source === 'client') {

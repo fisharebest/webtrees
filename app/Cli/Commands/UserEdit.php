@@ -185,7 +185,7 @@ final class UserEdit extends AbstractCommand
         }
 
         if ($password !== '') {
-            $user->setPassword($password);
+            $this->user_service->changePassword($user, $password);
             $io->info(message: 'Password set to ‘' . $password . '’.');
         }
 

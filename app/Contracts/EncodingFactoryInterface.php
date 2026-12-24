@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Contracts;
 
-use Fisharebest\Webtrees\Encodings\EncodingInterface;
+use Fisharebest\Encoding\EncodingInterface;
 
 /**
  * Create an encoding object.
