@@ -21,21 +21,67 @@ namespace Fisharebest\Webtrees\Report;
 
 use TCPDF;
 
+/**
+ * Thin facade around TCPDF.
+ *
+ * Exposes a handful of TCPDF protected helpers that the Pdf* element
+ * renderers need, plus a `resetColors()` shortcut used at the tail of
+ * each cell render to keep color state from leaking from one element
+ * into the next.  Color parsing itself lives in HexColor.
+ *
+ * Overrides TCPDF's Header() and Footer() so that the report XML's
+ * header/footer elements are rendered on every page instead of TCPDF's
+ * default title-only header.
+ */
 class TcpdfWrapper extends TCPDF
 {
+    private PdfRenderer|null $renderer = null;
+
     /**
-     * Expose protected method in base class.
+     * Connect this TCPDF instance to the PdfRenderer that owns it.
+     * Must be called after construction and before AddPage().
      */
+    public function setRenderer(PdfRenderer $renderer): void
+    {
+        $this->renderer = $renderer;
+    }
+
+    /**
+     * Called by TCPDF on every AddPage().  Renders the report XML's
+     * header elements (if any) into the header area of the page.
+     */
+    public function header(): void
+    {
+        if ($this->renderer !== null) {
+            $this->renderer->header();
+        }
+    }
+
+    /**
+     * Called by TCPDF when a page ends.  Renders the report XML's
+     * footer elements (if any) into the footer area of the page.
+     */
+    public function footer(): void
+    {
+        if ($this->renderer !== null) {
+            $this->renderer->footer();
+        }
+    }
+
     public function getRemainingWidth(): float
     {
         return parent::getRemainingWidth();
     }
 
-    /**
-     * Expose protected method in base class.
-     */
     public function checkPageBreak($h = 0, $y = null, $addpage = true): bool
     {
         return parent::checkPageBreak($h, $y, $addpage);
+    }
+
+
+    public function resetColors(): void
+    {
+        $this->setDrawColor(0, 0, 0);
+        $this->setTextColor(0, 0, 0);
     }
 }

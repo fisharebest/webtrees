@@ -19,139 +19,110 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Report;
 
-use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\MediaFile;
-use Fisharebest\Webtrees\Webtrees;
 
-abstract class AbstractRenderer
+use function substr_count;
+
+abstract class AbstractRenderer implements ElementContainerInterface
 {
+    // The default font size when none is specified in the XML
+    public const float DEFAULT_FONT_SIZE = 12.0;
+
     // Reports layouts are measured in points.
     protected const string UNITS = 'pt';
 
-    // A point is 1/72 of an inch
-    private const float INCH_TO_POINTS = 72.0;
-    private const float MM_TO_POINTS   = 72.0 / 25.4;
+    /** Report layout configuration, set by setup(). */
+    public ReportConfig $config;
 
-    protected const array PAPER_SIZES = [
-        // ISO 216
-        'A0'         => [841.0 * self::MM_TO_POINTS, 1189.0 * self::MM_TO_POINTS],
-        'A1'         => [594.0 * self::MM_TO_POINTS, 841.0 * self::MM_TO_POINTS],
-        'A2'         => [420.0 * self::MM_TO_POINTS, 594.0 * self::MM_TO_POINTS],
-        'A3'         => [297.0 * self::MM_TO_POINTS, 420.0 * self::MM_TO_POINTS],
-        'A4'         => [210.0 * self::MM_TO_POINTS, 297.0 * self::MM_TO_POINTS],
-        // US
-        'US-Letter'  => [8.5 * self::INCH_TO_POINTS, 11.0 * self::INCH_TO_POINTS],
-        'US-Legal'   => [8.5 * self::INCH_TO_POINTS, 14.0 * self::INCH_TO_POINTS],
-        'US-Tabloid' => [11.0 * self::INCH_TO_POINTS, 17.0 * self::INCH_TO_POINTS],
-    ];
+    /** @var array<string, Style> Style elements found in the document, keyed by name */
+    protected array $styles = [];
 
-    public float $left_margin = 18.0 * self::MM_TO_POINTS;
+    /** Which logical section of the report is currently being assembled. */
+    protected ReportSection $processing = ReportSection::Header;
 
-    public float $right_margin = 9.9 * self::MM_TO_POINTS;
+    /** @var array<AbstractElement> */
+    protected array $headerElements = [];
 
-    public float $top_margin = 26.8 * self::MM_TO_POINTS;
+    /** @var array<AbstractElement> */
+    protected array $footerElements = [];
 
-    public float $bottom_margin = 21.6 * self::MM_TO_POINTS;
+    /** @var array<AbstractElement> */
+    protected array $bodyElements = [];
 
-    public float $header_margin = 4.9 * self::MM_TO_POINTS;
+    protected Style|null $currentStyle = null;
 
-    public float $footer_margin = 9.9 * self::MM_TO_POINTS;
+    // The largest font size within a TextBox, used to calculate text height
+    private float $largestFontHeight = 0.0;
 
-    public string $orientation = 'portrait';
+    // The last cell height
+    private float $lastCellHeight = 0.0;
 
-    public string $page_format = 'A4';
+    /** @var array<AbstractFootnote> Footnotes that have been rendered or queued for rendering */
+    protected array $printedfootnotes = [];
 
-    public float $page_height = 0.0;
-
-    public float $page_width = 0.0;
-
-    /** @var array<array{'name': string, 'font': string, 'style': string, 'size': float}> Style elements found in the document */
-    public array $styles = [];
-
-    public string $default_font = 'dejavusans';
-
-    public float $default_font_size = 12.0;
-
-    /** @var string Header (H), Body (B) or Footer (F) */
-    public string $processing = 'H';
-
-    public bool $rtl = false;
-
-    public bool $show_generated_by = true;
-
-    public string $generated_by = '';
-
-    public string $title = '';
-
-    public string $rauthor = Webtrees::NAME . ' ' . Webtrees::VERSION;
-
-    public string $rkeywords = '';
-
-    public string $rsubject = '';
-
-    /** @var array<ReportBaseElement|string> */
-    public array $headerElements = [];
-
-    /** @var array<ReportBaseElement|string> */
-    public array $footerElements = [];
-
-    /** @var array<ReportBaseElement|string> */
-    public array $bodyElements = [];
-
-    public string $currentStyle = '';
-
-    public function addElement(ReportBaseElement|string $element): void
+    public function addElement(AbstractElement $element): void
     {
-        if ($this->processing === 'B') {
-            $this->addElementToBody($element);
-        } elseif ($this->processing === 'H') {
-            $this->addElementToHeader($element);
-        } elseif ($this->processing === 'F') {
-            $this->addElementToFooter($element);
-        }
+        match ($this->processing) {
+            ReportSection::Body   => $this->addElementToBody($element),
+            ReportSection::Header => $this->addElementToHeader($element),
+            ReportSection::Footer => $this->addElementToFooter($element),
+        };
     }
 
-    public function addElementToHeader(ReportBaseElement|string $element): void
+    public function addElementToHeader(AbstractElement $element): void
     {
         $this->headerElements[] = $element;
     }
 
-    public function addElementToBody(ReportBaseElement|string $element): void
+    public function addElementToBody(AbstractElement $element): void
     {
         $this->bodyElements[] = $element;
     }
 
-    public function addElementToFooter(ReportBaseElement|string $element): void
+    public function addElementToFooter(AbstractElement $element): void
     {
         $this->footerElements[] = $element;
     }
 
     abstract public function run(): void;
 
+    abstract public function setCurrentStyle(Style $style): void;
+
+    abstract public function getStringWidth(string $text): float;
+
+    /** Count the number of lines in a string. Returns 0 for empty text. */
+    public function countLines(string $text): int
+    {
+        if ($text === '') {
+            return 0;
+        }
+
+        return substr_count($text, "\n") + 1;
+    }
+
     /**
-     * @param float  $width   cell width (expressed in points)
-     * @param float  $height  cell height (expressed in points)
-     * @param string $border  Border style
-     * @param string $align   Text alignment
-     * @param string $bgcolor Background color code
-     * @param string $style   The name of the text style
-     * @param int    $ln      Indicates where the current position should go after the call
-     * @param float  $top     Y-position
-     * @param float  $left    X-position
-     * @param bool   $fill    Indicates if the cell background must be painted (1) or transparent (0). Default value: 1
-     * @param int    $stretch Stretch character mode
-     * @param string $bocolor Border color
-     * @param string $tcolor  Text color
-     * @param bool   $reseth
+     * @param float       $width   cell width (expressed in points)
+     * @param float       $height  cell height (expressed in points)
+     * @param string      $border  Border style
+     * @param CellAlign   $align   Text alignment
+     * @param string      $bgcolor Background color code
+     * @param Style       $style   The text style
+     * @param CellNewline $ln      Where the cursor should go after the call
+     * @param float       $top     Y-position
+     * @param float       $left    X-position
+     * @param bool        $fill    Indicates if the cell background must be painted (1) or transparent (0). Default value: 1
+     * @param int         $stretch Stretch character mode
+     * @param string      $bocolor Border color
+     * @param string      $tcolor  Text color
      */
     abstract public function createCell(
         float $width,
         float $height,
         string $border,
-        string $align,
+        CellAlign $align,
         string $bgcolor,
-        string $style,
-        int $ln,
+        Style $style,
+        CellNewline $ln,
         float $top,
         float $left,
         bool $fill,
@@ -159,21 +130,12 @@ abstract class AbstractRenderer
         string $bocolor,
         string $tcolor,
         bool $reseth
-    ): ReportBaseCell;
+    ): AbstractCell;
 
     /**
      * @param float  $width   Text box width
      * @param float  $height  Text box height
-     * @param bool   $border
      * @param string $bgcolor Background color code in HTML
-     * @param bool   $newline
-     * @param float  $left
-     * @param float  $top
-     * @param bool   $pagecheck
-     * @param string $style
-     * @param bool   $fill
-     * @param bool   $padding
-     * @param bool   $reseth
      */
     abstract public function createTextBox(
         float $width,
@@ -188,11 +150,11 @@ abstract class AbstractRenderer
         bool $fill,
         bool $padding,
         bool $reseth
-    ): ReportBaseTextBox;
+    ): AbstractTextBox;
 
-    abstract public function createText(string $style, string $color): ReportBaseText;
+    abstract public function createText(Style $style, string $color): AbstractText;
 
-    abstract public function createLine(float $x1, float $y1, float $x2, float $y2): ReportBaseLine;
+    abstract public function createLine(float $x1, float $y1, float $x2, float $y2): AbstractLine;
 
     abstract public function createImage(
         string $file,
@@ -200,9 +162,9 @@ abstract class AbstractRenderer
         float $y,
         float $w,
         float $h,
-        string $align, // L:left, C:center, R:right or empty to use x/y
-        string $ln,    //  T:same line, N:next line
-    ): ReportBaseImage;
+        CellAlign $align,
+        ImageContinuation $ln,
+    ): AbstractImage;
 
     abstract public function createImageFromObject(
         MediaFile $media_file,
@@ -210,53 +172,81 @@ abstract class AbstractRenderer
         float $y,
         float $w,
         float $h,
-        string $align, // L:left, C:center, R:right or empty to use x/y
-        string $ln,    // T:same line, N:next line
-    ): ReportBaseImage;
+        CellAlign $align,
+        ImageContinuation $ln,
+    ): AbstractImage;
 
-    abstract public function createFootnote(string $style): ReportBaseFootnote;
+    abstract public function createFootnote(Style $style): AbstractFootnote;
 
-    public function setup(): void
+    public function setup(ReportConfig $config): void
     {
-        $this->rtl = I18N::direction() === 'rtl';
-
-        $this->rkeywords = '';
-
-        // I18N: This is a report footer. %s is the name of the application.
-        $this->generated_by = I18N::translate('Generated by %s', Webtrees::NAME . ' ' . Webtrees::VERSION);
-
-        // Paper size - defaults to A4 if the report fails to define a size.
-        [$this->page_width, $this->page_height] = self::PAPER_SIZES[$this->page_format] ?? self::PAPER_SIZES['A4'];
+        $this->config = $config;
     }
 
-    public function setProcessing(string $p): void
+    public function setProcessing(ReportSection $section): void
     {
-        $this->processing = $p;
+        $this->processing = $section;
     }
 
-    public function addTitle(string $data): void
+
+    public function addStyle(Style $style): void
     {
-        $this->title .= $data;
+        $this->styles[$style->name] = $style;
     }
 
-    public function addDescription(string $data): void
-    {
-        $this->rsubject .= $data;
-    }
-
-    /**
-     * @param array{'name': string, 'font': string, 'style': string, 'size': float} $style
-     */
-    public function addStyle(array $style): void
-    {
-        $this->styles[$style['name']] = $style;
-    }
-
-    /**
-     * @return array{'name': string, 'font': string, 'style': string, 'size': float}
-     */
-    public function getStyle(string $style): array
+    public function getStyle(string $style): Style
     {
         return $this->styles[$style];
     }
+
+    public function getCurrentStyleHeight(): float
+    {
+        return $this->currentStyle?->size ?? self::DEFAULT_FONT_SIZE;
+    }
+
+    /** Reset the largest-font tracker at the start of a new TextBox. */
+    public function resetLargestFontHeight(): void
+    {
+        $this->largestFontHeight = 0.0;
+    }
+
+    /** Track the maximum font height seen within the current TextBox. */
+    public function trackFontHeight(float $size): void
+    {
+        if ($size > $this->largestFontHeight) {
+            $this->largestFontHeight = $size;
+        }
+    }
+
+    /** The largest font height recorded since the last reset. */
+    public function getLargestFontHeight(): float
+    {
+        return $this->largestFontHeight;
+    }
+
+    /** Reset the last-cell-height tracker. */
+    public function resetLastCellHeight(): void
+    {
+        $this->lastCellHeight = 0.0;
+    }
+
+    /** Set the last cell height to a specific value. */
+    public function setLastCellHeight(float $height): void
+    {
+        $this->lastCellHeight = $height;
+    }
+
+    /** The height of the last rendered cell. */
+    public function getLastCellHeight(): float
+    {
+        return $this->lastCellHeight;
+    }
+
+    abstract public function footnotes(): void;
+
+    abstract public function newPage(): void;
+
+    abstract public function checkFootnote(AbstractFootnote $footnote): void;
+
+    abstract public function pageNo(): int;
 }

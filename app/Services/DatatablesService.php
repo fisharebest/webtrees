@@ -45,16 +45,14 @@ class DatatablesService
      * @param array<string>|array<int> $search_columns The names of searchable columns.
      * @param array<string>|array<int> $sort_columns   Sort column mapping.
      * @param Closure                  $callback       Converts a row-object to an array-of-columns.
-     *
-     * @return ResponseInterface
      */
     public function handleCollection(ServerRequestInterface $request, Collection $collection, array $search_columns, array $sort_columns, Closure $callback): ResponseInterface
     {
-        $search = Validator::queryParams($request)->array('search')['value'] ?? '';
-        $start  = Validator::queryParams($request)->integer('start', 0);
-        $length = Validator::queryParams($request)->integer('length', 0);
-        $order  = Validator::queryParams($request)->array('order');
-        $draw   = Validator::queryParams($request)->integer('draw', 0);
+        $search = Validator::parsedBody($request)->array('search')['value'] ?? '';
+        $start  = Validator::parsedBody($request)->integer('start', 0);
+        $length = Validator::parsedBody($request)->integer('length', 0);
+        $order  = Validator::parsedBody($request)->array('order');
+        $draw   = Validator::parsedBody($request)->integer('draw', 0);
 
         // Count unfiltered records
         $recordsTotal = $collection->count();
@@ -121,16 +119,14 @@ class DatatablesService
      * @param array<string>                    $search_columns The names of searchable columns.
      * @param array<string|Expression<string>> $sort_columns   Sort column mapping.
      * @param Closure                          $callback       Converts a row-object to an array-of-columns.
-     *
-     * @return ResponseInterface
      */
     public function handleQuery(ServerRequestInterface $request, Builder $query, array $search_columns, array $sort_columns, Closure $callback): ResponseInterface
     {
-        $search = Validator::queryParams($request)->array('search')['value'] ?? '';
-        $start  = Validator::queryParams($request)->integer('start', 0);
-        $length = Validator::queryParams($request)->integer('length', 0);
-        $order  = Validator::queryParams($request)->array('order');
-        $draw   = Validator::queryParams($request)->integer('draw', 0);
+        $search = Validator::parsedBody($request)->array('search')['value'] ?? '';
+        $start  = Validator::parsedBody($request)->integer('start', 0);
+        $length = Validator::parsedBody($request)->integer('length', 0);
+        $order  = Validator::parsedBody($request)->array('order');
+        $draw   = Validator::parsedBody($request)->integer('draw', 0);
 
         // Count unfiltered records
         $recordsTotal = (clone $query)->count();

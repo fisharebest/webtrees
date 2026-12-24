@@ -26,19 +26,15 @@ use Fisharebest\Webtrees\Webtrees;
 
 use function count;
 
-class PdfRenderer extends AbstractRenderer
+class PdfRenderer extends AbstractRenderer implements PdfRendererInterface
 {
     /**
      * PDF compression - Zlib extension is required
-     *
-     * @var bool const
      */
     private const bool COMPRESSION = true;
 
     /**
      * If true reduce the RAM memory usage by caching temporary data on filesystem (slower).
-     *
-     * @var bool const
      */
     private const bool DISK_CACHE = false;
 
@@ -52,31 +48,22 @@ class PdfRenderer extends AbstractRenderer
     // Font sub-setting in TCPDF is slow.
     private const bool SUBSETTING = false;
 
-    public TcpdfWrapper $tcpdf;
+    // Tracks the page an image was last rendered on, for page-break recovery.
+    private int $lastpicpage = 0;
 
-    /** @var array<ReportPdfFootnote> Array of elements in the footer notes */
-    public array $printedfootnotes = [];
-
-    // The last cell height
-    public float $lastCellHeight = 0.0;
-
-    // The largest font size within a TextBox to calculate the height
-    public float $largestFontHeight = 0.0;
-
-    // The last pictures page number
-    public int $lastpicpage = 0;
+    private TcpdfWrapper $tcpdf;
 
     public function header(): void
     {
+        // Save the current style — TCPDF restores its own graphics state
+        // after Header(), but we must keep our style tracker in sync.
+        $saved_style = $this->currentStyle;
+
         foreach ($this->headerElements as $element) {
-            if ($element instanceof ReportBaseElement) {
-                $element->render($this);
-            } elseif ($element === 'footnotetexts') {
-                $this->footnotes();
-            } elseif ($element === 'addpage') {
-                $this->newPage();
-            }
+            $element->render($this);
         }
+
+        $this->currentStyle = $saved_style;
     }
 
     public function body(): void
@@ -84,26 +71,20 @@ class PdfRenderer extends AbstractRenderer
         $this->tcpdf->AddPage();
 
         foreach ($this->bodyElements as $element) {
-            if ($element instanceof ReportBaseElement) {
-                $element->render($this);
-            } elseif ($element === 'footnotetexts') {
-                $this->footnotes();
-            } elseif ($element === 'addpage') {
-                $this->newPage();
-            }
+            $element->render($this);
         }
     }
 
     public function footnotes(): void
     {
         foreach ($this->printedfootnotes as $element) {
-            if ($this->tcpdf->GetY() + $element->getFootnoteHeight($this) > $this->tcpdf->getPageHeight()) {
+            if ($this->tcpdf->GetY() + $element->getFootnoteHeight($this) > $this->getPageHeight()) {
                 $this->tcpdf->AddPage();
             }
 
             $element->renderFootnote($this);
 
-            if ($this->tcpdf->GetY() > $this->tcpdf->getPageHeight()) {
+            if ($this->tcpdf->GetY() > $this->getPageHeight()) {
                 $this->tcpdf->AddPage();
             }
         }
@@ -111,47 +92,36 @@ class PdfRenderer extends AbstractRenderer
 
     public function footer(): void
     {
+        $saved_style = $this->currentStyle;
+
         foreach ($this->footerElements as $element) {
-            if ($element instanceof ReportBaseElement) {
-                $element->render($this);
-            } elseif ($element === 'footnotetexts') {
-                $this->footnotes();
-            } elseif ($element === 'addpage') {
-                $this->newPage();
-            }
+            $element->render($this);
+        }
+
+        $this->currentStyle = $saved_style;
+    }
+
+    public function setCurrentStyle(Style $style): void
+    {
+        if ($this->currentStyle !== $style) {
+            $this->currentStyle = $style;
+            $this->tcpdf->setFont($this->config->font, $style->style, $style->size);
         }
     }
 
-    public function getCurrentStyle(): string
-    {
-        return $this->currentStyle;
-    }
-
-    public function setCurrentStyle(string $s): void
-    {
-        $this->currentStyle = $s;
-        $style              = $this->getStyle($s);
-        $this->tcpdf->setFont($style['font'], $style['style'], $style['size']);
-    }
-
     /**
-     * Get the style -PDF
+     * Return the current PDF page number, delegating to TCPDF.
      *
-     * @param string $s Style name
-     *
-     * @return array{'name': string, 'font': string, 'style': string, 'size': float}
+     * This override allows element renderers to obtain the current page
+     * number through the same {@see AbstractRenderer::pageNo()} interface
+     * used by the HTML backend, so that
+     * {@see AbstractElement::resolvedText()} can stay backend-agnostic.
      */
-    public function getStyle(string $s): array
+    public function pageNo(): int
     {
-        return $this->styles[$s] ?? $this->styles[$this->getCurrentStyle()];
+        return $this->tcpdf->PageNo();
     }
 
-    /**
-     * Add margin when static horizontal position is used -PDF
-     * RTL supported
-     *
-     * @param float $x Static position
-     */
     public function addMarginX(float $x): float
     {
         $m = $this->tcpdf->getMargins();
@@ -175,57 +145,32 @@ class PdfRenderer extends AbstractRenderer
         return $this->tcpdf->getRemainingWidth() + $m['left'];
     }
 
-    public function getFootnotesHeight(): float
+    public function checkFootnote(AbstractFootnote $footnote): void
     {
-        $h = 0;
-        foreach ($this->printedfootnotes as $element) {
-            $h += $element->getHeight($this);
-        }
-
-        return $h;
-    }
-
-    public function getCurrentStyleHeight(): float
-    {
-        if ($this->currentStyle === '') {
-            return $this->default_font_size;
-        }
-        $style = $this->getStyle($this->currentStyle);
-
-        return $style['size'];
-    }
-
-    public function checkFootnote(ReportPdfFootnote $footnote): ReportPdfFootnote|false
-    {
-        $ct  = count($this->printedfootnotes);
         $val = $footnote->getValue();
-        $i   = 0;
-        while ($i < $ct) {
-            if ($this->printedfootnotes[$i]->getValue() === $val) {
-                // If this footnote already exist then set up the numbers for this object
-                $footnote->setNum($i + 1);
-                $footnote->setAddlink((string) ($i + 1));
 
-                return $this->printedfootnotes[$i];
+        foreach ($this->printedfootnotes as $i => $printed_footnote) {
+            if ($printed_footnote->getValue() === $val) {
+                // Previously seen footnote
+                $footnote->setNumAndLink($i + 1, (string) ($i + 1));
+
+                return;
             }
-            $i++;
         }
-        // If this Footnote has not been set up yet
-        $footnote->setNum($ct + 1);
-        $footnote->setAddlink((string) $this->tcpdf->AddLink());
-        $this->printedfootnotes[] = $footnote;
 
-        return false;
+        // New footnote
+        $num = count($this->printedfootnotes) + 1;
+        $footnote->setNumAndLink($num, (string) $this->createLink());
+        $this->printedfootnotes[] = $footnote;
     }
 
     /**
-     * Used this function instead of AddPage()
-     * This function will make sure that images will not be overwritten
+     * Add a new page, ensuring images on later pages are not overwritten.
      */
     public function newPage(): void
     {
-        if ($this->lastpicpage > $this->tcpdf->getPage()) {
-            $this->tcpdf->setPage($this->lastpicpage);
+        if ($this->getLastPicPage() > $this->tcpdf->getPage()) {
+            $this->tcpdf->setPage($this->getLastPicPage());
         }
         $this->tcpdf->AddPage();
     }
@@ -240,38 +185,36 @@ class PdfRenderer extends AbstractRenderer
         return $this->tcpdf->getRemainingWidth();
     }
 
-    public function setup(): void
+    public function setup(ReportConfig $config): void
     {
-        parent::setup();
+        parent::setup($config);
 
         $this->tcpdf = new TcpdfWrapper(
-            $this->orientation,
+            $this->config->orientation->value,
             self::UNITS,
-            [$this->page_width, $this->page_height],
+            [$this->config->page_width, $this->config->page_height],
             self::UNICODE,
             'UTF-8',
             self::DISK_CACHE
         );
 
-        $this->tcpdf->setMargins($this->left_margin, $this->top_margin, $this->right_margin);
-        $this->tcpdf->setHeaderMargin($this->header_margin);
-        $this->tcpdf->setFooterMargin($this->footer_margin);
-        $this->tcpdf->setAutoPageBreak(true, $this->bottom_margin);
+        $this->tcpdf->setRenderer($this);
+        $this->tcpdf->setMargins($this->config->left_margin, $this->config->top_margin, $this->config->right_margin);
+        $this->tcpdf->setHeaderMargin($this->config->header_margin);
+        $this->tcpdf->setFooterMargin($this->config->footer_margin);
+        $this->tcpdf->setAutoPageBreak(true, $this->config->bottom_margin);
         $this->tcpdf->setFontSubsetting(self::SUBSETTING);
         $this->tcpdf->setCompression(self::COMPRESSION);
-        $this->tcpdf->setRTL($this->rtl);
+        $this->tcpdf->setRTL($this->config->rtl);
         $this->tcpdf->setCreator(Webtrees::NAME . ' ' . Webtrees::VERSION);
-        $this->tcpdf->setAuthor($this->rauthor);
-        $this->tcpdf->setTitle($this->title);
-        $this->tcpdf->setSubject($this->rsubject);
-        $this->tcpdf->setKeywords($this->rkeywords);
-        $this->tcpdf->setHeaderData('', 0, $this->title);
-        $this->tcpdf->setHeaderFont([$this->default_font, '', $this->default_font_size]);
+        $this->tcpdf->setAuthor($this->config->author);
+        $this->tcpdf->setTitle($this->config->title);
+        $this->tcpdf->setSubject($this->config->description);
 
-        if ($this->show_generated_by) {
+        if ($this->config->show_generated_by) {
             // The default style name for Generated by.... is 'genby'
-            $element = new ReportPdfCell(0.0, 10.0, '', 'C', '', 'genby', 1, ReportBaseElement::CURRENT_POSITION, ReportBaseElement::CURRENT_POSITION, false, 0, '', '', true);
-            $element->addText($this->generated_by);
+            $element = new PdfCell(0.0, 10.0, '', CellAlign::Center, '', $this->getStyle('genby'), CellNewline::NextLine, AbstractElement::CURRENT_POSITION, AbstractElement::CURRENT_POSITION, false, 0, '', '', true);
+            $element->addText($this->config->generated_by);
             $element->setUrl(Webtrees::URL);
             $this->addElementToFooter($element);
         }
@@ -283,9 +226,9 @@ class PdfRenderer extends AbstractRenderer
         echo $this->tcpdf->Output('doc.pdf', 'S');
     }
 
-    public function createCell(float $width, float $height, string $border, string $align, string $bgcolor, string $style, int $ln, float $top, float $left, bool $fill, int $stretch, string $bocolor, string $tcolor, bool $reseth): ReportPdfCell
+    public function createCell(float $width, float $height, string $border, CellAlign $align, string $bgcolor, Style $style, CellNewline $ln, float $top, float $left, bool $fill, int $stretch, string $bocolor, string $tcolor, bool $reseth): PdfCell
     {
-        return new ReportPdfCell($width, $height, $border, $align, $bgcolor, $style, $ln, $top, $left, $fill, $stretch, $bocolor, $tcolor, $reseth);
+        return new PdfCell($width, $height, $border, $align, $bgcolor, $style, $ln, $top, $left, $fill, $stretch, $bocolor, $tcolor, $reseth);
     }
 
     public function createTextBox(
@@ -301,18 +244,18 @@ class PdfRenderer extends AbstractRenderer
         bool $fill,
         bool $padding,
         bool $reseth
-    ): ReportPdfTextBox {
-        return new ReportPdfTextBox($width, $height, $border, $bgcolor, $newline, $left, $top, $pagecheck, $style, $fill, $padding, $reseth);
+    ): PdfTextBox {
+        return new PdfTextBox($width, $height, $border, $bgcolor, $newline, $left, $top, $pagecheck, $style, $fill, $padding, $reseth);
     }
 
-    public function createText(string $style, string $color): ReportPdfText
+    public function createText(Style $style, string $color): PdfText
     {
-        return new ReportPdfText($style, $color);
+        return new PdfText($style, $color);
     }
 
-    public function createFootnote(string $style): ReportPdfFootnote
+    public function createFootnote(Style $style): PdfFootnote
     {
-        return new ReportPdfFootnote($style);
+        return new PdfFootnote($style);
     }
 
     public function createImage(
@@ -321,12 +264,12 @@ class PdfRenderer extends AbstractRenderer
         float $y,
         float $w,
         float $h,
-        string $align,
-        string $ln,
-    ): ReportPdfImage {
+        CellAlign $align,
+        ImageContinuation $ln,
+    ): PdfImage {
         $src = '@' . file_get_contents($file);
 
-        return new ReportPdfImage($src, $x, $y, $w, $h, $align, $ln);
+        return new PdfImage($src, $x, $y, $w, $h, $align, $ln);
     }
 
     public function createImageFromObject(
@@ -335,9 +278,9 @@ class PdfRenderer extends AbstractRenderer
         float $y,
         float $w,
         float $h,
-        string $align,
-        string $ln
-    ): ReportPdfImage {
+        CellAlign $align,
+        ImageContinuation $ln,
+    ): PdfImage {
         // Send higher-resolution image at the same aspect ratio.
         $add_watermark = Registry::imageFactory()->fileNeedsWatermark($media_file, Auth::user());
 
@@ -351,11 +294,284 @@ class PdfRenderer extends AbstractRenderer
 
         $src = '@' . $data;
 
-        return new ReportPdfImage($src, $x, $y, $w, $h, $align, $ln);
+        return new PdfImage($src, $x, $y, $w, $h, $align, $ln);
     }
 
-    public function createLine(float $x1, float $y1, float $x2, float $y2): ReportPdfLine
+    public function createLine(float $x1, float $y1, float $x2, float $y2): PdfLine
     {
-        return new ReportPdfLine($x1, $y1, $x2, $y2);
+        return new PdfLine($x1, $y1, $x2, $y2);
+    }
+
+    // =========================================================================
+    // Cursor positioning
+    // =========================================================================
+
+    public function getX(): float
+    {
+        return $this->tcpdf->GetX();
+    }
+
+    public function getY(): float
+    {
+        return $this->tcpdf->GetY();
+    }
+
+    public function setX(float $x): void
+    {
+        $this->tcpdf->setX($x);
+    }
+
+    public function setY(float $y): void
+    {
+        $this->tcpdf->setY($y);
+    }
+
+    public function setXY(float $x, float $y): void
+    {
+        $this->tcpdf->setXY($x, $y);
+    }
+
+    // =========================================================================
+    // Text measurement
+    // =========================================================================
+
+    public function getStringWidth(string $text): float
+    {
+        return $this->tcpdf->GetStringWidth($text);
+    }
+
+    public function getNumLines(string $text, float $width): int
+    {
+        return $this->tcpdf->getNumLines($text, $width);
+    }
+
+    public function getCellHeightRatio(): float
+    {
+        return $this->tcpdf->getCellHeightRatio();
+    }
+
+    /**
+     * Return the height of the last rendered MultiCell.
+     */
+    public function getLastRenderedHeight(): float
+    {
+        return $this->tcpdf->getLastH();
+    }
+
+    // =========================================================================
+    // Margins
+    // =========================================================================
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getMargins(): array
+    {
+        return $this->tcpdf->getMargins();
+    }
+
+    public function setLeftMargin(float $margin): void
+    {
+        $this->tcpdf->setLeftMargin($margin);
+    }
+
+    public function setRightMargin(float $margin): void
+    {
+        $this->tcpdf->setRightMargin($margin);
+    }
+
+    // =========================================================================
+    // Page operations
+    // =========================================================================
+
+    public function getPageWidth(): float
+    {
+        return $this->tcpdf->getPageWidth();
+    }
+
+    public function getPageHeight(): float
+    {
+        return $this->tcpdf->getPageHeight();
+    }
+
+    public function getPageIndex(): int
+    {
+        return $this->tcpdf->getPage();
+    }
+
+    public function setPageIndex(int $page): void
+    {
+        $this->tcpdf->setPage($page);
+    }
+
+    public function isRTL(): bool
+    {
+        return $this->tcpdf->getRTL();
+    }
+
+    // =========================================================================
+    // Color operations
+    // =========================================================================
+
+    public function setFillColor(int $red, int $green, int $blue): void
+    {
+        $this->tcpdf->setFillColor($red, $green, $blue);
+    }
+
+    public function setDrawColor(int $red, int $green, int $blue): void
+    {
+        $this->tcpdf->setDrawColor($red, $green, $blue);
+    }
+
+    public function setTextColor(int $red, int $green, int $blue): void
+    {
+        $this->tcpdf->setTextColor($red, $green, $blue);
+    }
+
+    public function resetColors(): void
+    {
+        $this->tcpdf->resetColors();
+    }
+
+    // =========================================================================
+    // Rendering operations
+    // =========================================================================
+
+    /**
+     * Write a multi-line text cell with wrapping, border, and alignment.
+     */
+    public function multiCell(
+        float $width,
+        float $height,
+        string $text,
+        string $border,
+        string $align,
+        bool $fill,
+        int $newline,
+        float $x,
+        float $y,
+        bool $reseth,
+        int $stretch,
+        bool $is_html,
+    ): void {
+        $this->tcpdf->MultiCell(
+            $width,
+            $height,
+            $text,
+            $border,
+            $align,
+            $fill,
+            $newline,
+            $x,
+            $y,
+            $reseth,
+            $stretch,
+            $is_html
+        );
+    }
+
+    /**
+     * Write HTML content at the current position.
+     */
+    public function writeHTML(string $html, bool $newline = true, bool $fill = false, bool $reseth = true): void
+    {
+        $this->tcpdf->writeHTML($html, $newline, $fill, $reseth);
+    }
+
+    /**
+     * Write text at the current position with a given line height and optional link.
+     */
+    public function writeText(float $height, string $text, string $link = ''): void
+    {
+        $this->tcpdf->Write($height, $text, $link);
+    }
+
+    /**
+     * Embed an image on the page.
+     */
+    public function drawImage(
+        string $file,
+        float $x,
+        float $y,
+        float $width,
+        float $height,
+        string $type,
+        string $link,
+        string $ln,
+        bool $fitonpage,
+        int $dpi,
+        string $align,
+    ): void {
+        $this->tcpdf->Image(
+            $file,
+            $x,
+            $y,
+            $width,
+            $height,
+            $type,
+            $link,
+            $ln,
+            $fitonpage,
+            $dpi,
+            $align
+        );
+    }
+
+    /**
+     * Draw a line between two points.
+     */
+    public function drawLine(float $x1, float $y1, float $x2, float $y2): void
+    {
+        $this->tcpdf->Line($x1, $y1, $x2, $y2);
+    }
+
+    /**
+     * Draw a rectangle.
+     */
+    public function drawRect(float $x, float $y, float $width, float $height, string $style): void
+    {
+        $this->tcpdf->Rect($x, $y, $width, $height, $style);
+    }
+
+    /**
+     * Add a clickable link area on the current page.
+     */
+    public function addLinkArea(float $x, float $y, float $width, float $height, string $url): void
+    {
+        $this->tcpdf->Link($x, $y, $width, $height, $url);
+    }
+
+    // =========================================================================
+    // Link management
+    // =========================================================================
+
+    /**
+     * Create a new internal link reference and return its ID.
+     */
+    public function createLink(): int
+    {
+        return $this->tcpdf->AddLink();
+    }
+
+    /**
+     * Set the destination of a previously created link.
+     */
+    public function setLinkDestination(string $link, float $y = -1, int $page = -1): void
+    {
+        $this->tcpdf->setLink($link, $y, $page);
+    }
+
+    // =========================================================================
+    // Image page tracking
+    // =========================================================================
+
+    public function getLastPicPage(): int
+    {
+        return $this->lastpicpage;
+    }
+
+    public function setLastPicPage(int $page): void
+    {
+        $this->lastpicpage = $page;
     }
 }
