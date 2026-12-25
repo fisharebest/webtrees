@@ -257,6 +257,7 @@ use Fisharebest\Webtrees\Module\WelcomeBlockModule;
 use Fisharebest\Webtrees\Module\XeneaTheme;
 use Fisharebest\Webtrees\Module\YahrzeitModule;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\Composer\VendorModuleService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Webtrees;
 use Fisharebest\Collection\Collection;
@@ -535,6 +536,11 @@ class ModuleService
         'yahrzeit'                => YahrzeitModule::class,
     ];
 
+    public function __construct(
+        private readonly VendorModuleService $vendor_module_service = new VendorModuleService(),
+    ) {
+    }
+
     /**
      * A function to convert modules into their titles - to create option lists, etc.
      *
@@ -610,6 +616,7 @@ class ModuleService
 
             return $this->coreModules()
                 ->merge($this->customModules())
+                ->merge($this->vendorModules())
                 ->map(static function (ModuleInterface $module) use ($module_info): ModuleInterface {
                     $info = $module_info->get($module->name());
 
@@ -669,23 +676,7 @@ class ModuleService
      */
     private function customModules(): Collection
     {
-        $pattern   = Webtrees::MODULES_DIR . '*/module.php';
-        $filenames = glob($pattern, GLOB_NOSORT);
-
-        return (new Collection($filenames))
-            ->filter(static function (string $filename): bool {
-                // Special characters will break PHP variable names.
-                // This also allows us to ignore modules called "foo.example" and "foo.disable"
-                $module_name = basename(dirname($filename));
-
-                foreach (['.', ' ', '[', ']'] as $character) {
-                    if (str_contains($module_name, $character)) {
-                        return false;
-                    }
-                }
-
-                return strlen($module_name) <= 30;
-            })
+        return $this->customModuleFiles()
             ->map(static function (string $filename): ModuleCustomInterface|null {
                 $module = self::load($filename);
 
@@ -702,9 +693,55 @@ class ModuleService
     }
 
     /**
+     * The module.php files in modules_v4/
+     *
+     * @return Collection<string>
+     */
+    private function customModuleFiles(): Collection
+    {
+        $pattern   = Webtrees::MODULES_DIR . '*/module.php';
+        $filenames = glob($pattern, GLOB_NOSORT);
+
+        return (new Collection($filenames))
+            ->filter(static fn (string $filename): bool => self::isSupportedModuleName(basename(dirname($filename))));
+    }
+
+    /**
+     * Can this name be used for a module that is not part of webtrees?
+     */
+    public static function isSupportedModuleName(string $module_name): bool
+    {
+        // Special characters will break PHP variable names.
+        // This also allows us to ignore modules called "foo.example" and "foo.disable"
+        foreach (['.', ' ', '[', ']'] as $character) {
+            if (str_contains($module_name, $character)) {
+                return false;
+            }
+        }
+
+        // The name is stored with an underscore on each side and has to fit into the module_name column.
+        return strlen($module_name) <= 30;
+    }
+
+    /**
+     * All vendor modules in the system. Vendor modules are installed via Composer.
+     * A module in modules_v4/ takes precedence over a vendor module with the same name.
+     *
+     * @return Collection<ModuleCustomInterface>
+     */
+    private function vendorModules(): Collection
+    {
+        $custom_module_names = $this->customModuleFiles()
+            ->map(static fn (string $filename): string => basename(dirname($filename)))
+            ->array();
+
+        return $this->vendor_module_service->getVendorModules($custom_module_names);
+    }
+
+    /**
      * Load a custom module in a static scope, to prevent it from modifying local or object variables.
      */
-    private static function load(string $filename): ModuleInterface|null
+    public static function load(string $filename): ModuleInterface|null
     {
         try {
             return include $filename;

@@ -30,7 +30,7 @@ class FlashMessages
     private const string FLASH_KEY = 'flash_messages';
 
     /**
-     * Add a message to the session storage.
+     * Add a message to the session storage, unless it is already waiting to be displayed.
      *
      * @param string $status "success", "info", "warning" or "danger"
      */
@@ -38,6 +38,12 @@ class FlashMessages
     {
         $messages = Session::get(self::FLASH_KEY);
         $messages = is_array($messages) ? $messages : [];
+
+        foreach ($messages as $message) {
+            if ($message->text === $text && $message->status === $status) {
+                return;
+            }
+        }
 
         $messages[] = (object) [
             'text'   => $text,
