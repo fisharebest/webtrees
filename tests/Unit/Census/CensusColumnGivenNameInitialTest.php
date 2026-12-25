@@ -54,6 +54,18 @@ class CensusColumnGivenNameInitialTest extends TestCase
         self::assertSame('Joe F', $column->generate($individual, $individual));
     }
 
+    public function testInitialIsNotAscii(): void
+    {
+        $individual = self::createStub(Individual::class);
+        $individual->method('getAllNames')->willReturn([['givn' => 'Jean Émile']]);
+
+        $census = self::createStub(CensusInterface::class);
+
+        $column = new CensusColumnGivenNameInitial($census, '', '');
+
+        self::assertSame('Jean É', $column->generate($individual, $individual));
+    }
+
     public function testNoName(): void
     {
         $individual = self::createStub(Individual::class);
