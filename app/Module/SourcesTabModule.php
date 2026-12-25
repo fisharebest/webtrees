@@ -86,6 +86,7 @@ class SourcesTabModule extends AbstractModule implements ModuleTabInterface
             'clipboard_facts' => $this->clipboard_service->pastableFactsOfType($individual, $this->supportedFacts()),
             'individual'      => $individual,
             'facts'           => $this->getFactsWithSources($individual),
+            'url'             => $individual->url() . '#tab-' . $this->name(),
         ]);
     }
 

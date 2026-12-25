@@ -13,10 +13,11 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Collection\Collection;
 
 /**
- * @var bool                 $can_edit
+ * @var bool             $can_edit
  * @var Collection<Fact> $clipboard_facts
  * @var Collection<Fact> $facts
- * @var Individual           $individual
+ * @var Individual       $individual
+ * @var string           $url
  */
 
 ?>
@@ -34,7 +35,7 @@ use Fisharebest\Collection\Collection;
 
         <?php foreach ($facts as $fact) : ?>
             <?php if ($fact->tag() === 'INDI:NOTE' || $fact->tag() === 'FAM:NOTE') : ?>
-                <?= view('fact', ['fact' => $fact, 'record' => $individual]) ?>
+                <?= view('fact', ['fact' => $fact, 'record' => $individual, 'url' => $url]) ?>
             <?php else : ?>
                 <?php
                 if ($fact->isPendingAddition()) {
@@ -49,7 +50,7 @@ use Fisharebest\Collection\Collection;
                 <tr class="wt-level-two-note collapse">
                     <th scope="row" class="rela <?= $styleadd ?>">
                         <?= $fact->label() ?>
-                        <?= view('fact-edit-links', ['fact' => $fact, 'url' => $fact->record()->url() . '#tab-notes']) ?>
+                        <?= view('fact-edit-links', ['fact' => $fact, 'url' => $url]) ?>
                     </th>
 
                     <td class="<?= $styleadd ?>">
@@ -94,7 +95,7 @@ use Fisharebest\Collection\Collection;
                     <?= I18N::translate('Note') ?>
                 </th>
                 <td>
-                    <a href="<?= e(route(AddNewFact::class, ['tree' => $individual->tree()->name(), 'xref' => $individual->xref(), 'fact' => 'NOTE'])) ?>">
+                    <a href="<?= e(route(AddNewFact::class, ['tree' => $individual->tree()->name(), 'xref' => $individual->xref(), 'fact' => 'NOTE', 'url' => $url])) ?>">
                         <?= I18N::translate('Add a note') ?>
                     </a>
                 </td>

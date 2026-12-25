@@ -62,7 +62,7 @@ final class AddNewFact
         $fact    = new Fact(trim('1 ' . $subtag . ' ' . $element->default($tree)), $record, 'new');
         $gedcom  = $this->gedcom_edit_service->insertMissingFactSubtags($fact, $include_hidden);
         $hidden  = $this->gedcom_edit_service->insertMissingFactSubtags($fact, true);
-        $url     = $record->url();
+        $url     = Validator::queryParams($request)->isLocalUrl()->string('url', $record->url());
 
         if ($gedcom === $hidden) {
             $hidden_url = '';
@@ -71,6 +71,7 @@ final class AddNewFact
                 'fact'           => $subtag,
                 'include_hidden' => true,
                 'tree'           => $tree->name(),
+                'url'            => $url,
                 'xref'           => $xref,
             ]);
         }
