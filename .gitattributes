@@ -1,5 +1,7 @@
 # Exclude the following files when we build webtrees
 
+* text=auto
+
 .gitattributes        export-ignore
 .github/              export-ignore
 .gitignore            export-ignore
