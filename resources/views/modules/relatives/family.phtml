@@ -28,10 +28,14 @@ $via        = prev($path);
 
 ?>
 
-<table class="table table-sm wt-facts-table">
+<table class="table table-sm wt-facts-table wt-facts-table-fixed">
     <caption>
         <a href="<?= e($family->url()) ?>"><?= $label ?></a>
     </caption>
+    <colgroup>
+        <col class="w-25">
+        <col>
+    </colgroup>
 
     <tbody>
         <?php

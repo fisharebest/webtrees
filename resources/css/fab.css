@@ -449,10 +449,6 @@ div.fact_SHARED_NOTE {
     font-weight: normal;
 }
 
-.wt-facts-table > tbody > tr > th {
-    min-width: 20%;
-}
-
 .wt-facts-table td {
     border-radius: 4px;
     background-color: #ddd;

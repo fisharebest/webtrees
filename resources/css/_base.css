@@ -135,6 +135,11 @@ a:hover, .btn-link:hover, .nav-link:hover {
     overflow-wrap: anywhere;
 }
 
+.wt-facts-table-fixed {
+    table-layout: fixed;
+    overflow-wrap: anywhere;
+}
+
 .wt-nested-edit-fields {
     padding-left: 1rem;
     margin-left: 1rem;

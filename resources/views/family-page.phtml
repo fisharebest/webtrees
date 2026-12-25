@@ -35,7 +35,11 @@ use Fisharebest\Collection\Collection;
     </div>
 
     <h3 class="mt-4"><?= I18N::translate('Facts and events') ?></h3>
-    <table class="table wt-facts-table">
+    <table class="table wt-facts-table wt-facts-table-fixed">
+        <colgroup>
+            <col class="w-25">
+            <col>
+        </colgroup>
         <?php if ($facts->isEmpty()) : ?>
             <tr>
                 <td colspan="2">
