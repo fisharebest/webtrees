@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Module;
 use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
+use Fisharebest\Webtrees\Factories\GedcomRecordFactory;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Individual;
@@ -33,6 +34,8 @@ use Fisharebest\Webtrees\Source;
 use Fisharebest\Webtrees\Submitter;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
+
+use function array_filter;
 
 /**
  * Trait ModuleDataFixTrait - default implementation of ModuleDataFixTrait
@@ -57,47 +60,29 @@ trait ModuleDataFixTrait
      */
     public function recordsToFix(Tree $tree, array $params): Collection
     {
-        $families     = $this->familiesToFix($tree, $params);
-        $individuals  = $this->individualsToFix($tree, $params);
-        $locations    = $this->locationsToFix($tree, $params);
-        $media        = $this->mediaToFix($tree, $params);
-        $notes        = $this->notesToFix($tree, $params);
-        $repositories = $this->repositoriesToFix($tree, $params);
-        $sources      = $this->sourcesToFix($tree, $params);
-        $submitters   = $this->submittersToFix($tree, $params);
+        $candidates = array_filter([
+            Family::RECORD_TYPE     => $this->familiesToFix($tree, $params),
+            Individual::RECORD_TYPE => $this->individualsToFix($tree, $params),
+            Location::RECORD_TYPE   => $this->locationsToFix($tree, $params),
+            Media::RECORD_TYPE      => $this->mediaToFix($tree, $params),
+            Note::RECORD_TYPE       => $this->notesToFix($tree, $params),
+            Repository::RECORD_TYPE => $this->repositoriesToFix($tree, $params),
+            Source::RECORD_TYPE     => $this->sourcesToFix($tree, $params),
+            Submitter::RECORD_TYPE  => $this->submittersToFix($tree, $params),
+        ]);
 
         $records = new Collection();
 
-        if ($families !== null) {
-            $records = $records->concat($this->mergePendingRecords($families, $tree, Family::RECORD_TYPE));
+        if ($candidates === []) {
+            return $records;
         }
 
-        if ($individuals !== null) {
-            $records = $records->concat($this->mergePendingRecords($individuals, $tree, Individual::RECORD_TYPE));
-        }
+        $pending = $this->pendingRecordsByType($tree);
 
-        if ($locations !== null) {
-            $records = $records->concat($this->mergePendingRecords($locations, $tree, Location::RECORD_TYPE));
-        }
-
-        if ($media !== null) {
-            $records = $records->concat($this->mergePendingRecords($media, $tree, Media::RECORD_TYPE));
-        }
-
-        if ($notes !== null) {
-            $records = $records->concat($this->mergePendingRecords($notes, $tree, Note::RECORD_TYPE));
-        }
-
-        if ($repositories !== null) {
-            $records = $records->concat($this->mergePendingRecords($repositories, $tree, Repository::RECORD_TYPE));
-        }
-
-        if ($sources !== null) {
-            $records = $records->concat($this->mergePendingRecords($sources, $tree, Source::RECORD_TYPE));
-        }
-
-        if ($submitters !== null) {
-            $records = $records->concat($this->mergePendingRecords($submitters, $tree, Submitter::RECORD_TYPE));
+        foreach ($candidates as $type => $xrefs) {
+            $records = $records->concat($xrefs
+                ->concat($pending[$type] ?? [])
+                ->map(static fn (string $xref): object => (object) ['xref' => $xref, 'type' => $type]));
         }
 
         return $records
@@ -362,25 +347,35 @@ trait ModuleDataFixTrait
         return $query;
     }
 
-    /**
-     * Merge pending changes of a given type.  We need to check all pending records.
-     *
-     * @param Collection<string> $records
-     *
-     * @return Collection<object{xref:string,type:string}&\stdClass>
-     */
-    private function mergePendingRecords(Collection $records, Tree $tree, string $type): Collection
+    private function pendingChangesQuery(Tree $tree): QueryBuilder
     {
-        $pattern = '%@ ' . $type . '\n%';
-        $pending = DB::query()
+        return DB::query()
             ->from('change')
             ->whereEqual('gedcom_id', $tree->id())
-            ->whereEqual('status', ChangeStatus::Pending->value)
-            ->whereRaw('(old_gedcom LIKE ? OR new_gedcom LIKE ?)', [$pattern, $pattern])
-            ->pluck('xref', in: Collection::class);
+            ->whereEqual('status', ChangeStatus::Pending->value);
+    }
 
-        return $records
-            ->concat($pending)
-            ->map(static fn (string $xref): object => (object) ['xref' => $xref, 'type' => $type]);
+    /**
+     * @return array<string,list<string>> XREFs grouped by record type.
+     */
+    private function pendingRecordsByType(Tree $tree): array
+    {
+        $latest = $this->pendingChangesQuery($tree)
+            ->select(DB::max('change_id'))
+            ->groupBy('xref');
+
+        // The prefix contains the level, a 20-character XREF and a 15-character tag.
+        $headers = DB::query()
+            ->from('change')
+            ->whereInSubquery('change_id', $latest)
+            ->whereNotEqual('new_gedcom', '')
+            ->pluck(DB::substring('new_gedcom', 1, 40), 'xref');
+
+        $pending = [];
+        foreach ($headers as $xref => $header) {
+            $pending[GedcomRecordFactory::extractType($header)][] = (string) $xref;
+        }
+
+        return $pending;
     }
 }

@@ -121,10 +121,10 @@ class FixDuplicateLinksTest extends TestCase
         ]);
 
         $changes = [
-            ['F2', '0 @F2@ FAM\\n1 HUSB @I1@', '', 'pending'],
-            ['F3', '', '0 @F3@ FAM\\n1 WIFE @I2@', 'pending'],
-            ['I4', '', '0 @I4@ INDI\\n1 NAME Other', 'pending'],
-            ['F5', '', '0 @F5@ FAM\\n1 CHIL @I3@', 'accepted'],
+            ['F2', "0 @F2@ FAM\n1 HUSB @I1@", '', 'pending'],
+            ['F3', '', "0 @F3@ FAM\n1 WIFE @I2@", 'pending'],
+            ['I4', '', "0 @I4@ INDI\n1 NAME Other", 'pending'],
+            ['F5', '', "0 @F5@ FAM\n1 CHIL @I3@", 'accepted'],
         ];
 
         foreach ($changes as [$xref, $old_gedcom, $new_gedcom, $status]) {
@@ -143,6 +143,7 @@ class FixDuplicateLinksTest extends TestCase
 
         self::assertCount(1, $records->filter(static fn (object $record): bool => $record->xref === 'F2' && $record->type === 'FAM'));
         self::assertTrue($records->contains(static fn (object $record): bool => $record->xref === 'F3' && $record->type === 'FAM'));
+        self::assertTrue($records->contains(static fn (object $record): bool => $record->xref === 'I4' && $record->type === 'INDI'));
         self::assertFalse($records->contains(static fn (object $record): bool => $record->xref === 'I4' && $record->type === 'FAM'));
         self::assertFalse($records->contains(static fn (object $record): bool => $record->xref === 'F5'));
     }

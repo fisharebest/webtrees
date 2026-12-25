@@ -19,10 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
+use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Module\FixSearchAndReplace;
 use Fisharebest\Webtrees\Services\DataFixService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -32,6 +35,66 @@ class FixSearchAndReplaceTest extends TestCase
     public function testClass(): void
     {
         self::assertTrue(class_exists(FixSearchAndReplace::class));
+    }
+
+    public function testOptionsAndCandidatesUseLatestPendingRecordInThisTree(): void
+    {
+        self::createDatabase();
+
+        $import = new GedcomImportService();
+        $trees  = new TreeService($import);
+        $tree   = $trees->create('test', 'Test');
+        $other  = $trees->create('other', 'Other');
+        $user   = (new UserService(new SystemClock()))->create('user', 'real', 'email', 'pass');
+        $module = new FixSearchAndReplace(new DataFixService());
+
+        $import->importRecord("0 @R1@ REPO\n1 NAME Archives", $tree, true);
+        $import->importRecord("0 @S1@ SOUR\n1 TITL Book", $other, true);
+
+        $changes = [
+            [$tree, 'N1234567890123456789', '', '0 @N1234567890123456789@ NOTE Needle'],
+            [$tree, 'N2', '', '0 @N2@ NOTE Needle'],
+            [$tree, 'N2', '0 @N2@ NOTE Needle', ''],
+            [$tree, 'F1', '', "0 @F1@ FAM\n1 NOTE Needle"],
+            [$other, 'X1', '0 @X1@ INDI', ''],
+            [$other, 'M1', '', "0 @M1@ OBJE\n1 NOTE Needle"],
+        ];
+
+        foreach ($changes as [$changed_tree, $xref, $old_gedcom, $new_gedcom]) {
+            DB::query(table: 'change')->insert([
+                'change_time' => DB::now(),
+                'gedcom_id'   => $changed_tree->id(),
+                'xref'        => $xref,
+                'old_gedcom'  => $old_gedcom,
+                'new_gedcom'  => $new_gedcom,
+                'user_id'     => $user->id(),
+            ]);
+        }
+
+        $options = $module->fixOptions($tree);
+        self::assertStringContainsString('value="INDI" selected', $options);
+        self::assertStringContainsString('value="REPO"', $options);
+        self::assertStringContainsString('value="NOTE"', $options);
+        self::assertStringContainsString('value="FAM"', $options);
+        self::assertStringNotContainsString('value="SOUR"', $options);
+        self::assertStringNotContainsString('value="OBJE"', $options);
+        self::assertStringNotContainsString('value="_LOC"', $options);
+
+        $options = $module->fixOptions($other);
+        self::assertStringNotContainsString('value="INDI"', $options);
+        self::assertStringContainsString('value="OBJE" selected', $options);
+        self::assertStringNotContainsString('value="NOTE"', $options);
+
+        foreach (['NOTE' => 'N1234567890123456789', 'FAM' => 'F1'] as $type => $xref) {
+            $records = $module->recordsToFix($tree, [
+                'type'       => $type,
+                'search-for' => 'Needle',
+                'method'     => 'exact',
+                'case'       => '',
+            ]);
+
+            self::assertSame([$xref], $records->map(static fn (object $record): string => $record->xref)->array());
+        }
     }
 
     public function testSearchFiltersAllRecordTypesAndEscapesLikeWildcards(): void

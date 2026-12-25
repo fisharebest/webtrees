@@ -38,6 +38,10 @@ use Fisharebest\Collection\Collection;
 use Throwable;
 
 use function addcslashes;
+use function array_fill_keys;
+use function array_intersect_key;
+use function array_key_first;
+use function array_keys;
 use function asort;
 use function preg_match;
 use function preg_quote;
@@ -94,14 +98,51 @@ class FixSearchAndReplace extends AbstractModule implements ModuleDataFixInterfa
             Submitter::RECORD_TYPE  => I18N::translate('Submitters'),
         ];
 
+        $types = array_intersect_key($types, $this->availableRecordTypes($tree));
         asort($types);
+
+        if ($types === []) {
+            $types = ['' => I18N::translate('No records to display')];
+        }
 
         return view('modules/fix-search-and-replace/options', [
             'default_method' => 'exact',
-            'default_type'   => Individual::RECORD_TYPE,
+            'default_type'   => isset($types[Individual::RECORD_TYPE]) ? Individual::RECORD_TYPE : array_key_first($types),
             'methods'        => $methods,
             'types'          => $types,
         ]);
+    }
+
+    /**
+     * @return array<string,true>
+     */
+    private function availableRecordTypes(Tree $tree): array
+    {
+        // Pending versions replace accepted records, including when a deletion is pending.
+        $pending = $this->pendingChangesQuery($tree)->select('xref');
+        $other   = DB::query()
+            ->from('other')
+            ->whereEqual('o_file', $tree->id())
+            ->whereNotInSubquery('o_id', $pending)
+            ->distinct()
+            ->pluck('o_type');
+
+        $types = array_fill_keys([...$other, ...array_keys($this->pendingRecordsByType($tree))], true);
+
+        $queries = [
+            Family::RECORD_TYPE     => $this->familiesToFixQuery($tree, [])->whereNotInSubquery('f_id', $pending),
+            Individual::RECORD_TYPE => $this->individualsToFixQuery($tree, [])->whereNotInSubquery('i_id', $pending),
+            Media::RECORD_TYPE      => $this->mediaToFixQuery($tree, [])->whereNotInSubquery('m_id', $pending),
+            Source::RECORD_TYPE     => $this->sourcesToFixQuery($tree, [])->whereNotInSubquery('s_id', $pending),
+        ];
+
+        foreach ($queries as $type => $query) {
+            if (!isset($types[$type]) && $query->select('*')->exists()) {
+                $types[$type] = true;
+            }
+        }
+
+        return $types;
     }
 
     /**

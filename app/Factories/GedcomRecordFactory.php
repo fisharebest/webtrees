@@ -122,7 +122,7 @@ class GedcomRecordFactory extends AbstractGedcomRecordFactory implements GedcomR
      */
     public function new(string $xref, string $gedcom, string|null $pending, Tree $tree): GedcomRecord
     {
-        $type = $this->extractType($gedcom !== '' ? $gedcom : (string) $pending);
+        $type = self::extractType($gedcom !== '' ? $gedcom : (string) $pending);
 
         switch ($type) {
             case Family::RECORD_TYPE:
@@ -163,7 +163,7 @@ class GedcomRecordFactory extends AbstractGedcomRecordFactory implements GedcomR
     /**
      * Extract the type of a GEDCOM record
      */
-    private function extractType(string $gedcom): string
+    public static function extractType(string $gedcom): string
     {
         if (preg_match('/^0(?: @' . Gedcom::REGEX_XREF . '@)? ([_A-Z0-9]+)/', $gedcom, $match)) {
             return $match[1];
