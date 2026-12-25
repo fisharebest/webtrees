@@ -142,6 +142,14 @@ class TestCase extends \PHPUnit\Framework\TestCase
         return $request;
     }
 
+    protected static function createUnrestrictedTreeStub(): Tree
+    {
+        $tree = self::createStub(Tree::class);
+        $tree->method('canShowTag')->willReturn(true);
+
+        return $tree;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();

@@ -29,7 +29,6 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Tests\TestCase;
-use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 use function array_reverse;
@@ -116,7 +115,7 @@ abstract class AbstractLanguageTestCase extends TestCase
      */
     protected static function male(string $xref, string $extraGedcom = ''): Individual
     {
-        $tree = self::createStub(Tree::class);
+        $tree = self::createUnrestrictedTreeStub();
         $gedcom = "0 @{$xref}@ INDI\n1 SEX M";
         if ($extraGedcom !== '') {
             $gedcom .= "\n" . $extraGedcom;
@@ -130,7 +129,7 @@ abstract class AbstractLanguageTestCase extends TestCase
      */
     protected static function female(string $xref, string $extraGedcom = ''): Individual
     {
-        $tree = self::createStub(Tree::class);
+        $tree = self::createUnrestrictedTreeStub();
         $gedcom = "0 @{$xref}@ INDI\n1 SEX F";
         if ($extraGedcom !== '') {
             $gedcom .= "\n" . $extraGedcom;
@@ -144,7 +143,7 @@ abstract class AbstractLanguageTestCase extends TestCase
      */
     protected static function unknown(string $xref, string $extraGedcom = ''): Individual
     {
-        $tree = self::createStub(Tree::class);
+        $tree = self::createUnrestrictedTreeStub();
         $gedcom = "0 @{$xref}@ INDI\n1 SEX U";
         if ($extraGedcom !== '') {
             $gedcom .= "\n" . $extraGedcom;
@@ -158,7 +157,7 @@ abstract class AbstractLanguageTestCase extends TestCase
      */
     protected static function family(string $xref, string $gedcom): Family
     {
-        $tree = self::createStub(Tree::class);
+        $tree = self::createUnrestrictedTreeStub();
 
         return new Family($xref, $gedcom, null, $tree);
     }
