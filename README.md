@@ -178,6 +178,40 @@ All dependencies are pinned to exact version numbers (no ranges).
 
 ### Building from source
 
+#### Development Container
+
+The repository includes a [Development Container](https://containers.dev/)
+configuration with PHP, Composer, Node.js, npm, and the PHP extensions
+needed to develop and test webtrees.
+
+Prerequisites:
+
+* An OCI-compatible container engine, such as Docker or Podman
+* A Development Container client, such as Visual Studio Code with the
+  Dev Containers extension, GitHub Codespaces, or the Dev Container CLI
+
+Clone the repository or extract a source archive, then use your Development
+Container client to open the source directory in its container. The initial
+container setup downloads the container image and runs `composer compile` to
+install dependencies and build assets. Start the development server:
+
+```bash
+php -S 0.0.0.0:8080
+```
+
+Open <http://localhost:8080> on the host. Port 8080 is declared by the container
+configuration and should be forwarded by the client.
+
+Complete the setup wizard and select SQLite for the simplest setup. The
+container includes PHP PDO drivers for SQLite, MySQL/MariaDB, PostgreSQL, and
+Firebird, but it does not run a database server. SQLite is stored as
+`data/<name>.sqlite` in the source directory, so it remains available when the
+container is rebuilt or replaced. To use MySQL/MariaDB, PostgreSQL, Firebird,
+or SQL Server, provide a separately running database server and configure its
+connection details in the setup wizard.
+
+#### Local environment
+
 Prerequisites: PHP 8.3+, [Composer](https://getcomposer.org/),
 [Node.js](https://nodejs.org/) with npm.
 
