@@ -34,6 +34,7 @@ use function array_key_exists;
 use function count;
 use function in_array;
 use function preg_match;
+use function preg_replace;
 use function str_replace;
 use function strpos;
 use function strrpos;
@@ -815,8 +816,8 @@ class Individual extends GedcomRecord
         $full = str_replace(self::PRAENOMEN_NESCIO, I18N::translateContext('Unknown given name', '…'), $full);
         // Format for display
         $full = '<span class="NAME" dir="auto" translate="no">' . preg_replace('/\/([^\/]*)\//', '<span class="SURN">$1</span>', e($full)) . '</span>';
-        // Localise quotation marks around the nickname.  A nickname does not contain the markup of a surname.
-        $full = preg_replace_callback('/&quot;([^&<]*)&quot;/', static fn (array $matches): string => '<q class="wt-nickname">' . $matches[1] . '</q>', $full);
+        // A nickname starts without whitespace and ends at the next quote, without crossing surname markup.
+        $full = preg_replace('/&quot;(?!\s)([^<]*?)&quot;/u', '<q class="wt-nickname">$1</q>', $full);
 
         // A suffix of “*” indicates a preferred name
         $full = preg_replace('/([^ >\x{200C}]*)\*/u', '<span class="starredname">\\1</span>', $full);

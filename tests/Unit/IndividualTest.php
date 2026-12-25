@@ -58,6 +58,9 @@ class IndividualTest extends TestCase
     }
 
     #[TestWith(['John "Big Jack" "Jim" /Doe/', 'John <q class="wt-nickname">Big Jack</q> <q class="wt-nickname">Jim</q> <span class="SURN">Doe</span>'])]
+    #[TestWith(['John "/Doe/" "Jack"', 'John &quot;<span class="SURN">Doe</span>&quot; <q class="wt-nickname">Jack</q>'])]
+    #[TestWith(['John "/Doe/" James "Jack"', 'John &quot;<span class="SURN">Doe</span>&quot; James <q class="wt-nickname">Jack</q>'])]
+    #[TestWith(['John "Rock & Roll" "O\'Brien" /Doe/', 'John <q class="wt-nickname">Rock &amp; Roll</q> <q class="wt-nickname">O&#039;Brien</q> <span class="SURN">Doe</span>'])]
     #[TestWith(['John* /Doe/ "Jack"', '<span class="starredname">John</span> <span class="SURN">Doe</span> <q class="wt-nickname">Jack</q>'])]
     #[TestWith(['John /Doe "Jack" Smith/', 'John <span class="SURN">Doe <q class="wt-nickname">Jack</q> Smith</span>'])]
     #[TestWith(['太郎 "タロ" /山田/', '太郎 <q class="wt-nickname">タロ</q> <span class="SURN">山田</span>'])]
