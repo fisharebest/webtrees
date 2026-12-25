@@ -130,6 +130,11 @@ a:hover, .btn-link:hover, .nav-link:hover {
     overflow-wrap: break-word;
 }
 
+/* Allow long URLs to wrap when the browser calculates table column widths. */
+.ut a {
+    overflow-wrap: anywhere;
+}
+
 .wt-nested-edit-fields {
     padding-left: 1rem;
     margin-left: 1rem;
