@@ -27,13 +27,13 @@ final readonly class CensusColumnGivenNameInitial extends AbstractCensusColumn i
     {
         foreach ($individual->getAllNames() as $name) {
             $given = $name['givn'];
-            $space_pos = strpos($given, ' ');
+            $space_pos = mb_strpos($given, ' ');
 
             if ($space_pos === false) {
                 return $given;
             }
 
-            return substr($given, 0, $space_pos + 2);
+            return mb_substr($given, 0, $space_pos + 2);
         }
 
         return '';

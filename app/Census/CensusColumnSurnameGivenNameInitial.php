@@ -27,12 +27,12 @@ final readonly class CensusColumnSurnameGivenNameInitial extends AbstractCensusC
     {
         $name  = $this->nameAtCensusDate($individual);
         $given = $name['givn'];
-        $space_pos = strpos($given, ' ');
+        $space_pos = mb_strpos($given, ' ');
 
         if ($space_pos === false) {
             return $name['surname'] . ', ' . $given;
         }
 
-        return $name['surname'] . ', ' . substr($given, 0, $space_pos + 2);
+        return $name['surname'] . ', ' . mb_substr($given, 0, $space_pos + 2);
     }
 }
