@@ -34,6 +34,7 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function array_map;
 
@@ -45,7 +46,10 @@ class IndividualFactsServiceTest extends TestCase
         self::assertTrue(class_exists(IndividualFactsService::class));
     }
 
-    public function testRelativeFactsDeduplicatesRepeatedSpouseEventsWithoutMergingDistinctFacts(): void
+    #[TestWith([''])]
+    #[TestWith(["\n1 _NMR Y"])]
+    #[TestWith(["\n1 MARR\n2 DATE 1930\n1 DIV\n2 DATE 1940"])]
+    public function testRelativeFactsDistinguishPartnersFromSpousesWithoutDuplicatingEvents(string $partner_events): void
     {
         self::createDatabase();
 
@@ -58,20 +62,23 @@ class IndividualFactsServiceTest extends TestCase
         $tree->setPreference('SHOW_RELATIVES_EVENTS', '_DEAT_SPOU');
 
         $import_service->importRecord("0 @I1@ INDI\n1 SEX M\n1 BIRT\n2 DATE 1 JAN 1900\n1 DEAT\n2 DATE 1 JAN 2000\n1 FAMS @F1@\n1 FAMS @F2@\n1 FAMS @F3@", $tree, true);
-        $import_service->importRecord("0 @I2@ INDI\n1 SEX F\n1 DEAT\n2 DATE 1 JAN 1970\n1 BURI\n2 DATE 2 JAN 1970", $tree, true);
+        $import_service->importRecord("0 @I2@ INDI\n1 SEX F\n1 DEAT\n2 DATE 1 JAN 1970\n1 CREM\n2 DATE 2 JAN 1970\n1 BURI\n2 DATE 3 JAN 1970", $tree, true);
         $import_service->importRecord("0 @I3@ INDI\n1 SEX F\n1 DEAT\n2 DATE 1 JAN 1970", $tree, true);
         $import_service->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@", $tree, true);
-        $import_service->importRecord("0 @F2@ FAM\n1 HUSB @I1@\n1 WIFE @I2@", $tree, true);
-        $import_service->importRecord("0 @F3@ FAM\n1 HUSB @I1@\n1 WIFE @I3@", $tree, true);
+        $import_service->importRecord("0 @F2@ FAM\n1 HUSB @I1@\n1 WIFE @I2@" . $partner_events, $tree, true);
+        $import_service->importRecord("0 @F3@ FAM\n1 HUSB @I1@\n1 WIFE @I3@\n1 MARR Y", $tree, true);
 
         $individual = Registry::individualFactory()->make('I1', $tree);
         self::assertInstanceOf(Individual::class, $individual);
 
         $facts = (new IndividualFactsService(new LinkedRecordService(), new ModuleService(), new RelationshipService()))->relativeFacts($individual);
 
-        self::assertCount(3, $facts);
-        self::assertSame(['I2', 'I2', 'I3'], array_map(
+        self::assertSame(['I2', 'I2', 'I2', 'I3'], array_map(
             static fn (Fact $fact): string => $fact->record()->xref(),
+            $facts->values()->array(),
+        ));
+        self::assertSame(['Death of a partner', 'Cremation of a partner', 'Burial of a partner', 'Death of a wife'], array_map(
+            static fn (Fact $fact): string => $fact->attribute('TYPE'),
             $facts->values()->array(),
         ));
     }
