@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Census;
 
-use Fisharebest\Webtrees\Age;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 
@@ -27,8 +26,8 @@ final readonly class CensusColumnAge extends AbstractCensusColumn implements Cen
 {
     public function generate(Individual $individual, Individual $head): string
     {
-        $age = new Age($individual->getEstimatedBirthDate(), $this->date());
+        $years = $this->yearsBetween($individual->getEstimatedBirthDate(), $this->date());
 
-        return I18N::number($age->ageYears());
+        return $years === null ? '' : I18N::number($years);
     }
 }

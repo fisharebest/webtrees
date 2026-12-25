@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Census;
 
-use Fisharebest\Webtrees\Age;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Individual;
@@ -85,9 +84,9 @@ abstract readonly class AbstractCensusColumnCondition extends AbstractCensusColu
 
     private function isChild(Individual $individual): bool
     {
-        $age = new Age($individual->getEstimatedBirthDate(), $this->date());
+        $years = $this->yearsBetween($individual->getEstimatedBirthDate(), $this->date());
 
-        return $age->ageYears() < static::AGE_ADULT;
+        return $years !== null && $years < static::AGE_ADULT;
     }
 
     private function conditionChild(Sex $sex): string

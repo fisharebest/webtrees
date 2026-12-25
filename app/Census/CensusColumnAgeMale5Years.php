@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Census;
 
-use Fisharebest\Webtrees\Age;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -32,8 +31,11 @@ final readonly class CensusColumnAgeMale5Years extends AbstractCensusColumn impl
             return '';
         }
 
-        $age   = new Age($individual->getEstimatedBirthDate(), $this->date());
-        $years = $age->ageYears();
+        $years = $this->yearsBetween($individual->getEstimatedBirthDate(), $this->date());
+
+        if ($years === null) {
+            return '';
+        }
 
         if ($years > 15) {
             $years -= $years % 5;

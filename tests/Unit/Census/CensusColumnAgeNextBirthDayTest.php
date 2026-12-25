@@ -43,4 +43,16 @@ class CensusColumnAgeNextBirthDayTest extends TestCase
 
         self::assertSame('33', $column->generate($individual, $individual));
     }
+
+    public function testUnknownAgeDoesNotBecomeZero(): void
+    {
+        $individual = self::createStub(Individual::class);
+        $individual->method('getEstimatedBirthDate')->willReturn(new Date('BEF 1800'));
+
+        $census = self::createStub(CensusInterface::class);
+        $census->method('censusDate')->willReturn('30 JUN 1832');
+        $column = new CensusColumnAgeNextBirthDay($census, '', '');
+
+        self::assertSame('', $column->generate($individual, $individual));
+    }
 }

@@ -35,6 +35,20 @@ use Fisharebest\Webtrees\Census\CensusInterface;
 #[CoversClass(AbstractCensusColumnCondition::class)]
 class CensusColumnConditionEnglishTest extends TestCase
 {
+    public function testAdultWithUnboundedBirthDateIsNotAChild(): void
+    {
+        $individual = self::createStub(Individual::class);
+        $individual->method('sex')->willReturn(Sex::Male);
+        $individual->method('spouseFamilies')->willReturn(new Collection());
+        $individual->method('getEstimatedBirthDate')->willReturn(new Date('BEF 1800'));
+
+        $census = self::createStub(CensusInterface::class);
+        $census->method('censusDate')->willReturn('30 JUN 1830');
+        $column = new CensusColumnConditionEnglish($census, '', '');
+
+        self::assertSame('Unm', $column->generate($individual, $individual));
+    }
+
     public function testNoSpouseFamiliesMale(): void
     {
         $individual = self::createStub(Individual::class);

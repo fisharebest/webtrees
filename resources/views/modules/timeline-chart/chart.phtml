@@ -102,13 +102,10 @@ $label_offset = $axis_offset + 24;
             echo $gdate->display();
 
             foreach ($record->spouses() as $spouse) {
-                if ($spouse->getBirthDate()->isOK()) {
-                    $age = (new Age($spouse->getBirthDate(), $gdate))->toString();
-                    if ($spouse->sex() === Sex::Female) {
-                        echo '<span class="age"> ', I18N::translate('Wife’s age'), ' ', $age, '</span>';
-                    } else {
-                        echo '<span class="age"> ', I18N::translate('Husband’s age'), ' ', $age, '</span>';
-                    }
+                $age = (new Age($spouse->getBirthDate(), $gdate))->toString();
+                if ($age !== '') {
+                    $label = $spouse->sex() === Sex::Female ? I18N::translate('Wife’s age') : I18N::translate('Husband’s age');
+                    echo '<span class="age"> ', $label, ' ', $age, '</span>';
                 }
             }
         }

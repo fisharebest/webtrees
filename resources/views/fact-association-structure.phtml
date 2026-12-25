@@ -58,12 +58,12 @@ foreach ($amatches as $amatch) {
             $label = Registry::elementFactory()->make($fact->tag() . ':_ASSO')->label();
         }
 
-        if ($person !== $parent && $person->getBirthDate()->isOK() && $fact->date()->isOK()) {
-            $age = new Age($person->getBirthDate(), $fact->date());
+        $age = $person === $parent ? '' : (new Age($person->getBirthDate(), $fact->date()))->toString();
+        if ($age !== '') {
             $age_text = match ($person->sex()) {
-                Sex::Male     => ' ' . I18N::translateContext('Male', '(aged %s)', $age->toString()),
-                Sex::Female   => ' ' . I18N::translateContext('Female', '(aged %s)', $age->toString()),
-                default => ' ' . I18N::translate('(aged %s)', $age->toString()),
+                Sex::Male   => ' ' . I18N::translateContext('Male', '(aged %s)', $age),
+                Sex::Female => ' ' . I18N::translateContext('Female', '(aged %s)', $age),
+                default     => ' ' . I18N::translate('(aged %s)', $age),
             };
         } else {
             $age_text = '';

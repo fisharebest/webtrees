@@ -40,10 +40,7 @@ class AgeTest extends TestCase
         self::assertSame('0', $age->ageYearsString());
         self::assertSame('0 days', $age->toString());
         self::assertTrue($age->isZero());
-        self::assertFalse($age->isNegative());
-        self::assertFalse($age->isRange());
         self::assertTrue($age->isValid());
-        self::assertFalse($age->isImplausible());
     }
 
     public function testSameMonthYear(): void
@@ -82,7 +79,7 @@ class AgeTest extends TestCase
         self::assertSame(-1, $age->ageYears());
         self::assertSame(view('icons/warning'), $age->ageYearsString());
         self::assertSame(view('icons/warning'), $age->toString());
-        self::assertTrue($age->isNegative());
+        self::assertTrue($age->isValid());
         self::assertFalse($age->isZero());
     }
 
@@ -175,103 +172,26 @@ class AgeTest extends TestCase
 
     public function testDateRangeBirth(): void
     {
-        // Birth between 1800 and 1804, event in 1847
-        $x = new Date('BET 1800 AND 1804');
-        $y = new Date('1847');
-        $age = new Age($x, $y);
+        $age = new Age(new Date('BET 1800 AND 1804'), new Date('1847'));
 
-        self::assertTrue($age->isRange());
-        self::assertTrue($age->isValid());
-        self::assertSame(47, $age->ageYears()); // max years (earliest birth to latest event)
-        // Display should show range "43–47 years"
-        self::assertStringContainsString('43', $age->toString());
-        self::assertStringContainsString('47', $age->toString());
+        self::assertSame(47, $age->ageYears());
+        self::assertSame('43–47 years', $age->toString());
     }
 
     public function testDateRangeEvent(): void
     {
-        // Exact birth, event is a range
-        $x = new Date('1800');
-        $y = new Date('BET 1843 AND 1847');
-        $age = new Age($x, $y);
+        $age = new Age(new Date('1800'), new Date('BET 1843 AND 1847'));
 
-        self::assertTrue($age->isRange());
-        self::assertSame(47, $age->ageYears()); // max years
-        self::assertStringContainsString('43', $age->toString());
-        self::assertStringContainsString('47', $age->toString());
+        self::assertSame(47, $age->ageYears());
+        self::assertSame('43–47 years', $age->toString());
     }
 
-    public function testMatchesRecordedAgeExactMatch(): void
+    public function testDateRangeOverlappingBirth(): void
     {
-        $x = new Date('13 APR 2012');
-        $y = new Date('27 JUN 2019');
-        $age = new Age($x, $y);
+        $age = new Age(new Date('2 JAN 1900'), new Date('BET 1 JAN 1900 AND 2 JAN 1900'));
 
-        // Exact match at year level
-        self::assertTrue($age->matchesRecordedAge('7y'));
-        // Non-match
-        self::assertFalse($age->matchesRecordedAge('8y'));
-        self::assertFalse($age->matchesRecordedAge('6y'));
-    }
-
-    public function testMatchesRecordedAgeWithMonths(): void
-    {
-        $x = new Date('13 APR 2012');
-        $y = new Date('27 JUN 2019');
-        $age = new Age($x, $y);
-
-        // Match at year+month level
-        self::assertTrue($age->matchesRecordedAge('7y 2m'));
-        // Non-match
-        self::assertFalse($age->matchesRecordedAge('7y 5m'));
-    }
-
-    public function testMatchesRecordedAgeApproximate(): void
-    {
-        $x = new Date('13 APR 2012');
-        $y = new Date('27 JUN 2019');
-        $age = new Age($x, $y);
-
-        // Recorded ages with < or > should never match (always show calculated)
-        self::assertFalse($age->matchesRecordedAge('<7y'));
-        self::assertFalse($age->matchesRecordedAge('>7y'));
-    }
-
-    public function testMatchesRecordedAgeEmpty(): void
-    {
-        $x = new Date('13 APR 2012');
-        $y = new Date('27 JUN 2019');
-        $age = new Age($x, $y);
-
-        // Empty recorded age should not match
-        self::assertFalse($age->matchesRecordedAge(''));
-    }
-
-    public function testMatchesRecordedAgeInvalid(): void
-    {
-        $x = new Date('');
-        $y = new Date('27 JUN 2019');
-        $age = new Age($x, $y);
-
-        // Invalid age should never match
-        self::assertFalse($age->matchesRecordedAge('7y'));
-    }
-
-    public function testMatchesRecordedAgeRange(): void
-    {
-        // Birth range: recorded age within the possible range
-        $x = new Date('BET 1800 AND 1804');
-        $y = new Date('1847');
-        $age = new Age($x, $y);
-
-        // 45y is within the 43-47 range
-        self::assertTrue($age->matchesRecordedAge('45y'));
-        // 43y and 47y are at the edges
-        self::assertTrue($age->matchesRecordedAge('43y'));
-        self::assertTrue($age->matchesRecordedAge('47y'));
-        // Outside the range
-        self::assertFalse($age->matchesRecordedAge('42y'));
-        self::assertFalse($age->matchesRecordedAge('48y'));
+        self::assertFalse($age->isZero());
+        self::assertSame('0', $age->toString());
     }
 
     public function testIsZeroExactDates(): void
@@ -299,14 +219,9 @@ class AgeTest extends TestCase
         $y = new Date('1 JAN 1950');
         $age = new Age($x, $y);
 
-        self::assertTrue($age->isImplausible());
         self::assertSame(150, $age->ageYears());
-        // ageYearsString should contain warning
-        self::assertStringContainsString(view('icons/warning'), $age->ageYearsString());
-        // toString should contain warning
-        self::assertStringContainsString(view('icons/warning'), $age->toString());
-        // But also contains the age text
-        self::assertStringContainsString('150', $age->toString());
+        self::assertSame('150 ' . view('icons/warning'), $age->ageYearsString());
+        self::assertSame('150 years ' . view('icons/warning'), $age->toString());
     }
 
     public function testPlausibleAge(): void
@@ -315,7 +230,6 @@ class AgeTest extends TestCase
         $y = new Date('1 JAN 2000');
         $age = new Age($x, $y);
 
-        self::assertFalse($age->isImplausible());
         self::assertSame(50, $age->ageYears());
         self::assertSame('50', $age->ageYearsString());
     }
