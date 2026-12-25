@@ -25,9 +25,11 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Enums\Role;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
+use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\User;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -71,6 +73,23 @@ class GedcomRecordTest extends TestCase
         parent::tearDown();
     }
 
+    public function testAddFactChoicesRespectHiddenTags(): void
+    {
+        $individual = $this->tree->createIndividual('0 @@ INDI');
+        $this->tree->setPreference('INDI_FACTS_QUICK', 'CHR');
+        Site::setPreference('HIDE_CHR', '1');
+
+        $html = view('fact-add-new', ['record' => $individual]);
+        self::assertStringNotContainsString('value="CHR"', $html);
+        self::assertStringNotContainsString('/CHR', rawurldecode($html));
+        self::assertContains('CHR', (new GedcomEditService())->factsToAdd($individual, true));
+
+        Site::setPreference('HIDE_CHR', '0');
+        $html = view('fact-add-new', ['record' => $individual]);
+        self::assertStringContainsString('value="CHR"', $html);
+        self::assertStringContainsString('/CHR', rawurldecode($html));
+    }
+
     public function testAddFactChoicesRespectPrivacy(): void
     {
         $individual = $this->tree->createIndividual('0 @@ INDI');
@@ -80,6 +99,7 @@ class GedcomRecordTest extends TestCase
         $html = view('fact-add-new', ['record' => $individual]);
 
         self::assertStringNotContainsString('SSN', $html);
+        self::assertNotContains('SSN', (new GedcomEditService())->factsToAdd($individual, true));
         self::assertStringContainsString('value="OCCU"', $html);
         self::assertStringContainsString('/OCCU', rawurldecode($html));
         self::assertArrayNotHasKey('SSN', $individual->missingFacts());

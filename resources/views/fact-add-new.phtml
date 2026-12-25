@@ -17,13 +17,14 @@ use Fisharebest\Webtrees\Services\GedcomEditService;
 ?>
 
 <?php
-$add_facts = (new GedcomEditService())->factsToAdd($record, false);
+$gedcom_edit_service = new GedcomEditService();
+$add_facts           = $gedcom_edit_service->factsToAdd($record, false);
+$quick_facts         = $gedcom_edit_service->filterFactTags($record, explode(',', $record->tree()->getPreference($record->tag() . '_FACTS_QUICK')));
+usort($quick_facts, TagComparator::byOrder(...));
 
 // Add from pick list
 switch ($record->tag()) {
     case Individual::RECORD_TYPE:
-        $quick_facts  = array_filter(explode(',', $record->tree()->getPreference('INDI_FACTS_QUICK')), static fn (string $value): bool => $value !== '');
-        usort($quick_facts, TagComparator::byOrder(...));
         $unique_facts = [
             'ADOP',
             'AFN',
@@ -62,8 +63,6 @@ switch ($record->tag()) {
         break;
 
     case Family::RECORD_TYPE:
-        $quick_facts  = array_filter(explode(',', $record->tree()->getPreference('FAM_FACTS_QUICK')), static fn (string $value): bool => $value !== '');
-        usort($quick_facts, TagComparator::byOrder(...));
         $unique_facts = [
             'DIV',
             'DIVF',
@@ -77,11 +76,6 @@ switch ($record->tag()) {
         $unique_facts = [];
         break;
 }
-
-$access_level = Auth::accessLevel($record->tree());
-$can_show_tag = static fn (string $tag): bool => $record->tree()->canShowTag($tag, $access_level, $record->xref());
-$add_facts    = array_filter($add_facts, $can_show_tag);
-$quick_facts  = array_filter($quick_facts, $can_show_tag);
 
 // Filter existing tags
 $filter_fn = static fn (string $tag): bool => !in_array($tag, $unique_facts, true) || $record->facts([$tag])->isEmpty();

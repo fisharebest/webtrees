@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Comparators\FactComparator;
 use Fisharebest\Webtrees\Elements\AbstractXrefElement;
 use Fisharebest\Webtrees\Enums\Sex;
@@ -70,11 +71,10 @@ class GedcomEditService
     public function newFamilyFacts(Tree $tree): Collection
     {
         $dummy = Registry::familyFactory()->new('', '0 @@ FAM', null, $tree);
-        $tags  = (new Collection(explode(',', $tree->getPreference('QUICK_REQUIRED_FAMFACTS'))))
-            ->filter(static fn (string $tag): bool => $tag !== '');
-        $facts = $tags->map(fn (string $tag): Fact => $this->createNewFact($dummy, $tag));
+        $tags  = $this->filterFactTags($dummy, explode(',', $tree->getPreference('QUICK_REQUIRED_FAMFACTS')));
+        $facts = (new Collection($tags))->map(fn (string $tag): Fact => $this->createNewFact($dummy, $tag));
 
-        return $facts->sort(FactComparator::byType(...));
+        return $facts->sort(FactComparator::byType(...))->values();
     }
 
     /**
@@ -85,9 +85,8 @@ class GedcomEditService
     public function newIndividualFacts(Tree $tree, Sex $sex, array $names): Collection
     {
         $dummy      = Registry::individualFactory()->new('', '0 @@ INDI', null, $tree);
-        $tags       = (new Collection(explode(',', $tree->getPreference('QUICK_REQUIRED_FACTS'))))
-            ->filter(static fn (string $tag): bool => $tag !== '');
-        $facts      = $tags->map(fn (string $tag): Fact => $this->createNewFact($dummy, $tag));
+        $tags       = $this->filterFactTags($dummy, explode(',', $tree->getPreference('QUICK_REQUIRED_FACTS')));
+        $facts      = (new Collection($tags))->map(fn (string $tag): Fact => $this->createNewFact($dummy, $tag));
         $sex_fact   = new Collection([new Fact('1 SEX ' . $sex->value, $dummy, '')]);
         $name_facts = (new Collection($names))->map(static fn (string $gedcom): Fact => new Fact($gedcom, $dummy, ''));
 
@@ -216,17 +215,28 @@ class GedcomEditService
 
         $subtags = array_filter($subtags, static fn (string $v, string $k) => !str_ends_with($v, ':1') || $record->facts([$k])->isEmpty(), ARRAY_FILTER_USE_BOTH);
 
-        $subtags = array_keys($subtags);
+        $tags = array_diff(array_keys($subtags), ['HUSB', 'WIFE', 'CHIL', 'FAMC', 'FAMS', 'CHAN']);
 
-        // Don't include facts/events that we have hidden in the control panel.
-        $subtags = array_filter($subtags, fn (string $subtag): bool => !$this->isHiddenTag($record->tag() . ':' . $subtag));
+        return $this->filterFactTags($record, $tags, $include_hidden);
+    }
 
-        if (!$include_hidden) {
-            $fn_hidden = fn (string $t): bool => !$this->isHiddenTag($record->tag() . ':' . $t);
-            $subtags   = array_filter($subtags, $fn_hidden);
-        }
+    /**
+     * @param array<string> $tags
+     *
+     * @return array<string>
+     */
+    public function filterFactTags(Family|Individual $record, array $tags, bool $include_hidden = false): array
+    {
+        $tree         = $record->tree();
+        $access_level = Auth::accessLevel($tree);
+        $xref         = $record->xref() === '' ? null : $record->xref();
 
-        return array_diff($subtags, ['HUSB', 'WIFE', 'CHIL', 'FAMC', 'FAMS', 'CHAN']);
+        return array_filter(
+            $tags,
+            fn (string $tag): bool => $tag !== '' &&
+                $tree->canShowTag($tag, $access_level, $xref) &&
+                ($include_hidden || !$this->isHiddenTag($record->tag() . ':' . $tag))
+        );
     }
 
     protected function insertMissingLevels(Tree $tree, string $tag, string $gedcom, bool $include_hidden): string
@@ -303,8 +313,7 @@ class GedcomEditService
         $preferences = array_values($preferences);
         $hidden_tags = array_merge(...$preferences);
 
-        // Hiding INDI:CHR must not hide INDI:CHR:DATE, etc.  A hidden event can still be
-        // added (e.g. from the list of quick facts), and then needs its subtags.
+        // Hiding INDI:CHR must not hide INDI:CHR:DATE when editing an existing christening.
         foreach ($hidden_tags as $hidden_tag) {
             if (str_ends_with($tag, $hidden_tag)) {
                 return true;

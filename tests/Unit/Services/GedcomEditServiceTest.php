@@ -124,7 +124,7 @@ class GedcomEditServiceTest extends TestCase
 
         $gedcom_edit_service = new GedcomEditService();
 
-        // A hidden event can still be added, e.g. from the list of quick facts.  Its subtags are not hidden.
+        // An existing christening should still have editable date and place fields.
         $gedcom = $gedcom_edit_service->insertMissingFactSubtags(new Fact('1 CHR', $individual, ''), false);
 
         self::assertStringContainsString("\n2 DATE", $gedcom);
@@ -144,9 +144,12 @@ class GedcomEditServiceTest extends TestCase
     #[DataProvider('newFamilyFactsData')]
     public function testNewFamilyFacts(string $required_famfacts, array $expected_new_facts): void
     {
+        self::createDatabase();
+        Site::setPreference('HIDE_ENGA', '1');
         $gedcom_edit_service = new GedcomEditService();
 
         $tree = $this->createMock(Tree::class);
+        $tree->method('canShowTag')->willReturnCallback(static fn (string $tag): bool => $tag !== 'CENS');
         $tree->method('getPreference')->with('QUICK_REQUIRED_FAMFACTS')->willReturn($required_famfacts);
 
         $new_facts = $gedcom_edit_service->newFamilyFacts($tree);
@@ -169,9 +172,12 @@ class GedcomEditServiceTest extends TestCase
         array $names,
         array $expected_new_facts
     ): void {
+        self::createDatabase();
+        Site::setPreference('HIDE_CHR', '1');
         $gedcom_edit_service = new GedcomEditService();
 
         $tree = $this->createMock(Tree::class);
+        $tree->method('canShowTag')->willReturnCallback(static fn (string $tag): bool => $tag !== 'SSN');
         $tree->method('getPreference')->with('QUICK_REQUIRED_FACTS')->willReturn($required_facts);
 
         $new_facts = $gedcom_edit_service->newIndividualFacts($tree, $sex, $names);
@@ -193,6 +199,7 @@ class GedcomEditServiceTest extends TestCase
             ['MARR', ['FAM:MARR']],
             ['FOOTAG', ['FAM:FOOTAG']],
             ['MARR,DIV', ['FAM:MARR', 'FAM:DIV']],
+            ['ENGA,MARR,CENS', ['FAM:MARR']],
         ];
     }
 
@@ -206,6 +213,7 @@ class GedcomEditServiceTest extends TestCase
             ['BIRT', Sex::Female, ['1 NAME FOONAME'], ['INDI:SEX', 'INDI:NAME', 'INDI:BIRT']],
             ['FOOTAG', Sex::Female, ['1 NAME FOONAME'], ['INDI:SEX', 'INDI:NAME', 'INDI:FOOTAG']],
             ['BIRT,DEAT', Sex::Female, ['1 NAME FOONAME'], ['INDI:SEX', 'INDI:NAME', 'INDI:BIRT', 'INDI:DEAT']],
+            ['CHR,BIRT,SSN', Sex::Female, ['1 NAME FOONAME'], ['INDI:SEX', 'INDI:NAME', 'INDI:BIRT']],
         ];
     }
 }
