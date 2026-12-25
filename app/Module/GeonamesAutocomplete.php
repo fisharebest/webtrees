@@ -57,7 +57,7 @@ class GeonamesAutocomplete extends AbstractModule implements ModuleConfigInterfa
     public function title(): string
     {
         // I18N: https://www.geonames.org
-        return I18N::translate('GeoNames');
+        return I18N::translate('GeoNames') . ' — ' . I18N::translate('Autocomplete');
     }
 
     /**

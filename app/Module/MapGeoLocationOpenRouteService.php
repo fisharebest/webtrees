@@ -40,7 +40,7 @@ class MapGeoLocationOpenRouteService extends AbstractModule implements ModuleCon
      */
     public function title(): string
     {
-        return /* I18N: https://openrouteservice.org */ I18N::translate('OpenRouteService');
+        return /* I18N: https://openrouteservice.org */ I18N::translate('OpenRouteService') . ' — ' . I18N::translate('Geolocation');
     }
 
     public function isEnabledByDefault(): bool

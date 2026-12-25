@@ -41,7 +41,7 @@ class MapGeoLocationGeonames extends AbstractModule implements ModuleConfigInter
      */
     public function title(): string
     {
-        return /* I18N: https://www.geonames.org */ I18N::translate('GeoNames');
+        return /* I18N: https://www.geonames.org */ I18N::translate('GeoNames') . ' — ' . I18N::translate('Geolocation');
     }
 
     public function isEnabledByDefault(): bool
