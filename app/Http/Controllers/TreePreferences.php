@@ -176,11 +176,9 @@ final class TreePreferences
         $expand_sources              = Validator::parsedBody($request)->boolean('EXPAND_SOURCES');
         $fam_facts_quick             = Validator::parsedBody($request)->list('FAM_FACTS_QUICK');
         $format_text                 = Validator::parsedBody($request)->string('FORMAT_TEXT');
-        $gedcom                      = Validator::parsedBody($request)->isNotEmpty()->string('gedcom');
         $generate_uuids              = Validator::parsedBody($request)->boolean('GENERATE_UIDS');
         $hide_gedcom_errors          = Validator::parsedBody($request)->boolean('HIDE_GEDCOM_ERRORS');
         $indi_facts_quick            = Validator::parsedBody($request)->list('INDI_FACTS_QUICK');
-        $MEDIA_DIRECTORY             = Validator::parsedBody($request)->string('MEDIA_DIRECTORY');
         $media_upload                = Validator::parsedBody($request)->integer('MEDIA_UPLOAD');
         $meta_description            = Validator::parsedBody($request)->string('META_DESCRIPTION');
         $meta_title                  = Validator::parsedBody($request)->string('META_TITLE');
@@ -191,7 +189,7 @@ final class TreePreferences
         $show_counter                = Validator::parsedBody($request)->boolean('SHOW_COUNTER');
         $show_est_list_dates         = Validator::parsedBody($request)->boolean('SHOW_EST_LIST_DATES');
         $show_fact_icons             = Validator::parsedBody($request)->boolean('SHOW_FACT_ICONS');
-        $show_gedcom_record          = Validator::parsedBody($request)->boolean('SHOW_GEDCOM_RECORD');
+        $show_gedcom_record          = Validator::parsedBody($request)->isBetween(AccessLevel::Hidden->value, AccessLevel::Member->value)->integer('SHOW_GEDCOM_RECORD');
         $show_highlight_images       = Validator::parsedBody($request)->boolean('SHOW_HIGHLIGHT_IMAGES');
         $show_last_change            = Validator::parsedBody($request)->boolean('SHOW_LAST_CHANGE');
         $show_media_download         = Validator::parsedBody($request)->integer('SHOW_MEDIA_DOWNLOAD');
@@ -206,6 +204,31 @@ final class TreePreferences
         $use_silhouette              = Validator::parsedBody($request)->boolean('USE_SILHOUETTE');
         $webmaster_user_id           = Validator::parsedBody($request)->integer('WEBMASTER_USER_ID', 0);
         $title                       = Validator::parsedBody($request)->string('title');
+
+        if (Auth::isAdmin()) {
+            $gedcom          = Validator::parsedBody($request)->isNotEmpty()->string('gedcom');
+            $media_directory = Validator::parsedBody($request)->string('MEDIA_DIRECTORY');
+
+            // Only accept valid folders for MEDIA_DIRECTORY
+            $media_directory = preg_replace('/[:\/\\\\]+/', '/', $media_directory);
+            $media_directory = trim($media_directory, '/') . '/';
+
+            // Tree name needs to be unique
+            $duplicate = DB::query()
+                ->select('*')
+                ->from('gedcom')
+                ->whereEqual('gedcom_name', $gedcom)
+                ->whereNotEqual('gedcom_id', $tree->id())
+                ->exists();
+
+            if ($duplicate) {
+                FlashMessages::addMessage(I18N::translate('The family tree “%s” already exists.', e($gedcom)), 'danger');
+                $gedcom = $tree->name();
+            }
+        } else {
+            $gedcom          = $tree->name();
+            $media_directory = $tree->mediaFolder();
+        }
 
         $tree->setPreference('CALENDAR_FORMAT', $calendar_format);
         $tree->setPreference('CHART_BOX_TAGS', implode(',', $chart_box_tags));
@@ -240,33 +263,11 @@ final class TreePreferences
         $tree->setPreference('SURNAME_TRADITION', $surname_tradition);
         $tree->setPreference('USE_SILHOUETTE', (string) $use_silhouette);
 
-        if (Auth::isAdmin()) {
-            // Only accept valid folders for MEDIA_DIRECTORY
-            $MEDIA_DIRECTORY = preg_replace('/[:\/\\\\]+/', '/', $MEDIA_DIRECTORY);
-            $MEDIA_DIRECTORY = trim($MEDIA_DIRECTORY, '/') . '/';
-
-            // Tree name needs to be unique
-            $duplicate = DB::query()
-                ->select('*')
-                ->from('gedcom')
-                ->whereEqual('gedcom_name', $gedcom)
-                ->whereNotEqual('gedcom_id', $tree->id())
-                ->exists();
-
-            if ($duplicate) {
-                FlashMessages::addMessage(I18N::translate('The family tree “%s” already exists.', e($gedcom)), 'danger');
-                $gedcom = $tree->name();
-            }
-        } else {
-            $MEDIA_DIRECTORY = $tree->mediaFolder();
-            $gedcom          = $tree->name();
-        }
-
         DB::query(table: 'gedcom')
             ->whereEqual('gedcom_id', $tree->id())
             ->update([
                 'contact_user_id' => $contact_user_id === 0 ? null : $contact_user_id,
-                'media_folder'    => $MEDIA_DIRECTORY,
+                'media_folder'    => $media_directory,
                 'gedcom_name'     => $gedcom,
                 'support_user_id' => $webmaster_user_id === 0 ? null : $webmaster_user_id,
                 'title'           => $title,

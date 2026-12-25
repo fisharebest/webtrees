@@ -26,6 +26,7 @@ use Fisharebest\Webtrees\Cache;
 use Fisharebest\Webtrees\Contracts\CacheFactoryInterface;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomExportService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -57,6 +58,49 @@ class TreeTest extends TestCase
         $cache_factory = self::createStub(CacheFactoryInterface::class);
         $cache_factory->method('array')->willReturn(new Cache(new NullAdapter()));
         Registry::cache($cache_factory);
+    }
+
+    public function testCanShowRecordDistinguishesDenialFromNoRule(): void
+    {
+        $tree_service = new TreeService(new GedcomImportService());
+        $tree         = $tree_service->create('name', 'title');
+
+        DB::query(table: 'default_resn')->insert([
+            'gedcom_id' => $tree->id(),
+            'xref'      => 'R1',
+            'tag_type'  => null,
+            'resn'      => 'privacy',
+            'updated'   => DB::now(),
+        ]);
+
+        $tree = $tree_service->find($tree->id());
+
+        self::assertFalse($tree->canShowRecord('R1', AccessLevel::Public));
+        self::assertTrue($tree->canShowRecord('R1', AccessLevel::Member));
+        self::assertNull($tree->canShowRecord('R2', AccessLevel::Public));
+    }
+
+    public function testCanShowTagUsesTheMostSpecificDefault(): void
+    {
+        $tree_service = new TreeService(new GedcomImportService());
+        $tree         = $tree_service->create('name', 'title');
+
+        DB::query(table: 'default_resn')->insert([
+            'gedcom_id' => $tree->id(),
+            'xref'      => 'X1',
+            'tag_type'  => 'SSN',
+            'resn'      => 'none',
+            'updated'   => DB::now(),
+        ]);
+
+        $tree = $tree_service->find($tree->id());
+
+        self::assertTrue($tree->canShowTag('SSN', AccessLevel::Public, 'X1'));
+        self::assertFalse($tree->canShowTag('SSN', AccessLevel::Member, 'X2'));
+        self::assertTrue($tree->canShowTag('SSN', AccessLevel::Manager, 'X2'));
+        self::assertFalse($tree->canShowTag('REPO', AccessLevel::Public));
+        self::assertTrue($tree->canShowTag('REPO', AccessLevel::Member));
+        self::assertTrue($tree->canShowTag('RELI', AccessLevel::Public, 'X1'));
     }
 
     public function testConstructor(): void

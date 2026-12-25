@@ -45,18 +45,19 @@ class DebugLoggerTest extends TestCase
 
     public function testDebugHeadersIncludeDatabaseStatements(): void
     {
-
         $handler = new class implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
-                return new Response(200, ['x-rows' => DB::connection()->queryOne('SELECT 1')]);
+                $rows = DB::connection()->queryOne("SELECT COUNT(*)\r\nFROM sqlite_master\nWHERE name = ?", ['test']);
+
+                return new Response(200, ['x-rows' => $rows]);
             }
         };
 
         $response = (new DebugLogger())->process((new ServerRequest('GET', '/'))->withAttribute('debug', '1'), $handler);
 
         self::assertStringContainsString('Queries: 1', $response->getHeaderLine('x-debug-sql'));
-        self::assertStringContainsString('SELECT 1', $response->getHeaderLine('x-debug-sql'));
+        self::assertStringContainsString("SELECT COUNT(*) FROM sqlite_master WHERE name = 'test'", $response->getHeaderLine('x-debug-sql'));
         self::assertNull(DB::connection()->statementLogger());
     }
 

@@ -577,15 +577,17 @@ class GedcomRecord
      */
     public function missingFacts(): array
     {
+        $access_level  = Auth::accessLevel($this->tree);
         $missing_facts = [];
 
         foreach (Registry::elementFactory()->make($this->tag())->subtags() as $subtag => $repeat) {
-            [, $max] = explode(':', $repeat);
-            $max = $max === 'M' ? PHP_INT_MAX : (int) $max;
+            if ($this->tree->canShowTag($subtag, $access_level, $this->xref)) {
+                [, $max] = explode(':', $repeat);
+                $max = $max === 'M' ? PHP_INT_MAX : (int) $max;
 
-            if ($this->facts([$subtag], false, null, true)->count() < $max) {
-                $missing_facts[$subtag] = $subtag;
-                $missing_facts[$subtag] = Registry::elementFactory()->make($this->tag() . ':' . $subtag)->label();
+                if ($this->facts([$subtag], false, null, true)->count() < $max) {
+                    $missing_facts[$subtag] = Registry::elementFactory()->make($this->tag() . ':' . $subtag)->label();
+                }
             }
         }
 
@@ -794,15 +796,7 @@ class GedcomRecord
      */
     protected function canShowByType(AccessLevel $access_level): bool
     {
-        $fact_privacy = $this->tree->getFactPrivacy();
-
-        if (isset($fact_privacy[static::RECORD_TYPE])) {
-            // Restriction found
-            return $fact_privacy[static::RECORD_TYPE]->allows($access_level);
-        }
-
-        // No restriction found - must be public:
-        return true;
+        return $this->tree->canShowTag(static::RECORD_TYPE, $access_level);
     }
 
     /**
@@ -923,9 +917,9 @@ class GedcomRecord
         }
 
         // Does this record have a default RESN?
-        $individual_privacy = $this->tree->getIndividualPrivacy();
-        if (isset($individual_privacy[$this->xref()])) {
-            return $individual_privacy[$this->xref()]->allows($access_level);
+        $can_show = $this->tree->canShowRecord($this->xref(), $access_level);
+        if ($can_show !== null) {
+            return $can_show;
         }
 
         // Privacy rules do not apply to admins

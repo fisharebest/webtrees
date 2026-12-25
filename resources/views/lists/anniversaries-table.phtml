@@ -16,58 +16,55 @@ use Fisharebest\Collection\Collection;
 
 ?>
 
-<div class="table-responsive">
-    <table
-        class="table table-sm wt-datatables wt-table-events d-none"
-        <?= view('lists/datatables-attributes') ?>
-        data-paging="<?= $facts->count() >= $limit_high ? 'true' : 'false' ?>"
-        data-filter="false"
-        data-info="false"
-        data-length-change="false"
-        data-page-length="<?= e($limit_low) ?>"
-        data-order="<?= e(json_encode($order, JSON_THROW_ON_ERROR)) ?>"
-    >
-        <thead>
+<table
+    class="table table-sm wt-datatables wt-table-events d-none"
+    <?= view('lists/datatables-attributes') ?>
+    data-paging="<?= $facts->count() >= $limit_high ? 'true' : 'false' ?>"
+    data-filter="false"
+    data-info="false"
+    data-length-change="false"
+    data-page-length="<?= e($limit_low) ?>"
+    data-order="<?= e(json_encode($order, JSON_THROW_ON_ERROR)) ?>"
+>
+    <thead>
+        <tr>
+            <th>
+                <?= I18N::translate('Name') ?>
+            </th>
+            <th>
+                <?= I18N::translate('Date') ?>
+            </th>
+            <th>
+                <?= view('icons/anniversary') ?>
+                <span class="visually-hidden"><?= I18N::translate('Anniversary') ?></span>
+            </th>
+            <th>
+                <?= I18N::translate('Event') ?>
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php foreach ($facts as $fact) : ?>
+            <?php $record = $fact->record(); ?>
             <tr>
-                <th>
-                    <?= I18N::translate('Name') ?>
-                </th>
-                <th>
-                    <?= I18N::translate('Date') ?>
-                </th>
-                <th>
-                    <?= view('icons/anniversary') ?>
-                    <span class="visually-hidden"><?= I18N::translate('Anniversary') ?></span>
-                </th>
-                <th>
-                    <?= I18N::translate('Event') ?>
-                </th>
+                <td data-sort="<?= e($record->sortName()) ?>">
+                    <a href="<?= e($record->url()) ?>">
+                        <?= $record->fullName() ?>
+                    </a>
+                    <?php if ($record instanceof Individual) : ?>
+                        <small><?= view('icons/sex', ['sex' => $record->sex()]) ?></small>
+                    <?php endif ?>
+                </td>
+                <td data-sort="<?= sprintf('x%07d', $fact->jd + $fact->anniv / 10000.0) ?>">
+                    <?= $fact->date()->display($record->tree(), null, true) ?>
+                </td>
+                <td data-sort="<?= sprintf('x%07d', $fact->anniv) ?>">
+                    <?= $fact->anniv ?>
+                </td>
+                <td data-sort="<?= $fact->label() ?>">
+                    <?= $fact->label() ?>
+                </td>
             </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($facts as $fact) : ?>
-                <?php $record = $fact->record(); ?>
-                <tr>
-                    <td data-sort="<?= e($record->sortName()) ?>">
-                        <a href="<?= e($record->url()) ?>">
-                            <?= $record->fullName() ?>
-                        </a>
-                        <?php if ($record instanceof Individual) : ?>
-                            <small><?= view('icons/sex', ['sex' => $record->sex()]) ?></small>
-                        <?php endif ?>
-                    </td>
-                    <td data-sort="<?= sprintf('x%07d', $fact->jd + $fact->anniv / 10000.0) ?>">
-                        <?= $fact->date()->display($record->tree(), null, true) ?>
-                    </td>
-                    <td data-sort="<?= sprintf('x%07d', $fact->anniv) ?>">
-                        <?= $fact->anniv ?>
-                    </td>
-                    <td data-sort="<?= $fact->label() ?>">
-                        <?= $fact->label() ?>
-                    </td>
-                </tr>
-            <?php endforeach ?>
-        </tbody>
-    </table>
-</div>
-
+        <?php endforeach ?>
+    </tbody>
+</table>

@@ -13,15 +13,16 @@ use Fisharebest\Webtrees\User;
 use Fisharebest\Collection\Collection;
 
 /**
- * @var string                                 $age
- * @var bool                                   $can_upload_media
+ * @var string                             $age
+ * @var bool                               $can_edit_raw
+ * @var bool                               $can_upload_media
  * @var Collection<Fact>                   $clipboard_facts
  * @var Collection<Media>                  $individual_media
- * @var Individual                             $record
+ * @var Individual                         $record
  * @var Collection<string>                 $shares
  * @var Collection<ModuleSidebarInterface> $sidebars
  * @var Collection<ModuleTabInterface>     $tabs
- * @var Tree                                   $tree
+ * @var Tree                               $tree
  * @var Collection<User>                   $users
  */
 ?>
@@ -34,7 +35,7 @@ use Fisharebest\Collection\Collection;
     </h2>
 
     <?php if ($record->canEdit()) : ?>
-        <?= view('individual-page-menu', ['can_upload_media' => $can_upload_media, 'clipboard_facts' => $clipboard_facts, 'record' => $record, 'shares' => $shares]) ?>
+        <?= view('individual-page-menu', ['can_edit_raw' => $can_edit_raw, 'can_upload_media' => $can_upload_media, 'clipboard_facts' => $clipboard_facts, 'record' => $record, 'shares' => $shares]) ?>
     <?php endif ?>
 </div>
 

@@ -45,10 +45,10 @@
         "ext-xml": "*",
         "fisharebest/algorithm": "1.6.0",
         "fisharebest/collection": "1.0.0",
-        "fisharebest/database": "0.9.4",
+        "fisharebest/database": "0.9.5",
         "fisharebest/encoding": "1.0.0",
         "fisharebest/ext-calendar": "2.6.1",
-        "league/commonmark": "2.11.1",
+        "league/commonmark": "2.11.4",
         "league/flysystem": "3.36.0",
         "league/flysystem-path-prefixing": "3.31.0",
         "league/flysystem-ziparchive": "3.31.0",
@@ -74,7 +74,7 @@
         "symfony/http-client": "7.4.27",
         "symfony/mailer": "7.4.27",
         "symfony/polyfill-mbstring": "1.44.1",
-        "tecnickcom/tc-lib-pdf": "8.95.0"
+        "tecnickcom/tc-lib-pdf": "8.95.3"
     },
     "require-dev": {
         "ext-dom": "*",
@@ -89,7 +89,7 @@
         "phpstan/phpstan-deprecation-rules": "2.0.7",
         "phpstan/phpstan-phpunit": "2.1.11",
         "phpstan/phpstan-strict-rules": "2.1.3",
-        "phpunit/phpunit": "12.5.50",
+        "phpunit/phpunit": "12.5.51",
         "spaze/phpstan-disallowed-calls": "4.15.1",
         "squizlabs/php_codesniffer": "4.0.4"
     },

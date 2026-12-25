@@ -112,6 +112,7 @@ final class IndividualPage
 
         return $this->viewResponse('individual-page', [
             'age'              => $this->ageString($individual),
+            'can_edit_raw'     => Auth::canEditRawGedcom($tree, $this->user),
             'can_upload_media' => Auth::canUploadMedia($tree, $this->user),
             'clipboard_facts'  => $this->clipboard_service->pastableFacts($individual),
             'individual_media' => $individual_media,

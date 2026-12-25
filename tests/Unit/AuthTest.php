@@ -22,7 +22,11 @@ namespace Fisharebest\Webtrees\Tests\Unit;
 use Closure;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Enums\AccessLevel;
+use Fisharebest\Webtrees\Enums\Role;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Header;
@@ -39,6 +43,7 @@ use Fisharebest\Webtrees\Source;
 use Fisharebest\Webtrees\Submission;
 use Fisharebest\Webtrees\Submitter;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 
 #[CoversClass(Auth::class)]
 class AuthTest extends TestCase
@@ -60,6 +65,28 @@ class AuthTest extends TestCase
         yield 'source' => [Auth::checkSourceAccess(...), Source::class, 'source'];
         yield 'submitter' => [Auth::checkSubmitterAccess(...), Submitter::class, 'record'];
         yield 'submission' => [Auth::checkSubmissionAccess(...), Submission::class, 'record'];
+    }
+
+    #[TestWith([Role::Visitor, false, AccessLevel::Member, false])]
+    #[TestWith([Role::Member, false, AccessLevel::Member, false])]
+    #[TestWith([Role::Editor, false, AccessLevel::Member, true])]
+    #[TestWith([Role::Moderator, false, AccessLevel::Member, true])]
+    #[TestWith([Role::Editor, false, AccessLevel::Manager, false])]
+    #[TestWith([Role::Moderator, false, AccessLevel::Manager, false])]
+    #[TestWith([Role::Manager, false, AccessLevel::Manager, true])]
+    #[TestWith([Role::Visitor, true, AccessLevel::Manager, true])]
+    #[TestWith([Role::Manager, false, AccessLevel::Hidden, false])]
+    #[TestWith([Role::Visitor, true, AccessLevel::Hidden, false])]
+    public function testCanEditRawGedcom(Role $role, bool $administrator, AccessLevel $level, bool $expected): void
+    {
+        $user = self::createStub(UserInterface::class);
+        $user->method('getPreference')->willReturn($administrator ? '1' : '0');
+
+        $tree = self::createStub(Tree::class);
+        $tree->method('getUserPreference')->willReturn($role->value);
+        $tree->method('getPreference')->willReturn((string) $level->value);
+
+        self::assertSame($expected, Auth::canEditRawGedcom($tree, $user));
     }
 
     public function testClass(): void

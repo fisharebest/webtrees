@@ -37,6 +37,9 @@ use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 
+use function rawurldecode;
+use function view;
+
 #[CoversClass(GedcomRecord::class)]
 class GedcomRecordTest extends TestCase
 {
@@ -66,6 +69,21 @@ class GedcomRecordTest extends TestCase
         $user_service->delete($this->user);
 
         parent::tearDown();
+    }
+
+    public function testAddFactChoicesRespectPrivacy(): void
+    {
+        $individual = $this->tree->createIndividual('0 @@ INDI');
+        $this->tree->setPreference('INDI_FACTS_QUICK', 'SSN,OCCU');
+        $this->tree->setUserPreference($this->user, UserInterface::PREF_TREE_ROLE, Role::Editor->value);
+
+        $html = view('fact-add-new', ['record' => $individual]);
+
+        self::assertStringNotContainsString('SSN', $html);
+        self::assertStringContainsString('value="OCCU"', $html);
+        self::assertStringContainsString('/OCCU', rawurldecode($html));
+        self::assertArrayNotHasKey('SSN', $individual->missingFacts());
+        self::assertArrayHasKey('OCCU', $individual->missingFacts());
     }
 
     public function testCreateFact(): void

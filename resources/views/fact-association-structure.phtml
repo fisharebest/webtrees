@@ -93,7 +93,17 @@ foreach ($amatches as $amatch) {
         $label = '<span class="label">' . $label . '</span>';
         $value = '<span class="field" dir="auto">' . implode(' — ', $values) . '</span>';
 
-        $asso  = I18N::translate('%1$s: %2$s', $label, $value);
+        $asso = I18N::translate('%1$s: %2$s', $label, $value);
+
+        // Both ASSO and _ASSO use the note and citation definitions registered for _ASSO.
+        preg_match_all('/^3 (?:NOTE|SOUR)\b.*(?:\n[4-9].*)*/m', $amatch[3], $fields);
+        foreach ($fields[0] as $gedcom) {
+            $asso .= view('fact-gedcom-fields', [
+                'gedcom' => $gedcom,
+                'parent' => $fact->tag() . ':_ASSO',
+                'tree'   => $parent->tree(),
+            ]);
+        }
     } elseif ($amatch[2] === 'VOID') {
         $label = '<span class="label">' . I18N::translate('Associate') . '</span>';
         $value = I18N::translate('Not recorded');
