@@ -38,6 +38,8 @@ use Fisharebest\Webtrees\Submitter;
 use Fisharebest\Webtrees\Tree;
 use InvalidArgumentException;
 
+use function preg_match;
+
 /**
  * Make a GedcomRecord object.
  */
@@ -96,22 +98,9 @@ class GedcomRecordFactory extends AbstractGedcomRecordFactory implements GedcomR
                 }
 
                 $xref = $this->extractXref($gedcom ?? $pending, $xref);
-                $type = $this->extractType($gedcom ?? $pending);
 
-                return $this->newGedcomRecord($type, $xref, $gedcom ?? '', $pending, $tree);
+                return $this->new($xref, $gedcom ?? '', $pending, $tree);
             });
-    }
-
-    /**
-     * Create a GedcomRecord object from raw GEDCOM data.
-     *
-     * @param string      $gedcom  an empty string for new/pending records
-     * @param string|null $pending null for a record with no pending edits,
-     *                             empty string for records with pending deletions
-     */
-    public function new(string $xref, string $gedcom, string|null $pending, Tree $tree): GedcomRecord
-    {
-        return new GedcomRecord($xref, $gedcom, $pending, $tree);
     }
 
     /**
@@ -124,8 +113,17 @@ class GedcomRecordFactory extends AbstractGedcomRecordFactory implements GedcomR
         return fn (object $row): GedcomRecord => $this->make($row->o_id, $tree, $row->o_gedcom);
     }
 
-    private function newGedcomRecord(string $type, string $xref, string $gedcom, string|null $pending, Tree $tree): GedcomRecord
+    /**
+     * Create a GedcomRecord object from raw GEDCOM data.
+     *
+     * @param string      $gedcom  an empty string for new/pending records
+     * @param string|null $pending null for a record with no pending edits,
+     *                             empty string for records with pending deletions
+     */
+    public function new(string $xref, string $gedcom, string|null $pending, Tree $tree): GedcomRecord
     {
+        $type = $this->extractType($gedcom !== '' ? $gedcom : (string) $pending);
+
         switch ($type) {
             case Family::RECORD_TYPE:
                 return Registry::familyFactory()->new($xref, $gedcom, $pending, $tree);
@@ -135,6 +133,9 @@ class GedcomRecordFactory extends AbstractGedcomRecordFactory implements GedcomR
 
             case Individual::RECORD_TYPE:
                 return Registry::individualFactory()->new($xref, $gedcom, $pending, $tree);
+
+            case Location::RECORD_TYPE:
+                return Registry::locationFactory()->new($xref, $gedcom, $pending, $tree);
 
             case Media::RECORD_TYPE:
                 return Registry::mediaFactory()->new($xref, $gedcom, $pending, $tree);
@@ -155,7 +156,7 @@ class GedcomRecordFactory extends AbstractGedcomRecordFactory implements GedcomR
                 return Registry::submitterFactory()->new($xref, $gedcom, $pending, $tree);
 
             default:
-                return $this->new($xref, $gedcom, $pending, $tree);
+                return new GedcomRecord($xref, $gedcom, $pending, $tree);
         }
     }
 

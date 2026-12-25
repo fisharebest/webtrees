@@ -33,6 +33,7 @@ use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\User;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\GedcomRecord;
@@ -104,6 +105,16 @@ class GedcomRecordTest extends TestCase
         self::assertStringContainsString('/OCCU', rawurldecode($html));
         self::assertArrayNotHasKey('SSN', $individual->missingFacts());
         self::assertArrayHasKey('OCCU', $individual->missingFacts());
+    }
+
+    #[TestWith(['0'])]
+    #[TestWith(['1'])]
+    public function testCreatedSourceShowsItsTitleImmediately(string $auto_accept): void
+    {
+        $this->user->setPreference(UserInterface::PREF_AUTO_ACCEPT_EDITS, $auto_accept);
+        $source = $this->tree->createRecord("0 @@ SOUR\n1 TITL Census of 1911");
+
+        self::assertStringContainsString('Census of 1911', view('selects/source', ['source' => $source]));
     }
 
     public function testCreateFact(): void
