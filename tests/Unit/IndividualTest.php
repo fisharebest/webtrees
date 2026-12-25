@@ -56,4 +56,25 @@ class IndividualTest extends TestCase
         self::assertSame($display, strip_tags($primary['full']));
         self::assertSame($indexed, $primary['fullNN']);
     }
+
+    #[TestWith(['John "Big Jack" "Jim" /Doe/', 'John <q class="wt-nickname">Big Jack</q> <q class="wt-nickname">Jim</q> <span class="SURN">Doe</span>'])]
+    #[TestWith(['John* /Doe/ "Jack"', '<span class="starredname">John</span> <span class="SURN">Doe</span> <q class="wt-nickname">Jack</q>'])]
+    #[TestWith(['John /Doe "Jack" Smith/', 'John <span class="SURN">Doe <q class="wt-nickname">Jack</q> Smith</span>'])]
+    #[TestWith(['太郎 "タロ" /山田/', '太郎 <q class="wt-nickname">タロ</q> <span class="SURN">山田</span>'])]
+    #[TestWith(['John /Doe "Jack/ Smith"', 'John <span class="SURN">Doe &quot;Jack</span> Smith&quot;'])]
+    #[TestWith(['John "Jack /Doe" Smith/ Jr.', 'John &quot;Jack <span class="SURN">Doe&quot; Smith</span> Jr.'])]
+    #[TestWith(['John "Jack /Doe/ Smith"', 'John &quot;Jack <span class="SURN">Doe</span> Smith&quot;'])]
+    #[TestWith(['John " /Doe "Jack"/', 'John &quot; <span class="SURN">Doe <q class="wt-nickname">Jack</q></span>'])]
+    public function testNicknameMarkup(string $name, string $markup): void
+    {
+        self::createDatabase();
+        $tree = (new TreeService(new GedcomImportService()))->create('names', 'Names');
+
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 NAME " . $name . "\n1 DEAT Y", null, $tree);
+
+        self::assertSame(
+            '<span class="NAME" dir="auto" translate="no">' . $markup . '</span>',
+            $individual->getAllNames()[0]['full'],
+        );
+    }
 }
