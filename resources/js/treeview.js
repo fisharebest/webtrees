@@ -184,7 +184,7 @@ TreeViewHandler.prototype.updateTree = function (center, button) {
     jQuery.ajax({
       url: tv.ajaxPersons,
       dataType: 'json',
-      data: 'q=' + to_load.join(';'),
+      data: { q: to_load.join(';') },
       success: function (ret) {
         var nb = elts.length;
         var root_element = $('.rootPerson', this.treeview);
