@@ -21,10 +21,13 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Middleware;
 
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Http\Controllers\SearchQuickAction;
 use Fisharebest\Webtrees\Http\Middleware\CheckCsrf;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Http\Message\UriFactoryInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
@@ -49,5 +52,25 @@ class CheckCsrfTest extends TestCase
 
         self::assertSame(HttpStatusCode::Found->value, $response->getStatusCode());
         self::assertSame('https://example.com', $response->getHeaderLine('Location'));
+    }
+
+    /**
+     * @param array<string,string> $params
+     */
+    #[TestWith([['query' => 'Smith']])]
+    #[TestWith([['query' => 'Smith', '_csrf' => 'expired']])]
+    public function testQuickSearchDoesNotRequireCurrentToken(array $params): void
+    {
+        $expected = response();
+        $handler  = self::createStub(RequestHandlerInterface::class);
+        $handler->method('handle')->willReturn($expected);
+
+        $request = self::createRequest(HttpRequestMethod::POST->value)
+            ->withAttribute('route', new Route('/search-quick', SearchQuickAction::class))
+            ->withParsedBody($params);
+
+        $response = (new CheckCsrf())->process($request, $handler);
+
+        self::assertSame($expected, $response);
     }
 }
