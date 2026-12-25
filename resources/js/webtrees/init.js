@@ -231,6 +231,12 @@ export function initializeWebtreesPage() {
 
     event.preventDefault();
 
+    if (target.classList.contains('post-in-progress')) {
+      return;
+    }
+
+    target.classList.add('post-in-progress');
+
     httpPost(target.dataset.wtPostUrl).then(() => {
       if ('wtReloadUrl' in target.dataset) {
         // Go somewhere else. e.g. the home page after logout.
@@ -241,6 +247,8 @@ export function initializeWebtreesPage() {
       }
     }).catch((error) => {
       alert(error);
+    }).finally(() => {
+      target.classList.remove('post-in-progress');
     });
   };
 
