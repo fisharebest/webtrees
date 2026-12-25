@@ -99,10 +99,10 @@ use Fisharebest\Collection\Collection;
     <?php if ($media_objects->isNotEmpty()) : ?>
         <?= view('modules/media-list/pagination', ['module' => $module, 'page' => $page, 'pages' => $pages, 'folder' => $folder, 'subdirs' => $subdirs, 'filter' => $filter, 'format' => $format, 'max' => $max, 'tree' => $tree]) ?>
 
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+        <div class="wt-media-list">
             <?php foreach ($media_objects as $media_object) : ?>
-                <div class="col">
-                    <div class="card h-100">
+                <div class="pb-3">
+                    <div class="card">
                         <div class="card-header">
                             <h3 class="card-title fs-6">
                                 <a href="<?= e($media_object->url()) ?>"><?= $media_object->fullName() ?></a>

@@ -18,3 +18,29 @@
  *
  * wt-route-media-list
  */
+
+.wt-media-list {
+    column-gap: 1rem;
+}
+
+.wt-media-list > div {
+    break-inside: avoid;
+}
+
+@media (min-width: 576px) {
+    .wt-media-list {
+        column-count: 2;
+    }
+}
+
+@media (min-width: 992px) {
+    .wt-media-list {
+        column-count: 3;
+    }
+}
+
+@media (min-width: 1400px) {
+    .wt-media-list {
+        column-count: 4;
+    }
+}
