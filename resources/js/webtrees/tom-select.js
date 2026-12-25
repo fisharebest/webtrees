@@ -55,7 +55,19 @@ export function initializeTomSelect(element) {
       options.plugins.push('clear_button');
     }
 
-    return new TomSelect(element, options);
+    // Tom Select redirects the label to its own input during initialization.
+    const toggle = element.labels[0]?.querySelector('button[data-bs-toggle="collapse"]');
+    const select = new TomSelect(element, options);
+
+    if (toggle) {
+      select.on('item_add', (value) => {
+        if (value !== '') {
+          bootstrap.Collapse.getOrCreateInstance(toggle.dataset.bsTarget, { toggle: false }).show();
+        }
+      });
+    }
+
+    return select;
   }
 
   if (element.multiple) {
