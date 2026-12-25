@@ -19,11 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit;
 
+use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -79,5 +81,14 @@ class IndividualTest extends TestCase
             '<span class="NAME" dir="auto" translate="no">' . $markup . '</span>',
             $individual->getAllNames()[0]['full'],
         );
+    }
+
+    #[TestWith(["0 @I1@ INDI\n1 SEX U", Sex::Unknown])]
+    #[TestWith(['', Sex::Male])]
+    public function testSexPrefersPendingValueAndRetainsOriginalOnDeletion(string $pending, Sex $expected): void
+    {
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 SEX M", $pending, self::createStub(Tree::class));
+
+        self::assertSame($expected, $individual->sex());
     }
 }

@@ -603,7 +603,7 @@ class Individual extends GedcomRecord
      */
     public function sex(): Sex
     {
-        if (preg_match('/\n1 SEX ([MFUX])/', $this->gedcom . $this->pending, $match)) {
+        if (preg_match('/\n1 SEX ([MFUX])/', $this->pending . $this->gedcom, $match)) {
             return Sex::from($match[1]);
         }
 
