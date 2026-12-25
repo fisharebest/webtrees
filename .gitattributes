@@ -1,6 +1,7 @@
-# Exclude the following files when we build webtrees
-
+# Normalize text files to LF in the Git index
 * text=auto
+
+# Exclude the following files when we build webtrees
 
 .gitattributes        export-ignore
 .github/              export-ignore
