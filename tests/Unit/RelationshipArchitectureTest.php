@@ -12,7 +12,6 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Relationship;
 use Fisharebest\Webtrees\Tests\TestCase;
-use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Relationship::class)]
@@ -20,7 +19,7 @@ class RelationshipArchitectureTest extends TestCase
 {
     public function testFixedWithGenitiveFemale(): void
     {
-        $tree = self::createStub(Tree::class);
+        $tree = self::createUnrestrictedTreeStub();
         $individual_factory = self::createStub(IndividualFactory::class);
         $family_factory = self::createStub(FamilyFactory::class);
         Registry::familyFactory($family_factory);
@@ -39,7 +38,7 @@ class RelationshipArchitectureTest extends TestCase
 
     public function testFixedBackwardCompat(): void
     {
-        $tree = self::createStub(Tree::class);
+        $tree = self::createUnrestrictedTreeStub();
         $individual_factory = self::createStub(IndividualFactory::class);
         $family_factory = self::createStub(FamilyFactory::class);
         Registry::familyFactory($family_factory);
@@ -57,7 +56,7 @@ class RelationshipArchitectureTest extends TestCase
 
     public function testSelfFemaleMatches(): void
     {
-        $tree = self::createStub(Tree::class);
+        $tree = self::createUnrestrictedTreeStub();
         $individual_factory = self::createStub(IndividualFactory::class);
         $family_factory = self::createStub(FamilyFactory::class);
         Registry::familyFactory($family_factory);
@@ -75,7 +74,7 @@ class RelationshipArchitectureTest extends TestCase
 
     public function testSelfFemaleFails(): void
     {
-        $tree = self::createStub(Tree::class);
+        $tree = self::createUnrestrictedTreeStub();
         $individual_factory = self::createStub(IndividualFactory::class);
         $family_factory = self::createStub(FamilyFactory::class);
         Registry::familyFactory($family_factory);
@@ -92,7 +91,7 @@ class RelationshipArchitectureTest extends TestCase
 
     public function testOlderMultiStep(): void
     {
-        $tree = self::createStub(Tree::class);
+        $tree = self::createUnrestrictedTreeStub();
         $individual_factory = self::createStub(IndividualFactory::class);
         $family_factory = self::createStub(FamilyFactory::class);
         Registry::familyFactory($family_factory);
@@ -114,7 +113,7 @@ class RelationshipArchitectureTest extends TestCase
 
     public function testOlderMultiStepFails(): void
     {
-        $tree = self::createStub(Tree::class);
+        $tree = self::createUnrestrictedTreeStub();
         $individual_factory = self::createStub(IndividualFactory::class);
         $family_factory = self::createStub(FamilyFactory::class);
         Registry::familyFactory($family_factory);

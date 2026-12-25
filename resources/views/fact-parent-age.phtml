@@ -12,36 +12,20 @@ use Fisharebest\Webtrees\I18N;
  * @var Sex  $sex
  */
 
+$years = $age->ageYearsString();
+
+if ($years === '' && !$died) {
+    return;
+}
+
+$title = match ($sex) {
+    Sex::Female => $died ? I18N::translate('Death of a mother') : I18N::translate('Mother’s age'),
+    Sex::Male   => $died ? I18N::translate('Death of a father') : I18N::translate('Father’s age'),
+    default     => $died ? I18N::translate('Death of a parent') : I18N::translate('Parent’s age'),
+};
+
 ?>
 
-<?php if ($sex === Sex::Female) : ?>
-    <?php if ($died) : ?>
-        <span title="<?= I18N::translate('Death of a mother') ?>" class="parentdeath">
-            <small><?= view('icons/sex', ['sex' => $sex]) ?></small><?= I18N::number($age->ageYears()) ?>
-        </span>
-    <?php else : ?>
-        <span title="<?= I18N::translate('Mother’s age') ?>">
-            <small><?= view('icons/sex', ['sex' => $sex]) ?></small><?= I18N::number($age->ageYears()) ?>
-        </span>
-    <?php endif ?>
-<?php elseif ($sex === Sex::Male) : ?>
-    <?php if ($died) : ?>
-        <span title="<?= I18N::translate('Death of a father') ?>" class="parentdeath">
-            <small><?= view('icons/sex', ['sex' => $sex]) ?></small><?= I18N::number($age->ageYears()) ?>
-        </span>
-    <?php else : ?>
-        <span title="<?= I18N::translate('Father’s age') ?>">
-            <small><?= view('icons/sex', ['sex' => $sex]) ?></small><?= I18N::number($age->ageYears()) ?>
-        </span>
-    <?php endif ?>
-<?php else : ?>
-    <?php if ($died) : ?>
-        <span title="<?= I18N::translate('Death of a parent') ?>" class="parentdeath">
-            <small><?= view('icons/sex', ['sex' => $sex]) ?></small><?= I18N::number($age->ageYears()) ?>
-        </span>
-    <?php else : ?>
-        <span title="<?= I18N::translate('Parent’s age') ?>">
-            <small><?= view('icons/sex', ['sex' => $sex]) ?></small><?= I18N::number($age->ageYears()) ?>
-        </span>
-    <?php endif ?>
-<?php endif ?>
+<span title="<?= $title ?>"<?= $died ? ' class="parentdeath"' : '' ?>>
+    <small><?= view('icons/sex', ['sex' => $sex]) ?></small><?= $years ?>
+</span>
