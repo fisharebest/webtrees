@@ -29,4 +29,6 @@ RUN apt-get update \
     && docker-php-ext-install -j1 zip \
     && rm -rf /var/lib/apt/lists/*
 
+RUN git config --system --add safe.directory /workspaces/webtrees
+
 WORKDIR /workspaces/webtrees
