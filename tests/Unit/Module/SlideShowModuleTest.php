@@ -24,13 +24,14 @@ use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\Role;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
+use Fisharebest\Webtrees\Module\SlideShowModule;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Fisharebest\Webtrees\Module\SlideShowModule;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[CoversClass(SlideShowModule::class)]
 class SlideShowModuleTest extends TestCase
@@ -40,10 +41,9 @@ class SlideShowModuleTest extends TestCase
         self::assertTrue(class_exists(SlideShowModule::class));
     }
 
-    /**
-     * The import stores the format in upper case.  The block must find it on a case-sensitive database.
-     */
-    public function testFindsImagesWithUpperCaseFormat(): void
+    #[TestWith(["1 FILE test.jpg\n2 FORM jpg\n3 TYPE photo"])]
+    #[TestWith(['1 FILE test.jpg'])]
+    public function testFindsImagesWithOrWithoutFormat(string $file): void
     {
         self::createDatabase();
 
@@ -56,7 +56,7 @@ class SlideShowModuleTest extends TestCase
         $tree           = $tree_service->create('test', 'test');
         $tree->setUserPreference($user, UserInterface::PREF_TREE_ROLE, Role::Manager->value);
 
-        $import_service->importRecord("0 @M1@ OBJE\n1 FILE test.jpg\n2 FORM jpg\n3 TYPE photo", $tree, false);
+        $import_service->importRecord("0 @M1@ OBJE\n" . $file, $tree, false);
         $import_service->importRecord("0 @I1@ INDI\n1 NAME Test\n1 OBJE @M1@", $tree, false);
 
         $module = new SlideShowModule(new LinkedRecordService());

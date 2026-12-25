@@ -112,7 +112,7 @@ class SlideShowModule extends AbstractModule implements ModuleBlockInterface
             ->from('media')
             ->join('media_file', ['media_file.m_file' => 'media.m_file', 'media_file.m_id' => 'media.m_id'])
             ->whereEqual('media.m_file', $tree->id())
-            ->whereIn('media_file.multimedia_format', self::SUPPORTED_FORMATS)
+            ->whereIn('media_file.multimedia_format', [...self::SUPPORTED_FORMATS, ''])
             ->whereIn('media_file.source_media_type', $filter_types)
             ->get(in: Collection::class)
             ->shuffle()
