@@ -1,6 +1,9 @@
 # Normalize text files to LF in the Git index
 * text=auto
 
+# Preserve GEDCOM line endings as-is
+*.ged -text
+
 # Exclude the following files when we build webtrees
 
 .gitattributes        export-ignore
