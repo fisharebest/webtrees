@@ -102,7 +102,7 @@ use Illuminate\Support\Collection;
                             <?php $user = $user_service->findByIdentifier($message->sender) ?>
 
                             <?php if ($user instanceof User) : ?>
-                                <bdi><?= e($user->realName()) ?></bdi> - <bdi><?= $user->email() ?></bdi>
+                                <bdi><?= e($user->realName()) ?></bdi> - <bdi><?= e($user->email()) ?></bdi>
                             <?php else : ?>
                                 <a href="mailto:<?= e($message->sender) ?>"><?= e($message->sender) ?></a>
                             <?php endif ?>
