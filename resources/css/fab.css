@@ -19,10 +19,6 @@
 :root {
     --chart-line-radius: 1rem;
     --chart-line: solid gray thin;
-    --link-color-hover: #f00;
-    --link-color: #369;
-    --link-decoration-hover: underline;
-    --link-decoration: none;
     --sex-f-bg: #ffdddd;
     --sex-f-fg: #ff8888;
     --sex-m-bg: #ddddff;
@@ -82,10 +78,6 @@ table {
  * +---wt-footers
  *     +---wt-footer wt-footer-xxxxx
  */
-
-::backdrop, .wt-global {
-    color: #555;
-}
 
 .wt-header-wrapper {
 }

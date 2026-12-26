@@ -56,16 +56,6 @@ main {
     flex: 1;
 }
 
-/* Bootstrap 5 underlines links by default */
-a {
-    text-decoration: none;
-}
-
-a:hover,
-a:focus {
-    text-decoration: underline;
-}
-
 /* Keep even an empty textarea visibly taller than a single-line input. */
 textarea.form-control {
     field-sizing: content;
@@ -105,12 +95,21 @@ textarea.form-control {
 }
 
 /* Link styling */
-a, .btn-link, .nav-link {
+:root {
+    --link-color: color-mix(in srgb, var(--bs-link-color) 65%, var(--bs-gray-600));
+    --link-color-hover: var(--bs-link-hover-color);
+    --link-decoration: none;
+    --link-decoration-hover: underline;
+}
+
+a:where(:not(.btn)), .btn-link, .nav-link {
     color: var(--link-color);
     text-decoration: var(--link-decoration);
 }
 
-a:hover, .btn-link:hover, .nav-link:hover {
+a:where(:not(.btn)):is(:hover, :focus-visible),
+.btn-link:is(:hover, :focus-visible),
+.nav-link:is(:hover, :focus-visible) {
     color: var(--link-color-hover);
     text-decoration: var(--link-decoration-hover);
 }

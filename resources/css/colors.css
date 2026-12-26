@@ -16,18 +16,10 @@
 /* The colors theme is based on the clouds theme */
 @import "clouds.css";
 
-:root {
-    --link-color: #333;
-}
-
 /* Override Bootstrap formatting */
 
 .card-header h4 {
     font-size: 1.2rem;
-}
-.btn-link:hover, .btn-link:focus {
-    color: #f00;
-    text-decoration: none;
 }
 
 .pagination, .page-link, .page-link:hover, .page-link:focus {
@@ -87,7 +79,6 @@
 
 ::backdrop, .wt-global {
     background: #fff;
-    color: #333;
 }
 
 .wt-header-wrapper, .btn-primary {
@@ -309,10 +300,6 @@
 
 .menu-story .nav-link::before {
     content: url(colors/menu/story.png);
-}
-
-.wt-page-options-value {
-    color: #333;
 }
 
 .wt-footer-cookies {
