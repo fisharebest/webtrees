@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use Fisharebest\Webtrees\I18N;
 
+/**
+ * @var string $autocomplete_url
+ */
+
 ?>
 
 <div class="row mb-3">
@@ -12,7 +16,7 @@ use Fisharebest\Webtrees\I18N;
     </label>
 
     <div class="col-sm-9">
-        <input class="form-control" id="search-for" name="search-for">
+        <input class="form-control" id="search-for" name="search-for" data-wt-autocomplete-url="<?= e($autocomplete_url) ?>" autocomplete="off">
     </div>
 </div>
 
@@ -22,6 +26,6 @@ use Fisharebest\Webtrees\I18N;
     </label>
 
     <div class="col-sm-9">
-        <input class="form-control" id="replace-with" name="replace-with">
+        <input class="form-control" id="replace-with" name="replace-with" data-wt-autocomplete-url="<?= e($autocomplete_url) ?>" autocomplete="off">
     </div>
 </div>

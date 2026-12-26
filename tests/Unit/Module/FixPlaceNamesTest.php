@@ -19,15 +19,30 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
+use Fisharebest\Webtrees\Http\Controllers\AutoCompletePlace;
+use Fisharebest\Webtrees\Module\FixPlaceNames;
+use Fisharebest\Webtrees\Services\DataFixService;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Fisharebest\Webtrees\Module\FixPlaceNames;
+
+use function e;
+use function route;
+use function substr_count;
 
 #[CoversClass(FixPlaceNames::class)]
 class FixPlaceNamesTest extends TestCase
 {
-    public function testClass(): void
+    public function testSearchAndReplaceSuggestPlacesFromTheSelectedTree(): void
     {
-        self::assertTrue(class_exists(FixPlaceNames::class));
+        self::createDatabase();
+
+        $tree    = (new TreeService(new GedcomImportService()))->create('places', 'Places');
+        $module  = new FixPlaceNames(new DataFixService());
+        $options = $module->fixOptions($tree);
+        $url     = route(AutoCompletePlace::class, ['tree' => $tree->name()]);
+
+        self::assertSame(2, substr_count($options, 'data-wt-autocomplete-url="' . e($url) . '"'));
     }
 }

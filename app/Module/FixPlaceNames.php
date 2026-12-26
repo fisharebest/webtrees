@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Controllers\AutoCompletePlace;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\DataFixService;
 use Fisharebest\Webtrees\Tree;
@@ -29,6 +30,7 @@ use function addcslashes;
 use function preg_match;
 use function preg_quote;
 use function preg_replace;
+use function route;
 use function view;
 
 class FixPlaceNames extends AbstractModule implements ModuleDataFixInterface
@@ -59,7 +61,9 @@ class FixPlaceNames extends AbstractModule implements ModuleDataFixInterface
      */
     public function fixOptions(Tree $tree): string
     {
-        return view('modules/fix-place-names/options', []);
+        return view('modules/fix-place-names/options', [
+            'autocomplete_url' => route(AutoCompletePlace::class, ['tree' => $tree->name()]),
+        ]);
     }
 
     /**
