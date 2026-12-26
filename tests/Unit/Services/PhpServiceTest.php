@@ -70,6 +70,13 @@ class PhpServiceTest extends TestCase
         );
     }
 
+    public function testPdoMysqlDefaultSocket(): void
+    {
+        $expected = PHP_OS_FAMILY === 'Windows' ? '' : (string) ini_get(option: 'pdo_mysql.default_socket');
+
+        self::assertSame($expected, (new PhpService())->pdoMysqlDefaultSocket());
+    }
+
     public function testIniGetInvalidSetting(): void
     {
         $php_service = new PhpService();
