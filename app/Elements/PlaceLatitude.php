@@ -19,7 +19,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Elements;
 
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Tree;
+
+use function e;
 
 /**
  * PLACE_LATITUDE := {Size=5:8}
@@ -39,6 +42,8 @@ class PlaceLatitude extends AbstractElement
      */
     public function edit(string $id, string $name, string $value, Tree $tree): string
     {
-        return '<input class="form-control" type="text" id="' . $id . '" name="' . $name . '" value="' . e($value) . '" data-wt-reformat-latitude="" />';
+        $error = I18N::translate('Enter a latitude between 90° S and 90° N.');
+
+        return '<input class="form-control" type="text" id="' . $id . '" name="' . $name . '" value="' . e($value) . '" data-wt-reformat-latitude="" data-wt-coordinate-error="' . e($error) . '" />';
     }
 }
