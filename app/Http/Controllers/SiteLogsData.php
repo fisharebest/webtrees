@@ -28,6 +28,13 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
+use function explode;
+use function mb_substr;
+use function nl2br;
+use function str_replace;
+use function strlen;
+use function substr;
+use function trim;
 
 final class SiteLogsData
 {
@@ -42,6 +49,25 @@ final class SiteLogsData
     ) {
         $this->datatables_service = $datatables_service;
         $this->site_logs_service  = $site_logs_service;
+    }
+
+    private function formatMessage(string $message): string
+    {
+        // The first line of an exception contains the message and file location.
+        $message = trim(str_replace("\r\n", "\n", $message), "\n");
+        $summary = explode("\n", mb_substr($message, 0, 200), 2)[0];
+
+        if ($summary === $message) {
+            return '<span class="ut">' . e($message) . '</span>';
+        }
+
+        $offset = strlen($summary);
+        if ($message[$offset] === "\n") {
+            ++$offset;
+        }
+
+        return '<details class="ut"><summary>' . e($summary) . '</summary>' .
+            nl2br(e(substr($message, $offset))) . '</details>';
     }
 
     public function post(ServerRequestInterface $request): ResponseInterface
@@ -62,7 +88,7 @@ final class SiteLogsData
                     $row->log_id,
                     $log_time,
                     $row->log_type,
-                    '<span class="ut">' . e($row->log_message) . '</span>',
+                    $this->formatMessage($row->log_message),
                     e($row->ip_address),
                     '<span class="ut">' . e($row->user_name) . '</span>',
                     '<span class="ut">' . e($row->gedcom_name) . '</span>',

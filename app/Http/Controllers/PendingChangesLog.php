@@ -68,13 +68,10 @@ final class PendingChangesLog
             ->orderBy(DB::descending('change_time'))
             ->value('change_time') ?? date('Y-m-d H:i:s');
 
-        $earliest = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $earliest, new DateTimeZone('UTC'))
-            ->setTimezone(new DateTimeZone($this->user->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC')))
-            ->format('Y-m-d');
-
-        $latest = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $latest, new DateTimeZone('UTC'))
-            ->setTimezone(new DateTimeZone($this->user->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC')))
-            ->format('Y-m-d');
+        $utc      = new DateTimeZone('UTC');
+        $timezone = new DateTimeZone($this->user->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC'));
+        $earliest = (new DateTimeImmutable($earliest, $utc))->setTimezone($timezone)->format('Y-m-d');
+        $latest   = (new DateTimeImmutable($latest, $utc))->setTimezone($timezone)->format('Y-m-d');
 
         $from     = Validator::queryParams($request)->string('from', $earliest);
         $to       = Validator::queryParams($request)->string('to', $latest);

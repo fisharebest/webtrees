@@ -23,12 +23,20 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\GuestUser;
 use Fisharebest\Webtrees\Http\Controllers\SiteLogsData;
+use Fisharebest\Webtrees\Log;
 use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Services\SiteLogsService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\ResponseInterface;
+
+use function json_decode;
+use function str_repeat;
+use function strip_tags;
+
+use const JSON_THROW_ON_ERROR;
 
 #[CoversClass(SiteLogsData::class)]
 class SiteLogsDataTest extends TestCase
@@ -37,6 +45,30 @@ class SiteLogsDataTest extends TestCase
     {
         parent::setUp();
         self::createDatabase();
+    }
+
+    public function testLogMessageDisclosure(): void
+    {
+        $long_message = str_repeat('é', 300);
+        Log::addErrorLog('Short <message>');
+        Log::addErrorLog("Error <message>\r\n#0 <first>\r\n#1 second");
+        Log::addErrorLog($long_message);
+
+        $request = self::createRequest(HttpRequestMethod::POST->value, [
+            'tree' => '', 'from' => '', 'to' => '', 'type' => 'error', 'text' => '', 'ip' => '', 'username' => '',
+        ])->withParsedBody([
+            'order' => [['column' => '0', 'dir' => 'asc']],
+        ]);
+
+        $controller = new SiteLogsData(new GuestUser(), new DatatablesService(), new SiteLogsService());
+        $response   = $controller->post($request);
+        $rows       = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR)['data'];
+
+        self::assertSame('<span class="ut">Short &lt;message&gt;</span>', $rows[0][3]);
+        self::assertStringContainsString('<summary>Error &lt;message&gt;</summary>', $rows[1][3]);
+        self::assertStringContainsString("#0 &lt;first&gt;<br />\n#1 second", $rows[1][3]);
+        self::assertStringContainsString('<details', $rows[2][3]);
+        self::assertSame($long_message, strip_tags($rows[2][3]));
     }
 
     public function testResponse(): void

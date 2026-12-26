@@ -52,8 +52,8 @@ class SiteLogsTest extends TestCase
 
         DB::query(table: 'log')->delete();
         DB::query(table: 'log')->insertBatch([
-            ['log_time' => '2024-06-15 12:00:00', 'log_type' => 'debug', 'log_message' => 'Later', 'ip_address' => '127.0.0.1'],
-            ['log_time' => '2020-03-10 09:00:00', 'log_type' => 'debug', 'log_message' => 'Earlier', 'ip_address' => '127.0.0.1'],
+            ['log_time' => '2024-06-15 12:00:00.702686', 'log_type' => 'debug', 'log_message' => 'Later', 'ip_address' => '127.0.0.1'],
+            ['log_time' => '2020-03-10 09:00:00.000000', 'log_type' => 'debug', 'log_message' => 'Earlier', 'ip_address' => '127.0.0.1'],
         ]);
 
         $response = $controller->get($request);
