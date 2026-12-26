@@ -246,6 +246,6 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
         $instance = Validator::queryParams($request)->string('instance');
         $treeview = new TreeView($instance);
 
-        return response($treeview->getIndividuals($tree, $q));
+        return response($treeview->getIndividuals($tree, $q))->withHeader('Content-Type', 'application/json');
     }
 }

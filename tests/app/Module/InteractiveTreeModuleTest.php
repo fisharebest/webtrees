@@ -19,15 +19,61 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\TestCase;
+
+use function json_decode;
+
+use const JSON_THROW_ON_ERROR;
 
 /**
  * @covers \Fisharebest\Webtrees\Module\InteractiveTreeModule
  */
 class InteractiveTreeModuleTest extends TestCase
 {
-    public function testClassExists(): void
+    protected static bool $uses_database = true;
+
+    /**
+     * @testWith ["pF1", "tv"]
+     *           ["pF1@c@extra", "tv"]
+     *           ["pF1@c\" extra", "tv"]
+     *           ["pF1@c", "tv\" extra"]
+     *           ["pF1@c", "tv.other"]
+     */
+    public function testInvalidTreeRequestIsRejected(string $query, string $instance): void
     {
-        self::assertTrue(class_exists(InteractiveTreeModule::class));
+        $tree    = (new TreeService(new GedcomImportService()))->create('tree', 'Tree');
+        $request = self::createRequest('GET', ['q' => $query, 'instance' => $instance], [], [], ['tree' => $tree]);
+
+        $this->expectException(HttpBadRequestException::class);
+        (new InteractiveTreeModule())->getIndividualsAction($request);
+    }
+
+    /**
+     * @testWith ["tv"]
+     *           ["tvTab"]
+     */
+    public function testParentConnectorsAreReturnedAsJson(string $instance): void
+    {
+        $import = new GedcomImportService();
+        $tree   = (new TreeService($import))->create('tree', 'Tree');
+        $import->importRecord("0 @I1@ INDI\n1 NAME John /Smith/\n1 DEAT Y\n1 FAMS @F1@", $tree, true);
+        $import->importRecord("0 @F1@ FAM\n1 HUSB @I1@", $tree, true);
+        $query   = ['q' => 'pF1@b;pF1@c;pF1@h;pF1@t', 'instance' => $instance];
+        $request = self::createRequest('GET', $query, [], [], ['tree' => $tree]);
+
+        $response = (new InteractiveTreeModule())->getIndividualsAction($request);
+
+        self::assertSame('application/json', $response->getHeaderLine('Content-Type'));
+        $fragments = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($fragments);
+        self::assertCount(4, $fragments);
+        foreach (['b', 'c', 'h', 't'] as $index => $order) {
+            self::assertIsString($fragments[$index]);
+            self::assertStringContainsString('tv_vline_' . $order . '"', $fragments[$index]);
+            self::assertStringContainsString('onclick="' . $instance . 'Handler.expandBox(', $fragments[$index]);
+        }
     }
 }
