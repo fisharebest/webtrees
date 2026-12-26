@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Services;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Place;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -36,6 +37,34 @@ class SearchServiceTest extends TestCase
     {
         parent::setUp();
         self::createDatabase();
+    }
+
+    public function testAdvancedSearchMatchesPlacesToTheirEvents(): void
+    {
+        $import = new GedcomImportService();
+        $trees  = new TreeService($import);
+        $tree   = $trees->create('places', 'Places');
+        $search = new SearchService($trees);
+
+        $import->importRecord("0 @I1@ INDI\n1 NAME Alice /Smith/\n1 BIRT\n2 PLAC Paris, France\n1 DEAT\n2 PLAC Rome, Italy\n1 FAMS @F1@", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 NAME Bob /Smith/\n1 BIRT\n2 PLAC Rome, Italy\n1 DEAT\n2 PLAC Paris, France", $tree, true);
+        $import->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 MARR\n2 PLAC London, England", $tree, true);
+
+        $fields = [
+            'INDI:BIRT:PLAC' => (string) (new Place('France', $tree))->id(),
+            'INDI:DEAT:PLAC' => (string) (new Place('Rome, Italy', $tree))->id(),
+            'FAM:MARR:PLAC'  => (string) (new Place('London, England', $tree))->id(),
+        ];
+
+        foreach ($fields as $field => $value) {
+            $results = $search->searchIndividualsAdvanced($tree, [$field => $value], []);
+            self::assertCount(1, $results, $field);
+            self::assertSame('I1', $results->first()->xref());
+        }
+
+        $results = $search->searchIndividualsAdvanced($tree, $fields, []);
+        self::assertCount(1, $results);
+        self::assertSame('I1', $results->first()->xref());
     }
 
     public function testSearchesReturnCollections(): void
