@@ -221,10 +221,15 @@ class GedcomRecord
             return $this->canShow();
         }
 
-        $fact   = $this->facts(['RESN'])->first();
-        $locked = $fact instanceof Fact && Restriction::fromString($fact->value())->isLocked();
+        // A privacy rule can hide the restriction notice from facts().
+        preg_match_all('/\n1 RESN (.+)/', $this->gedcom(), $matches);
+        foreach ($matches[1] as $value) {
+            if (Restriction::fromString($value)->isLocked()) {
+                return false;
+            }
+        }
 
-        return Auth::isEditor($this->tree) && !$locked && $this->canShow();
+        return Auth::isEditor($this->tree) && $this->canShow();
     }
 
     /**
