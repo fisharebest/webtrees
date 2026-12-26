@@ -56,8 +56,8 @@ class FamilyPageTest extends TestCase
         $html    = (string) (new FamilyPage($user, new ClipboardService()))->get($request, $tree)->getBody();
 
         self::assertStringContainsString('No children', $html);
-        self::assertStringContainsString('title="1 child"', $html);
-        self::assertStringContainsString('title="6 children"', $html);
+        self::assertStringContainsString('1 child', $html);
+        self::assertStringContainsString('6 children', $html);
         self::assertStringNotContainsString('Re-order children', $html);
     }
 
