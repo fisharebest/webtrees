@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Module\InteractiveTree;
 
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
@@ -28,6 +29,10 @@ use Fisharebest\Webtrees\Tree;
 use Illuminate\Support\Collection;
 
 use function count;
+use function e;
+use function explode;
+use function in_array;
+use function preg_match;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -43,6 +48,11 @@ class TreeView
      */
     public function __construct(string $name = 'tree')
     {
+        // The instance name forms part of a JavaScript identifier.
+        if (preg_match('/\A[A-Za-z_][A-Za-z0-9_]*\z/', $name) !== 1) {
+            throw new HttpBadRequestException();
+        }
+
         $this->name = $name;
     }
 
@@ -97,7 +107,12 @@ class TreeView
                     break;
 
                 case 'p':
-                    [$xref, $order] = explode('@', $json_request);
+                    $parts = explode('@', $json_request, 2);
+                    if (count($parts) !== 2 || !in_array($parts[1], ['b', 'c', 'h', 't'], true)) {
+                        throw new HttpBadRequestException();
+                    }
+
+                    [$xref, $order] = $parts;
 
                     $family = Registry::familyFactory()->make($xref, $tree);
                     if ($family instanceof Family) {
@@ -262,7 +277,7 @@ class TreeView
 
         /* draw the person. Do NOT add person or family id as an id, since a same person could appear more than once in the tree !!! */
         // Fixing the width for td to the box initial width when the person is the root person fix a rare bug that happen when a person without child and without known parents is the root person : an unwanted white rectangle appear at the right of the person’s boxes, otherwise.
-        $html .= '<td' . ($isRoot ? ' style="width:1px"' : '') . '><div class="tv_box' . ($isRoot ? ' rootPerson' : '') . '" dir="' . I18N::direction() . '" style="text-align: ' . (I18N::direction() === 'rtl' ? 'right' : 'left') . '; direction: ' . I18N::direction() . '" abbr="' . $person->xref() . '" onclick="' . $this->name . 'Handler.expandBox(this, event);">';
+        $html .= '<td' . ($isRoot ? ' style="width:1px"' : '') . '><div class="tv_box' . ($isRoot ? ' rootPerson' : '') . '" dir="' . I18N::direction() . '" style="text-align: ' . (I18N::direction() === 'rtl' ? 'right' : 'left') . '; direction: ' . I18N::direction() . '" abbr="' . $person->xref() . '" onclick="' . e($this->name) . 'Handler.expandBox(this, event);">';
         $html .= $this->drawPersonName($person, '');
 
         $fop = []; // $fop is fathers of partners
@@ -400,6 +415,8 @@ class TreeView
      */
     private function drawVerticalLine(string $line): string
     {
+        $line = e($line);
+
         return '<td class="tv_vline tv_vline_' . $line . '"><div class="tv_vline tv_vline_' . $line . '"></div></td>';
     }
 
