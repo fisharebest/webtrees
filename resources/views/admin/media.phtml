@@ -111,5 +111,8 @@ use Fisharebest\Collection\Collection;
             </tr>
         </thead>
     </table>
-    <?= view('modals/create-media-from-file', ['media_types' => $media_types]) ?>
+    <?= view('modals/create-media-from-file', [
+        'media_types' => $media_types,
+        'url'         => route(ManageMedia::class, ['files' => $files, 'media_folder' => $media_folder, 'subfolders' => $subfolders]),
+    ]) ?>
 </div>

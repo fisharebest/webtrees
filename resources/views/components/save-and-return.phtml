@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var string $url
+ */
+
+?>
+
+<button class="btn btn-primary" type="submit" name="url" value="<?= e($url) ?>">
+    <?= view('icons/save') ?>
+    <?= /* I18N: A button label. Return to the previous page after saving. */
+    I18N::translate('save and return') ?>
+</button>
+<button class="btn btn-primary" type="submit">
+    <?= view('icons/save') ?>
+    <?= /* I18N: A button label. View the newly created record after saving. */
+    I18N::translate('save and view') ?>
+</button>

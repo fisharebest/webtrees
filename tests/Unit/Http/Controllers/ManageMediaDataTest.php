@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Controllers\ManageMediaData;
@@ -30,6 +31,11 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
+
+use function json_decode;
+use function substr_count;
+
+use const JSON_THROW_ON_ERROR;
 
 #[CoversClass(ManageMediaData::class)]
 class ManageMediaDataTest extends TestCase
@@ -91,10 +97,13 @@ class ManageMediaDataTest extends TestCase
         $linked_record_service = new LinkedRecordService();
         $media_file_service    = self::createStub(MediaFileService::class);
         $media_file_service->method('allMediaFolders')->willReturn(new Collection(['media/']));
-        $media_file_service->method('allFilesOnDisk')->willReturn(new Collection());
+        $media_file_service->method('allFilesOnDisk')->willReturn(new Collection(['media/one.jpg', 'media/shared/two.jpg']));
         $media_file_service->method('allFilesInDatabase')->willReturn(new Collection());
         $tree_service = new TreeService($gedcom_import_service);
         $tree_service->create('name', 'title');
+        $other = $tree_service->create('other', 'Smith & Jones');
+        DB::query(table: 'gedcom')->whereEqual('gedcom_id', $other->id())->update(['media_folder' => 'media/shared/']);
+
         $controller   = new ManageMediaData($datatables_service, $linked_record_service, $media_file_service, $tree_service);
         $request      = self::createRequest(HttpRequestMethod::GET->value, [
             'files'        => 'unused',
@@ -107,5 +116,18 @@ class ManageMediaDataTest extends TestCase
         $response     = $controller->post($request);
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
+        $rows = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR)['data'];
+
+        self::assertStringContainsString('data-wt-confirm', $rows[0][0]);
+        self::assertStringNotContainsString('dropdown-toggle', $rows[0][2]);
+        self::assertSame(1, substr_count($rows[0][2], 'data-wt-create-media-url'));
+        self::assertStringContainsString('data-wt-create-media-file="one.jpg"', $rows[0][2]);
+        self::assertStringContainsString('data-wt-tree-title="title"', $rows[0][2]);
+
+        self::assertStringContainsString('data-bs-toggle="dropdown"', $rows[1][2]);
+        self::assertSame(2, substr_count($rows[1][2], 'data-wt-create-media-url'));
+        self::assertStringContainsString('data-wt-create-media-file="shared/two.jpg"', $rows[1][2]);
+        self::assertStringContainsString('data-wt-create-media-file="two.jpg"', $rows[1][2]);
+        self::assertStringContainsString('data-wt-tree-title="Smith &amp; Jones"', $rows[1][2]);
     }
 }

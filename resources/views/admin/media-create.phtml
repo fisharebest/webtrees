@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Http\Controllers\CreateMediaObjectFromFile;
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var array<int|string,array{file:string,title:string}> $tree_files
+ */
+
+?>
+
+<?php if (count($tree_files) > 1) : ?>
+    <div class="dropdown">
+        <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" data-bs-popper-config='{"strategy":"fixed"}' aria-expanded="false">
+            <?= I18N::translate('Create') ?>
+        </button>
+        <div class="dropdown-menu overflow-auto">
+            <?php foreach ($tree_files as $tree_name => $tree_file) : ?>
+                <button type="button" class="dropdown-item"
+                        data-wt-create-media-file="<?= e($tree_file['file']) ?>"
+                        data-wt-tree-title="<?= e($tree_file['title']) ?>"
+                        data-wt-create-media-url="<?= e(route(CreateMediaObjectFromFile::class, ['tree' => $tree_name])) ?>">
+                    <?= e($tree_name) ?>
+                </button>
+            <?php endforeach ?>
+        </div>
+    </div>
+<?php elseif ($tree_files !== []) : ?>
+    <?php $tree_name = array_key_first($tree_files) ?>
+    <button type="button" class="btn btn-primary"
+            data-wt-create-media-file="<?= e($tree_files[$tree_name]['file']) ?>"
+            data-wt-tree-title="<?= e($tree_files[$tree_name]['title']) ?>"
+            data-wt-create-media-url="<?= e(route(CreateMediaObjectFromFile::class, ['tree' => $tree_name])) ?>">
+        <?= I18N::translate('Create') ?>
+    </button>
+    <?= e($tree_name) ?>
+<?php endif ?>

@@ -191,9 +191,11 @@ final class ManageMediaData
             case 'unused':
                 // Which trees use which media folder?
                 $media_trees = DB::query()
+                    ->select('gedcom_name', 'title', 'media_folder')
                     ->from('gedcom')
                     ->whereGreaterThan('gedcom_id', 0)
-                    ->pluck('media_folder', 'gedcom_name');
+                    ->orderBy(DB::ascending('gedcom_name'))
+                    ->get();
 
                 $disk_files = $this->media_file_service->allFilesOnDisk($data_filesystem, $media_folder, $subfolders === 'include');
                 $db_files   = $this->media_file_service->allFilesInDatabase($media_folder, $subfolders === 'include');
@@ -222,24 +224,25 @@ final class ManageMediaData
                     $url = route(AdminMediaFileDownload::class, ['path' => $row[0]]);
                     $img = '<a href="' . e($url) . '" draggable="false" data-wt-gallery="1" data-wt-gallery-title="' . e($row[0]) . '">' . $img . '</a>';
 
-                    // Form to create new media object in each tree
-                    $create_form = '';
-                    foreach ($media_trees as $media_tree => $media_directory) {
-                        if (str_starts_with($row[0], $media_directory)) {
-                            $tmp = substr($row[0], strlen($media_directory));
-                            $create_form .=
-                                '<p><a href="#" data-wt-create-media-file="' . e($tmp) . '" data-wt-create-media-url="' . e(route(CreateMediaObjectFromFile::class, ['tree' => $media_tree])) . '">' . I18N::translate('Create') . '</a> — ' . e($media_tree) . '<p>';
+                    // Each tree stores the filename relative to its own media folder.
+                    $tree_files = [];
+                    foreach ($media_trees as $media_tree) {
+                        if (str_starts_with($row[0], $media_tree->media_folder)) {
+                            $tree_files[$media_tree->gedcom_name] = [
+                                'file'  => substr($row[0], strlen($media_tree->media_folder)),
+                                'title' => $media_tree->title,
+                            ];
                         }
                     }
 
-                    $delete_link = '<p><a data-wt-confirm="' . I18N::translate('Are you sure you want to delete “%s”?', e($row[0])) . '" data-wt-post-url="' . e(route(DeletePath::class, [
+                    $delete_button = '<button type="button" class="btn btn-outline-danger" data-wt-confirm="' . I18N::translate('Are you sure you want to delete “%s”?', e($row[0])) . '" data-wt-post-url="' . e(route(DeletePath::class, [
                             'path' => $row[0],
-                        ])) . '" href="#">' . I18N::translate('Delete') . '</a></p>';
+                        ])) . '">' . I18N::translate('Delete') . '</button>';
 
                     return [
-                        $this->mediaFileInfo($data_filesystem, $row[0]) . $delete_link,
+                        $this->mediaFileInfo($data_filesystem, $row[0]) . $delete_button,
                         $img,
-                        $create_form,
+                        view('admin/media-create', ['tree_files' => $tree_files]),
                     ];
                 };
 
