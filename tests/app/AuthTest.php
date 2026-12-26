@@ -19,15 +19,22 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
-use Fisharebest\Webtrees\TestCase;
+use Fisharebest\Webtrees\Http\Exceptions\HttpAccessDeniedException;
 
 /**
  * @covers \Fisharebest\Webtrees\Auth
  */
 class AuthTest extends TestCase
 {
-    public function testClass(): void
+    public function testReadAccessDoesNotGrantEditAccessToASource(): void
     {
-        self::assertTrue(class_exists(Auth::class));
+        $source = self::createStub(Source::class);
+        $source->method('canShow')->willReturn(true);
+        $source->method('canEdit')->willReturn(false);
+
+        self::assertSame($source, Auth::checkSourceAccess($source));
+
+        $this->expectException(HttpAccessDeniedException::class);
+        Auth::checkSourceAccess($source, true);
     }
 }

@@ -19,6 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\SearchService;
+use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\TestCase;
 
 /**
@@ -26,8 +33,37 @@ use Fisharebest\Webtrees\TestCase;
  */
 class SearchReplaceActionTest extends TestCase
 {
-    public function testClass(): void
+    protected static bool $uses_database = true;
+
+    /**
+     * @testWith ["all"]
+     *           ["name"]
+     *           ["place"]
+     */
+    public function testEditorUpdatesOnlyUnlockedRecords(string $context): void
     {
-        self::assertTrue(class_exists(SearchReplaceAction::class));
+        $import_service = new GedcomImportService();
+        $tree_service   = new TreeService($import_service);
+        $tree           = $tree_service->create('family', 'Family');
+        $user           = (new UserService())->create('editor', 'Editor', 'editor@example.com', 'secret');
+        $tree->setUserPreference($user, UserInterface::PREF_TREE_ROLE, UserInterface::ROLE_EDITOR);
+        Auth::login($user);
+
+        $facts = "1 NAME York /Smith/\n1 BIRT\n2 PLAC York, England\n1 DEAT Y";
+        $import_service->importRecord("0 @I1@ INDI\n" . $facts . "\n1 RESN LOCKED", $tree, true);
+        $import_service->importRecord("0 @I2@ INDI\n" . $facts, $tree, true);
+        $request = self::createRequest('POST', [], [
+            'search'  => 'York',
+            'replace' => 'Leeds',
+            'context' => $context,
+        ], [], ['tree' => $tree]);
+
+        (new SearchReplaceAction(new SearchService($tree_service)))->handle($request);
+
+        $changes = DB::table('change')->pluck('new_gedcom', 'xref');
+        self::assertSame(['I2'], $changes->keys()->all());
+        $gedcom = $changes->get('I2');
+        self::assertIsString($gedcom);
+        self::assertStringContainsString('Leeds', $gedcom);
     }
 }
