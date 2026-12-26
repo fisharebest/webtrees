@@ -95,6 +95,7 @@ use Fisharebest\Collection\Collection;
  * @var array<int,int>                             $changes
  * @var Collection<ModuleChartInterface>           $chart_modules_disabled
  * @var Collection<ModuleChartInterface>           $chart_modules_enabled
+ * @var Collection<ModuleCustomInterface>          $custom_modules
  * @var Collection<ModuleCustomInterface>          $custom_updates
  * @var Collection<ModuleDataFixInterface>         $data_fix_modules_disabled
  * @var Collection<ModuleDataFixInterface>         $data_fix_modules_enabled
@@ -806,15 +807,49 @@ use Fisharebest\Collection\Collection;
                                     <?php endif ?>
                                 </span>
                             <?php endif ?>
-
-                            <?php if ($module instanceof ModuleCustomInterface) : ?>
-                                <?= view('admin/custom-module-info', ['module' => $module]) ?>
-                            <?php endif ?>
                         </li>
                     <?php endforeach ?>
                 </ul>
             </div>
         </div>
+
+        <?php if ($custom_modules->isNotEmpty()) : ?>
+            <h3><?= I18N::translate('Custom modules') ?></h3>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th><?= I18N::translate('Module') ?></th>
+                            <th><?= I18N::translate('Version') ?></th>
+                            <th><?= I18N::translate('Author') ?></th>
+                            <th><?= I18N::translate('Support') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($custom_modules as $module) : ?>
+                            <tr>
+                                <th scope="row">
+                                    <?= $module->title() ?>
+                                    <?php if (!$module->isEnabled()) : ?>
+                                        <span class="badge text-bg-secondary"><?= I18N::translate('Disabled') ?></span>
+                                    <?php endif ?>
+                                </th>
+                                <td><?= e($module->customModuleVersion()) ?></td>
+                                <td><?= e($module->customModuleAuthorName()) ?></td>
+                                <td>
+                                    <?php if ($module->customModuleSupportUrl() !== '') : ?>
+                                        <a href="<?= e($module->customModuleSupportUrl()) ?>">
+                                            <?= view('icons/help') ?>
+                                            <?= I18N::translate('Support') ?>
+                                        </a>
+                                    <?php endif ?>
+                                </td>
+                            </tr>
+                        <?php endforeach ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif ?>
     </div>
 </div>
 

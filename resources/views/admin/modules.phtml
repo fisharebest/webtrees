@@ -140,15 +140,15 @@ use Fisharebest\Collection\Collection;
                 <tr>
                     <th scope="row" dir="auto">
                         <?= $module instanceof ModuleCustomInterface ? $module->customTranslations(I18N::languageTag())[$module->title()] ?? $module->title() : $module->title() ?>
+                        <?php if ($module instanceof ModuleCustomInterface) : ?>
+                            <?= view('admin/custom-module-info') ?>
+                        <?php endif ?>
                     </th>
                     <td class="text-center" data-sort="<?= $module->isEnabled() ?>">
                         <?= view('components/checkbox', ['label' => '', 'name' => 'status-' . $module->name(), 'checked' => $module->isEnabled()]) ?>
                     </td>
                     <td>
                         <?= $module instanceof ModuleCustomInterface ? $module->customTranslations(I18N::languageTag())[$module->description()] ?? $module->description() : $module->description() ?>
-                        <?php if ($module instanceof ModuleCustomInterface) : ?>
-                            <?= view('admin/custom-module-info', ['module' => $module]) ?>
-                        <?php endif ?>
                         <?php if ($module instanceof ModuleExternalUrlInterface) : ?>
                             <?= view('admin/external-module-info', ['module' => $module]) ?>
                         <?php endif ?>

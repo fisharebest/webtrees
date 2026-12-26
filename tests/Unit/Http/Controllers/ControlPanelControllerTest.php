@@ -25,7 +25,9 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Controllers\ControlPanel;
+use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\AdminService;
 use Fisharebest\Webtrees\Services\EmailService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -42,6 +44,8 @@ use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
+
+use function substr_count;
 
 #[CoversClass(ControlPanel::class)]
 class ControlPanelControllerTest extends TestCase
@@ -78,6 +82,17 @@ class ControlPanelControllerTest extends TestCase
         $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
         Auth::login($user);
 
+        $custom = self::createMock(ModuleCustomInterface::class);
+        $custom->method('title')->willReturn('Custom example');
+        $custom->method('isEnabled')->willReturn(false);
+        $custom->method('customModuleVersion')->willReturn('1.2.3');
+        $custom->method('customModuleAuthorName')->willReturn('Example author');
+        $custom->method('customModuleSupportUrl')->willReturn('https://example.org/support');
+        $custom->expects(self::never())->method('customModuleLatestVersion');
+        $modules = $module_service->all(true)->merge(['example' => $custom]);
+        Registry::cache()->array()->forget('all-modules');
+        Registry::cache()->array()->remember('all-modules', static fn () => $modules);
+
         $controller            = new ControlPanel(
             $admin_service,
             $housekeeping_service,
@@ -94,6 +109,8 @@ class ControlPanelControllerTest extends TestCase
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
         $html = (string) $response->getBody();
+        self::assertSame(1, substr_count($html, 'Example author'));
+        self::assertMatchesRegularExpression('~Custom modules.*Custom example.*Disabled.*1\.2\.3.*Example author.*href="https://example.org/support"~s', $html);
         self::assertMatchesRegularExpression('~Statistics totals test tree[^<]*</a>\s*</th>\s*<td[^>]*>\s*<span class="visually-hidden">Show to visitors</span>~', $html);
         self::assertMatchesRegularExpression('~Members only tree[^<]*</a>\s*</th>\s*<td[^>]*>\s*<span title="Show to members">\s*<span class="wt-icon-lock"~', $html);
     }
