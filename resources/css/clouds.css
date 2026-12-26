@@ -571,7 +571,6 @@ fieldset,
 .list_value,
 .list_value_wrap,
 .messagebox,
-.optionbox,
 .wt-chart-box,
 .person0,
 .person1,
@@ -767,23 +766,6 @@ div.fact_SHARED_NOTE {
 
 .search_hit {
     background-color: #ff0;
-}
-
-.descriptionbox {
-    font-size: 12px;
-    border: 1px solid #ccc;
-    vertical-align: top;
-    padding: 3px;
-}
-
-.optionbox {
-    font-size: 1rem;
-    background-color: #ecf5ff;
-    color: #006;
-    border: solid #ccc 1px;
-    vertical-align: top;
-    white-space: nowrap;
-    padding: 3px;
 }
 
 .red {
@@ -1106,7 +1088,6 @@ div.faq_body {
 }
 
 /* Tbl hdrs and Light Text */
-.descriptionbox,
 .list_label,
 .list_label a {
     background-color: #95b8e0;

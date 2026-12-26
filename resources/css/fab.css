@@ -346,13 +346,11 @@ table {
 
 /* ====== Round Corners ======== */
 .block,
-.descriptionbox,
 .list_label,
 .list_label_wrap,
 .list_value,
 .list_value_wrap,
 .messagebox,
-.optionbox,
 .person0,
 .person1,
 .person2,
@@ -542,27 +540,6 @@ div.fact_SHARED_NOTE {
 
 .search_hit {
     background-color: #ff0;
-}
-
-.descriptionbox {
-    font-weight: bold;
-    background-color: #ccc;
-    vertical-align: top;
-}
-
-.descriptionbox {
-    font-size: 14px;
-    background-color: #ccc;
-    vertical-align: top;
-    padding: 3px;
-}
-
-.optionbox {
-    background-color: #ddd;
-    color: #000;
-    vertical-align: top;
-    white-space: nowrap;
-    padding: 3px;
 }
 
 .red {

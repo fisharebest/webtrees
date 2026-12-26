@@ -721,24 +721,6 @@ div.fact_SHARED_NOTE {
     background-color: #ff0;
 }
 
-.descriptionbox {
-    color: #fff;
-    font-size: 12px;
-    background-color: #81a9cb;
-    border: solid #81a9cb 1px;
-    vertical-align: top;
-    padding: 3px;
-}
-
-.optionbox {
-    background-color: #d1d9ef;
-    font-size: 1rem;
-    border: solid #81a9cb 1px;
-    vertical-align: top;
-    white-space: nowrap;
-    padding: 3px;
-}
-
 .red {
     color: #f00;
 }
@@ -782,10 +764,6 @@ div.fact_SHARED_NOTE {
 #facts_content dd {
     float: left;
     width: 70%;
-}
-
-td.descriptionbox a {
-    color: #fff;
 }
 
 .filtersH,

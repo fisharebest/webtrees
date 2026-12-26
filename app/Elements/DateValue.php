@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Tree;
 
+use function e;
 use function preg_replace_callback;
 use function view;
 
@@ -68,7 +69,7 @@ class DateValue extends AbstractElement
             view('edit/input-addon-calendar', ['id' => $id]) .
             view('edit/input-addon-help', ['topic' => 'DATE']) .
             '</div>' .
-            '<div id="caldiv' . $id . '" style="position:absolute;visibility:hidden;background-color:white;z-index:1000"></div>' .
+            '<div id="caldiv' . e($id) . '" class="wt-calendar-widget" hidden></div>' .
             '<div class="form-text">' . (new Date($value))->display() . '</div>';
     }
 
