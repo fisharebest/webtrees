@@ -104,7 +104,7 @@ class SearchService
     public function searchFamilyNames(array $trees, array $search, int $offset = 0, int $limit = PHP_INT_MAX): Collection
     {
         $query = DB::query()
-            ->select('f_file', 'f_id', 'f_gedcom')
+            ->select('f_file', 'f_id', 'f_gedcom', 'husb_name.n_sort', 'wife_name.n_sort')
             ->distinct()
             ->from('families')
             ->leftJoin('name AS husb_name', ['husb_name.n_file' => 'f_file', 'husb_name.n_id' => 'f_husb'])
@@ -173,7 +173,7 @@ class SearchService
     public function searchIndividualNames(array $trees, array $search, int $offset = 0, int $limit = PHP_INT_MAX): Collection
     {
         $query = DB::query()
-            ->select('i_file', 'i_id', 'i_gedcom')
+            ->select('i_file', 'i_id', 'i_gedcom', 'n_sort')
             ->distinct()
             ->from('individuals')
             ->join('name', ['n_file' => 'i_file', 'n_id' => 'i_id'])

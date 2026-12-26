@@ -46,6 +46,7 @@ class SearchServiceTest extends TestCase
 
         $user = (new UserService(new SystemClock()))->create('user', 'User', 'user@example.com', 'secret');
         $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        $user->setPreference(UserInterface::PREF_AUTO_ACCEPT_EDITS, '1');
         Auth::login($user);
 
         $result = $search_service->searchFamilies([$tree], ['windsor'])->array();
@@ -59,6 +60,10 @@ class SearchServiceTest extends TestCase
 
         $result = $search_service->searchIndividualNames([$tree], ['cavendish'])->array();
         self::assertCount(2, $result);
+
+        $tree->createIndividual("0 @@ INDI\n1 NAME Alice /SearchCandidateOne/\n1 NAME Alice /SearchCandidateTwo/");
+        $result = $search_service->searchIndividualNames([$tree], ['SearchCandidate'])->array();
+        self::assertCount(1, $result);
 
         $result = $search_service->searchMedia([$tree], ['windsor'])->array();
         self::assertCount(4, $result);
