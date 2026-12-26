@@ -13,8 +13,62 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-/*
- * Branches list
- *
- * wt-route-branches-list
- */
+@media screen {
+    .wt-branches li {
+        padding-inline-start: 1.5rem;
+    }
+
+    /* Keep the extra space for the control from accumulating with each generation. */
+    .wt-branches ol ol {
+        margin-inline-start: -1.5rem;
+    }
+
+    .wt-branches summary {
+        margin-inline-start: -1.5rem;
+        padding-inline-start: 1.5rem;
+        position: relative;
+        list-style: none;
+    }
+
+    .wt-branches summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .wt-branches details:not([open])::after {
+        content: "";
+        display: block;
+        border-bottom: 1px solid currentColor;
+        opacity: 0.45;
+    }
+
+    .wt-branches summary::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 0.45rem;
+        top: 0.5lh;
+        width: 0.5rem;
+        height: 0.5rem;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: translateY(-50%) rotate(-45deg);
+    }
+
+    .wt-branches details[open] > summary::before {
+        transform: translateY(-70%) rotate(45deg);
+        opacity: 0.45;
+    }
+
+    .wt-branches details > summary:is(:hover, :focus-visible)::before {
+        opacity: 1;
+    }
+}
+
+@media print {
+    .wt-branches summary {
+        display: block;
+    }
+
+    .wt-branches details::details-content {
+        content-visibility: visible;
+    }
+}
