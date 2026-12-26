@@ -29,6 +29,7 @@ export function initializeTomSelect(element) {
   if (element.dataset.wtUrl) {
     let options = {
       plugins: ['dropdown_input', 'virtual_scroll'],
+      clearAfterSelect: element.multiple,
       maxOptions: false,
       dataAttr: 'ts-option', // Read rich HTML from data-data attribute on pre-populated options.
       searchField: [], // We filter on the server, so don't filter on the client.
@@ -71,7 +72,10 @@ export function initializeTomSelect(element) {
   }
 
   if (element.multiple) {
-    return new TomSelect(element, { plugins: ['caret_position', 'remove_button'] });
+    return new TomSelect(element, {
+      plugins: ['caret_position', 'remove_button'],
+      clearAfterSelect: true,
+    });
   }
 
   if (!element.required) {
