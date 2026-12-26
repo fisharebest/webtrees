@@ -233,17 +233,19 @@ class Auth
             throw new HttpNotFoundException($message);
         }
 
-        if ($edit && $family->canEdit()) {
+        if (!$family->canShow()) {
+            throw new HttpAccessDeniedException($message);
+        }
+
+        if ($edit) {
+            if (!$family->canEdit()) {
+                throw new HttpAccessDeniedException(I18N::translate('This record is locked.'));
+            }
+
             $family->lock();
-
-            return $family;
         }
 
-        if ($family->canShow()) {
-            return $family;
-        }
-
-        throw new HttpAccessDeniedException($message);
+        return $family;
     }
 
     /**
@@ -292,21 +294,23 @@ class Auth
             throw new HttpNotFoundException($message);
         }
 
-        if ($edit && $individual->canEdit()) {
+        if (!$edit && $chart && $individual->tree()->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1') {
+            return $individual;
+        }
+
+        if (!$individual->canShow()) {
+            throw new HttpAccessDeniedException($message);
+        }
+
+        if ($edit) {
+            if (!$individual->canEdit()) {
+                throw new HttpAccessDeniedException(I18N::translate('This record is locked.'));
+            }
+
             $individual->lock();
-
-            return $individual;
         }
 
-        if ($chart && $individual->tree()->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1') {
-            return $individual;
-        }
-
-        if ($individual->canShow()) {
-            return $individual;
-        }
-
-        throw new HttpAccessDeniedException($message);
+        return $individual;
     }
 
     /**
@@ -441,17 +445,19 @@ class Auth
             throw new HttpNotFoundException($message);
         }
 
-        if ($edit && $record->canEdit()) {
+        if (!$record->canShow()) {
+            throw new HttpAccessDeniedException($message);
+        }
+
+        if ($edit) {
+            if (!$record->canEdit()) {
+                throw new HttpAccessDeniedException(I18N::translate('This record is locked.'));
+            }
+
             $record->lock();
-
-            return $record;
         }
 
-        if ($record->canShow()) {
-            return $record;
-        }
-
-        throw new HttpAccessDeniedException($message);
+        return $record;
     }
 
     /**

@@ -64,6 +64,32 @@ class ChangeFamilyMembersAction implements RequestHandlerInterface
             $new_children[] = Registry::individualFactory()->make($child, $tree);
         }
 
+        // Authorize all changed relationships before writing either side of any link.
+        foreach ([[$old_father, $new_father], [$old_mother, $new_mother]] as [$old_parent, $new_parent]) {
+            if ($old_parent !== $new_parent) {
+                if ($old_parent instanceof Individual) {
+                    Auth::checkIndividualAccess($old_parent, true);
+                }
+                if ($new_parent instanceof Individual) {
+                    Auth::checkIndividualAccess($new_parent, true);
+                }
+            }
+        }
+
+        $removed_children = [];
+        foreach ($old_children as $old_child) {
+            if (!in_array($old_child, $new_children, true)) {
+                $removed_children[] = Auth::checkIndividualAccess($old_child, true);
+            }
+        }
+
+        $added_children = [];
+        foreach ($new_children as $new_child) {
+            if ($new_child instanceof Individual && !$old_children->contains($new_child)) {
+                $added_children[] = Auth::checkIndividualAccess($new_child, true);
+            }
+        }
+
         if ($old_father !== $new_father) {
             if ($old_father instanceof Individual) {
                 // Remove old FAMS link
@@ -110,30 +136,26 @@ class ChangeFamilyMembersAction implements RequestHandlerInterface
             }
         }
 
-        foreach ($old_children as $old_child) {
-            if (!in_array($old_child, $new_children, true)) {
-                // Remove old FAMC link
-                foreach ($old_child->facts(['FAMC']) as $fact) {
-                    if ($fact->target() === $family) {
-                        $old_child->deleteFact($fact->id(), true);
-                    }
+        foreach ($removed_children as $old_child) {
+            // Remove old FAMC link
+            foreach ($old_child->facts(['FAMC']) as $fact) {
+                if ($fact->target() === $family) {
+                    $old_child->deleteFact($fact->id(), true);
                 }
-                // Remove old CHIL link
-                foreach ($family->facts(['CHIL']) as $fact) {
-                    if ($fact->target() === $old_child) {
-                        $family->deleteFact($fact->id(), true);
-                    }
+            }
+            // Remove old CHIL link
+            foreach ($family->facts(['CHIL']) as $fact) {
+                if ($fact->target() === $old_child) {
+                    $family->deleteFact($fact->id(), true);
                 }
             }
         }
 
-        foreach ($new_children as $new_child) {
-            if ($new_child instanceof Individual && !$old_children->contains($new_child)) {
-                // Add new FAMC link
-                $new_child->createFact('1 FAMC @' . $family->xref() . '@', true);
-                // Add new CHIL link
-                $family->createFact('1 CHIL @' . $new_child->xref() . '@', true);
-            }
+        foreach ($added_children as $new_child) {
+            // Add new FAMC link
+            $new_child->createFact('1 FAMC @' . $family->xref() . '@', true);
+            // Add new CHIL link
+            $family->createFact('1 CHIL @' . $new_child->xref() . '@', true);
         }
 
         return redirect($family->url());

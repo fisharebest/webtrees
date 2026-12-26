@@ -286,13 +286,19 @@ class GedcomRecord
         }
 
         if (Auth::isManager($this->tree)) {
-            return true;
+            return $this->canShow();
         }
 
-        $fact   = $this->facts(['RESN'])->first();
-        $locked = $fact instanceof Fact && str_ends_with($fact->attribute('RESN'), RestrictionNotice::VALUE_LOCKED);
+        // A privacy rule can hide the restriction notice from facts().
+        preg_match_all('/\n1 RESN (.+)/', $this->gedcom(), $matches);
+        foreach ($matches[1] as $value) {
+            $restriction = (new RestrictionNotice(''))->canonical($value);
+            if (str_ends_with($restriction, RestrictionNotice::VALUE_LOCKED)) {
+                return false;
+            }
+        }
 
-        return Auth::isEditor($this->tree) && !$locked;
+        return Auth::isEditor($this->tree) && $this->canShow();
     }
 
     /**
