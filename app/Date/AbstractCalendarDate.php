@@ -272,7 +272,7 @@ abstract class AbstractCalendarDate
         [$year2, $month2, $day2] = $this->calendar->jdToYmd($date->minimum_julian_day);
 
         $years  = $year2 - $year1;
-        $months = $month2 - $month1;
+        $months = $this->monthOfYear($year2, $month2) - $this->monthOfYear($year2, $month1);
         $days   = $day2 - $day1;
 
         if ($days < 0) {
@@ -281,11 +281,16 @@ abstract class AbstractCalendarDate
         }
 
         if ($months < 0) {
-            $months += $this->calendar->monthsInYear($year2);
+            $months += $this->calendar->monthsInYear($year2 - 1) + $this->monthOfYear($year2, $month1) - $this->monthOfYear($year2 - 1, $month1);
             $years--;
         }
 
         return [$years, $months, $days];
+    }
+
+    protected function monthOfYear(int $year, int $month): int
+    {
+        return $month;
     }
 
     /**
