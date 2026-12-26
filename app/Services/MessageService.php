@@ -19,16 +19,19 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
+use Fisharebest\Collection\Collection;
+use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Enums\ContactMethod;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\SiteUser;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Collection\Collection;
+use stdClass;
 
 use function array_combine;
 use function array_filter;
@@ -36,7 +39,7 @@ use function array_map;
 use function view;
 
 /**
- * Send messages between users and from visitors to the site.
+ * Manage messages between users and from visitors to the site.
  */
 class MessageService
 {
@@ -48,6 +51,73 @@ class MessageService
         private readonly EmailService $email_service,
         private readonly UserService $user_service,
     ) {
+    }
+
+    /**
+     * @return Collection<User>
+     */
+    public function contactableUsers(Tree $tree, UserInterface $sender): Collection
+    {
+        return $this->user_service->all()->filter(static function (UserInterface $user) use ($tree, $sender): bool {
+            return $user->id() !== $sender->id() &&
+                $user->getPreference(UserInterface::PREF_IS_ACCOUNT_APPROVED) === '1' &&
+                (!$tree->private() || AccessLevel::Member->allows(Auth::accessLevel($tree, $user))) &&
+                ContactMethod::fromUser($user)->isContactable();
+        });
+    }
+
+    public function deleteMessage(UserInterface $recipient, int $message_id): void
+    {
+        DB::query(table: 'message')
+            ->whereEqual('user_id', $recipient->id())
+            ->whereEqual('message_id', $message_id)
+            ->delete();
+    }
+
+    public function messageCount(UserInterface $recipient): int
+    {
+        return DB::query(table: 'message')->whereEqual('user_id', $recipient->id())->count();
+    }
+
+    public function messagesQuery(UserInterface $recipient): QueryBuilder
+    {
+        // Older messages may identify the sender by username instead of email.
+        return DB::query()
+            ->select(
+                'message_id',
+                'sender',
+                'subject',
+                'created',
+                'body',
+                DB::alias(DB::coalesce(DB::column('u.user_id'), DB::column('legacy.user_id')), 'user_id'),
+                DB::alias(DB::coalesce(DB::column('u.user_name'), DB::column('legacy.user_name')), 'user_name'),
+                DB::alias(DB::coalesce(DB::column('u.real_name'), DB::column('legacy.real_name')), 'real_name'),
+                DB::alias(DB::coalesce(DB::column('u.email'), DB::column('legacy.email')), 'email'),
+            )
+            ->from('message')
+            ->leftJoin('user AS u', ['u.email' => 'message.sender'])
+            ->leftJoin('user AS legacy', ['legacy.user_name' => 'message.sender'])
+            ->whereEqual('message.user_id', $recipient->id());
+    }
+
+    /**
+     * @return Collection<stdClass>
+     */
+    public function recentMessages(UserInterface $recipient, int $limit): Collection
+    {
+        return DB::query()
+            ->select('message_id', 'sender', 'subject', 'created')
+            ->from('message')
+            ->whereEqual('user_id', $recipient->id())
+            ->orderBy(DB::descending('message_id'))
+            ->limit($limit)
+            ->get(in: Collection::class)
+            ->map(function (stdClass $row): stdClass {
+                $row->created = Registry::timestampFactory()->fromString($row->created);
+                $row->user    = $this->user_service->findByIdentifier($row->sender);
+
+                return $row;
+            });
     }
 
     /**

@@ -16,7 +16,6 @@ export {
   initializeCopyButtons,
   initializeOptionalFields,
   initializeShowMoreButtons,
-  initializeSingleMessageDeleteButtons,
   initializeCheckboxActionButtons,
   initializeToggleTargetControls,
   initializeGeneratedValueButtons,

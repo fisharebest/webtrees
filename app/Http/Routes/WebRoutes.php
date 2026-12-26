@@ -120,6 +120,8 @@ use Fisharebest\Webtrees\Http\Controllers\MergeRecords;
 use Fisharebest\Webtrees\Http\Controllers\MergeTrees;
 use Fisharebest\Webtrees\Http\Controllers\Message;
 use Fisharebest\Webtrees\Http\Controllers\MessageSelect;
+use Fisharebest\Webtrees\Http\Controllers\Messages;
+use Fisharebest\Webtrees\Http\Controllers\MessagesData;
 use Fisharebest\Webtrees\Http\Controllers\ModuleDeleteSettings;
 use Fisharebest\Webtrees\Http\Controllers\ModulesAll;
 use Fisharebest\Webtrees\Http\Controllers\ModulesAnalytics;
@@ -407,6 +409,8 @@ class WebRoutes
 
         // User routes with a tree.
         $routes->group('/tree/{tree}', [AuthLoggedIn::class], static function (RouteCollection $routes): void {
+            $routes->add('/messages', Messages::class);
+            $routes->add('/messages-data', MessagesData::class);
             $routes->add('/message-select', MessageSelect::class);
             $routes->add('/message-compose', Message::class);
             $routes->add('/my-page', UserPage::class);

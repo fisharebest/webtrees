@@ -38,7 +38,6 @@ import {
   initializeSetupBaseUrlFields,
   initializeSetupMysqlConnection,
   initializeShowMoreButtons,
-  initializeSingleMessageDeleteButtons,
   initializeSortableLists,
   initializeSortByDateButtons,
   initializeSubmitOnChangeControls,
@@ -141,7 +140,6 @@ export function initializeWebtreesPage() {
     initializeSetupBaseUrlFields(root);
     initializeSetupMysqlConnection(root);
     initializeShowMoreButtons(root);
-    initializeSingleMessageDeleteButtons(root);
     initializeSortableLists(root);
     initializeSortByDateButtons(root);
     initializeStatisticsChartCustomPage(root);

@@ -276,41 +276,6 @@ export function initializeShowMoreButtons(root) {
 }
 
 /**
- * Initialize per-message delete buttons that submit only one selected message.
- *
- * @param {ParentNode} root
- */
-export function initializeSingleMessageDeleteButtons(root) {
-  root.querySelectorAll('[data-wt-single-message-delete]').forEach((button) => {
-    if (!(button instanceof HTMLButtonElement)) {
-      throw new Error('Single-message delete control must be a button element.');
-    }
-
-    button.addEventListener('click', async () => {
-      const confirmed = await window.webtrees.confirmDialog(requireDatasetValue(button, 'wtConfirm', 'single-message delete confirmation'));
-
-      if (!confirmed) {
-        return;
-      }
-
-      const formSelector = requireDatasetValue(button, 'wtSingleMessageForm', 'single-message delete form selector');
-      const form = requireElement(document, formSelector, HTMLFormElement, 'single-message delete form');
-      const messageId = requireDatasetValue(button, 'wtMessageId', 'single-message ID');
-      const messageCheckbox = requireElement(form, '#cb_message' + messageId, HTMLInputElement, 'single-message checkbox');
-
-      form.querySelectorAll(':scope input[type="checkbox"]').forEach((checkbox) => {
-        if (checkbox instanceof HTMLInputElement) {
-          checkbox.checked = false;
-        }
-      });
-
-      messageCheckbox.checked = true;
-      form.submit();
-    });
-  });
-}
-
-/**
  * Initialize checkbox group action buttons.
  *
  * @param {ParentNode} root

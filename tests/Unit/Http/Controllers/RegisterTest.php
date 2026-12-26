@@ -31,6 +31,7 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\CaptchaService;
 use Fisharebest\Webtrees\Services\EmailService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\MessageService;
 use Fisharebest\Webtrees\Services\RateLimitService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
@@ -136,7 +137,7 @@ class RegisterTest extends TestCase
             'created'    => DB::now(),
         ]);
 
-        $module = new UserMessagesModule($user_service);
+        $module = new UserMessagesModule(new MessageService(new EmailService(), $user_service));
         $module->setName('user_messages');
         $messages = $module->getBlock($tree, 1, UserMessagesModule::CONTEXT_EMBED);
         $success  = view('register-success-page', ['title' => 'Registration', 'user' => $user]);

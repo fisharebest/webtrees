@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Services;
 
 use Closure;
+use Fisharebest\Database\Query\Clauses\ColumnOrderClause;
 use Fisharebest\Database\Query\Expression;
 use Fisharebest\Database\Query\Ordinal;
 use Fisharebest\Database\Query\QueryBuilder;
@@ -124,7 +125,7 @@ class DatatablesService
      * @param array<string>           $search_columns The names of searchable columns.
      * @param array<string|Expression> $sort_columns  Sort column mapping.
      * @param Closure                 $callback       Converts a row-object to an array-of-columns.
-     * @param list<Expression|Ordinal|string> $default_sort Applied after any user-specified sort.
+     * @param list<ColumnOrderClause|Expression|Ordinal|string> $default_sort Applied after any user-specified sort.
      */
     public function handleQuery(
         ServerRequestInterface $request,
@@ -172,7 +173,7 @@ class DatatablesService
         }
 
         foreach ($default_sort as $sort_column) {
-            $orders[] = DB::ascending($sort_column);
+            $orders[] = $sort_column instanceof ColumnOrderClause ? $sort_column : DB::ascending($sort_column);
         }
 
         if ($orders !== []) {

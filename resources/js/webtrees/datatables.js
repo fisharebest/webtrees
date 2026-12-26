@@ -79,6 +79,11 @@ function initializeTables() {
 
         const dataTable = new DataTable(element);
 
+        if (element.id === 'wt-messages') {
+            // The message linked from the dashboard arrives after the initial page load.
+            dataTable.one('draw', () => element.querySelector('details[open]')?.scrollIntoView());
+        }
+
         if (element.classList.contains('wt-table-individual') || element.classList.contains('wt-table-family')) {
             if (toolbar !== null && toolbar.classList.contains('wt-table-filters')) {
                 initializeFilterButtons(toolbar, dataTable);
