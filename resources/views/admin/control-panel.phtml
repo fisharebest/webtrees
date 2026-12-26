@@ -345,159 +345,174 @@ use Fisharebest\Collection\Collection;
             <?php endif ?>
         </ul>
 
-        <table class="table table-sm">
-            <caption class="visually-hidden">
-                <?= I18N::translate('Family trees') ?>
-            </caption>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <caption class="visually-hidden">
+                    <?= I18N::translate('Family trees') ?>
+                </caption>
 
-            <thead>
-                <tr>
-                    <th><?= I18N::translate('Family tree') ?></th>
-                    <th class="align-digits"><?= I18N::translate('Pending changes') ?></th>
-                    <th class="d-none d-sm-table-cell align-digits"><?= I18N::translate('Individuals') ?></th>
-                    <th class="d-none d-lg-table-cell align-digits"><?= I18N::translate('Families') ?></th>
-                    <th class="d-none d-sm-table-cell align-digits"><?= I18N::translate('Sources') ?></th>
-                    <th class="d-none d-lg-table-cell align-digits"><?= I18N::translate('Repositories') ?></th>
-                    <th class="d-none d-sm-table-cell align-digits"><?= I18N::translate('Media') ?></th>
-                    <th class="d-none d-lg-table-cell align-digits"><?= I18N::translate('Notes') ?></th>
-                    <th class="d-none d-lg-table-cell align-digits"><?= I18N::translate('Submitters') ?></th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <?php foreach ($all_trees as $tree) : ?>
-                    <tr class="<?= $changes[$tree->id()] !== 0 ? 'danger' : '' ?>">
-                        <th scope="row">
-                            <?= view('icons/preferences') ?>
-                            <a href="<?= e(route(ManageTrees::class, ['tree' => $tree->name()])) ?>">
-                                <?= e($tree->name()) ?>
-                                -
-                                <?= e($tree->title()) ?>
-                            </a>
+                <thead>
+                    <tr>
+                        <th><?= I18N::translate('Family tree') ?></th>
+                        <th scope="col" style="width: 1%">
+                            <span class="visually-hidden"><?= I18N::translate('Privacy') ?></span>
                         </th>
-                        <td style="text-align: right;">
-                            <?php if ($changes[$tree->id()] !== 0) : ?>
-                                <a href="<?= e(route(PendingChanges::class, ['tree' => $tree->name(), 'url' => route(ControlPanel::class)])) ?>">
-                                    <?= I18N::number($changes[$tree->id()]) ?>
-                                    <span class="visually-hidden"><?= I18N::translate('Pending changes') ?> <?= e($tree->title()) ?></span>
+                        <th class="align-digits"><?= I18N::translate('Pending changes') ?></th>
+                        <th class="align-digits"><?= I18N::translate('Individuals') ?></th>
+                        <th class="align-digits"><?= I18N::translate('Families') ?></th>
+                        <th class="align-digits"><?= I18N::translate('Sources') ?></th>
+                        <th class="align-digits"><?= I18N::translate('Repositories') ?></th>
+                        <th class="align-digits"><?= I18N::translate('Media') ?></th>
+                        <th class="align-digits"><?= I18N::translate('Notes') ?></th>
+                        <th class="align-digits"><?= I18N::translate('Submitters') ?></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <?php foreach ($all_trees as $tree) : ?>
+                        <tr class="<?= $changes[$tree->id()] !== 0 ? 'danger' : '' ?>">
+                            <th scope="row">
+                                <?= view('icons/preferences') ?>
+                                <a href="<?= e(route(ManageTrees::class, ['tree' => $tree->name()])) ?>">
+                                    <?= e($tree->name()) ?>
+                                    -
+                                    <?= e($tree->title()) ?>
                                 </a>
-                            <?php else : ?>
-                                -
-                            <?php endif ?>
-                        </td>
-                        <td class="d-none d-sm-table-cell align-digits">
-                            <?php if ($individuals->get($tree->id(), 0) > 0) : ?>
-                                <?php if ($individual_list_module instanceof IndividualListModule) : ?>
-                                    <a href="<?= e($individual_list_module->listUrl($tree)) ?>"><?= I18N::number($individuals->get($tree->id(), 0)) ?></a>
+                            </th>
+                            <td class="align-top text-center">
+                                <?php if ($tree->private()) : ?>
+                                    <span title="<?= I18N::translate('Show to members') ?>">
+                                        <?= view('icons/lock') ?>
+                                        <span class="visually-hidden"><?= I18N::translate('Show to members') ?></span>
+                                    </span>
                                 <?php else : ?>
-                                    <?= I18N::number($individuals->get($tree->id(), 0)) ?>
+                                    <span class="visually-hidden"><?= I18N::translate('Show to visitors') ?></span>
                                 <?php endif ?>
-                            <?php else : ?>
-                                -
-                            <?php endif ?>
-                        </td>
-                        <td class="d-none d-lg-table-cell align-digits">
-                            <?php if ($families->get($tree->id(), 0) > 0) : ?>
-                                <?php if ($family_list_module instanceof FamilyListModule) : ?>
-                                    <a href="<?= e($family_list_module->listUrl($tree)) ?>"><?= I18N::number($families->get($tree->id(), 0)) ?></a>
+                            </td>
+                            <td style="text-align: right;">
+                                <?php if ($changes[$tree->id()] !== 0) : ?>
+                                    <a href="<?= e(route(PendingChanges::class, ['tree' => $tree->name(), 'url' => route(ControlPanel::class)])) ?>">
+                                        <?= I18N::number($changes[$tree->id()]) ?>
+                                        <span class="visually-hidden"><?= I18N::translate('Pending changes') ?> <?= e($tree->title()) ?></span>
+                                    </a>
                                 <?php else : ?>
-                                    <?= I18N::number($families->get($tree->id(), 0)) ?>
+                                    -
                                 <?php endif ?>
-                            <?php else : ?>
-                                -
-                            <?php endif ?>
-                        </td>
-                        <td class="d-none d-sm-table-cell align-digits">
-                            <?php if ($sources->get($tree->id(), 0) > 0) : ?>
-                                <?php if ($source_list_module instanceof SourceListModule) : ?>
-                                    <a href="<?= e($source_list_module->listUrl($tree)) ?>"><?= I18N::number($sources->get($tree->id(), 0)) ?></a>
+                            </td>
+                            <td class="align-digits">
+                                <?php if ($individuals->get($tree->id(), 0) > 0) : ?>
+                                    <?php if ($individual_list_module instanceof IndividualListModule) : ?>
+                                        <a href="<?= e($individual_list_module->listUrl($tree)) ?>"><?= I18N::number($individuals->get($tree->id(), 0)) ?></a>
+                                    <?php else : ?>
+                                        <?= I18N::number($individuals->get($tree->id(), 0)) ?>
+                                    <?php endif ?>
                                 <?php else : ?>
-                                    <?= I18N::number($sources->get($tree->id(), 0)) ?>
+                                    -
                                 <?php endif ?>
-                            <?php else : ?>
-                                -
-                            <?php endif ?>
-                        </td>
-                        <td class="d-none d-lg-table-cell align-digits">
-                            <?php if ($repositories->get($tree->id(), 0) > 0) : ?>
-                                <?php if ($repository_list_module instanceof RepositoryListModule) : ?>
-                                    <a href="<?= e($repository_list_module->listUrl($tree)) ?>"><?= I18N::number($repositories->get($tree->id(), 0)) ?></a>
+                            </td>
+                            <td class="align-digits">
+                                <?php if ($families->get($tree->id(), 0) > 0) : ?>
+                                    <?php if ($family_list_module instanceof FamilyListModule) : ?>
+                                        <a href="<?= e($family_list_module->listUrl($tree)) ?>"><?= I18N::number($families->get($tree->id(), 0)) ?></a>
+                                    <?php else : ?>
+                                        <?= I18N::number($families->get($tree->id(), 0)) ?>
+                                    <?php endif ?>
                                 <?php else : ?>
-                                    <?= I18N::number($repositories->get($tree->id(), 0)) ?>
+                                    -
                                 <?php endif ?>
-                            <?php else : ?>
-                                -
-                            <?php endif ?>
-                        </td>
-                        <td class="d-none d-sm-table-cell align-digits">
-                            <?php if ($media->get($tree->id(), 0) > 0) : ?>
-                                <?php if ($media_list_module instanceof MediaListModule) : ?>
-                                    <a href="<?= e($media_list_module->listUrl($tree)) ?>"><?= I18N::number($media->get($tree->id(), 0)) ?></a>
+                            </td>
+                            <td class="align-digits">
+                                <?php if ($sources->get($tree->id(), 0) > 0) : ?>
+                                    <?php if ($source_list_module instanceof SourceListModule) : ?>
+                                        <a href="<?= e($source_list_module->listUrl($tree)) ?>"><?= I18N::number($sources->get($tree->id(), 0)) ?></a>
+                                    <?php else : ?>
+                                        <?= I18N::number($sources->get($tree->id(), 0)) ?>
+                                    <?php endif ?>
                                 <?php else : ?>
-                                    <?= I18N::number($media->get($tree->id(), 0)) ?>
+                                    -
                                 <?php endif ?>
-                            <?php else : ?>
-                                -
-                            <?php endif ?>
-                        </td>
-                        <td class="d-none d-lg-table-cell align-digits">
-                            <?php if ($notes->get($tree->id(), 0) > 0) : ?>
-                                <?php if ($note_list_module instanceof NoteListModule) : ?>
-                                    <a href="<?= e($note_list_module->listUrl($tree)) ?>"><?= I18N::number($notes->get($tree->id(), 0)) ?></a>
+                            </td>
+                            <td class="align-digits">
+                                <?php if ($repositories->get($tree->id(), 0) > 0) : ?>
+                                    <?php if ($repository_list_module instanceof RepositoryListModule) : ?>
+                                        <a href="<?= e($repository_list_module->listUrl($tree)) ?>"><?= I18N::number($repositories->get($tree->id(), 0)) ?></a>
+                                    <?php else : ?>
+                                        <?= I18N::number($repositories->get($tree->id(), 0)) ?>
+                                    <?php endif ?>
                                 <?php else : ?>
-                                    <?= I18N::number($notes->get($tree->id(), 0)) ?>
+                                    -
                                 <?php endif ?>
-                            <?php else : ?>
-                                -
-                            <?php endif ?>
-                        </td>
-                         <td class="d-none d-lg-table-cell align-digits">
-                            <?php if ($submitters->get($tree->id(), 0) > 0) : ?>
-                                <?php if ($submitter_list_module instanceof SubmitterListModule) : ?>
-                                    <a href="<?= e($submitter_list_module->listUrl($tree)) ?>"><?= I18N::number($submitters->get($tree->id(), 0)) ?></a>
+                            </td>
+                            <td class="align-digits">
+                                <?php if ($media->get($tree->id(), 0) > 0) : ?>
+                                    <?php if ($media_list_module instanceof MediaListModule) : ?>
+                                        <a href="<?= e($media_list_module->listUrl($tree)) ?>"><?= I18N::number($media->get($tree->id(), 0)) ?></a>
+                                    <?php else : ?>
+                                        <?= I18N::number($media->get($tree->id(), 0)) ?>
+                                    <?php endif ?>
                                 <?php else : ?>
-                                    <?= I18N::number($submitters->get($tree->id(), 0)) ?>
+                                    -
                                 <?php endif ?>
-                            <?php else : ?>
-                                -
-                            <?php endif ?>
+                            </td>
+                            <td class="align-digits">
+                                <?php if ($notes->get($tree->id(), 0) > 0) : ?>
+                                    <?php if ($note_list_module instanceof NoteListModule) : ?>
+                                        <a href="<?= e($note_list_module->listUrl($tree)) ?>"><?= I18N::number($notes->get($tree->id(), 0)) ?></a>
+                                    <?php else : ?>
+                                        <?= I18N::number($notes->get($tree->id(), 0)) ?>
+                                    <?php endif ?>
+                                <?php else : ?>
+                                    -
+                                <?php endif ?>
+                            </td>
+                            <td class="align-digits">
+                                <?php if ($submitters->get($tree->id(), 0) > 0) : ?>
+                                    <?php if ($submitter_list_module instanceof SubmitterListModule) : ?>
+                                        <a href="<?= e($submitter_list_module->listUrl($tree)) ?>"><?= I18N::number($submitters->get($tree->id(), 0)) ?></a>
+                                    <?php else : ?>
+                                        <?= I18N::number($submitters->get($tree->id(), 0)) ?>
+                                    <?php endif ?>
+                                <?php else : ?>
+                                    -
+                                <?php endif ?>
+                            </td>
+                        </tr>
+                    <?php endforeach ?>
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <th scope="row" colspan="2">
+                            <?= I18N::translate('Total') ?>
+                        </th>
+                        <td class="align-digits">
+                            <?= I18N::number(array_sum($changes)) ?>
+                        </td>
+                        <td class="align-digits">
+                            <?= I18N::number($individuals->sum()) ?>
+                        </td>
+                        <td class="align-digits">
+                            <?= I18N::number($families->sum()) ?>
+                        </td>
+                        <td class="align-digits">
+                            <?= I18N::number($sources->sum()) ?>
+                        </td>
+                        <td class="align-digits">
+                            <?= I18N::number($repositories->sum()) ?>
+                        </td>
+                        <td class="align-digits">
+                            <?= I18N::number($media->sum()) ?>
+                        </td>
+                        <td class="align-digits">
+                            <?= I18N::number($notes->sum()) ?>
+                        </td>
+                        <td class="align-digits">
+                            <?= I18N::number($submitters->sum()) ?>
                         </td>
                     </tr>
-                <?php endforeach ?>
-            </tbody>
-
-            <tfoot>
-                <tr>
-                    <th scope="row">
-                        <?= I18N::translate('Total') ?>
-                    </th>
-                    <td class="align-digits">
-                        <?= I18N::number(array_sum($changes)) ?>
-                    </td>
-                    <td class="d-none d-sm-table-cell align-digits">
-                        <?= I18N::number($individuals->sum()) ?>
-                    </td>
-                    <td class="d-none d-lg-table-cell align-digits">
-                        <?= I18N::number($families->sum()) ?>
-                    </td>
-                    <td class="d-none d-sm-table-cell align-digits">
-                        <?= I18N::number($sources->sum()) ?>
-                    </td>
-                    <td class="d-none d-lg-table-cell align-digits">
-                        <?= I18N::number($repositories->sum()) ?>
-                    </td>
-                    <td class="d-none d-sm-table-cell align-digits">
-                        <?= I18N::number($media->sum()) ?>
-                    </td>
-                    <td class="d-none d-lg-table-cell align-digits">
-                        <?= I18N::number($notes->sum()) ?>
-                    </td>
-                    <td class="d-none d-lg-table-cell align-digits">
-                        <?= I18N::number($submitters->sum()) ?>
-                    </td>
-                </tr>
-            </tfoot>
-        </table>
+                </tfoot>
+            </table>
+        </div>
     </div>
 </div>
 

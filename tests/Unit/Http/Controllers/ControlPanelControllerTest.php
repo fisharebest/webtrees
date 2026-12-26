@@ -19,7 +19,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Controllers\ControlPanel;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
@@ -61,6 +64,9 @@ class ControlPanelControllerTest extends TestCase
         $gedcom_import_service = new GedcomImportService();
         $tree_service          = new TreeService($gedcom_import_service);
         $tree_service->create('statistics-totals', 'Statistics totals test tree');
+        $private_tree = $tree_service->create('private', 'Members only tree');
+        DB::query(table: 'gedcom')->whereEqual('gedcom_id', $private_tree->id())->update(['private' => 1]);
+
         $upgrade_service       = new UpgradeService(
             self::createStub(ClientInterface::class),
             self::createStub(RequestFactoryInterface::class),
@@ -68,6 +74,10 @@ class ControlPanelControllerTest extends TestCase
             new SystemClock(),
         );
         $user_service          = new UserService(new SystemClock());
+        $user = $user_service->create('admin', 'Administrator', 'admin@example.com', 'password');
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        Auth::login($user);
+
         $controller            = new ControlPanel(
             $admin_service,
             $housekeeping_service,
@@ -83,6 +93,8 @@ class ControlPanelControllerTest extends TestCase
         $response              = $controller->get();
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
-        self::assertStringContainsString('Statistics totals test tree', (string) $response->getBody());
+        $html = (string) $response->getBody();
+        self::assertMatchesRegularExpression('~Statistics totals test tree[^<]*</a>\s*</th>\s*<td[^>]*>\s*<span class="visually-hidden">Show to visitors</span>~', $html);
+        self::assertMatchesRegularExpression('~Members only tree[^<]*</a>\s*</th>\s*<td[^>]*>\s*<span title="Show to members">\s*<span class="wt-icon-lock"~', $html);
     }
 }
