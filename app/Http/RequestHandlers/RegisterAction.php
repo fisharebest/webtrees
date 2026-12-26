@@ -44,6 +44,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
+use function preg_match;
 use function view;
 
 /**
@@ -252,6 +253,10 @@ class RegisterAction implements RequestHandlerInterface
         // All fields are required
         if ($username === '' || $email === '' || $realname === '' || $comments === '' || $password === '') {
             throw new Exception(I18N::translate('All fields must be completed.'));
+        }
+
+        if (preg_match('/[<>\x00-\x1F\x7F]/', $email) || !$this->email_service->isValidEmail($email)) {
+            throw new Exception(I18N::translate('Please enter a valid email address.'));
         }
 
         // Username already exists
