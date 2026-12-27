@@ -152,6 +152,11 @@ class GedcomRecord
         return $this->pending ?? $this->gedcom;
     }
 
+    public function hasDedicatedPage(): bool
+    {
+        return static::ROUTE_NAME !== self::ROUTE_NAME;
+    }
+
     /**
      * Does this record have a pending change?
      */

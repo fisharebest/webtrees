@@ -20,46 +20,20 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
-use Fisharebest\Webtrees\Family;
-use Fisharebest\Webtrees\Header;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
-use Fisharebest\Webtrees\Individual;
-use Fisharebest\Webtrees\Location;
-use Fisharebest\Webtrees\Media;
-use Fisharebest\Webtrees\Note;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Repository;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
-use Fisharebest\Webtrees\Source;
-use Fisharebest\Webtrees\Submission;
-use Fisharebest\Webtrees\Submitter;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-use function get_class;
-use function in_array;
 use function redirect;
 
 final class GedcomRecordPage
 {
     use ViewResponseTrait;
-
-    // These standard genealogy record types have their own pages.
-    private const array STANDARD_RECORDS = [
-        Family::class,
-        Header::class,
-        Individual::class,
-        Location::class,
-        Media::class,
-        Note::class,
-        Repository::class,
-        Source::class,
-        Submission::class,
-        Submitter::class,
-    ];
 
     public function __construct(
         private ClipboardService $clipboard_service,
@@ -73,8 +47,7 @@ final class GedcomRecordPage
         $record = Registry::gedcomRecordFactory()->make($xref, $tree);
         $record = Auth::checkRecordAccess($record);
 
-        // Standard genealogy records have their own pages.
-        if ($record->xref() !== $xref || in_array(get_class($record), self::STANDARD_RECORDS, true)) {
+        if ($record->xref() !== $xref || $record->hasDedicatedPage()) {
             return redirect($record->url());
         }
 
