@@ -54,19 +54,19 @@ use Fisharebest\Webtrees\Tree;
     </div>
 </div>
 
-<div class="row file-location file-location-upload mb-3 <?= $media_file instanceof MediaFile && $media_file->isExternal() ? 'd-none' : '' ?>">
-    <label class="col-form-label col-sm-2" for="folder">
-        <?= I18N::translate('Filename on server') ?>
-    </label>
+<fieldset class="row file-location file-location-upload mb-3 <?= $media_file instanceof MediaFile && $media_file->isExternal() ? 'd-none' : '' ?>">
+    <?= view('components/legend', ['label' => I18N::translate('Filename on server'), 'class' => 'col-form-label col-sm-2']) ?>
     <div class="col-sm-10">
         <div class="row">
             <div class="col-sm-6">
                 <div class="form-check">
                     <input class="form-check-input" type="radio" name="auto" id="filename-manual" value="0" checked>
-                    <label class="form-check-label input-group" for="filename-manual">
+                    <label class="visually-hidden" for="filename-manual"><?= I18N::translate('Specify a filename') ?></label>
+                    <div class="input-group">
+                        <label class="visually-hidden" for="folder"><?= I18N::translate('Folder') ?></label>
                         <input class="form-control" id="folder" name="folder" placeholder="<?= I18N::translate('Folder') ?>" type="text" value="<?= e(dirname($media_file instanceof MediaFile ? $media_file->filename() : '') === '.' ? '' : dirname($media_file instanceof MediaFile ? $media_file->filename() : '')) ?>" data-wt-autocomplete-url="<?= e(route(AutoCompleteFolder::class, ['tree' => $tree->name()])) ?>" autocomplete="off">
                         <span class="input-group-text">/</span>
-                    </label>
+                    </div>
                 </div>
             </div>
             <div class="col-sm-6">
@@ -83,7 +83,7 @@ use Fisharebest\Webtrees\Tree;
             </label>
         </div>
     </div>
-</div>
+</fieldset>
 
 <div class="row file-location file-location-unused mb-3 d-none">
     <label class="col-form-label col-sm-2" for="unused">

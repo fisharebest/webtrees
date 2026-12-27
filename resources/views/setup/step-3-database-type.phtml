@@ -51,10 +51,8 @@ use Fisharebest\Collection\Collection;
         <?= I18N::translate('webtrees needs a database to store your genealogy data.') ?>
     </p>
 
-    <div class="row mb-3">
-        <label class="col-form-label col-sm-3" for="dbhost">
-            <?= I18N::translate('Database type') ?>
-        </label>
+    <fieldset class="row mb-3">
+        <?= view('components/legend', ['label' => I18N::translate('Database type'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <div class="form-check">
                 <input class="form-check-input" type="radio" name="dbtype" id="dbtype-mysql" value="mysql" <?= $dbtype === Driver::MySQL->value ? 'checked' : '' ?>>
@@ -94,7 +92,7 @@ use Fisharebest\Collection\Collection;
             <div class="form-text">
             </div>
         </div>
-    </div>
+    </fieldset>
 
     <hr>
 

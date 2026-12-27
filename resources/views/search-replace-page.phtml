@@ -39,14 +39,12 @@ use Fisharebest\Webtrees\Tree;
         </div>
     </div>
 
-    <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label">
-            <?= /* I18N: A button label. */ I18N::translate('Search') ?>
-        </label>
+    <fieldset class="row">
+        <?= view('components/legend', ['label' => /* I18N: A button label. */ I18N::translate('Search'), 'class' => 'col-sm-3 col-form-label wt-page-options-label']) ?>
         <div class="col-sm-9 wt-page-options-value">
             <?= view('components/radios-inline', ['name' => 'context', 'options' => ['all' => I18N::translate('Entire record'), 'name' => I18N::translate('Names'), 'place' => I18N::translate('Places')], 'selected' => $context]) ?>
         </div>
-    </div>
+    </fieldset>
     <div class="row">
         <label class="col-sm-3 col-form-label wt-page-options-label"></label>
         <div class="col-sm-9 wt-page-options-value">

@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Safari does not lay out legends as Bootstrap grid columns. Keep the semantic
+ * legend and hide the optional visual copy from assistive technology.
+ *
+ * @var string|null $class CSS classes for the visible caption, if needed.
+ * @var string      $label
+ */
+
+?>
+
+<legend class="visually-hidden"><?= $label ?></legend>
+<?php if (isset($class)) : ?>
+    <div class="<?= e($class) ?>" aria-hidden="true"><?= $label ?></div>
+<?php endif ?>

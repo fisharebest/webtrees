@@ -57,13 +57,7 @@ use Fisharebest\Collection\Collection;
     </div>
 
     <fieldset class="row">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= I18N::translate('Records') ?>
-        </legend>
-        <div class="col-sm-3 col-form-label wt-page-options-label" aria-hidden="true">
-            <?= I18N::translate('Records') ?>
-        </div>
+        <?= view('components/legend', ['label' => I18N::translate('Records'), 'class' => 'col-sm-3 col-form-label wt-page-options-label']) ?>
         <div class="col-sm-9 wt-page-options-value">
             <div class="form-check form-check-inline">
                 <label class="form-check-label">

@@ -38,10 +38,8 @@ use Fisharebest\Webtrees\I18N;
     </div>
 </div>
 
-<div class="row mb-3">
-    <div class="col-sm-3 col-form-label">
-        <?= I18N::translate('Statistics') ?>
-    </div>
+<fieldset class="row mb-3">
+    <?= view('components/legend', ['label' => I18N::translate('Statistics'), 'class' => 'col-sm-3 col-form-label']) ?>
 
     <div class="col-sm-9">
         <?= view('components/checkbox', ['label' => I18N::translate('Individuals'), 'name' => 'stat_indi', 'checked' => (bool) $stat_indi]) ?>
@@ -61,12 +59,12 @@ use Fisharebest\Webtrees\I18N;
         <?= view('components/checkbox', ['label' => I18N::translate('Family with the most children'), 'name' => 'stat_most_chil', 'checked' => (bool) $stat_most_chil]) ?>
         <?= view('components/checkbox', ['label' => I18N::translate('Average number of children per family'), 'name' => 'stat_avg_chil', 'checked' => (bool) $stat_avg_chil]) ?>
     </div>
-</div>
+</fieldset>
 
 <div class="mb-3">
     <div class="row">
         <div class="col-form-label col-sm-3">
-            <label for="show_common_surnames">
+            <label for="show_common_surnames-1">
                 <?= I18N::translate('Surnames') ?>
             </label>
         </div>
@@ -77,10 +75,8 @@ use Fisharebest\Webtrees\I18N;
     </div>
 
     <div class="row">
-        <label class="col-form-label col-sm-3">
-            <label for="number_of_surnames">
-                <?= /* I18N: ... to show in a list */I18N::translate('Number of surnames') ?>
-            </label>
+        <label class="col-form-label col-sm-3" for="number_of_surnames">
+            <?= /* I18N: ... to show in a list */I18N::translate('Number of surnames') ?>
         </label>
         <div class="col-sm-9">
             <input class="form-control" id="number_of_surnames" name="number_of_surnames" min="1" required type="number" value="<?= e($number_of_surnames) ?>">

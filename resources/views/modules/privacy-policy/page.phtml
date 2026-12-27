@@ -130,16 +130,17 @@ use Fisharebest\Collection\Collection;
                     <?php foreach ($analytics as $module) : ?>
                         <?php $consent = $cookies['analytics_consent_' . $module->name()] ?? null; ?>
                         <tr>
-                            <td>
-                                <?= $module->title() ?>
+                            <th scope="row" class="fw-normal">
+                                <span id="service-<?= e($module->name()) ?>"><?= $module->title() ?></span>
                                 <?php if ($module instanceof ModuleExternalUrlInterface) : ?>
                                     — <a href="<?= e($module->externalUrl()) ?>"><?= e($module->externalUrl()) ?></a>
                                 <?php endif ?>
-                            </td>
+                            </th>
                             <td>
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio"
                                            name="consent_<?= e($module->name()) ?>"
+                                           aria-describedby="service-<?= e($module->name()) ?>"
                                            id="accept_<?= e($module->name()) ?>"
                                            value="1"
                                            data-consent-module="<?= e($module->name()) ?>"
@@ -153,6 +154,7 @@ use Fisharebest\Collection\Collection;
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio"
                                            name="consent_<?= e($module->name()) ?>"
+                                           aria-describedby="service-<?= e($module->name()) ?>"
                                            id="decline_<?= e($module->name()) ?>"
                                            value="0"
                                            data-consent-module="<?= e($module->name()) ?>"
