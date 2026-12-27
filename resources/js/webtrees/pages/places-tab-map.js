@@ -13,8 +13,18 @@ export function initializePlacesTabMapPage(root) {
         throw new Error('Places tab map container must be an HTML element.');
       }
 
+      // Leaflet needs a visible canvas to fit the bounds of the markers.
+      const pane = container.closest('.tab-pane:not(.active)');
+      if (pane) {
+        const tab = document.getElementById(pane.getAttribute('aria-labelledby'));
+        if (tab) {
+          tab.addEventListener('shown.bs.tab', () => initializePlacesTabMapPage(pane), { once: true });
+          return;
+        }
+      }
+
       const mapElement = requireElement(container, '[data-wt-map-canvas]', HTMLDivElement, 'places tab map canvas');
-      const sidebar = requireElement(container, '[data-wt-map-sidebar]', HTMLElement, 'places tab map sidebar');
+      const sidebar = container.querySelector('[data-wt-map-sidebar]');
       const leafletConfig = parseJsonDataset(requireDatasetValue(container, 'wtLeafletConfig', 'places tab leaflet config'), 'places tab leaflet config');
       const geoJsonData = parseJsonDataset(requireDatasetValue(container, 'wtMapData', 'places tab map data'), 'places tab map data');
       const nothingToShow = requireDatasetValue(container, 'wtNothingToShow', 'places tab empty state');
@@ -42,11 +52,16 @@ export function initializePlacesTabMapPage(root) {
         }),
         onEachFeature: (feature, layer, context) => {
           layer.bindPopup(feature.properties.summary);
-          context.sidebar.insertAdjacentHTML('beforeend', `<li class="mb-1 wt-page-options-value" data-wt-feature-id="${feature.id}">${feature.properties.summary}</li>`);
+          context.sidebar?.insertAdjacentHTML('beforeend', `<li class="mb-1 wt-page-options-value" data-wt-feature-id="${feature.id}">${feature.properties.summary}</li>`);
         },
       });
 
-      if (!hasFeatures) {
+      const tab = container.closest('.tab-pane')?.getAttribute('aria-labelledby');
+      if (tab) {
+        document.getElementById(tab)?.addEventListener('shown.bs.tab', () => map.invalidateSize());
+      }
+
+      if (!hasFeatures || !sidebar) {
         return;
       }
 

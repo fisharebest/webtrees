@@ -292,7 +292,8 @@ table {
     content: url(clouds/menu/list-fam.png);
 }
 
-.menu-list-indi::before {
+.menu-list-indi::before,
+.menu-list-surnames::before {
     content: url(clouds/menu/list-indi.png);
 }
 

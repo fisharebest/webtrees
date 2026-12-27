@@ -239,6 +239,7 @@ use Fisharebest\Webtrees\Module\StatcounterModule;
 use Fisharebest\Webtrees\Module\StatisticsChartModule;
 use Fisharebest\Webtrees\Module\StoriesModule;
 use Fisharebest\Webtrees\Module\SubmitterListModule;
+use Fisharebest\Webtrees\Module\SurnameListModule;
 use Fisharebest\Webtrees\Module\ThemeSelectModule;
 use Fisharebest\Webtrees\Module\TimelineChartModule;
 use Fisharebest\Webtrees\Module\TinymceModule;
@@ -515,6 +516,7 @@ class ModuleService
         'statistics_chart'        => StatisticsChartModule::class,
         'stories'                 => StoriesModule::class,
         'submitter_list'          => SubmitterListModule::class,
+        'surname_list'            => SurnameListModule::class,
         'theme_select'            => ThemeSelectModule::class,
         'timeline_chart'          => TimelineChartModule::class,
         'todays_events'           => OnThisDayModule::class,

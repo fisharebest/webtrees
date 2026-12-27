@@ -32,7 +32,7 @@ use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversNothing;
 
-use function substr_count;
+use function date;
 use function view;
 
 #[CoversNothing]
@@ -56,21 +56,36 @@ class AnniversaryColumnTest extends TestCase
         Auth::login($user);
     }
 
-    public function testIndividualListDoesNotWarnAboutOldAnniversaries(): void
-    {
-        $individual = $this->tree->createIndividual("0 @@ INDI\n1 NAME John /Doe/\n1 BIRT\n2 DATE 18 DEC 1755\n1 DEAT\n2 DATE 1 JAN 1800");
-
-        $html = view('lists/individuals-table', ['individuals' => new Collection([$individual]), 'sosa' => false, 'tree' => $this->tree]);
-
-        self::assertSame(0, substr_count($html, view('icons/warning')));
-    }
-
-    public function testFamilyListDoesNotWarnAboutOldAnniversaries(): void
+    public function testFamilyListOmitsMarriageAnniversary(): void
     {
         $family = $this->tree->createFamily("0 @@ FAM\n1 MARR\n2 DATE 1 JAN 1780");
 
         $html = view('lists/families-table', ['families' => new Collection([$family]), 'tree' => $this->tree]);
 
-        self::assertSame(0, substr_count($html, view('icons/warning')));
+        self::assertStringNotContainsString(view('icons/anniversary'), $html);
+        self::assertStringContainsString('1780', $html);
+    }
+
+    public function testIndividualListShowsAgeAtDeathWithoutAnniversaries(): void
+    {
+        $individual = $this->tree->createIndividual("0 @@ INDI\n1 NAME John /Doe/\n1 BIRT\n2 DATE 18 DEC 1755\n1 DEAT\n2 DATE 1 JAN 1800\n2 PLAC York");
+
+        $html = view('lists/individuals-table', ['individuals' => new Collection([$individual]), 'sosa' => false, 'tree' => $this->tree]);
+
+        self::assertStringNotContainsString(view('icons/anniversary'), $html);
+        self::assertMatchesRegularExpression('~<th>Death</th>\s*<th>Place</th>\s*<th[^>]*>Last change</th>\s*<th[^>]*>Age</th>~', $html);
+        self::assertMatchesRegularExpression('~<td data-sort="York">.*?<td class="text-center" data-sort="\d+">\s*44\s*</td>~s', $html);
+    }
+
+    public function testIndividualListShowsCurrentAgeOnlyForLivingPeople(): void
+    {
+        $year = (int) date('Y') - 32;
+        $living = $this->tree->createIndividual("0 @@ INDI\n1 NAME Jane /Doe/\n1 BIRT\n2 DATE 1 JAN " . $year);
+        $dead = $this->tree->createIndividual("0 @@ INDI\n1 NAME John /Doe/\n1 BIRT\n2 DATE 1 JAN " . $year . "\n1 DEAT Y");
+
+        $html = view('lists/individuals-table', ['individuals' => new Collection([$living, $dead]), 'sosa' => false, 'tree' => $this->tree]);
+
+        self::assertMatchesRegularExpression('/<td class="text-center" data-sort="\d+">\s*32\s*<\/td>/', $html);
+        self::assertMatchesRegularExpression('/<td class="text-center" data-sort="-1">\s*<\/td>/', $html);
     }
 }

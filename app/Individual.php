@@ -696,6 +696,24 @@ class Individual extends GedcomRecord
     }
 
     /**
+     * Display each recorded name once, preserving the selected index for a compound surname.
+     *
+     * @return iterable<int,array<string,string>>
+     */
+    public function getDisplayNames(): iterable
+    {
+        $names   = $this->getAllNames();
+        $primary = $this->getPrimaryName();
+
+        foreach ($names as $index => $name) {
+            $display_index = $name['name_id'] === $names[$primary]['name_id'] ? $primary : (int) $name['name_id'];
+            if ($index === $display_index) {
+                yield $index => $name;
+            }
+        }
+    }
+
+    /**
      * If this object has no name, what do we call it?
      */
     public function getFallBackName(): string
@@ -736,52 +754,17 @@ class Individual extends GedcomRecord
 
         $sublevel = 1 + (int) substr($gedcom, 0, 1);
         $GIVN     = preg_match('/\n' . $sublevel . ' GIVN (.+)/', $gedcom, $match) === 1 ? $match[1] : '';
-        $SURN     = preg_match('/\n' . $sublevel . ' SURN (.+)/', $gedcom, $match) === 1 ? $match[1] : '';
+        $surn     = preg_match('/\n' . $sublevel . ' SURN (.+)/', $gedcom, $match) === 1 ? $match[1] : '';
 
-        // SURN is an comma-separated list of surnames...
-        if ($SURN !== '') {
-            $SURNS = preg_split('/ *, */', $SURN);
-        } else {
-            $SURNS = [];
-        }
-
-        // ...so is GIVN - but nobody uses it like that
+        // GIVN can be a comma-separated list of given names.
         $GIVN = str_replace('/ *, */', ' ', $GIVN);
 
         ////////////////////////////////////////////////////////////////////////////
         // Extract the components from NAME - use for the "full" names
         ////////////////////////////////////////////////////////////////////////////
 
-        // Fix bad slashes. e.g. 'John/Smith' => 'John/Smith/'
-        if (substr_count($value, '/') % 2 === 1) {
-            $value .= '/';
-        }
-
-        // GEDCOM uses "//" to indicate an unknown surname
-        $full = preg_replace('/\/\//', '/@N.N./', $value);
-
-        // Extract the surname.
-        // Note, there may be multiple surnames, e.g. Jean /Vasquez/ y /Cortes/
-        if (preg_match('/\/.*\//', $full, $match)) {
-            $surname = str_replace('/', '', $match[0]);
-        } else {
-            $surname = '';
-        }
-
-        // If we don’t have a SURN record, extract it from the NAME
-        if (!$SURNS) {
-            if (preg_match_all('/\/([^\/]*)\//', $full, $matches)) {
-                // There can be many surnames, each wrapped with '/'
-                $SURNS = $matches[1];
-                foreach ($SURNS as $n => $raw_surn) {
-                    // Remove surname prefixes, such as "van de ", "d'" and "'t " (lower case only)
-                    $SURNS[$n] = preg_replace('/^(?:[a-z]+ |[a-z]+\' ?|\'[a-z]+ )+/', '', $raw_surn);
-                }
-            } else {
-                // It is valid not to have a surname at all
-                $SURNS = [''];
-            }
-        }
+        $full    = Surname::normalizeName($value);
+        $surname = Surname::fromNormalizedName($full, $surn);
 
         // If we don’t have a GIVN record, extract it from the NAME
         if ($GIVN === '') {
@@ -826,22 +809,20 @@ class Individual extends GedcomRecord
         $GIVN   = str_replace('*', '', $GIVN);
         $fullNN = str_replace(['/', '*'], '', $fullNN);
 
-        foreach ($SURNS as $sort_surn) {
-            // Scottish 'Mc and Mac ' prefixes both sort under 'Mac'
-            if (strcasecmp(substr($sort_surn, 0, 2), 'Mc') === 0) {
-                $sort_surn = substr_replace($sort_surn, 'Mac', 0, 2);
-            } elseif (strcasecmp(substr($sort_surn, 0, 4), 'Mac ') === 0) {
-                $sort_surn = substr_replace($sort_surn, 'Mac', 0, 4);
-            }
+        // Keep components of one recorded name together, even when two names look identical.
+        $name_id = (string) count($this->getAllNames);
 
+        // A name without a surname still needs one entry in the name index.
+        foreach ($surname->isAbsent() ? [''] : $surname->components as $sort_surn) {
             $this->getAllNames[] = [
+                'name_id' => $name_id,
                 'type'    => $type,
                 'sort'    => $sort_surn . ',' . $GIVN,
                 'full'    => $full,
                 // This is used for display
                 'fullNN'  => $fullNN,
                 // This goes into the database
-                'surname' => $surname,
+                'surname' => $surname->display,
                 // This goes into the database
                 'givn'    => $GIVN,
                 // This goes into the database

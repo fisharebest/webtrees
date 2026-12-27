@@ -49,6 +49,51 @@ function initializeFilterButtons(toolbar, dataTable) {
     });
 }
 
+function initializeListFilters(toolbar, dataTable) {
+    const year = toolbar.querySelector('[data-wt-alive-year]');
+    const task = toolbar.querySelector('[data-wt-research-task]');
+    const married = toolbar.querySelector('[data-wt-married]');
+
+    year?.addEventListener('input', () => {
+        const value = year.value.trim();
+        const selected = /^-?\d+$/.test(value) ? Number(value) : NaN;
+        dataTable.search.fixed('alive-year', value === '' ? null : (text, data, index) => {
+            const {wtBirthYear, wtDeathYear} = dataTable.row(index).node().dataset;
+            return Number(wtBirthYear) <= selected && selected <= Number(wtDeathYear);
+        }).draw();
+    });
+
+    task?.addEventListener('change', () => {
+        const selected = task.value;
+        dataTable.search.fixed('research-task', selected === '' ? null : (text, data, index) => {
+            return dataTable.row(index).node().dataset.wtTasks.split(' ').includes(selected);
+        }).draw();
+    });
+
+    if (married) {
+        const rows = dataTable.rows({order: 'index'}).nodes().toArray();
+        const regular = rows.filter(row => !row.hasAttribute('data-wt-married-only'));
+        const numbers = new Intl.NumberFormat(document.documentElement.lang);
+        const update = () => {
+            const visible = married.checked ? rows : regular;
+            const counts = new Map();
+            for (const row of visible) {
+                for (const key of row.dataset.wtTasks.split(' ')) {
+                    counts.set(key, (counts.get(key) ?? 0) + 1);
+                }
+            }
+            for (const option of task.querySelectorAll('option[data-label]')) {
+                const count = counts.get(option.value) ?? 0;
+                option.textContent = `${option.dataset.label} (${numbers.format(count)})`;
+                option.disabled = count === 0;
+            }
+            dataTable.clear().rows.add(visible).draw();
+        };
+        married.addEventListener('change', update);
+        update();
+    }
+}
+
 /**
  * Initialize the "show parents" toggle button within a table.
  *
@@ -72,8 +117,36 @@ function initializeParentToggle(element) {
     });
 }
 
+function initializeTablePreview(element, button) {
+    const extraRows = Array.from(element.tBodies[0].rows).slice(10);
+    extraRows.forEach(row => row.hidden = true);
+    element.classList.remove('d-none');
+
+    let table;
+    button.addEventListener('click', () => {
+        const expand = button.getAttribute('aria-expanded') === 'false';
+        if (expand) {
+            extraRows.forEach(row => row.hidden = false);
+            table = new DataTable(element);
+        } else {
+            // Destroying the DataTable restores the original frequency order.
+            table.destroy();
+            extraRows.forEach(row => row.hidden = true);
+        }
+        button.setAttribute('aria-expanded', String(expand));
+        button.firstElementChild.hidden = expand;
+        button.lastElementChild.hidden = !expand;
+    });
+}
+
 function initializeTables() {
     document.querySelectorAll('table.wt-datatables.d-none').forEach(function (element) {
+        const preview = element.nextElementSibling;
+        if (preview?.hasAttribute('data-wt-table-preview')) {
+            initializeTablePreview(element, preview);
+            return;
+        }
+
         // Capture the toolbar before DataTables wraps the table in a container div.
         const toolbar = element.previousElementSibling;
 
@@ -87,6 +160,7 @@ function initializeTables() {
         if (element.classList.contains('wt-table-individual') || element.classList.contains('wt-table-family')) {
             if (toolbar !== null && toolbar.classList.contains('wt-table-filters')) {
                 initializeFilterButtons(toolbar, dataTable);
+                initializeListFilters(toolbar, dataTable);
             }
 
             initializeParentToggle(element);

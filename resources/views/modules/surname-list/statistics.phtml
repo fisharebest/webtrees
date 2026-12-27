@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+
+/**
+ * @var float|null $average_children
+ * @var int        $branches
+ * @var Fact|null  $earliest_birth
+ * @var Fact|null  $earliest_place
+ * @var int        $families
+ * @var int        $forms
+ * @var int        $individuals
+ * @var string     $surname
+ */
+
+$sentences = [];
+$sentences[] = match ($surname) {
+    ''                       => I18N::plural('%s individual has no surname.', '%s individuals have no surname.', $individuals, I18N::number($individuals)),
+    Individual::NOMEN_NESCIO => I18N::plural('The surname of %s individual is unknown.', 'The surnames of %s individuals are unknown.', $individuals, I18N::number($individuals)),
+    default                  => I18N::plural('This surname is recorded for %s individual.', 'This surname is recorded for %s individuals.', $individuals, I18N::number($individuals)),
+};
+
+if ($forms > 1) {
+    $sentences[] = I18N::plural('It appears in %s form.', 'It appears in %s different forms.', $forms, I18N::number($forms));
+}
+
+if ($branches > 0) {
+    $sentences[] = I18N::plural('The records show %s family branch.', 'The records show %s family branches.', $branches, I18N::number($branches));
+}
+
+if ($earliest_birth !== null) {
+    $individual = $earliest_birth->record();
+    $link = '<a href="' . e($individual->url()) . '">' . $individual->fullName() . '</a>';
+    $sentences[] = I18N::translate('The earliest recorded birth was that of %1$s (%2$s).', $link, $earliest_birth->date()->display());
+}
+
+if ($earliest_place !== null) {
+    $sentences[] = I18N::translate('The earliest recorded place was %1$s (%2$s).', $earliest_place->place()->fullName(), $earliest_place->date()->display());
+}
+
+if ($average_children !== null) {
+    $sentences[] = I18N::plural('There was %1$s family, with an average of %2$s children.', 'There were %1$s families, with an average of %2$s children.', $families, I18N::number($families), I18N::number($average_children, 1));
+}
+
+?>
+
+<p class="mx-auto" style="max-width: 70ch;"><?= implode(' ', $sentences) ?></p>

@@ -8,6 +8,7 @@ use Fisharebest\Webtrees\I18N;
 /**
  * @var BarChartData            $chart_data
  * @var array<string,mixed>     $chart_options
+ * @var int|null                $chart_ratio
  * @var string                  $chart_title
  * @var string                  $language
  */
@@ -19,9 +20,15 @@ $id = 'wt-chart-' . bin2hex(random_bytes(8));
 <?php if (!$chart_data->hasData()) : ?>
     <?= I18N::translate('This information is not available.') ?>
 <?php else : ?>
-    <div class="wt-chart-container" style="height: 20rem;">
+    <?php if (isset($chart_ratio)) : ?>
+        <div class="wt-chart-container ratio" style="--bs-aspect-ratio: <?= 100 / $chart_ratio ?>%; min-height: 12rem;">
+    <?php else : ?>
+        <div class="wt-chart-container" style="height: 20rem;">
+    <?php endif ?>
         <canvas id="<?= $id ?>"
-                title="<?= $chart_title ?>"
+                <?php if ($chart_title !== '') : ?>
+                    role="img" aria-label="<?= e($chart_title) ?>"
+                <?php endif ?>
                 data-wt-chart-type="column"
                 data-wt-chart-data="<?= e(json_encode($chart_data, JSON_THROW_ON_ERROR)) ?>"
                 data-wt-chart-options="<?= e(json_encode($chart_options, JSON_THROW_ON_ERROR)) ?>"

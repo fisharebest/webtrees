@@ -70,6 +70,8 @@ import {
   initializeSearchResultsPage,
   initializeStatisticsChartCustomPage,
   initializeStatisticsChartPage,
+  initializeSurnameDistribution,
+  initializeSurnameIndex,
   initializeTimelineChartPage,
 } from './pages';
 
@@ -144,6 +146,8 @@ export function initializeWebtreesPage() {
     initializeSortByDateButtons(root);
     initializeStatisticsChartCustomPage(root);
     initializeStatisticsChartPage(root);
+    initializeSurnameDistribution(root);
+    initializeSurnameIndex(root);
     initializeSubmitOnChangeControls(root);
     initializeSubmitSelectedUrlButtons(root);
     initializeSwapIndividualsButtons(root);

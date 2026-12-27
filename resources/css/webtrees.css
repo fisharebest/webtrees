@@ -271,7 +271,8 @@ table {
     content: url(webtrees/menu/list-fam.png);
 }
 
-.menu-list-indi::before {
+.menu-list-indi::before,
+.menu-list-surnames::before {
     content: url(webtrees/menu/list-indi.png);
 }
 

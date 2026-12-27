@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\ResearchTasks;
+
+/**
+ * @var ResearchTasks $tasks
+ */
+
+?>
+
+<select class="form-select form-select-sm w-auto" aria-label="<?= I18N::translate('Research tasks') ?>" data-wt-research-task autocomplete="off">
+    <option value=""><?= I18N::translate('Research tasks') ?></option>
+    <?php foreach ($tasks->labels as $key => $label) : ?>
+        <option data-label="<?= e($label) ?>" value="<?= $key ?>"<?= $tasks->counts[$key] === 0 ? ' disabled' : '' ?>><?= $label ?> (<?= I18N::number($tasks->counts[$key]) ?>)</option>
+    <?php endforeach ?>
+</select>

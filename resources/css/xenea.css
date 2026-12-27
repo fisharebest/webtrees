@@ -269,7 +269,8 @@ table {
     content: url(xenea/menu/list-fam.png);
 }
 
-.menu-list-indi::before {
+.menu-list-indi::before,
+.menu-list-surnames::before {
     content: url(xenea/menu/list-indi.png);
 }
 
