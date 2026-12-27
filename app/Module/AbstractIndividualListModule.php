@@ -532,24 +532,19 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
             $initials[$initial] = 0;
         }
 
-        $subquery = DB::query()
-            ->select(DB::binaryColumn('n_givn', 'n_givn'))
+        $query = DB::query()
+            ->select('n_givn', DB::alias(DB::count('*'), 'count'))
             ->from('name')
             ->whereEqual('n_file', $tree->id());
 
-        $subquery = $this->whereFamily($fams, $subquery);
-        $subquery = $this->whereMarriedName($marnm, $subquery);
+        $query = $this->whereFamily($fams, $query);
+        $query = $this->whereMarriedName($marnm, $query);
 
         if ($surns !== []) {
-            $subquery = $subquery->whereIn(DB::binaryColumn('n_surn'), $surns);
+            $query = $query->whereIn('n_surn', $surns);
         }
 
-        $query = DB::query()
-            ->select('n_givn', DB::alias(DB::count('*'), 'count'))
-            ->fromSub($subquery, 'names')
-            ->groupBy('n_givn');
-
-        foreach ($query->get() as $row) {
+        foreach ($query->groupBy('n_givn')->get() as $row) {
             $initial = I18N::language()->initialLetter(I18N::language()->normalize(I18N::strtoupper($row->n_givn)));
 
             $initials[$initial] ??= 0;
@@ -571,21 +566,16 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
      */
     private function surnameData(Tree $tree, bool $marnm, bool $fams): array
     {
-        $subquery = DB::query()
-            ->select(DB::binaryColumn('n_surn', 'n_surn'), DB::binaryColumn('n_surname', 'n_surname'))
+        $query = DB::query()
+            ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))
             ->from('name')
             ->whereEqual('n_file', $tree->id())
             ->whereNotNull('n_surn') // Filters old records for sources, repositories, etc.
             ->whereNotNull('n_surname');
 
-        $subquery = $this->whereFamily($fams, $subquery);
-        $subquery = $this->whereMarriedName($marnm, $subquery);
-
-        $rows = DB::query()
-            ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))
-            ->fromSub($subquery, 'names')
-            ->groupBy('n_surn', 'n_surname')
-            ->get();
+        $query = $this->whereFamily($fams, $query);
+        $query = $this->whereMarriedName($marnm, $query);
+        $rows  = $query->groupBy('n_surn', 'n_surname')->get();
 
         return array_map(static fn (object $row): object => (object) [
             'n_surn' => $row->n_surn,
@@ -708,7 +698,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
         if ($surns_to_show === []) {
             $query = $query->whereNotIn('n_surn', ['', '@N.N.']);
         } else {
-            $query = $query->whereIn(DB::binaryColumn('n_surn'), $surns_to_show);
+            $query = $query->whereIn('n_surn', $surns_to_show);
         }
 
         $individuals = new Collection();

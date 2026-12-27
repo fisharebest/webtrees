@@ -77,20 +77,13 @@ class TopSurnamesModule extends AbstractModule implements ModuleBlockInterface
 
         extract($config, EXTR_OVERWRITE);
 
-        $subquery = DB::query()
-            ->select(
-                DB::binaryColumn('n_surn', 'n_surn'),
-                DB::binaryColumn('n_surname', 'n_surname'),
-            )
+        $query = DB::query()
+            ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))
             ->from('name')
             ->whereEqual('n_file', $tree->id())
             ->whereNotEqual('n_type', '_MARNM')
             ->whereNotEqual('n_surn', '')
-            ->whereNotEqual('n_surn', Individual::NOMEN_NESCIO);
-
-        $query = DB::query()
-            ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))
-            ->fromSub($subquery, 'names')
+            ->whereNotEqual('n_surn', Individual::NOMEN_NESCIO)
             ->groupBy('n_surn', 'n_surname');
 
         /** @var array<non-empty-array<int>> $top_surnames */

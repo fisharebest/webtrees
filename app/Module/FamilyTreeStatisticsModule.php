@@ -94,20 +94,13 @@ class FamilyTreeStatisticsModule extends AbstractModule implements ModuleBlockIn
         extract($config, EXTR_OVERWRITE);
 
         if ($show_common_surnames === '1') {
-            $subquery = DB::query()
-                ->select(
-                    DB::binaryColumn('n_surn', 'n_surn'),
-                    DB::binaryColumn('n_surname', 'n_surname'),
-                )
+            $query = DB::query()
+                ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))
                 ->from('name')
                 ->whereEqual('n_file', $tree->id())
                 ->whereNotEqual('n_type', '_MARNM')
                 ->whereNotEqual('n_surn', '')
-                ->whereNotEqual('n_surn', Individual::NOMEN_NESCIO);
-
-            $query = DB::query()
-                ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))
-                ->fromSub($subquery, 'names')
+                ->whereNotEqual('n_surn', Individual::NOMEN_NESCIO)
                 ->groupBy('n_surn', 'n_surname');
 
             /** @var array<array<int>> $top_surnames */
