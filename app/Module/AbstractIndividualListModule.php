@@ -336,7 +336,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
 
                 if ($show === 'surn') {
                     $all_surnames = array_map(static fn (SurnameIndexEntry $entry): array => [
-                        $entry->label() => $entry->individuals,
+                        $entry->baseLabel() => $entry->individuals,
                     ], $index);
                     switch ($tree->getPreference('SURNAME_LIST_STYLE')) {
                         case 'style1':

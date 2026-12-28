@@ -65,9 +65,9 @@ class TopSurnamesModuleTest extends TestCase
         $html = (new TopSurnamesModule($module_service))
             ->getBlock($tree, 0, ModuleBlockInterface::CONTEXT_EMBED);
 
-        self::assertStringContainsString('Smith', $html);
+        self::assertStringContainsString('>SMITH</a>', $html);
         self::assertStringContainsString('data-sort="2"', $html);
-        self::assertStringNotContainsString('Jones', $html);
+        self::assertStringNotContainsString('JONES', $html);
     }
 
     public function testTagCloudLinksPrefixedSurnameToItsIndexEntry(): void
@@ -83,7 +83,8 @@ class TopSurnamesModuleTest extends TestCase
         $html = (new TopSurnamesModule($module_service))
             ->getBlock($tree, 0, ModuleBlockInterface::CONTEXT_EMBED, ['info_style' => 'tagcloud']);
 
-        self::assertStringContainsString('van der Lee', $html);
+        self::assertStringContainsString('Lee (1)', $html);
+        self::assertStringNotContainsString('van der Lee', $html);
         self::assertStringContainsString('surname=LEE', $html);
     }
 }

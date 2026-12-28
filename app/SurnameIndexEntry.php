@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
+use function array_filter;
 use function array_is_list;
 use function assert;
 use function sort;
@@ -47,6 +48,17 @@ final readonly class SurnameIndexEntry
         sort($base_names);
         $this->display_names = $display_names;
         $this->base_names    = $base_names;
+    }
+
+    public function baseLabel(): string
+    {
+        if ($this->surname === '' || $this->surname === Individual::NOMEN_NESCIO) {
+            return $this->label();
+        }
+
+        $names = array_filter($this->base_names, static fn (string $name): bool => $name !== '');
+
+        return $names === [] ? $this->label() : I18N::list($names);
     }
 
     public function label(): string

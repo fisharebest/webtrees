@@ -234,13 +234,17 @@ class SurnameListTest extends TestCase
         self::assertMatchesRegularExpression('~>Jo</bdi>.*?width: 100%;.*?>Ann</bdi>.*?width: 50%;~s', $html);
     }
 
-    public function testIndexLinksRecordedFormsToOneEntry(): void
+    public function testIndexLabelsComponentsSeparatelyAndSearchesRecordedForms(): void
     {
+        (new GedcomImportService())->importRecord("0 @I5@ INDI\n1 NAME Juan /Pérez/ /Sánchez/\n1 DEAT Y", $this->tree, true);
         $html = $this->page([]);
         self::assertStringContainsString('Surname explorer', $html);
         self::assertStringNotContainsString('data-wt-table-preview', $html);
-        self::assertStringContainsString('de Groot, van Groot', $html);
-        self::assertStringContainsString('/tree/demo/surname/GROOT"', $html);
+        self::assertMatchesRegularExpression('~data-search="[^"]*de Groot, van Groot"~', $html);
+        self::assertStringContainsString('/tree/demo/surname/GROOT">Groot</a>', $html);
+        self::assertStringContainsString('/tree/demo/surname/PEREZ">Pérez</a>', $html);
+        self::assertStringContainsString('/tree/demo/surname/SANCHEZ">Sánchez</a>', $html);
+        self::assertStringContainsString('Pérez Sánchez</h2>', $this->page(['surname' => 'PEREZ']));
         self::assertMatchesRegularExpression('~<tbody>\s*<tr>\s*<td [^>]*data-order="1" data-search="">\s*<a [^>]*href="[^"]*/tree/demo/surname" title="The individual did not have a surname.">— No surname</a>~', $html);
         self::assertMatchesRegularExpression('~<td [^>]*data-order="2" data-search="">\s*<a [^>]*href="[^"]*/surname/%40N.N.[^"]*" title="The individual’s surname is not known.">— Unknown surname</a>~', $html);
     }

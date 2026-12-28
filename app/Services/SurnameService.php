@@ -237,6 +237,16 @@ class SurnameService
         return $index;
     }
 
+    /** @return array<SurnameIndexEntry> */
+    public function rankedSurnames(Tree $tree): array
+    {
+        $index = $this->surnameIndex($tree);
+        unset($index[''], $index[Individual::NOMEN_NESCIO]);
+        uasort($index, static fn (SurnameIndexEntry $x, SurnameIndexEntry $y): int => $y->individuals <=> $x->individuals);
+
+        return $index;
+    }
+
     /**
      * @return array{entry: SurnameIndexEntry, forms: array<array-key,int>, given_names: array<array-key,int>, individuals: Collection<Individual>, married_only: Collection<Individual>}|null
      */
@@ -357,15 +367,21 @@ class SurnameService
     /**
      * @return array<non-empty-array<int>>
      */
-    public function topSurnames(Tree $tree, int $limit): array
+    public function topSurnames(Tree $tree, int $limit, int $threshold = 0): array
     {
-        $index = $this->surnameIndex($tree);
-        unset($index[''], $index[Individual::NOMEN_NESCIO]);
-        uasort($index, static fn (SurnameIndexEntry $x, SurnameIndexEntry $y): int => $y->individuals <=> $x->individuals);
+        if ($limit <= 0) {
+            return [];
+        }
 
-        // The block views expect a label and count. Counts for separate spellings are not additive.
-        return array_map(static fn (SurnameIndexEntry $entry): array => [
-            $entry->label() => $entry->individuals,
-        ], array_slice($index, 0, $limit, true));
+        $surnames = [];
+        foreach (array_slice($this->rankedSurnames($tree), 0, $limit, true) as $entry) {
+            if ($entry->individuals < $threshold) {
+                break;
+            }
+
+            $surnames[$entry->surname] = [$entry->baseLabel() => $entry->individuals];
+        }
+
+        return $surnames;
     }
 }

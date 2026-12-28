@@ -27,7 +27,6 @@ use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Statistics;
 use Fisharebest\Webtrees\StatisticsData;
 use Fisharebest\Webtrees\Validator;
@@ -201,7 +200,7 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
         $statistics = Registry::container()->get(Statistics::class);
         assert($statistics instanceof Statistics);
 
-        $statistics_data = new StatisticsData($tree, Registry::container()->get(UserService::class));
+        $statistics_data = Registry::container()->get(StatisticsData::class);
 
         $x_axis_type = Validator::parsedBody($request)->integer('x-as');
         $y_axis_type = Validator::parsedBody($request)->integer('y-as');

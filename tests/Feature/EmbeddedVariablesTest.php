@@ -25,6 +25,7 @@ use Fisharebest\Webtrees\Factories\CacheFactory;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -35,6 +36,7 @@ use Fisharebest\Webtrees\Statistics;
 use Fisharebest\Webtrees\StatisticsData;
 use Fisharebest\Webtrees\StatisticsFormat;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 
 use function html_entity_decode;
 
@@ -433,16 +435,13 @@ class EmbeddedVariablesTest extends TestCase
 
     public function testAllEmbeddedVariables(): void
     {
-        $user_service = new UserService(new SystemClock());
+        $user_service = Registry::container()->get(UserService::class);
         $tree    = $this->importTree('demo.ged');
         $request = self::createRequest()->withAttribute('tree', $tree);
         Registry::container()->set(ServerRequestInterface::class, $request);
 
-        $statistics = new Statistics(
-            new ModuleService(),
-            $tree,
-            $user_service
-        );
+        Registry::container()->set(Tree::class, $tree);
+        $statistics = Registry::container()->get(Statistics::class);
 
         // As visitor
         Registry::cache(new CacheFactory());
@@ -464,18 +463,15 @@ class EmbeddedVariablesTest extends TestCase
 
     public function testAllEmbeddedVariablesWithEmptyTree(): void
     {
-        $user_service          = new UserService(new SystemClock());
+        $user_service          = Registry::container()->get(UserService::class);
         $gedcom_import_service = new GedcomImportService();
         $tree_service          = new TreeService($gedcom_import_service);
         $tree                  = $tree_service->create('name', 'title');
         $request               = self::createRequest()->withAttribute('tree', $tree);
         Registry::container()->set(ServerRequestInterface::class, $request);
 
-        $statistics = new Statistics(
-            new ModuleService(),
-            $tree,
-            $user_service
-        );
+        Registry::container()->set(Tree::class, $tree);
+        $statistics = Registry::container()->get(Statistics::class);
 
         // As visitor
         Registry::cache(new CacheFactory());
@@ -505,12 +501,27 @@ class EmbeddedVariablesTest extends TestCase
             $import_service->importRecord("0 @I$index@ INDI\n1 BIRT\n2 PLAC Town, $country", $tree, false);
         }
 
-        $statistics = new StatisticsData($tree, new UserService(new SystemClock()));
+        $statistics = new StatisticsData($tree, new UserService(new SystemClock()), new SurnameService());
         $chart = html_entity_decode($statistics->chartDistribution());
 
         self::assertStringContainsString('{"id":"703","label":"Slovakia","value":3}', $chart);
         self::assertStringContainsString('{"id":"826","label":"United Kingdom","value":3}', $chart);
         self::assertStringContainsString('{"id":"642","label":"Romania","value":1}', $chart);
         self::assertStringContainsString('{"id":"040","label":"Austria","value":1}', $chart);
+    }
+
+    public function testSurnameDistributionUsesBaseSpellingsInsteadOfTheFormattedLabel(): void
+    {
+        $import = new GedcomImportService();
+        $tree   = (new TreeService($import))->create('name', 'title');
+        $import->importRecord("0 @I1@ INDI\n1 NAME Juan /Pérez/ /García/\n1 NAME Juan /Pérez/\n1 BIRT\n2 PLAC Town, Spain\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 NAME Ana /Perez/\n1 BIRT\n2 PLAC Town, Spain\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @I3@ INDI\n1 NAME Eva /Smith/\n1 NAME Eva /Pérez/\n2 TYPE married\n1 BIRT\n2 PLAC Town, Spain\n1 DEAT Y", $tree, true);
+
+        $statistics = new StatisticsData($tree, new UserService(new SystemClock()), new SurnameService());
+        $chart = html_entity_decode($statistics->chartDistribution('world', 'surname_distribution_chart'));
+        self::assertStringContainsString('{"id":"724","label":"Spain","value":2}', $chart);
+        $chart = html_entity_decode($statistics->chartDistribution('world', 'surname_distribution_chart', 'garcia'));
+        self::assertStringContainsString('{"id":"724","label":"Spain","value":1}', $chart);
     }
 }

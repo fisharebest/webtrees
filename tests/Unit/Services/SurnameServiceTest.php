@@ -37,8 +37,8 @@ class SurnameServiceTest extends TestCase
 
         $surnames = (new SurnameService())->topSurnames($tree, 10);
 
-        self::assertSame(['Pérez Sánchez' => 1], $surnames['PEREZ']);
-        self::assertSame(['Pérez Sánchez' => 1], $surnames['SANCHEZ']);
+        self::assertSame(['Pérez' => 1], $surnames['PEREZ']);
+        self::assertSame(['Sánchez' => 1], $surnames['SANCHEZ']);
     }
 
     public function testCountsEachPersonOncePerBaseSurname(): void
@@ -93,7 +93,7 @@ class SurnameServiceTest extends TestCase
         $surnames = (new SurnameService())->topSurnames($tree, 1);
 
         self::assertCount(1, $surnames);
-        self::assertSame(['de Groot, van Groot' => 2], $surnames['GROOT']);
+        self::assertSame(['Groot' => 2], $surnames['GROOT']);
     }
 
     public function testSpouseIndexCountsEachPersonOnceAcrossNamesAndFamilies(): void
@@ -130,6 +130,6 @@ class SurnameServiceTest extends TestCase
         $top = $service->topSurnames($tree, 10);
         self::assertArrayNotHasKey('', $top);
         self::assertArrayNotHasKey('@N.N.', $top);
-        self::assertSame(['Pérez …' => 1], $top['PEREZ']);
+        self::assertSame(['Pérez' => 1], $top['PEREZ']);
     }
 }
