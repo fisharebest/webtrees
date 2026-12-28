@@ -109,4 +109,27 @@ class TreePreferencesTest extends TestCase
         self::assertSame('renamed', DB::query(table: 'gedcom')->whereEqual('gedcom_id', $tree->id())->value('gedcom_name'));
         self::assertSame('-1', $tree->getPreference('SHOW_GEDCOM_RECORD'));
     }
+
+    public function testSavesPedigreePlacesSuffixLevels(): void
+    {
+        self::createDatabase();
+
+        $tree_service = new TreeService(new GedcomImportService());
+        $user_service = new UserService(new SystemClock());
+        $tree         = $tree_service->create('first', 'First');
+        $user         = $user_service->create('manager', 'Manager', 'manager@example.com', 'secret');
+        $tree->setUserPreference($user, UserInterface::PREF_TREE_ROLE, Role::Manager->value);
+        Auth::login($user);
+
+        $parameters                                = $this->preferences();
+        $parameters['SHOW_PEDIGREE_PLACES']        = '2';
+        $parameters['SHOW_PEDIGREE_PLACES_SUFFIX'] = '3';
+
+        $request    = self::createRequest(HttpRequestMethod::POST->value, params: $parameters, attributes: ['tree' => $tree]);
+        $controller = new TreePreferences($tree_service, $user_service);
+        $controller->post($request, $tree);
+
+        self::assertSame('2', $tree->getPreference('SHOW_PEDIGREE_PLACES'));
+        self::assertSame('3', $tree->getPreference('SHOW_PEDIGREE_PLACES_SUFFIX'));
+    }
 }
