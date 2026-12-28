@@ -64,8 +64,7 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
                 'referrerPolicy' => self::OSM_REFERRER_POLICY,
                 'maxZoom'     => 19,
                 'minZoom'     => 2,
-                'subdomains'  => ['a', 'b', 'c'],
-                'url'         => 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                'url'         => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 'localName'   => 'OpenStreetMapsMapnik',
             ],
             (object) [
@@ -73,10 +72,9 @@ class OpenStreetMap extends AbstractModule implements ModuleMapProviderInterface
                 'default'     => false,
                 'label'       => 'Deutsch',
                 'referrerPolicy' => self::OSM_REFERRER_POLICY,
-                'maxZoom'     => 18,
+                'maxZoom'     => 20,
                 'minZoom'     => 2,
-                'subdomains'  => ['a', 'b', 'c'],
-                'url'         => 'https://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png',
+                'url'         => 'https://tile.openstreetmap.de/{z}/{x}/{y}.png',
                 'localName'   => 'OpenStreetMapsDeutsch',
             ],
             (object) [

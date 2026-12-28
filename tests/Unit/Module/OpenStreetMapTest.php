@@ -23,11 +23,24 @@ use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Fisharebest\Webtrees\Module\OpenStreetMap;
 
+use function str_contains;
+
 #[CoversClass(OpenStreetMap::class)]
 class OpenStreetMapTest extends TestCase
 {
     public function testClass(): void
     {
         self::assertTrue(class_exists(OpenStreetMap::class));
+    }
+
+    public function testSubdomainsOnlyWhereTheUrlUsesThem(): void
+    {
+        $module = new OpenStreetMap();
+
+        foreach ($module->leafletJsTileLayers() as $layer) {
+            $uses_subdomains = str_contains($layer->url, '{s}');
+
+            self::assertSame($uses_subdomains, isset($layer->subdomains), $layer->label);
+        }
     }
 }
