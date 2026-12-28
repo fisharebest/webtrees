@@ -28,15 +28,11 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-
-use function is_string;
-use function strlen;
-
-use const PHP_URL_PATH;
 
 readonly class Router implements MiddlewareInterface
 {
@@ -49,18 +45,8 @@ readonly class Router implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $path = $request->getUri()->getPath();
-
-        // Strip the base path prefix — the Router expects route-relative paths.
-        $base_url  = $request->getAttribute('base_url');
-        $base_path = parse_url($base_url, PHP_URL_PATH);
-        $base_path = is_string($base_path) ? $base_path : '';
-
-        if (str_starts_with($path, $base_path)) {
-            $path = substr($path, strlen($base_path));
-        }
-
         // Match the request to a route.
+        $path    = Validator::attributes($request)->string('route_path');
         $matcher = new RouteMatcher($this->route_collection, Registry::container());
         $result  = $matcher->match($path);
 

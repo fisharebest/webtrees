@@ -42,6 +42,7 @@ use function random_int;
 use function response;
 use function str_contains;
 use function str_ends_with;
+use function str_starts_with;
 
 class BadBotBlocker implements MiddlewareInterface
 {
@@ -1527,6 +1528,12 @@ class BadBotBlocker implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        // Health monitors may run on networks blocked for normal traffic.
+        $path = Validator::attributes($request)->string('route_path');
+        if ($path === '/ping') {
+            return $handler->handle($request);
+        }
+
         $ua      = Validator::serverParams($request)->string('HTTP_USER_AGENT', '');
         $ip      = Validator::attributes($request)->string('client-ip');
         $address = Factory::parseAddressString($ip);
@@ -1633,8 +1640,6 @@ class BadBotBlocker implements MiddlewareInterface
 
         // Scans for WordPress vulnerabilities?
         // Block these before wasting resources on DB connections, sessions, etc.
-        $path = $request->getUri()->getPath();
-
         if (str_starts_with($path, '/xmlrpc.php') || str_starts_with($path, '/wp-')) {
             return $this->response('Not acceptable: not-wp');
         }

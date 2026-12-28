@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Http\Middleware;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -30,7 +31,13 @@ use Psr\Http\Server\RequestHandlerInterface;
 use function array_key_first;
 use function http_build_query;
 use function is_string;
+use function parse_url;
+use function str_ends_with;
+use function str_starts_with;
 use function strlen;
+use function substr;
+
+use const PHP_URL_PATH;
 
 final readonly class PrettyUrls implements MiddlewareInterface
 {
@@ -80,8 +87,16 @@ final readonly class PrettyUrls implements MiddlewareInterface
             }
         }
 
-        // Continue processing with a pretty URL.
-        $request = $request->withUri($uri);
+        // Keep the installation directory in the public URI, but not in the route path.
+        $path      = $uri->getPath();
+        $base_url  = Validator::attributes($request)->string('base_url');
+        $base_path = parse_url($base_url, PHP_URL_PATH);
+
+        if (is_string($base_path) && str_starts_with($path, $base_path)) {
+            $path = substr($path, strlen($base_path));
+        }
+
+        $request = $request->withUri($uri)->withAttribute('route_path', $path);
 
         return $handler->handle($request);
     }
