@@ -19,10 +19,14 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Fisharebest\Webtrees\Module\OpenStreetMap;
 
+use function array_filter;
+use function array_map;
+use function array_values;
 use function str_contains;
 
 #[CoversClass(OpenStreetMap::class)]
@@ -41,6 +45,25 @@ class OpenStreetMapTest extends TestCase
             $uses_subdomains = str_contains($layer->url, '{s}');
 
             self::assertSame($uses_subdomains, isset($layer->subdomains), $layer->label);
+        }
+    }
+
+    public function testDefaultLayerFollowsTheInterfaceLanguage(): void
+    {
+        $expected = [
+            'de'    => 'OpenStreetMapsDeutsch',
+            'fr'    => 'OpenStreetMapsFrench',
+            'en-US' => 'OpenStreetMapsMapnik',
+        ];
+
+        foreach ($expected as $language => $layer_name) {
+            I18N::init($language);
+
+            $layers   = (new OpenStreetMap())->leafletJsTileLayers();
+            $defaults = array_filter($layers, static fn (object $layer): bool => $layer->default);
+            $names    = array_values(array_map(static fn (object $layer): string => $layer->localName, $defaults));
+
+            self::assertSame([$layer_name], $names, $language);
         }
     }
 }
