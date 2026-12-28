@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleAnalyticsInterface;
+use Fisharebest\Webtrees\Module\ModuleExternalInterface;
 use Fisharebest\Webtrees\Module\ModuleExternalUrlInterface;
 use Fisharebest\Webtrees\Module\ModuleMapGeoLocationInterface;
 use Fisharebest\Webtrees\Module\ModuleMapProviderInterface;
@@ -229,14 +230,68 @@ use Fisharebest\Collection\Collection;
         <?php endif ?>
 
         <?php if ($key === 'third_party_services' && ($map_providers->isNotEmpty() || $geo_providers->isNotEmpty())) : ?>
-            <ul>
-                <?php foreach ($map_providers as $module) : ?>
-                    <li><?= I18N::translate('Map tiles') ?> — <?= $module->title() ?></li>
-                <?php endforeach ?>
-                <?php foreach ($geo_providers as $module) : ?>
-                    <li><?= I18N::translate('Geocoding') ?> — <?= $module->title() ?></li>
-                <?php endforeach ?>
-            </ul>
+            <?php
+            // Providers that declare their servers go into the table. All others keep the plain list.
+            $declares = static fn (ModuleMapProviderInterface $module): bool =>
+                $module instanceof ModuleExternalInterface && $module->externalEndpoints() !== [];
+
+            $declared   = $map_providers->filter($declares);
+            $undeclared = $map_providers->filter(static fn (ModuleMapProviderInterface $module): bool => !$declares($module));
+            ?>
+
+            <?php if ($declared->isNotEmpty() || $undeclared->isNotEmpty()) : ?>
+                <h4><?= I18N::translate('Map provider') ?></h4>
+
+                <?php if ($declared->isNotEmpty()) : ?>
+                    <p><?= I18N::translate('Your browser loads the maps directly from these servers and sends your IP address to them. This happens only when you open a page containing a map, and only to the server of the map provider that is currently selected.') ?></p>
+
+                    <table class="table table-sm w-auto wt-external-endpoints">
+                        <thead>
+                            <tr>
+                                <th><?= I18N::translate('Service') ?></th>
+                                <th><?= I18N::translate('Description') ?></th>
+                                <th><?= I18N::translate('Operator') ?> / <?= I18N::translate('Privacy policy') ?></th>
+                                <th><?= I18N::translate('Country') ?></th>
+                                <th><?= I18N::translate('Server') ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($declared as $module) : ?>
+                                <?php foreach ($module->externalEndpoints() as $endpoint) : ?>
+                                    <tr>
+                                        <td><?= $module->title() ?></td>
+                                        <td><?= e($endpoint->purpose) ?></td>
+                                        <td>
+                                            <a href="<?= e($endpoint->privacyUrl) ?>" target="_blank" rel="noopener noreferrer">
+                                                <?= e($endpoint->operator) ?>
+                                            </a>
+                                        </td>
+                                        <td><?= e($endpoint->country) ?></td>
+                                        <td dir="ltr"><?= e($endpoint->host) ?></td>
+                                    </tr>
+                                <?php endforeach ?>
+                            <?php endforeach ?>
+                        </tbody>
+                    </table>
+                <?php endif ?>
+
+                <?php if ($undeclared->isNotEmpty()) : ?>
+                    <ul>
+                        <?php foreach ($undeclared as $module) : ?>
+                            <li><?= $module->title() ?></li>
+                        <?php endforeach ?>
+                    </ul>
+                <?php endif ?>
+            <?php endif ?>
+
+            <?php if ($geo_providers->isNotEmpty()) : ?>
+                <h4><?= I18N::translate('Geocoding') ?></h4>
+                <ul>
+                    <?php foreach ($geo_providers as $module) : ?>
+                        <li><?= $module->title() ?></li>
+                    <?php endforeach ?>
+                </ul>
+            <?php endif ?>
         <?php endif ?>
 
         <?php if ($key === 'complaint') : ?>

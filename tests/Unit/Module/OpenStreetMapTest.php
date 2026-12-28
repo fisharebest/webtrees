@@ -30,4 +30,18 @@ class OpenStreetMapTest extends TestCase
     {
         self::assertTrue(class_exists(OpenStreetMap::class));
     }
+
+    public function testExternalEndpoints(): void
+    {
+        $endpoints = (new OpenStreetMap())->externalEndpoints();
+
+        self::assertNotEmpty($endpoints);
+
+        foreach ($endpoints as $endpoint) {
+            self::assertNotSame('', $endpoint->host);
+            self::assertNotSame('', $endpoint->operator);
+            self::assertMatchesRegularExpression('/^[A-Z]{2}$/', $endpoint->country);
+            self::assertStringStartsWith('https://', $endpoint->privacyUrl);
+        }
+    }
 }
