@@ -155,9 +155,9 @@ class Place
      * @param int $num : of parts to include - has highest priority
      * @param int $omit : where to start counting backwards 1=top level, 2=next etc.
      *
-     * @return Collection<string>
+     * @return Collection<non-empty-string>
      */
-    public function backParts(int $num, $omit): Collection
+    public function backParts(int $num, int $omit): Collection
     {
         return $this->parts->slice(-($omit - 1) - $num, $num);
     }
