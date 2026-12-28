@@ -352,7 +352,6 @@ class SearchService
     public function searchSurnames(array $trees, array $search, int $offset = 0, int $limit = PHP_INT_MAX): Collection
     {
         $query = DB::query()
-            ->select('n_surname')
             ->distinct()
             ->from('name')
             ->whereIn('n_file', array_map(static fn (Tree $tree) => $tree->id(), $trees))

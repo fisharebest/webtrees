@@ -110,4 +110,19 @@ class SearchServiceTest extends TestCase
         $result = $search_service->searchPlaces($tree, 'westminster')->array();
         self::assertCount(1, $result);
     }
+
+    public function testSurnameAutocompleteReturnsDistinctMatchesInOrder(): void
+    {
+        $import = new GedcomImportService();
+        $trees  = new TreeService($import);
+        $tree   = $trees->create('names', 'Names');
+        $search = new SearchService($trees);
+
+        $import->importRecord("0 @I1@ INDI\n1 NAME Jo /Sparks/\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 NAME Pat /Spalding/\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @I3@ INDI\n1 NAME Kim /Spalding/\n1 DEAT Y", $tree, true);
+
+        self::assertSame(['Spalding', 'Sparks'], $search->searchSurnames([$tree], ['spa'], 0, 10)->array());
+        self::assertSame(['Sparks'], $search->searchSurnames([$tree], ['spa'], 1, 1)->array());
+    }
 }
