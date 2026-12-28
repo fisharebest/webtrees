@@ -108,14 +108,14 @@ class OpenStreetMap extends AbstractModule implements ModuleExternalInterface, M
 
         return [
             new ExternalEndpoint(
-                host:       '*.tile.openstreetmap.org',
+                host:       'tile.openstreetmap.org',
                 operator:   'OpenStreetMap Foundation',
                 country:    'GB',
                 purpose:    $purpose,
                 privacyUrl: 'https://osmfoundation.org/wiki/Privacy_Policy',
             ),
             new ExternalEndpoint(
-                host:       '*.tile.openstreetmap.de',
+                host:       'tile.openstreetmap.de',
                 operator:   'FOSSGIS e.V.',
                 country:    'DE',
                 purpose:    $purpose,
