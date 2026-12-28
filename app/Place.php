@@ -266,7 +266,7 @@ class Place
 
         // Abbreviate the place name, for lists
         if ($SHOW_PEDIGREE_PLACES_SUFFIX > 0) {
-            $parts = $this->backParts($SHOW_PEDIGREE_PLACES);
+            $parts = $this->backParts($SHOW_PEDIGREE_PLACES, $SHOW_PEDIGREE_PLACES_SUFFIX);
         } else {
             $parts = $this->firstParts($SHOW_PEDIGREE_PLACES);
         }
