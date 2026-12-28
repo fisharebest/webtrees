@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Services;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Place;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -65,6 +66,27 @@ class SearchServiceTest extends TestCase
         $results = $search->searchIndividualsAdvanced($tree, $fields, []);
         self::assertCount(1, $results);
         self::assertSame('I1', $results->first()->xref());
+    }
+
+    public function testFamilySearchPaginatesVisibleFamiliesByPreferredName(): void
+    {
+        $import = new GedcomImportService();
+        $trees  = new TreeService($import);
+        $tree   = $trees->create('families', 'Families');
+        $search = new SearchService($trees);
+
+        $import->importRecord("0 @I1@ INDI\n1 NAME John /Zimmer/\n1 NAME Jack /Adams/\n1 NAME Jack /Allen/\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 NAME Jack /Brown/\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @I3@ INDI\n1 NAME Mary /Jones/\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I3@", $tree, true);
+        $import->importRecord("0 @F3@ FAM\n1 HUSB @I2@", $tree, true);
+        $import->importRecord("0 @F2@ FAM\n1 HUSB @I2@", $tree, true);
+        $import->importRecord("0 @F4@ FAM\n1 HUSB @I2@\n1 RESN privacy", $tree, true);
+
+        $xref = static fn (Family $family): string => $family->xref();
+        self::assertSame(['F2', 'F3', 'F1'], $search->searchFamilyNames([$tree], ['Jack'])->map($xref)->array());
+        self::assertSame(['F1'], $search->searchFamilyNames([$tree], ['Jack'], 2, 1)->map($xref)->array());
+        self::assertSame(['F1'], $search->searchFamilyNames([$tree], ['Jack', 'Mary'])->map($xref)->array());
     }
 
     public function testSearchesReturnCollections(): void
