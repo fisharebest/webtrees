@@ -144,7 +144,7 @@ final class SearchAdvanced
 
         $search_fields = array_filter($fields, static fn (string $x): bool => $x !== '');
 
-        if ($search_fields !== []) {
+        if ($search_fields !== [] && !Validator::queryParams($request)->boolean('add_field', false)) {
             // Log search requests for visitors
             if (Auth::id() === null) {
                 $fn      = static fn (string $x, string $y): string => $x . '=' . $y;
@@ -154,7 +154,7 @@ final class SearchAdvanced
 
             $individuals = $this->search_service->searchIndividualsAdvanced($tree, $search_fields, $modifiers);
         } else {
-            $individuals = new Collection();
+            $individuals = null;
         }
 
         $title = I18N::translate('Advanced search');
@@ -178,15 +178,20 @@ final class SearchAdvanced
         $modifiers   = Validator::parsedBody($request)->array('modifiers');
         $other_field = Validator::parsedBody($request)->string('other_field');
 
-        if ($other_field !== '') {
-            $fields[$other_field] = '';
-        }
-
-        return redirect(route(SearchAdvanced::class, [
+        $parameters = [
             'fields'    => $fields,
             'modifiers' => $modifiers,
             'tree'      => $tree->name(),
-        ]));
+        ];
+
+        if ($other_field !== '') {
+            $parameters['fields'][$other_field] = '';
+            if (Validator::parsedBody($request)->boolean('add_field', false)) {
+                $parameters['add_field'] = 1;
+            }
+        }
+
+        return redirect(route(SearchAdvanced::class, $parameters));
     }
 
     /**
