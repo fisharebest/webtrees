@@ -18,29 +18,23 @@ use Fisharebest\Webtrees\I18N;
     <?= I18N::translate('Research tasks are stored using the custom GEDCOM tag “_TODO”. Other genealogy applications may not recognize this tag.') ?>
 </p>
 
-<div class="row mb-3">
-    <label class="col-sm-3 col-form-label" for="show_other">
-        <?= I18N::translate('Show research tasks that are assigned to other users') ?>
-    </label>
+<fieldset class="row mb-3">
+    <?= view('components/legend', ['label' => I18N::translate('Show research tasks that are assigned to other users'), 'class' => 'col-sm-3 col-form-label']) ?>
     <div class="col-sm-9">
         <?= view('components/radios-inline', ['name' => 'show_other', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $show_other]) ?>
     </div>
-</div>
+</fieldset>
 
-<div class="row mb-3">
-    <label class="col-sm-3 col-form-label" for="show_unassigned">
-        <?= I18N::translate('Show research tasks that are not assigned to any user') ?>
-    </label>
+<fieldset class="row mb-3">
+    <?= view('components/legend', ['label' => I18N::translate('Show research tasks that are not assigned to any user'), 'class' => 'col-sm-3 col-form-label']) ?>
     <div class="col-sm-9">
         <?= view('components/radios-inline', ['name' => 'show_unassigned', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $show_unassigned]) ?>
     </div>
-</div>
+</fieldset>
 
-<div class="row mb-3">
-    <label class="col-sm-3 col-form-label" for="show_future">
-        <?= I18N::translate('Show research tasks that have a date in the future') ?>
-    </label>
+<fieldset class="row mb-3">
+    <?= view('components/legend', ['label' => I18N::translate('Show research tasks that have a date in the future'), 'class' => 'col-sm-3 col-form-label']) ?>
     <div class="col-sm-9">
         <?= view('components/radios-inline', ['name' => 'show_future', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $show_future]) ?>
     </div>
-</div>
+</fieldset>

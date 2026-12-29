@@ -2,11 +2,18 @@
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\I18N;
+
 /**
  * @var array<string,array<string,string>> $links
  */
 
 ?>
+
+<p>
+    <?= I18N::translate('This is your personal home page. Only you can see it. Choose which blocks appear here for quick access to whatever you are working on.') ?>
+</p>
+
 <div class="d-flex flex-wrap justify-content-around">
     <?php foreach ($links as $link) : ?>
         <div class="text-center m-1">

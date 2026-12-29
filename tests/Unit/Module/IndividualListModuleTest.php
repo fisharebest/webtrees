@@ -46,7 +46,8 @@ class IndividualListModuleTest extends TestCase
         self::createDatabase();
         $user = (new UserService(new SystemClock()))->create('test', 'Test', 'test@example.com', 'secret');
         Auth::login($user);
-        $tree = (new TreeService(new GedcomImportService()))->create('first', 'First');
+        $import = new GedcomImportService();
+        $tree = (new TreeService($import))->create('first', 'First');
 
         $module = new class extends IndividualListModule {
             /**
@@ -64,5 +65,9 @@ class IndividualListModuleTest extends TestCase
         self::assertCount(1, $module->selectIndividuals($tree, []));
         self::assertSame(1, array_sum($module->givenNameInitials($tree, ['DOE'], false, false)));
         self::assertSame(0, array_sum($module->givenNameInitials($tree, ['MISSING'], false, false)));
+
+        $import->importRecord("0 @I5@ INDI\n1 NAME Jan /de Groot/\n1 NAME Jan /van Groot/\n1 FAMS @F1@\n1 FAMS @F2@\n1 DEAT Y", $tree, true);
+        self::assertCount(1, $module->selectIndividuals($tree, ['Groot']));
+        self::assertSame(1, $module->givenNameInitials($tree, ['Groot'], false, true)['J']);
     }
 }

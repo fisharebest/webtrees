@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var Collection<Family> $families
+ * @var string             $label
+ * @var string             $title
+ * @var Tree               $tree
+ * @var string             $url
+ */
+
+?>
+
+<a href="<?= e($url) ?>"><?= e($label) ?></a>
+
+<h2 class="wt-page-title"><?= $title ?></h2>
+
+<div class="wt-page-content">
+    <p><?= I18N::plural('%s family', '%s families', $families->count(), I18N::number($families->count())) ?></p>
+    <?= view('lists/families-table', ['families' => $families, 'tree' => $tree]) ?>
+</div>

@@ -102,14 +102,13 @@ export function calLocalize(jan, feb, mar, apr, may, jun, jul, aug, sep, oct, no
 
 /**
  * @param {string} dateFieldId
- * @param {string} dateDivId
  * @param {Date} date
  * @returns {string}
  */
-function calGenerateSelectorContent(dateFieldId, dateDivId, date) {
+function calGenerateSelectorContent(dateFieldId, date) {
   let i, j;
-  let content = '<table border="1"><tr>';
-  content += '<td><select class="form-select" id="' + dateFieldId + '_daySelect" data-wt-calendar-update="1">';
+  let content = '<div class="wt-calendar-widget-controls">';
+  content += '<select class="form-select form-select-sm" id="' + dateFieldId + '_daySelect" data-wt-calendar-update="1">';
   for (i = 1; i < 32; i++) {
     content += '<option value="' + i + '"';
     if (date.getDate() === i) {
@@ -117,8 +116,8 @@ function calGenerateSelectorContent(dateFieldId, dateDivId, date) {
     }
     content += '>' + i + '</option>';
   }
-  content += '</select></td>';
-  content += '<td><select class="form-select" id="' + dateFieldId + '_monSelect" data-wt-calendar-update="1">';
+  content += '</select>';
+  content += '<select class="form-select form-select-sm" id="' + dateFieldId + '_monSelect" data-wt-calendar-update="1">';
   for (i = 1; i < 13; i++) {
     content += '<option value="' + i + '"';
     if (date.getMonth() + 1 === i) {
@@ -126,24 +125,19 @@ function calGenerateSelectorContent(dateFieldId, dateDivId, date) {
     }
     content += '>' + monthLabels[i] + '</option>';
   }
-  content += '</select></td>';
-  content += '<td><input class="form-control" type="text" id="' + dateFieldId + '_yearInput" size="5" value="' + date.getFullYear() + '" data-wt-calendar-update="1" /></td></tr>';
-  content += '<tr><td colspan="3">';
-  content += '<table width="100%">';
-  content += '<tr>';
+  content += '</select>';
+  content += '<input class="form-control form-control-sm" type="text" id="' + dateFieldId + '_yearInput" value="' + date.getFullYear() + '" data-wt-calendar-update="1">';
+  content += '</div>';
+  content += '<table><thead><tr>';
   j = weekStart;
   for (i = 0; i < 7; i++) {
-    content += '<td ';
-    content += 'class="descriptionbox"';
-    content += '>';
-    content += daysOfWeek[j];
-    content += '</td>';
+    content += '<th scope="col" class="wt-calendar-widget-weekday">' + daysOfWeek[j] + '</th>';
     j++;
     if (j > 6) {
       j = 0;
     }
   }
-  content += '</tr>';
+  content += '</tr></thead><tbody>';
 
   let tdate = new Date(date.getFullYear(), date.getMonth(), 1);
   let day = (7 + tdate.getDay() - weekStart) % 7;
@@ -154,17 +148,13 @@ function calGenerateSelectorContent(dateFieldId, dateDivId, date) {
   for (j = 0; j < 6; j++) {
     content += '<tr>';
     for (i = 0; i < 7; i++) {
-      content += '<td ';
-      if (tdate.getMonth() === date.getMonth()) {
-        if (tdate.getDate() === date.getDate()) {
-          content += 'class="descriptionbox"';
-        } else {
-          content += 'class="optionbox"';
-        }
-      } else {
-        content += 'style="background-color:#EAEAEA; border: solid #AAAAAA 1px;"';
+      let dayClass = 'wt-calendar-widget-day';
+      if (tdate.getMonth() !== date.getMonth()) {
+        dayClass += ' wt-calendar-widget-day-outside-month';
+      } else if (tdate.getDate() === date.getDate()) {
+        dayClass += ' wt-calendar-widget-day-selected';
       }
-      content += '><a href="#" data-wt-calendar-date="1" data-wt-calendar-year="' + tdate.getFullYear() + '" data-wt-calendar-month="' + tdate.getMonth() + '" data-wt-calendar-day="' + tdate.getDate() + '">';
+      content += '<td class="' + dayClass + '"><a href="#" data-wt-calendar-date="1" data-wt-calendar-year="' + tdate.getFullYear() + '" data-wt-calendar-month="' + tdate.getMonth() + '" data-wt-calendar-day="' + tdate.getDate() + '">';
       content += tdate.getDate();
       content += '</a></td>';
       let datemilli = tdate.getTime() + daymilli;
@@ -172,9 +162,7 @@ function calGenerateSelectorContent(dateFieldId, dateDivId, date) {
     }
     content += '</tr>';
   }
-  content += '</table>';
-  content += '</td></tr>';
-  content += '</table>';
+  content += '</tbody></table>';
 
   return content;
 }
@@ -236,12 +224,8 @@ export function calendarWidget(dateDivId, dateFieldId) {
   let dateDiv = document.getElementById(dateDivId);
   let dateField = document.getElementById(dateFieldId);
 
-  if (dateDiv.style.visibility === 'visible') {
-    dateDiv.style.visibility = 'hidden';
-    return false;
-  }
-  if (dateDiv.style.visibility === 'show') {
-    dateDiv.style.visibility = 'hide';
+  if (!dateDiv.hidden) {
+    dateDiv.hidden = true;
     return false;
   }
 
@@ -258,16 +242,9 @@ export function calendarWidget(dateDivId, dateFieldId) {
     date = new Date();
   }
 
-  dateDiv.innerHTML = calGenerateSelectorContent(dateFieldId, dateDivId, date);
+  dateDiv.innerHTML = calGenerateSelectorContent(dateFieldId, date);
   bindCalendarUpdateHandlers(dateDiv, dateFieldId, dateDivId);
-  if (dateDiv.style.visibility === 'hidden') {
-    dateDiv.style.visibility = 'visible';
-    return false;
-  }
-  if (dateDiv.style.visibility === 'hide') {
-    dateDiv.style.visibility = 'show';
-    return false;
-  }
+  dateDiv.hidden = false;
 
   return false;
 }
@@ -302,7 +279,7 @@ export function calUpdateCalendar(dateFieldId, dateDivId) {
     alert('no dateDiv ' + dateDivId);
     return false;
   }
-  dateDiv.innerHTML = calGenerateSelectorContent(dateFieldId, dateDivId, date);
+  dateDiv.innerHTML = calGenerateSelectorContent(dateFieldId, date);
   bindCalendarUpdateHandlers(dateDiv, dateFieldId, dateDivId);
 
   return false;

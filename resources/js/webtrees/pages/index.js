@@ -16,5 +16,7 @@ export { initializeRandomMediaSlideshow } from './random-media-slideshow';
 export { initializeSearchResultsPage } from './search-results';
 export { initializeStatisticsChartCustomPage } from './statistics-chart-custom-page';
 export { initializeStatisticsChartPage } from './statistics-chart-page';
+export { initializeSurnameDistribution } from './surname-distribution';
+export { initializeSurnameIndex } from './surname-index';
 export { initializeTimelineChartPage } from './timeline-chart';
 

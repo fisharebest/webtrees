@@ -102,20 +102,14 @@ use Fisharebest\Webtrees\Tree;
 
     <!-- KEEP_ALIVE_YEARS_BIRTH / KEEP_ALIVE_YEARS_DEATH -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting. …who were born in the last XX years or died in the last YY years */ I18N::translate('Extend privacy to dead individuals') ?>
-        </legend>
-        <div class="col-form-label col-sm-4" aria-hidden="true">
-            <?= /* I18N: A configuration setting. …who were born in the last XX years or died in the last YY years */ I18N::translate('Extend privacy to dead individuals') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting. …who were born in the last XX years or died in the last YY years */ I18N::translate('Extend privacy to dead individuals'), 'class' => 'col-form-label col-sm-4']) ?>
         <div class="col-sm-8">
             <?php
             echo
                 /* I18N: Extend privacy to dead individuals who were… */ I18N::translate(
                     'born in the last %1$s years or died in the last %2$s years',
-                    '<input type="text" name="KEEP_ALIVE_YEARS_BIRTH" value="' . $tree->getPreference('KEEP_ALIVE_YEARS_BIRTH') . '" size="5" maxlength="3">',
-                    '<input type="text" name="KEEP_ALIVE_YEARS_DEATH" value="' . $tree->getPreference('KEEP_ALIVE_YEARS_DEATH') . '" size="5" maxlength="3">'
+                    '<input type="text" name="KEEP_ALIVE_YEARS_BIRTH" aria-label="' . e(I18N::translate('Years since birth')) . '" value="' . $tree->getPreference('KEEP_ALIVE_YEARS_BIRTH') . '" size="5" maxlength="3">',
+                    '<input type="text" name="KEEP_ALIVE_YEARS_DEATH" aria-label="' . e(I18N::translate('Years since death')) . '" value="' . $tree->getPreference('KEEP_ALIVE_YEARS_DEATH') . '" size="5" maxlength="3">'
                 ) ?>
             <div class="form-text">
                 <?= /* I18N: Help text for the “Extend privacy to dead individuals” configuration setting */ I18N::translate('In some countries, privacy laws apply not only to living individuals, but also to those who have died recently. This option will allow you to extend the privacy rules for living individuals to those who were born or died within a specified number of years. Leave these values empty to disable this feature.') ?>

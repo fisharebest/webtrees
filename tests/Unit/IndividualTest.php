@@ -29,6 +29,8 @@ use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 
+use function array_keys;
+use function iterator_to_array;
 use function strip_tags;
 
 #[CoversClass(Individual::class)]
@@ -37,6 +39,19 @@ class IndividualTest extends TestCase
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(Individual::class));
+    }
+
+    public function testDisplayNamesPreserveSelectedCompoundComponent(): void
+    {
+        self::createDatabase();
+        $tree = (new TreeService(new GedcomImportService()))->create('names', 'Names');
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 NAME Jo /Smith/\n1 NAME Jo /Smith Williams/\n2 SURN Smith,Williams\n1 DEAT Y", null, $tree);
+
+        self::assertCount(3, $individual->getAllNames());
+        self::assertSame([0, 1], array_keys(iterator_to_array($individual->getDisplayNames())));
+
+        $individual->setPrimaryName(2);
+        self::assertSame([0, 2], array_keys(iterator_to_array($individual->getDisplayNames())));
     }
 
     #[TestWith(['zh-Hans', '/张/', '张…', '@P.N. 张'])]

@@ -72,7 +72,7 @@ class PhpService
 
     public function pdoMysqlDefaultSocket(): string
     {
-        if (PHP_OS_FAMILY === 'Windows') {
+        if (PHP_OS_FAMILY === 'Windows' || !$this->extensionLoaded(extension: 'pdo_mysql')) {
             return '';
         }
 

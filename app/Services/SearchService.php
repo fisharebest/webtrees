@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Services;
 
 use Closure;
 use Fisharebest\Database\Query\QueryBuilder;
+use Fisharebest\Webtrees\Comparators\GedcomRecordComparator;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Family;
@@ -57,6 +58,7 @@ use function preg_quote;
 use function preg_replace;
 use function str_ends_with;
 use function str_starts_with;
+use function strcmp;
 
 use const PHP_INT_MAX;
 
@@ -109,11 +111,7 @@ class SearchService
             ->from('families')
             ->leftJoin('name AS husb_name', ['husb_name.n_file' => 'f_file', 'husb_name.n_id' => 'f_husb'])
             ->leftJoin('name AS wife_name', ['wife_name.n_file' => 'f_file', 'wife_name.n_id' => 'f_wife'])
-            ->whereIn('f_file', array_map(static fn (Tree $tree) => $tree->id(), $trees))
-            ->orderBy(
-                DB::ascending('husb_name.n_sort'),
-                DB::ascending('wife_name.n_sort'),
-            );
+            ->whereIn('f_file', array_map(static fn (Tree $tree) => $tree->id(), $trees));
 
         foreach ($search as $search_term) {
             $query = $query->whereNested(static fn (QueryBuilder $query): QueryBuilder => $query
@@ -121,7 +119,20 @@ class SearchService
                 ->orWhereILike('wife_name.n_full', '%' . addcslashes($search_term, '\\%_') . '%'));
         }
 
-        return $this->paginateQuery($query, $this->familyRowMapper(), GedcomRecord::accessFilter(), $offset, $limit);
+        // Match any recorded name, but paginate by the couple's preferred name.
+        return $query->get(in: Collection::class)
+            ->map($this->familyRowMapper())
+            ->filter(GedcomRecord::accessFilter())
+            ->sort(static function (Family $first, Family $second): int {
+                $order = GedcomRecordComparator::byName($first, $second);
+                if ($order === 0) {
+                    $order = $first->tree()->id() <=> $second->tree()->id();
+                }
+
+                return $order !== 0 ? $order : strcmp($first->xref(), $second->xref());
+            })
+            ->slice($offset, $limit)
+            ->values();
     }
 
     /**
@@ -352,7 +363,6 @@ class SearchService
     public function searchSurnames(array $trees, array $search, int $offset = 0, int $limit = PHP_INT_MAX): Collection
     {
         $query = DB::query()
-            ->select('n_surname')
             ->distinct()
             ->from('name')
             ->whereIn('n_file', array_map(static fn (Tree $tree) => $tree->id(), $trees))
@@ -906,8 +916,7 @@ class SearchService
 
         foreach ($query->cursor() as $row) {
             $record = $row_mapper($row);
-            // searchIndividualNames() and searchFamilyNames() can return duplicate rows,
-            // where individuals have multiple names - and we need to sort results by name.
+            // An individual may match more than one recorded name.
             if ($collection->contains($record)) {
                 continue;
             }

@@ -36,6 +36,7 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Crypto\DkimOptions;
 use Symfony\Component\Mime\Crypto\DkimSigner;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Exception\InvalidArgumentException;
 use Symfony\Component\Mime\Exception\RfcComplianceException;
 use Symfony\Component\Mime\Message;
 
@@ -44,12 +45,28 @@ use function function_exists;
 use function str_replace;
 use function strrchr;
 use function substr;
+use function trim;
 
 /**
  * Send emails.
  */
 class EmailService
 {
+    private function address(UserInterface $user, string $header): Address
+    {
+        $email = $user->email();
+
+        if (trim($email) === '') {
+            throw new RfcComplianceException($header . ' address is empty.');
+        }
+
+        try {
+            return new Address($email, $user->realName());
+        } catch (InvalidArgumentException | RfcComplianceException $ex) {
+            throw new RfcComplianceException($header . ' address: ' . $ex->getMessage(), 0, $ex);
+        }
+    }
+
     /**
      * Send an external email message
      * Caution! gmail may rewrite the "From" header unless you have added the address to your account.
@@ -62,7 +79,7 @@ class EmailService
             $mailer    = new Mailer($transport);
             $mailer->send($message);
         } catch (RfcComplianceException $ex) {
-            Log::addErrorLog('Cannot create email  ' . $ex->getMessage());
+            Log::addErrorLog('Cannot create email: ' . $ex->getMessage());
 
             return false;
         } catch (TransportExceptionInterface $ex) {
@@ -85,9 +102,9 @@ class EmailService
 
         $message = (new Email())
             ->subject($subject)
-            ->from(new Address($from->email(), $from->realName()))
-            ->to(new Address($to->email(), $to->realName()))
-            ->replyTo(new Address($reply_to->email(), $reply_to->realName()))
+            ->from($this->address($from, 'From'))
+            ->to($this->address($to, 'To'))
+            ->replyTo($this->address($reply_to, 'Reply-To'))
             ->html($message_html);
 
         $dkim_domain   = Site::getPreference('DKIM_DOMAIN');

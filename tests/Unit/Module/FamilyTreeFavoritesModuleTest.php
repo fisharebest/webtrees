@@ -74,6 +74,90 @@ class FamilyTreeFavoritesModuleTest extends TestCase
         self::assertSame(1, DB::query(table: 'favorite')->whereEqual('favorite_id', $user_favorite_id)->count());
     }
 
+    public function testManagerCanSwapRecordAndUrlWithoutMovingPersonalFavorites(): void
+    {
+        self::createDatabase();
+
+        $user = (new UserService(new SystemClock()))->create('user', 'User', 'user@example.com', 'secret');
+        Auth::login($user);
+        $tree = (new TreeService(new GedcomImportService()))->create('test', 'Test');
+        $id   = DB::query(table: 'favorite')->insertGetId([
+            'gedcom_id'     => $tree->id(),
+            'favorite_type' => 'INDI',
+            'xref'          => 'X1',
+            'note'          => 'Record note',
+        ], 'favorite_id');
+
+        foreach ([$user->id(), null] as $user_id) {
+            DB::query(table: 'favorite')->insert([
+                'gedcom_id'     => $tree->id(),
+                'user_id'       => $user_id,
+                'favorite_type' => 'URL',
+                'url'           => 'https://example.com/',
+                'title'         => $user_id === null ? 'Shared' : 'Personal',
+                'note'          => 'Link note',
+            ]);
+        }
+
+        $module  = new FamilyTreeFavoritesModule();
+        $request = self::createRequest(
+            query: ['favorite_id' => (string) $id],
+            params: ['direction' => 'down'],
+            attributes: ['tree' => $tree],
+        )->withAttribute('user', $user);
+
+        $module->postMoveFavoriteAction($request);
+        self::assertSame('INDI', $module->getFavorites($tree)[0]->favorite_type);
+
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        $module->postMoveFavoriteAction($request);
+        [$link, $record] = $module->getFavorites($tree);
+        self::assertSame($id, (int) $link->favorite_id);
+        self::assertSame('URL', $link->favorite_type);
+        self::assertSame('Shared', $link->title);
+        self::assertSame('https://example.com/', $link->url);
+        self::assertSame('Link note', $link->note);
+        self::assertNull($link->record);
+        self::assertSame('INDI', $record->favorite_type);
+        self::assertSame('X1', $record->record?->xref());
+        self::assertSame('Record note', $record->note);
+        self::assertNull($record->url);
+        self::assertNull($record->title);
+    }
+
+    public function testOnlyManagersCanEditTreeRecordNotes(): void
+    {
+        self::createDatabase();
+
+        $user = (new UserService(new SystemClock()))->create('user', 'User', 'user@example.com', 'secret');
+        Auth::login($user);
+        $tree = (new TreeService(new GedcomImportService()))->create('test', 'Test');
+        $id   = DB::query(table: 'favorite')->insertGetId([
+            'gedcom_id'     => $tree->id(),
+            'user_id'       => null,
+            'favorite_type' => 'INDI',
+            'xref'          => 'X1',
+            'note'          => 'Old note',
+        ], 'favorite_id');
+
+        $module  = new FamilyTreeFavoritesModule();
+        $request = self::createRequest(
+            query: ['favorite_id' => (string) $id],
+            params: ['note' => 'New note', 'url' => 'https://example.com/', 'xref' => 'X2'],
+            attributes: ['tree' => $tree],
+        )->withAttribute('user', $user);
+
+        $module->postEditFavoriteAction($request);
+        self::assertSame('Old note', DB::query(table: 'favorite')->whereEqual('favorite_id', $id)->value('note'));
+
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        $module->postEditFavoriteAction($request);
+        $favorite = $module->getFavorites($tree)[0];
+        self::assertSame('New note', $favorite->note);
+        self::assertNull($favorite->url);
+        self::assertSame('X1', $favorite->record?->xref());
+    }
+
     public function testGetsOnlyTreeFavoritesWithMappedRecords(): void
     {
         self::createDatabase();

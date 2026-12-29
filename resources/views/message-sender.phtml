@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\User;
+
+/**
+ * @var string    $sender
+ * @var User|null $user
+ */
+
+?>
+
+<?php if ($user instanceof User) : ?>
+    <bdi><?= e($user->realName()) ?></bdi> - <bdi><?= e($user->email()) ?></bdi>
+<?php else : ?>
+    <a href="mailto:<?= e($sender) ?>"><?= e($sender) ?></a>
+<?php endif ?>

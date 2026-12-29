@@ -31,13 +31,13 @@ import {
   initializeLatLongReformatInputs,
   initializeMediaFileFields,
   initializeNoteStructureControls,
+  initializeOptionalFields,
   initializePasswordToggles,
   initializeReorderButtons,
   initializeRequiredSelectForms,
   initializeSetupBaseUrlFields,
   initializeSetupMysqlConnection,
   initializeShowMoreButtons,
-  initializeSingleMessageDeleteButtons,
   initializeSortableLists,
   initializeSortByDateButtons,
   initializeSubmitOnChangeControls,
@@ -70,6 +70,8 @@ import {
   initializeSearchResultsPage,
   initializeStatisticsChartCustomPage,
   initializeStatisticsChartPage,
+  initializeSurnameDistribution,
+  initializeSurnameIndex,
   initializeTimelineChartPage,
 } from './pages';
 
@@ -127,6 +129,7 @@ export function initializeWebtreesPage() {
     initializeLatLongReformatInputs(root);
     initializeMediaFileFields(root);
     initializeNoteStructureControls(root);
+    initializeOptionalFields(root);
     initializeOnScreenKeyboard({ hideElements, pasteAtCursor, showElements }, root);
     initializePasswordToggles(root);
     initializePedigreeMapPage(root);
@@ -139,11 +142,12 @@ export function initializeWebtreesPage() {
     initializeSetupBaseUrlFields(root);
     initializeSetupMysqlConnection(root);
     initializeShowMoreButtons(root);
-    initializeSingleMessageDeleteButtons(root);
     initializeSortableLists(root);
     initializeSortByDateButtons(root);
     initializeStatisticsChartCustomPage(root);
     initializeStatisticsChartPage(root);
+    initializeSurnameDistribution(root);
+    initializeSurnameIndex(root);
     initializeSubmitOnChangeControls(root);
     initializeSubmitSelectedUrlButtons(root);
     initializeSwapIndividualsButtons(root);

@@ -31,6 +31,7 @@ use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
+use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -100,5 +101,49 @@ class AddNewFactTest extends TestCase
             $url  = $individual->url() . '#tab-' . $name;
             self::assertStringContainsString('url=' . rawurlencode($url) . '" title="Edit"', $html);
         }
+    }
+
+    public function testOccupationGroupsOnlyEmptyOptionalFields(): void
+    {
+        Site::setPreference('HIDE_ADDR_EMAIL', '1');
+        $tree       = $this->tree;
+        $individual = $tree->createIndividual("0 @@ INDI\n1 NAME Jane /Smith/\n1 OCCU Weaver\n2 ADDR\n3 CITY Leeds\n2 EMAIL jane@example.com");
+        $attributes = ['tree' => $tree, 'xref' => $individual->xref()];
+        $service    = new GedcomEditService();
+        $request    = self::createRequest(attributes: $attributes + ['fact' => 'OCCU']);
+        $html       = (string) (new AddNewFact($this->user, $service))->get($request, $tree)->getBody();
+
+        self::assertStringNotContainsString('Edit with all GEDCOM tags', $html);
+        self::assertStringNotContainsString('name="tags[]" value="EMAIL"', $html);
+        self::assertMatchesRegularExpression('/data-wt-optional-fields="[^"]+-OCCU-ADDR"[^>]+title="Address, [^"]*Fax, Cause"/', $html);
+        self::assertStringContainsString('-OCCU-ADDR" hidden disabled>', $html);
+        self::assertStringContainsString('-OCCU-ADDR-ADR1" hidden disabled>', $html);
+
+        $fact = $individual->facts(['OCCU'])->first();
+        self::assertNotNull($fact);
+        $request = self::createRequest(attributes: $attributes + ['fact_id' => $fact->id()]);
+        $html    = (string) (new EditFact($service, $this->modules))->get($request, $tree, $this->user)->getBody();
+
+        self::assertStringNotContainsString('-OCCU-ADDR" hidden disabled>', $html);
+        self::assertStringNotContainsString('-OCCU-ADDR-CITY" hidden disabled>', $html);
+        self::assertStringContainsString('value="Leeds"', $html);
+        self::assertStringContainsString('value="jane@example.com"', $html);
+    }
+
+    public function testShowAllExpandsOptionalFieldsButRespectsSitePreferences(): void
+    {
+        Site::setPreference('HIDE_ADDR_EMAIL', '1');
+        $individual = $this->tree->createIndividual("0 @@ INDI\n1 NAME Jane /Smith/");
+        $request    = self::createRequest(
+            query: ['include_hidden' => '1'],
+            attributes: ['tree' => $this->tree, 'xref' => $individual->xref(), 'fact' => 'OCCU'],
+        );
+
+        $html = (string) (new AddNewFact($this->user, new GedcomEditService()))->get($request, $this->tree)->getBody();
+
+        self::assertStringNotContainsString('data-wt-optional-fields', $html);
+        self::assertStringContainsString('name="tags[]" value="ADDR"', $html);
+        self::assertStringContainsString('name="tags[]" value="CITY"', $html);
+        self::assertStringNotContainsString('name="tags[]" value="EMAIL"', $html);
     }
 }

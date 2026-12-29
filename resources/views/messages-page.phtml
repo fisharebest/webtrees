@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Http\Controllers\MessageSelect;
+use Fisharebest\Webtrees\Http\Controllers\Messages;
+use Fisharebest\Webtrees\Http\Controllers\MessagesData;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\User;
+
+/**
+ * @var int              $message_id
+ * @var string           $title
+ * @var Tree             $tree
+ * @var Collection<User> $users
+ */
+
+$url      = route(Messages::class, ['tree' => $tree->name()]);
+$data_url = route(MessagesData::class, ['tree' => $tree->name(), 'message_id' => $message_id]);
+
+?>
+
+<h2><?= $title ?></h2>
+
+<?php if ($users->isNotEmpty()) : ?>
+    <form class="mb-3" method="post" action="<?= e(route(MessageSelect::class, ['tree' => $tree->name()])) ?>">
+        <input type="hidden" name="url" value="<?= e($url) ?>">
+        <label for="to"><?= I18N::translate('Send a message') ?></label>
+
+        <div class="input-group">
+            <select class="form-select" id="to" name="to" required>
+                <option value=""><?= I18N::translate('&lt;select&gt;') ?></option>
+                <?php foreach ($users as $user) : ?>
+                    <option value="<?= e($user->userName()) ?>">
+                        <?= e($user->realName()) ?> - <?= e($user->userName()) ?>
+                    </option>
+                <?php endforeach ?>
+            </select>
+
+            <button type="submit" class="btn btn-primary">
+                <?= view('icons/email') ?>
+                <?= I18N::translate('send') ?>
+            </button>
+        </div>
+        <?= csrf_field() ?>
+    </form>
+<?php endif ?>
+
+<table
+    id="wt-messages"
+    class="table table-sm wt-datatables d-none"
+    <?= view('lists/datatables-attributes', ['state_save' => false, 'page_lengths' => [10, 20, 50, 100]]) ?>
+    data-processing="true"
+    data-server-side="true"
+    data-ajax="<?= e(json_encode(['url' => $data_url, 'type' => 'POST'], JSON_THROW_ON_ERROR)) ?>"
+    data-page-length="20"
+    data-order='[[1,"desc"]]'
+>
+    <thead>
+        <tr>
+            <th><?= I18N::translate('Subject') ?></th>
+            <th><?= I18N::translate('Date sent') ?></th>
+            <th><?= I18N::translateContext('Email sender', 'From') ?></th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<form method="post" action="<?= e($url) ?>" id="delete-message">
+    <?= csrf_field() ?>
+</form>

@@ -250,9 +250,7 @@ class GedcomEditService
         $return = array_shift($parts) ?? '';
 
         foreach ($subtags as $subtag => $occurrences) {
-            $hidden = str_ends_with($occurrences, ':?') || $this->isHiddenTag($tag . ':' . $subtag);
-
-            if (!$include_hidden && $hidden) {
+            if ($this->isHiddenTag($tag . ':' . $subtag) || (!$include_hidden && str_ends_with($occurrences, ':?'))) {
                 continue;
             }
 

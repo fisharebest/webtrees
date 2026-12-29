@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Enums\TextDirection;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -31,6 +32,13 @@ use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 
 use function count;
+use function e;
+use function explode;
+use function in_array;
+use function json_encode;
+use function substr;
+
+use const JSON_THROW_ON_ERROR;
 
 class TreeView
 {
@@ -77,8 +85,8 @@ class TreeView
 
                 case 'p':
                     $parts = explode('@', $json_request, 2);
-                    if (count($parts) !== 2) {
-                        break;
+                    if (count($parts) !== 2 || !in_array($parts[1], ['b', 'c', 'h', 't'], true)) {
+                        throw new HttpBadRequestException();
                     }
 
                     [$xref, $order] = $parts;
@@ -360,6 +368,8 @@ class TreeView
      */
     private function drawVerticalLine(string $line): string
     {
+        $line = e($line);
+
         return '<td class="tv_vline tv_vline_' . $line . '"><div class="tv_vline tv_vline_' . $line . '"></div></td>';
     }
 

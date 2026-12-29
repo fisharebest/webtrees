@@ -30,8 +30,8 @@ use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Services\UserService;
-use Fisharebest\Webtrees\SurnameTradition\PolishSurnameTradition;
 use Fisharebest\Collection\Collection;
 use InvalidArgumentException;
 use Psr\Http\Message\ServerRequestInterface;
@@ -41,16 +41,14 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use SortDirection;
 
-use function array_keys;
 use function array_map;
 use function array_shift;
-use function array_sum;
 use function count;
 use function e;
 use function htmlspecialchars_decode;
 use function implode;
 use function in_array;
-use function preg_replace;
+use function reset;
 use function round;
 use function strip_tags;
 use function strpos;
@@ -65,17 +63,14 @@ use function view;
  */
 class Statistics
 {
-    private readonly StatisticsData $data;
-
-    private readonly StatisticsFormat $format;
-
     public function __construct(
         private readonly ModuleService $module_service,
+        private readonly StatisticsData $data,
+        private readonly StatisticsFormat $format,
+        private readonly SurnameService $surname_service,
         private readonly Tree $tree,
-        private readonly UserService $user_service
+        private readonly UserService $user_service,
     ) {
-        $this->data   = new StatisticsData($tree, $user_service);
-        $this->format = new StatisticsFormat();
     }
 
     public function ageBetweenSpousesFM(string $limit = '10'): string
@@ -208,64 +203,28 @@ class Statistics
 
     public function chartCommonSurnames(string $limit = '10'): string
     {
-        $all_surnames = $this->data->commonSurnames((int) $limit, 0, 'count');
-
-        if ($all_surnames === []) {
+        $limit = (int) $limit;
+        if ($limit <= 0) {
             return I18N::translate('This information is not available.');
-        }
-
-        $surname_tradition = Registry::surnameTraditionFactory()
-            ->make($this->tree->getPreference('SURNAME_TRADITION'));
-
-        $tot = 0;
-        foreach ($all_surnames as $surnames) {
-            $tot += array_sum($surnames);
         }
 
         $labels = [];
         $values = [];
-
-        foreach ($all_surnames as $surns) {
-            $max_name  = 0;
-            $count_per = 0;
-            $top_name  = '';
-
-            foreach ($surns as $spfxsurn => $count) {
-                $per = $count;
-                $count_per += $per;
-
-                // select most common surname from all variants
-                if ($per > $max_name) {
-                    $max_name = $per;
-                    $top_name = $spfxsurn;
-                }
+        $other  = 0;
+        foreach ($this->surname_service->rankedSurnames($this->tree) as $entry) {
+            if (count($labels) < $limit) {
+                $labels[] = $entry->baseLabel();
+                $values[] = $entry->individuals;
+            } else {
+                // A person can contribute to more than one surname.
+                $other += $entry->individuals;
             }
-
-            if ($surname_tradition instanceof PolishSurnameTradition) {
-                // Most common surname should be in male variant (Kowalski, not Kowalska)
-                $top_name = preg_replace(
-                    [
-                        '/ska$/',
-                        '/cka$/',
-                        '/dzka$/',
-                        '/żka$/',
-                    ],
-                    [
-                        'ski',
-                        'cki',
-                        'dzki',
-                        'żki',
-                    ],
-                    $top_name
-                );
-            }
-
-            $labels[] = (string) $top_name;
-            $values[] = $count_per;
         }
 
-        $labels[] = I18N::translate('Other');
-        $values[] = $this->data->countIndividuals() - $tot;
+        if ($other > 0) {
+            $labels[] = I18N::translate('Other');
+            $values[] = $other;
+        }
 
         $colors = $this->format->qualitativeColors(count($labels));
 
@@ -1034,11 +993,10 @@ class Statistics
 
     public function getCommonSurname(): string
     {
-        $top_surname = $this->data->commonSurnames(1, 0, 'count');
+        $surnames = $this->surname_service->rankedSurnames($this->tree);
+        $first    = reset($surnames);
 
-        $items = array_keys(array_shift($top_surname) ?? []);
-
-        return I18N::listAnd($items);
+        return $first === false ? '' : $first->baseLabel();
     }
 
     /**

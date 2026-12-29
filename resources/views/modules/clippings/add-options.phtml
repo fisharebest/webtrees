@@ -18,14 +18,12 @@ use Fisharebest\Webtrees\I18N;
 <form method="post" class="wt-page-options wt-page-options-clippings d-print-none">
     <input type="hidden" name="xref" value="<?= e($record->xref()) ?>">
 
-    <div class="row">
-        <div class="col-sm-3 col-form-label wt-page-options-label">
-            <?= I18N::translate('Add to the clippings cart') ?>
-        </div>
+    <fieldset class="row">
+        <?= view('components/legend', ['label' => I18N::translate('Add to the clippings cart'), 'class' => 'col-sm-3 col-form-label wt-page-options-label']) ?>
         <div class="col-sm-9 wt-page-options-value">
             <?= view('components/radios', ['name' => 'option', 'options' => $options, 'selected' => key($options)]) ?>
         </div>
-    </div>
+    </fieldset>
 
     <div class="row mb-3">
         <div class="col-sm-3 wt-page-options-label"></div>

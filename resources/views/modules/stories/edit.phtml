@@ -56,14 +56,12 @@ use Fisharebest\Webtrees\Tree;
         </div>
     </div>
 
-    <div class="row mb-3">
-        <label class="col-sm-3 col-form-label">
-            <?= I18N::translate('Show this block for which languages') ?>
-        </label>
+    <fieldset class="row mb-3">
+        <?= view('components/legend', ['label' => I18N::translate('Show this block for which languages'), 'class' => 'col-sm-3 col-form-label']) ?>
         <div class="col-sm-9">
             <?= view('edit/language-checkboxes', ['languages' => $languages]) ?>
         </div>
-    </div>
+    </fieldset>
 
     <div class="row mb-3">
         <div class="offset-sm-3 col-sm-9">

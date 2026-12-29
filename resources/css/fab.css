@@ -19,10 +19,6 @@
 :root {
     --chart-line-radius: 1rem;
     --chart-line: solid gray thin;
-    --link-color-hover: #f00;
-    --link-color: #369;
-    --link-decoration-hover: underline;
-    --link-decoration: none;
     --sex-f-bg: #ffdddd;
     --sex-f-fg: #ff8888;
     --sex-m-bg: #ddddff;
@@ -82,10 +78,6 @@ table {
  * +---wt-footers
  *     +---wt-footer wt-footer-xxxxx
  */
-
-::backdrop, .wt-global {
-    color: #555;
-}
 
 .wt-header-wrapper {
 }
@@ -354,13 +346,11 @@ table {
 
 /* ====== Round Corners ======== */
 .block,
-.descriptionbox,
 .list_label,
 .list_label_wrap,
 .list_value,
 .list_value_wrap,
 .messagebox,
-.optionbox,
 .person0,
 .person1,
 .person2,
@@ -550,27 +540,6 @@ div.fact_SHARED_NOTE {
 
 .search_hit {
     background-color: #ff0;
-}
-
-.descriptionbox {
-    font-weight: bold;
-    background-color: #ccc;
-    vertical-align: top;
-}
-
-.descriptionbox {
-    font-size: 14px;
-    background-color: #ccc;
-    vertical-align: top;
-    padding: 3px;
-}
-
-.optionbox {
-    background-color: #ddd;
-    color: #000;
-    vertical-align: top;
-    white-space: nowrap;
-    padding: 3px;
 }
 
 .red {

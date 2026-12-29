@@ -31,7 +31,6 @@ use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-use function route;
 use function trim;
 
 final class AddNewFact
@@ -53,34 +52,19 @@ final class AddNewFact
             throw new HttpForbiddenException();
         }
 
-        $include_hidden = Validator::queryParams($request)->boolean('include_hidden', false);
-
         $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
         $record  = Auth::checkRecordAccess($record, true);
         $element = Registry::elementFactory()->make($record->tag() . ':' . $subtag);
         $title   = $record->fullName() . ' - ' . $element->label();
         $fact    = new Fact(trim('1 ' . $subtag . ' ' . $element->default($tree)), $record, 'new');
-        $gedcom  = $this->gedcom_edit_service->insertMissingFactSubtags($fact, $include_hidden);
-        $hidden  = $this->gedcom_edit_service->insertMissingFactSubtags($fact, true);
+        $gedcom  = $this->gedcom_edit_service->insertMissingFactSubtags($fact, true);
         $url     = Validator::queryParams($request)->isLocalUrl()->string('url', $record->url());
-
-        if ($gedcom === $hidden) {
-            $hidden_url = '';
-        } else {
-            $hidden_url = route(self::class, [
-                'fact'           => $subtag,
-                'include_hidden' => true,
-                'tree'           => $tree->name(),
-                'url'            => $url,
-                'xref'           => $xref,
-            ]);
-        }
 
         return $this->viewResponse('edit/edit-fact', [
             'can_edit_raw' => false,
             'fact'         => $fact,
             'gedcom'       => $gedcom,
-            'hidden_url'   => $hidden_url,
+            'show_all'     => Validator::queryParams($request)->boolean('include_hidden', false),
             'title'        => $title,
             'tree'         => $tree,
             'url'          => $url,

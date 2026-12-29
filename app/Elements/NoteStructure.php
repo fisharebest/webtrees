@@ -62,13 +62,15 @@ class NoteStructure extends SubmitterText
         // New note - either inline or shared
         return
             '<div id="' . e($id) . '-note-structure" data-wt-note-structure>' .
-            '<div id="' . e($id) . '-options" data-wt-note-options>' .
+            '<fieldset id="' . e($id) . '-options" data-wt-note-options>' .
+            view('components/legend', ['label' => $this->label()]) .
             view('components/radios-inline', ['name' => $id . '-options', 'options' => $options, 'selected' => 'inline']) .
-            '</div>' .
+            '</fieldset>' .
             '<div id="' . e($id) . '-inline" data-wt-note-inline>' .
             $submitter_text->edit($id, $name, $value, $tree) .
             '</div>' .
             '<div id="' . e($id) . '-shared" class="d-none" data-wt-note-shared>' .
+            '<label class="visually-hidden" for="' . e($id) . '-select">' . I18N::translate('shared note') . '</label>' .
             $xref_note->edit($id . '-select', $name, $value, $tree) .
             '</div>' .
             '</div>';

@@ -23,6 +23,8 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Enums\Role;
+use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\Module\FrequentlyAskedQuestionsModule;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -32,6 +34,9 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+
+use function e;
+use function route;
 
 #[CoversClass(FrequentlyAskedQuestionsModule::class)]
 class FrequentlyAskedQuestionsModuleTest extends TestCase
@@ -80,7 +85,7 @@ class FrequentlyAskedQuestionsModuleTest extends TestCase
         }
 
         self::assertNotNull($module->getMenu($tree));
-        $admin_request = self::createRequest(attributes: ['tree' => $tree]);
+        $admin_request = self::createRequest(attributes: ['tree' => $tree])->withAttribute('user', $user);
         $admin_html    = (string) $module->getAdminAction($admin_request)->getBody();
         self::assertMatchesRegularExpression('/Global question.*Local question/s', $admin_html);
         self::assertStringNotContainsString('Other question', $admin_html);
@@ -88,6 +93,8 @@ class FrequentlyAskedQuestionsModuleTest extends TestCase
         $show_html = (string) $module->getShowAction($admin_request)->getBody();
         self::assertStringContainsString('Local question', $show_html);
         self::assertStringNotContainsString('Global question', $show_html);
+        $admin_url = route(ModuleAction::class, ['module' => 'faq', 'action' => 'Admin', 'tree' => $tree->name()]);
+        self::assertStringContainsString('href="' . e($admin_url) . '" title="Edit"', $show_html);
 
         $new_html = (string) $module->getAdminEditAction(self::createRequest())->getBody();
         self::assertStringContainsString('id="block_order" class="form-control" value="8"', $new_html);
@@ -117,5 +124,24 @@ class FrequentlyAskedQuestionsModuleTest extends TestCase
             ->from('block')
             ->whereEqual('block_id', $local_id)
             ->value('block_order'));
+    }
+
+    public function testTreeManagerDoesNotSeeFaqManagementLink(): void
+    {
+        self::createDatabase();
+        (new ModuleService())->bootModules(new WebtreesTheme());
+
+        $tree_service = new TreeService(new GedcomImportService());
+        $tree         = $tree_service->create('first', 'First');
+        $user         = (new UserService(new SystemClock()))->create('manager', 'Manager', 'manager@example.com', 'secret');
+        $tree->setUserPreference($user, UserInterface::PREF_TREE_ROLE, Role::Manager->value);
+        Auth::login($user);
+
+        $module = new FrequentlyAskedQuestionsModule(new HtmlService(), $tree_service);
+        $module->setName('faq');
+        $request = self::createRequest(attributes: ['tree' => $tree])->withAttribute('user', $user);
+
+        $admin_url = route(ModuleAction::class, ['module' => 'faq', 'action' => 'Admin', 'tree' => $tree->name()]);
+        self::assertStringNotContainsString('href="' . e($admin_url) . '"', (string) $module->getShowAction($request)->getBody());
     }
 }

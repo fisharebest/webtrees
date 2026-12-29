@@ -47,9 +47,8 @@ final class EditFact
 
     public function get(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
     {
-        $xref           = Validator::attributes($request)->isXref()->string('xref');
-        $fact_id        = Validator::attributes($request)->string('fact_id');
-        $include_hidden = Validator::queryParams($request)->boolean('include_hidden', false);
+        $xref    = Validator::attributes($request)->isXref()->string('xref');
+        $fact_id = Validator::attributes($request)->string('fact_id');
 
         $record = Registry::gedcomRecordFactory()->make($xref, $tree);
         $record = Auth::checkRecordAccess($record, true);
@@ -61,29 +60,15 @@ final class EditFact
             return redirect($record->url());
         }
 
-        $gedcom = $this->gedcom_edit_service->insertMissingFactSubtags($fact, $include_hidden);
-        $hidden = $this->gedcom_edit_service->insertMissingFactSubtags($fact, true);
+        $gedcom = $this->gedcom_edit_service->insertMissingFactSubtags($fact, true);
         $url    = Validator::queryParams($request)->isLocalUrl()->string('url', $record->url());
-
-        if ($gedcom === $hidden) {
-            $hidden_url = '';
-        } else {
-            $hidden_url = route(EditFact::class, [
-                'fact_id' => $fact_id,
-                'include_hidden'  => true,
-                'tree'    => $tree->name(),
-                'url'     => $url,
-                'xref'    => $xref,
-            ]);
-        }
-
-        $title = $record->fullName() . ' - ' . $fact->label();
+        $title  = $record->fullName() . ' - ' . $fact->label();
 
         return $this->viewResponse('edit/edit-fact', [
             'can_edit_raw' => Auth::canEditRawGedcom($tree, $user),
             'fact'         => $fact,
             'gedcom'       => $gedcom,
-            'hidden_url'   => $hidden_url,
+            'show_all'     => Validator::queryParams($request)->boolean('include_hidden', false),
             'title'        => $title,
             'tree'         => $tree,
             'url'          => $url,

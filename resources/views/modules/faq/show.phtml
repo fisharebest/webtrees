@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Fisharebest\Webtrees\I18N;
 
 /**
+ * @var string|null $admin_url
  * @var array<int,object{
  *      block_id: int,
  *      block_order: int,
@@ -18,7 +19,15 @@ use Fisharebest\Webtrees\I18N;
 
 ?>
 
-<h2 class="wt-page-title"><?= $title ?></h2>
+<h2 class="wt-page-title">
+    <?= $title ?>
+    <?php if ($admin_url !== null) : ?>
+        <a href="<?= e($admin_url) ?>" title="<?= I18N::translate('Edit') ?>">
+            <?= view('icons/edit') ?>
+            <span class="visually-hidden"><?= I18N::translate('Edit') ?></span>
+        </a>
+    <?php endif ?>
+</h2>
 
 <table class="faq">
     <?php foreach ($faqs as $id => $faq) : ?>

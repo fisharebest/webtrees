@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\StatisticsData;
@@ -43,7 +44,22 @@ class StatisticsDataTest extends TestCase
         self::createDatabase();
 
         $this->tree = (new TreeService(new GedcomImportService()))->create('test', 'Test');
-        $this->statistics = new StatisticsData($this->tree, new UserService(new SystemClock()));
+        $this->statistics = new StatisticsData($this->tree, new UserService(new SystemClock()), new SurnameService());
+    }
+
+    public function testCommonSurnamesRankIndividualsBeforeApplyingThresholdAndSort(): void
+    {
+        $import = new GedcomImportService();
+        $import->importRecord("0 @I1@ INDI\n1 NAME Juan /Pérez/ /García/\n1 NAME Juan /Pérez/\n1 DEAT Y", $this->tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 NAME Ana /Pérez/\n1 NAME Ana /García/\n2 TYPE married\n1 DEAT Y", $this->tree, true);
+
+        $perez  = ['PEREZ' => ['Pérez' => 2]];
+        $garcia = ['GARCIA' => ['García' => 1]];
+        self::assertSame($perez, $this->statistics->commonSurnames(1, 0, 'alpha'));
+        self::assertSame($perez, $this->statistics->commonSurnames(10, 2, 'count'));
+        self::assertSame($perez + $garcia, $this->statistics->commonSurnames(2, 0, 'count'));
+        self::assertSame($garcia + $perez, $this->statistics->commonSurnames(2, 0, 'rcount'));
+        self::assertSame($garcia + $perez, $this->statistics->commonSurnames(2, 0, 'alpha'));
     }
 
     public function testEmptyAggregatesAndZeroLimits(): void
@@ -79,7 +95,7 @@ class StatisticsDataTest extends TestCase
         self::assertSame(4, $this->statistics->countHits('page', 'parameter'));
         self::assertSame(0, $this->statistics->countHits('page', 'other'));
         self::assertSame('F1', $this->statistics->familiesWithTheMostChildren(1)[0]->family->xref());
-        self::assertSame(['Example' => ['Example' => 2]], $this->statistics->commonSurnames(1, 1, 'alpha'));
+        self::assertSame(['EXAMPLE' => ['Example' => 2]], $this->statistics->commonSurnames(1, 1, 'alpha'));
         self::assertGreaterThan(0, $this->statistics->averageLifespanDays(Sex::Female));
         self::assertSame([['18th', 1], ['19th', 3]], $this->statistics->countEventsByCentury('BIRT'));
         self::assertCount(2, $this->statistics->statsAge());

@@ -19,35 +19,27 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Feature;
 
-use Fisharebest\Webtrees\Http\Middleware\Router;
-use Fisharebest\Webtrees\Http\Routing\RouteCollection;
-use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Http\Middleware\PrettyUrls as PrettyUrlsMiddleware;
 use Fisharebest\Webtrees\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Server\RequestHandlerInterface;
 
+#[CoversClass(PrettyUrlsMiddleware::class)]
 class PrettyUrls extends TestCase
 {
     public function testUglyUrlsAreRedirectedToPrettyUrls(): void
     {
         $request = self::createRequest(
             method: 'GET',
-            query: ['route' => 'foo-bar'],
-            attributes: ['base_url' => 'http://localhost', 'rewrite_urls' => '1'],
+            query: ['route' => '/foo-bar'],
+            attributes: ['rewrite_urls' => '1'],
         );
 
-        $handler = self::createMock(RequestHandlerInterface::class);
-
-        $router = new Router(
-            self::createMock(ModuleService::class),
-            new RouteCollection(),
-            self::createMock(TreeService::class)
-        );
-
-        $response = $router->process($request, $handler);
+        $handler  = self::createStub(RequestHandlerInterface::class);
+        $response = (new PrettyUrlsMiddleware())->process($request, $handler);
 
         $location = $response->getHeaderLine('Location');
 
-        self::assertSame('http://localhost/foo-bar', $location);
+        self::assertSame('https://webtrees.test/foo-bar', $location);
     }
 }

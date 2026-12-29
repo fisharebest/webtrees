@@ -55,20 +55,16 @@ use Fisharebest\Webtrees\I18N;
     </div>
 </div>
 
-<div class="row mb-3">
-    <label class="col-sm-3 col-form-label" for="show_user">
-        <?= /* I18N: label for a yes/no option */ I18N::translate('Show the user who made the change') ?>
-    </label>
+<fieldset class="row mb-3">
+    <?= view('components/legend', ['label' => /* I18N: label for a yes/no option */ I18N::translate('Show the user who made the change'), 'class' => 'col-sm-3 col-form-label']) ?>
     <div class="col-sm-9">
         <?= view('components/radios-inline', ['name' => 'show_user', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $show_user]) ?>
     </div>
-</div>
+</fieldset>
 
-<div class="row mb-3">
-    <label class="col-sm-3 col-form-label" for="show_date">
-        <?= /* I18N: label for a yes/no option */ I18N::translate('Show the date and time') ?>
-    </label>
+<fieldset class="row mb-3">
+    <?= view('components/legend', ['label' => /* I18N: label for a yes/no option */ I18N::translate('Show the date and time'), 'class' => 'col-sm-3 col-form-label']) ?>
     <div class="col-sm-9">
         <?= view('components/radios-inline', ['name' => 'show_date', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $show_date]) ?>
     </div>
-</div>
+</fieldset>

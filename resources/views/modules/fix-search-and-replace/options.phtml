@@ -47,15 +47,13 @@ use Fisharebest\Webtrees\I18N;
     </div>
 </div>
 
-<div class="row mb-3">
-    <label class="col-sm-3 col-form-label" for="case">
-        <?= I18N::translate('Match both upper and lower case letters.') ?>
-    </label>
+<fieldset class="row mb-3">
+    <?= view('components/legend', ['label' => I18N::translate('Match both upper and lower case letters.'), 'class' => 'col-sm-3 col-form-label']) ?>
 
     <div class="col-sm-9">
         <?= view('components/radios-inline', ['name' => 'case', 'selected' => '', 'options' => [''  => I18N::translate('no'), 'i' => I18N::translate('yes')]]) ?>
     </div>
-</div>
+</fieldset>
 
 <div class="row mb-3">
     <label class="col-sm-3 col-form-label" for="type">

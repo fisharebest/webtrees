@@ -25,13 +25,7 @@ use Fisharebest\Webtrees\I18N;
 </div>
 
 <fieldset class="row mb-3">
-    <!-- For Safari -->
-    <legend class="visually-hidden">
-        <?= I18N::translate('Type') ?>
-    </legend>
-    <div class="col-form-label col-sm-3" aria-hidden="true">
-        <?= I18N::translate('Type') ?>
-    </div>
+    <?= view('components/legend', ['label' => I18N::translate('Type'), 'class' => 'col-form-label col-sm-3']) ?>
     <div class="col-sm-9">
         <?php foreach ($formats as $type => $label) : ?>
             <?= view('components/checkbox', ['label' => $label, 'name' => $type, 'checked' => (bool) $filters[$type]]) ?>
@@ -39,23 +33,19 @@ use Fisharebest\Webtrees\I18N;
     </div>
 </fieldset>
 
-<div class="row mb-3">
-    <label class="col-sm-3 col-form-label" for="controls">
-        <?= I18N::translate('Show slide show controls') ?>
-    </label>
+<fieldset class="row mb-3">
+    <?= view('components/legend', ['label' => I18N::translate('Show slide show controls'), 'class' => 'col-sm-3 col-form-label']) ?>
     <div class="col-sm-9">
         <?= view('components/radios-inline', ['name' => 'controls', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $controls]) ?>
     </div>
-</div>
+</fieldset>
 
-<div class="row mb-3">
-    <label class="col-sm-3 col-form-label" for="start">
-        <?= I18N::translate('Start slide show on page load') ?>
-    </label>
+<fieldset class="row mb-3">
+    <?= view('components/legend', ['label' => I18N::translate('Start slide show on page load'), 'class' => 'col-sm-3 col-form-label']) ?>
     <div class="col-sm-9">
         <?= view('components/radios-inline', ['name' => 'start', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $start]) ?>
     </div>
-</div>
+</fieldset>
 
 <div class="row mb-3">
     <label for="delay" class="col-sm-3 col-form-label">

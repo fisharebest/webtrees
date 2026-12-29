@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var object $leaflet_config
+ * @var non-empty-list<array{int,int,float,float}> $periods
+ */
+
+$first = min(array_column($periods, 0));
+$last  = max(array_column($periods, 1));
+
+?>
+
+<div class="wt-fullscreen-container d-flex flex-column bg-body"
+    data-wt-surname-periods="<?= e(json_encode($periods, JSON_THROW_ON_ERROR)) ?>"
+    data-wt-leaflet-config="<?= e(json_encode($leaflet_config, JSON_THROW_ON_ERROR)) ?>">
+    <div class="d-flex align-items-center gap-2 mb-2">
+        <?php if ($first < $last) : ?>
+            <button type="button" class="btn btn-secondary flex-shrink-0" data-wt-play>
+                <span><?= view('icons/media-play') ?> <?= I18N::translate('Play') ?></span>
+                <span hidden><i class="fa-solid fa-pause" aria-hidden="true"></i> <?= I18N::translate('Pause') ?></span>
+            </button>
+        <?php endif ?>
+        <input type="range" class="form-range flex-fill w-auto" id="wt-surname-year" aria-label="<?= I18N::translate('Year') ?>"
+            style="min-width: 0;" min="<?= $first ?>" max="<?= $last ?>" value="<?= $first ?>" <?= $first === $last ? 'disabled' : '' ?>>
+        <output for="wt-surname-year" class="fw-bold flex-shrink-0 text-end" style="width: 5ch; font-variant-numeric: tabular-nums;"><?= I18N::digits($first) ?></output>
+    </div>
+    <div id="wt-surname-distribution" class="wt-map flex-grow-1" dir="ltr"><?= view('icons/spinner') ?></div>
+</div>

@@ -36,7 +36,7 @@ use Fisharebest\Webtrees\Tree;
                     <?= $fact->label() ?>
                 </div>
                 <div class="card-body pb-1">
-                    <?= view('edit/edit-gedcom-fields', ['gedcom' => $gedcom_edit_service->insertMissingFactSubtags($fact, false), 'hierarchy' => explode(':', $fact->tag()), 'tree' => $fact->record()->tree(), 'prefix' => $prefix]) ?>
+                    <?= view('edit/edit-gedcom-fields', ['gedcom' => $gedcom_edit_service->insertMissingFactSubtags($fact, false), 'hierarchy' => explode(':', $fact->tag()), 'tree' => $fact->record()->tree(), 'prefix' => $prefix, 'show_all' => true]) ?>
                 </div>
             </div>
         <?php endforeach ?>
