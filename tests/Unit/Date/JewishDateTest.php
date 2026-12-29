@@ -30,4 +30,45 @@ class JewishDateTest extends TestCase
     {
         self::assertTrue(class_exists(JewishDate::class));
     }
+
+    public function testAgeDifferenceInNonLeapYear(): void
+    {
+        $date1 = new JewishDate(['5780', 'SHV', '1']);
+        $date2 = new JewishDate(['5780', 'ADS', '1']);
+        self::assertSame([0, 1, 0], $date1->ageDifference($date2));
+
+        $date1 = new JewishDate(['5780', 'SHV', '1']);
+        $date2 = new JewishDate(['5780', 'NSN', '1']);
+        self::assertSame([0, 2, 0], $date1->ageDifference($date2));
+
+        $date1 = new JewishDate(['5780', 'KSL', '15']);
+        $date2 = new JewishDate(['5780', 'IYR', '15']);
+        self::assertSame([0, 5, 0], $date1->ageDifference($date2));
+    }
+
+    public function testAgeDifferenceInLeapYear(): void
+    {
+        $date1 = new JewishDate(['5779', 'SHV', '1']);
+        $date2 = new JewishDate(['5779', 'NSN', '1']);
+        self::assertSame([0, 3, 0], $date1->ageDifference($date2));
+    }
+
+    public function testAgeDifferenceAcrossNewYear(): void
+    {
+        $date1 = new JewishDate(['5779', 'ELL', '1']);
+        $date2 = new JewishDate(['5780', 'TSH', '1']);
+        self::assertSame([0, 1, 0], $date1->ageDifference($date2));
+
+        $date1 = new JewishDate(['5780', 'ELL', '1']);
+        $date2 = new JewishDate(['5781', 'TSH', '1']);
+        self::assertSame([0, 1, 0], $date1->ageDifference($date2));
+
+        $date1 = new JewishDate(['5779', 'NSN', '1']);
+        $date2 = new JewishDate(['5781', 'TSH', '1']);
+        self::assertSame([1, 6, 0], $date1->ageDifference($date2));
+
+        $date1 = new JewishDate(['5780', 'NSN', '1']);
+        $date2 = new JewishDate(['5781', 'NSN', '1']);
+        self::assertSame([1, 0, 0], $date1->ageDifference($date2));
+    }
 }

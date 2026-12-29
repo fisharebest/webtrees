@@ -63,6 +63,15 @@ final class JewishDate extends AbstractCalendarDate
         parent::__construct($date, new JewishCalendar(), CalendarEscape::Jewish);
     }
 
+    protected function monthOfYear(int $year, int $month): int
+    {
+        if ($month > 6 && !(new JewishCalendar())->isLeapYear($year)) {
+            return $month - 1;
+        }
+
+        return $month;
+    }
+
     /**
      * Which month follows this one? Calendars with leap-months should provide their own implementation.
      *
