@@ -99,6 +99,7 @@ class SurnameListModule extends AbstractModule implements ModuleListInterface
 
             return $this->viewResponse('modules/surname-list/surname', [
                 'branches'       => $this->statistics_service->branches($details['individuals']),
+                'can_edit_places' => $map_enabled && Auth::isAdmin(),
                 'chart_data'     => $this->statistics_service->eventsByDecade($details['individuals'], $families),
                 'compounds'      => $this->surname_service->compoundSurnames($details['individuals'], $surname),
                 'families'       => $families,

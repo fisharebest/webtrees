@@ -9,7 +9,6 @@ import {
   initializeComponentsPage,
   initializeDataFixPage,
   initializeFixLevel0MediaPage,
-  initializeLocationEditPage,
   initializeMapImportFormPage,
   initializeMediaPage,
   initializeMergeRecordsStep1Page,
@@ -32,7 +31,6 @@ function initializeAdministrationPage () {
   initializeComponentsPage();
   initializeDataFixPage();
   initializeFixLevel0MediaPage();
-  initializeLocationEditPage();
   initializeMapImportFormPage();
   initializeMediaPage();
   initializeMergeRecordsStep1Page();

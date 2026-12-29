@@ -103,6 +103,7 @@ use Fisharebest\Webtrees\Http\Controllers\ManageMedia;
 use Fisharebest\Webtrees\Http\Controllers\ManageMediaData;
 use Fisharebest\Webtrees\Http\Controllers\ManageTrees;
 use Fisharebest\Webtrees\Http\Controllers\MapDataAdd;
+use Fisharebest\Webtrees\Http\Controllers\MapDataCoordinates;
 use Fisharebest\Webtrees\Http\Controllers\MapDataDelete;
 use Fisharebest\Webtrees\Http\Controllers\MapDataDeleteUnused;
 use Fisharebest\Webtrees\Http\Controllers\MapDataEdit;
@@ -271,6 +272,7 @@ class WebRoutes
             $routes->add('/trees/delete/{tree}', DeleteTreeAction::class);
             $routes->add('/users-cleanup', UsersCleanup::class);
             $routes->add('/map-data-add{/parent_id}', MapDataAdd::class);
+            $routes->add('/map-data-coordinates', MapDataCoordinates::class);
             $routes->add('/map-data-delete/{location_id}', MapDataDelete::class);
             $routes->add('/map-data-delete-unused', MapDataDeleteUnused::class);
             $routes->add('/map-data-edit/{location_id}', MapDataEdit::class);

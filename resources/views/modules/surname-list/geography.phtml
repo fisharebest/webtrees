@@ -6,6 +6,7 @@ use Fisharebest\Webtrees\Charts\BarChartData;
 use Fisharebest\Webtrees\I18N;
 
 /**
+ * @var bool $can_edit_places
  * @var BarChartData $chart_data
  * @var object|null $leaflet_config
  * @var array{features:list<array<string,mixed>>,unmapped:list<array{place:string,individuals:int,events:int}>,periods:list<array{int,int,float,float}>} $places
@@ -49,7 +50,7 @@ $events_title = I18N::translate('Locations');
     <?php endif ?>
 
     <?php if ($places['features'] !== [] || $places['unmapped'] !== []) : ?>
-        <div id="surname-events" <?php if ($tabs) : ?>class="tab-pane d-print-block" role="tabpanel" aria-labelledby="surname-events-tab"<?php endif ?>>
+        <div id="surname-events" data-wt-return-tab="surname-events-tab" <?php if ($tabs) : ?>class="tab-pane d-print-block" role="tabpanel" aria-labelledby="surname-events-tab"<?php endif ?>>
             <h4 class="h5 mt-4 <?= $tabs ? 'd-none d-print-block' : '' ?>"><?= $events_title ?></h4>
             <?php if ($places['features'] !== []) : ?>
                 <?= view('modules/places/tab', [
@@ -79,7 +80,12 @@ $events_title = I18N::translate('Locations');
                     <tbody>
                         <?php foreach ($places['unmapped'] as $row) : ?>
                             <tr>
-                                <td><bdi><?= e($row['place']) ?></bdi></td>
+                                <td>
+                                    <bdi><?= e($row['place']) ?></bdi>
+                                    <?php if ($can_edit_places) : ?>
+                                        <?= view('components/edit-coordinates', ['place' => $row['place']]) ?>
+                                    <?php endif ?>
+                                </td>
                                 <td data-order="<?= $row['individuals'] ?>"><?= I18N::number($row['individuals']) ?></td>
                                 <td data-order="<?= $row['events'] ?>"><?= I18N::number($row['events']) ?></td>
                             </tr>

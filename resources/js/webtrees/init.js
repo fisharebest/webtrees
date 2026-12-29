@@ -16,6 +16,7 @@
 import { autocomplete } from './autocomplete';
 import { confirmDialog } from './confirm';
 import { hideElements, initializeWhenReady, onDocumentReady, pasteAtCursor, persistentToggle, setColorTheme, showElements, watchForColorThemeChanges } from './dom';
+import { initializeLocationEditor } from './pages/location-edit';
 import {
   initializeCalendarLocalization,
   initializeCalendarWidgetButtons,
@@ -147,6 +148,7 @@ export function initializeWebtreesPage() {
     initializeStatisticsChartCustomPage(root);
     initializeStatisticsChartPage(root);
     initializeSurnameDistribution(root);
+    initializeLocationEditor(root);
     initializeSurnameIndex(root);
     initializeSubmitOnChangeControls(root);
     initializeSubmitSelectedUrlButtons(root);
