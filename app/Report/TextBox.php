@@ -24,6 +24,8 @@ final class TextBox extends Element
     /** @var array<Element> */
     public array $elements = [];
 
+    public bool $discard_at_page_break = false;
+
     public function __construct(
         public readonly float $width,
         public readonly float $height,

@@ -1101,8 +1101,16 @@ class LayoutEngineTest extends TestCase
         );
         $engine = $this->createEngine(page_height: 172.0);
         $body = $this->narrativeCell('Last person', 95.0);
+        $following = $this->narrativeCell('Next person', 20.0);
+        $normal = $engine->layout([$body, $spacer, $following]);
+        self::assertSame(1, $normal[2]->page);
+        self::assertEqualsWithDelta(10.0, $normal[2]->y, 0.01);
+
+        $spacer->discard_at_page_break = true;
         self::assertCount(1, $engine->layout([$body, $spacer]));
-        self::assertSame([0, 0, 1], array_column($engine->layout([$body, $spacer, $body]), 'page'));
+        $collapsed = $engine->layout([$body, $spacer, $following]);
+        self::assertSame([0, 0, 1], array_column($collapsed, 'page'));
+        self::assertEqualsWithDelta(0.0, $collapsed[2]->y, 0.01);
     }
 
     public function testSourcesHeadingRequiresACitation(): void

@@ -783,6 +783,7 @@ final class ParserGenerate extends AbstractParser
             $padding,
             $reset_height,
         );
+        $this->current_container->discard_at_page_break = (bool) ($attrs['discardatpagebreak'] ?? false);
     }
 
     private function textBoxEndHandler(): void

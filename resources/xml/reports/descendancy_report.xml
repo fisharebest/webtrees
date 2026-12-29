@@ -650,7 +650,7 @@
             </Gedcom>
           </RepeatTag>
           <SetVar name="personNumber" value="$personNumber + 1"/>
-          <TextBox height="10" newline="1" padding="0"/>
+          <TextBox height="10" newline="1" padding="0" discardatpagebreak="1"/>
         </if>
       </Relatives>
       <!-- if the sources were on, print the source citations as footnotes -->

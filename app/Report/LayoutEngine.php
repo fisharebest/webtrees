@@ -519,9 +519,10 @@ final class LayoutEngine
      */
     private function layoutTextBox(TextBox $text_box): void
     {
-        // An empty spacer at the end of a row must not create a page on its own.
+        // A template can omit a plain gap that would otherwise start a page.
         if (
-            $text_box->elements === [] && $text_box->newline && !$text_box->padding
+            $text_box->discard_at_page_break
+            && $text_box->elements === [] && $text_box->newline && !$text_box->padding
             && !$text_box->border && $text_box->background_color === '' && !$text_box->check_page_break
             && $text_box->top === Element::CURRENT_POSITION && $text_box->left === Element::CURRENT_POSITION
             && $this->cursor_x === 0.0 && $this->needsPageBreak($text_box->height)

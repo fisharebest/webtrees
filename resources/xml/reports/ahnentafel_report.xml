@@ -400,13 +400,13 @@
           </TextBox>
           <if condition="$notes=='on'">
             <RepeatTag tag="NOTE">
-              <TextBox height="3" newline="1" padding="0"/>
+              <TextBox height="3" newline="1" padding="0" discardatpagebreak="1"/>
               <Cell height="12" left="30" newline="1" style="note" splittable="1">
                 <GedcomValue tag="NOTE"/>
               </Cell>
             </RepeatTag>
           </if>
-          <TextBox height="10" newline="1" padding="0"/>
+          <TextBox height="10" newline="1" padding="0" discardatpagebreak="1"/>
         </if>
         <SetVar name="num" value="$num+1"/>
         <if condition="$children=='on'">
@@ -520,7 +520,7 @@
             </Gedcom>
           </RepeatTag>
           <SetVar name="personNumber" value="$personNumber + 1"/>
-          <TextBox height="10" newline="1" padding="0"/>
+          <TextBox height="10" newline="1" padding="0" discardatpagebreak="1"/>
         </if>
       </Relatives>
       <!-- if the sources were on, print the source citations as footnotes -->
