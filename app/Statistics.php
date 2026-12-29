@@ -283,9 +283,8 @@ class Statistics
         );
     }
 
-    public function chartLargestFamilies(
-        string $limit = '7'
-    ): string {
+    public function chartLargestFamilies(string $limit = '10'): string
+    {
         $data = DB::query()
             ->select('f_numchil AS total', 'f_id AS id')
             ->from('families')
