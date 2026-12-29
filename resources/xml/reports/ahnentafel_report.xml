@@ -80,7 +80,7 @@
             </TextBox>
             <SetVar name="empty_start_value" value="$num"/>
           </if>
-          <Cell align="center" height="30" newline="1" style="subheader">
+          <Cell keepwithnext="1" align="center" height="30" newline="1" style="subheader">
             <var var="I18N::translate('Generation ')"/>
             <Generation/>
           </Cell>
@@ -401,7 +401,7 @@
           <if condition="$notes=='on'">
             <RepeatTag tag="NOTE">
               <TextBox height="3" newline="1" padding="0"/>
-              <Cell height="12" left="30" newline="1" style="note">
+              <Cell height="12" left="30" newline="1" style="note" splittable="1">
                 <GedcomValue tag="NOTE"/>
               </Cell>
             </RepeatTag>
@@ -525,13 +525,10 @@
       </Relatives>
       <!-- if the sources were on, print the source citations as footnotes -->
       <if condition="$source_exist==1">
-        <NewPage/>
-        <TextBox newline="1">
-          <Text style="subheader">
-            <var var="I18N::translate('Sources')"/>
-          </Text>
-          <FootnoteTexts/>
-        </TextBox>
+        <Cell height="20" newline="1" style="subheader" keepwithnext="1">
+          <var var="I18N::translate('Sources')"/>
+        </Cell>
+        <FootnoteTexts/>
       </if>
     </Body>
     <Footer>

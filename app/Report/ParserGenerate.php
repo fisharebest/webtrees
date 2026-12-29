@@ -539,6 +539,8 @@ final class ParserGenerate extends AbstractParser
             $border_color,
             $text_color,
         );
+        $this->current_element->keep_with_next = (bool) ($attrs['keepwithnext'] ?? false);
+        $this->current_element->splittable = (bool) ($attrs['splittable'] ?? false);
     }
 
     private function parseCellAlign(string $value): CellAlign

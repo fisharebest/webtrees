@@ -169,12 +169,22 @@ final class LayoutEngine
         $this->textbox_row_rect_indexes = [];
         $this->footnotes = [];
 
-        foreach ($elements as $element) {
+        foreach ($elements as $index => $element) {
             if (!$element instanceof Cell && $this->content_height > 0.0 && $this->cell_row_height > $this->content_height) {
                 $this->paginateOversizedCellRow();
                 $this->cell_row_height = 0.0;
                 $this->cell_row_block_indexes = [];
                 $this->cell_row_id = null;
+            }
+
+            if ($element instanceof Cell && $element->keep_with_next) {
+                if (($elements[$index + 1] ?? null) instanceof FootnoteTextsElement && $this->footnotes === []) {
+                    continue;
+                }
+
+                if ($this->content_height > 0.0 && $this->cursor_y > 0.0) {
+                    $this->keepHeadingWithNextRow($element, $elements, $index + 1);
+                }
             }
 
             $this->layoutElement($element);
@@ -190,6 +200,37 @@ final class LayoutEngine
         }
 
         return new LayoutPages($pages);
+    }
+
+    /**
+     * Measure the heading with the first row (including its number column)
+     * or the first citation, using the same wrapping rules as the real layout.
+     *
+     * @param list<Element> $elements
+     */
+    private function keepHeadingWithNextRow(Cell $heading, array $elements, int $index): void
+    {
+        $probe = clone $this;
+        $probe->blocks = [];
+        $probe->layoutCell($heading);
+
+        if (($elements[$index] ?? null) instanceof FootnoteTextsElement) {
+            $probe->footnotes = array_slice($this->footnotes, 0, 1);
+            $probe->layoutFootnoteBodies();
+        } else {
+            while (isset($elements[$index]) && $elements[$index] instanceof TextBox) {
+                $box = $elements[$index];
+                $index++;
+                $probe->layoutTextBox($box);
+                if ($box->newline) {
+                    break;
+                }
+            }
+        }
+
+        if ($probe->current_page !== $this->current_page) {
+            $this->newPage();
+        }
     }
 
     /**
@@ -235,7 +276,7 @@ final class LayoutEngine
     /**
      * Layout a Cell element: a text block with border, alignment, and cursor behavior.
      */
-    private function layoutCell(Cell $cell): void
+    private function layoutCell(Cell $cell, string|null $segment = null): void
     {
         // HTML output does not have a page count and must drop this token.
         if ($this->shouldSkipTotalPagesToken($cell)) {
@@ -263,7 +304,7 @@ final class LayoutEngine
         }
 
         // Get text with tokens resolved
-        $text = $this->resolveText($cell->getValue());
+        $text = $segment ?? $this->resolveText($cell->getValue());
         $content_width = $width - self::CELL_PADDING * 2;
 
         if ($text !== '') {
@@ -275,6 +316,26 @@ final class LayoutEngine
         }
         if ($height < $this->cell_row_height) {
             $height = $this->cell_row_height;
+        }
+
+        // A standalone note can use the space above a page break. Leave at
+        // least two lines on either side, and let the normal row paginator
+        // handle a continuation longer than a full page.
+        if (
+            $cell->splittable && $segment === null && $cell->newline === CellNewline::NextLine
+            && $this->cell_row_block_indexes === [] && $cell->top === Element::CURRENT_POSITION
+            && $y > 0.0 && $this->needsPageBreak($height) && $cell->style->size > 0.0
+        ) {
+            $available = $this->content_height - $y - self::CELL_PADDING * 2;
+            $lines = $this->wrapper->wrapText($text, $cell->style, $content_width);
+            $split = min(count($lines) - 2, (int) floor($available / ($cell->style->size * self::LINE_HEIGHT_RATIO)));
+            if ($split >= 2 && $this->content_height - $y >= $cell->height) {
+                $this->layoutCell($cell, implode("\n", array_slice($lines, 0, $split)));
+                $this->newPage();
+                $this->layoutCell($cell, implode("\n", array_slice($lines, $split)));
+
+                return;
+            }
         }
 
         // Check page break
@@ -458,6 +519,18 @@ final class LayoutEngine
      */
     private function layoutTextBox(TextBox $text_box): void
     {
+        // An empty spacer at the end of a row must not create a page on its own.
+        if (
+            $text_box->elements === [] && $text_box->newline && !$text_box->padding
+            && !$text_box->border && $text_box->background_color === '' && !$text_box->check_page_break
+            && $text_box->top === Element::CURRENT_POSITION && $text_box->left === Element::CURRENT_POSITION
+            && $this->cursor_x === 0.0 && $this->needsPageBreak($text_box->height)
+        ) {
+            $this->cursor_y = $this->content_height;
+
+            return;
+        }
+
         $box_width = $text_box->width;
 
         // A "float TextBox" has an explicit left position, non-zero width, and
