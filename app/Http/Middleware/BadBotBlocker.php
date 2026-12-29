@@ -1544,7 +1544,8 @@ class BadBotBlocker implements MiddlewareInterface
         }
 
         foreach (self::BAD_ROBOTS as $robot) {
-            if (str_contains($ua, $robot)) {
+            // "008" (80legs) is also part of many Android build IDs, so match it as a product name.
+            if (str_contains($ua, $robot === '008' ? ' 008/' : $robot)) {
                 return $this->response('Not acceptable: bad-ua');
             }
         }

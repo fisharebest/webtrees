@@ -20,14 +20,18 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Middleware;
 
 use Fisharebest\Webtrees\Contracts\CacheFactoryInterface;
+use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Middleware\BadBotBlocker;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\NetworkService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Http\Message\ServerRequestFactoryInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+
+use function response;
 
 #[CoversClass(BadBotBlocker::class)]
 class BadBotBlockerTest extends TestCase
@@ -80,5 +84,35 @@ class BadBotBlockerTest extends TestCase
 
         $middleware = new BadBotBlocker(self::createStub(NetworkService::class));
         self::assertSame(406, $middleware->process($request, $handler)->getStatusCode());
+    }
+
+    public function testBuildIdContaining008IsNotBlocked(): void
+    {
+        $ua = 'Mozilla/5.0 (Linux; Android 17; Pixel 11 Pro Build/CP4A.261205.008.B2; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/159.0.8154.107 Mobile Safari/537.36';
+
+        self::assertSame(HttpStatusCode::OK->value, $this->statusForUserAgent($ua));
+    }
+
+    public function test80legsIsBlocked(): void
+    {
+        $ua = 'Mozilla/5.0 (compatible; 008/0.83; http://www.80legs.com/webcrawler.html) Gecko/2008032620';
+
+        self::assertSame(HttpStatusCode::NotAcceptable->value, $this->statusForUserAgent($ua));
+    }
+
+    private function statusForUserAgent(string $ua): int
+    {
+        $request = (new Psr17Factory())
+            ->createServerRequest('GET', 'https://webtrees.test/', ['HTTP_USER_AGENT' => $ua])
+            ->withAttribute('client-ip', '127.0.0.1')
+            ->withAttribute('route_path', '/')
+            ->withCookieParams(['x' => 'y']);
+
+        $handler = self::createStub(RequestHandlerInterface::class);
+        $handler->method('handle')->willReturn(response('content'));
+
+        $middleware = new BadBotBlocker(new NetworkService());
+
+        return $middleware->process($request, $handler)->getStatusCode();
     }
 }
