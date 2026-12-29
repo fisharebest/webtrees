@@ -202,6 +202,7 @@ use Fisharebest\Webtrees\Http\Controllers\TomSelectLocation;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectMediaObject;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectNote;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectPlace;
+use Fisharebest\Webtrees\Http\Controllers\TomSelectRelatives;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectRepository;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectSharedNote;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectSource;
@@ -367,6 +368,7 @@ class WebRoutes
             $routes->add('/autocomplete/citation', AutoCompleteCitation::class);
             $routes->add('/autocomplete/folder', AutoCompleteFolder::class);
             $routes->add('/autocomplete/place', AutoCompletePlace::class);
+            $routes->add('/tom-select-relatives/{xref}', TomSelectRelatives::class);
             $routes->add('/add-child-to-family/{xref}/{sex}', AddChildToFamily::class);
             $routes->add('/add-fact/{xref}/{fact}', AddNewFact::class);
             $routes->add('/add-fact/{xref}', SelectNewFact::class);

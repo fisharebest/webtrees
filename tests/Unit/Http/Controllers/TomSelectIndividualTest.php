@@ -20,14 +20,90 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Http\Controllers\TomSelectIndividual;
+use Fisharebest\Webtrees\Http\Controllers\TomSelectRelatives;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\RelationshipService;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function array_column;
+use function e;
+use function json_decode;
+use function route;
+use function substr_count;
+use function view;
+
 #[CoversClass(TomSelectIndividual::class)]
+#[CoversClass(TomSelectRelatives::class)]
 class TomSelectIndividualTest extends TestCase
 {
+    public function testAssociateAndCensusPickersUseTheEditedRecord(): void
+    {
+        self::createDatabase();
+        $tree       = (new TreeService(new GedcomImportService()))->create('test', 'Test tree');
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 NAME Jo /Smith/\n1 DEAT Y", null, $tree);
+        $fields     = view('edit/edit-gedcom-fields', [
+            'gedcom'    => "1 ASSO\n1 ALIA",
+            'hierarchy' => ['INDI'],
+            'prefix'    => '',
+            'record'    => $individual,
+            'show_all'  => true,
+            'tree'      => $tree,
+        ]);
+        $assistant = view('modules/census-assistant', ['individual' => $individual]);
+
+        $associate_url = route(TomSelectRelatives::class, ['tree' => $tree->name(), 'xref' => 'I1', 'at' => '@']);
+        $household_url = route(TomSelectRelatives::class, ['tree' => $tree->name(), 'xref' => 'I1', 'at' => '']);
+
+        self::assertSame(1, substr_count($fields, 'data-wt-relatives-url='));
+        self::assertStringContainsString('data-wt-relatives-url="' . e($associate_url) . '"', $fields);
+        self::assertStringContainsString('data-wt-relatives-url="' . e($household_url) . '"', $assistant);
+    }
+
     public function testClass(): void
     {
         self::assertTrue(class_exists(TomSelectIndividual::class));
+    }
+
+    public function testRelativesForIndividualAndFamilyEvents(): void
+    {
+        self::createDatabase();
+        $import_service = new GedcomImportService();
+        $tree           = (new TreeService($import_service))->create('test', 'Test tree');
+
+        $records = [
+            "0 @I1@ INDI\n1 NAME Arthur /Smith/\n1 SEX M\n1 DEAT Y\n1 FAMC @F1@\n1 FAMS @F3@",
+            "0 @I2@ INDI\n1 NAME Beth /Jones/\n1 SEX F\n1 DEAT Y\n1 FAMC @F2@\n1 FAMS @F3@",
+            "0 @I3@ INDI\n1 NAME Carol /Smith/\n1 SEX F\n1 DEAT Y\n1 FAMS @F1@",
+            "0 @I4@ INDI\n1 NAME David /Jones/\n1 SEX M\n1 DEAT Y\n1 FAMS @F2@",
+            "0 @I5@ INDI\n1 NAME Evan /Smith/\n1 SEX M\n1 DEAT Y\n1 FAMC @F3@",
+            "0 @I6@ INDI\n1 RESN privacy\n1 FAMC @F3@",
+            "0 @F1@ FAM\n1 WIFE @I3@\n1 CHIL @I1@",
+            "0 @F2@ FAM\n1 HUSB @I4@\n1 CHIL @I2@",
+            "0 @F3@ FAM\n1 HUSB @I1@\n1 WIFE @I2@\n1 CHIL @I5@",
+        ];
+
+        foreach ($records as $record) {
+            $import_service->importRecord($record, $tree, true);
+        }
+
+        $controller = new TomSelectRelatives(new RelationshipService());
+        $request    = self::createRequest()->withQueryParams(['at' => ''])->withAttribute('xref', 'I1');
+        $response   = $controller->get($request, $tree);
+        $data       = json_decode((string) $response->getBody(), true)['data'];
+
+        self::assertSame(['I3', 'I2', 'I5', 'I4'], array_column($data, 'value'));
+        self::assertSame('mother', $data[0]['relationship']);
+        self::assertStringNotContainsString('mother', $data[0]['text']);
+
+        $request  = $request->withQueryParams(['at' => '@'])->withAttribute('xref', 'F3');
+        $response = $controller->get($request, $tree);
+        $data     = json_decode((string) $response->getBody(), true)['data'];
+
+        self::assertSame(['@I3@', '@I5@', '@I4@'], array_column($data, 'value'));
+        self::assertStringContainsString('Arthur', $data[0]['relationship']);
+        self::assertStringContainsString('Beth', $data[2]['relationship']);
     }
 }

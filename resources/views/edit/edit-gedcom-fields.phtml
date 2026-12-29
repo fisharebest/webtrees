@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use Fisharebest\Webtrees\Elements\EmptyElement;
 use Fisharebest\Webtrees\Elements\SexValue;
+use Fisharebest\Webtrees\Elements\XrefAssociate;
+use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Controllers\TomSelectRelatives;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
@@ -12,6 +15,7 @@ use Fisharebest\Webtrees\Tree;
  * @var string        $gedcom
  * @var array<string> $hierarchy
  * @var string        $prefix
+ * @var GedcomRecord|null $record
  * @var bool          $show_all
  * @var Tree          $tree
  */
@@ -112,7 +116,11 @@ $group_ends = array_flip($group_ends);
                 </label>
         <?php endif ?>
 
-            <div class="col-sm">
+            <div class="col-sm"
+                <?php if ($elements[$key] instanceof XrefAssociate && isset($record)) : ?>
+                    data-wt-relatives-url="<?= e(route(TomSelectRelatives::class, ['tree' => $tree->name(), 'xref' => $record->xref(), 'at' => '@'])) ?>"
+                <?php endif ?>
+            >
                 <input type="hidden" name="<?= e($prefix) ?>levels[]" value="<?= $levels[$key] ?>">
                 <input type="hidden" name="<?= e($prefix) ?>tags[]" value="<?= e($tags[$key]) ?>">
                 <?= $elements[$key]->edit($ids[$key], $prefix . 'values[]', strtr($values[$key], ["\r" => "\n"]), $tree) ?>

@@ -25,7 +25,7 @@ use Fisharebest\Webtrees\Tree;
 <form method="post" action="<?= e(route(EditFact::class, ['tree' => $tree->name(), 'xref' => $fact->record()->xref(), 'fact_id' => $fact->id()])) ?>" class="wt-page-content">
     <input type="hidden" name="url" value="<?= e($url) ?>">
 
-    <?= view('edit/edit-gedcom-fields', ['gedcom' => $gedcom, 'hierarchy' => explode(':', $fact->tag()), 'tree' => $fact->record()->tree(), 'prefix' => '', 'show_all' => $show_all]) ?>
+    <?= view('edit/edit-gedcom-fields', ['gedcom' => $gedcom, 'hierarchy' => explode(':', $fact->tag()), 'tree' => $fact->record()->tree(), 'record' => $fact->record(), 'prefix' => '', 'show_all' => $show_all]) ?>
 
     <div class="row mb-3">
         <div class="col-sm-3 wt-page-options-label">
