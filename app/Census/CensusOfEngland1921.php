@@ -1,0 +1,51 @@
+<?php
+
+/**
+ * webtrees: online genealogy
+ * Copyright (C) 2026 webtrees development team
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+declare(strict_types=1);
+
+namespace Fisharebest\Webtrees\Census;
+
+readonly class CensusOfEngland1921 extends CensusOfEngland implements CensusInterface
+{
+    public function censusDate(): string
+    {
+        return '19 JUN 1921';
+    }
+
+    /**
+     * @return list<CensusColumnInterface>
+     */
+    public function columns(): array
+    {
+        return [
+            new CensusColumnFullName($this, 'Name', 'Name and surname'),
+            new CensusColumnRelationToHeadEnglish($this, 'Relation', 'Relationship to head of household'),
+            new CensusColumnAge($this, 'Years', 'Age in completed years'),
+            new CensusColumnNull($this, 'Months', 'Additional months of age'),
+            new CensusColumnSexMF($this, 'Sex', 'Sex'),
+            new CensusColumnConditionEnglish($this, 'Condition', 'Marriage or orphanhood'),
+            new CensusColumnBirthPlace($this, 'Birthplace', 'Where born'),
+            new CensusColumnNationality($this, 'Nat', 'Nationality'),
+            new CensusColumnNull($this, 'School', 'Attending school or other educational institution'),
+            new CensusColumnOccupation($this, 'Occupation', 'Personal occupation'),
+            new CensusColumnNull($this, 'Employment', 'Name and business of employer or own account'),
+            new CensusColumnNull($this, 'Workplace', 'Place of work'),
+            new CensusColumnNull($this, 'Children', 'Total number of living children and stepchildren under 16'),
+            new CensusColumnNull($this, 'Ages', 'Ages of living children and stepchildren under 16, e.g. 2, 5, 5, 12'),
+        ];
+    }
+}

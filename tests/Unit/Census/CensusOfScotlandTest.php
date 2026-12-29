@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Census;
 
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\Census\CensusColumnInterface;
 use Fisharebest\Webtrees\Census\CensusOfScotland;
 use Fisharebest\Webtrees\Census\CensusOfScotland1841;
 use Fisharebest\Webtrees\Census\CensusOfScotland1851;
@@ -30,11 +31,27 @@ use Fisharebest\Webtrees\Census\CensusOfScotland1881;
 use Fisharebest\Webtrees\Census\CensusOfScotland1891;
 use Fisharebest\Webtrees\Census\CensusOfScotland1901;
 use Fisharebest\Webtrees\Census\CensusOfScotland1911;
+use Fisharebest\Webtrees\Census\CensusOfScotland1921;
 use Fisharebest\Webtrees\Census\RegisterOfScotland1939;
 
+use function array_map;
+
 #[CoversClass(CensusOfScotland::class)]
+#[CoversClass(CensusOfScotland1921::class)]
 class CensusOfScotlandTest extends TestCase
 {
+    public function test1921EnumerationBook(): void
+    {
+        $census = new CensusOfScotland1921();
+
+        self::assertSame('19 JUN 1921', $census->censusDate());
+        self::assertSame([
+            'Rooms', 'Persons', 'HldRooms', 'HldPersons', 'Name', 'Relation', 'Years', 'Months',
+            'Sex', 'Condition', 'Birthplace', 'Nat', 'Gaelic', 'Occupation', 'Status', 'Employment',
+            'NHI', 'Children', 'Ages',
+        ], array_map(static fn (CensusColumnInterface $column): string => $column->abbreviation(), $census->columns()));
+    }
+
     public function testPlace(): void
     {
         $census = new CensusOfScotland();
@@ -55,7 +72,7 @@ class CensusOfScotlandTest extends TestCase
 
         $census_dates = $census->allCensusDates();
 
-        self::assertCount(9, $census_dates);
+        self::assertCount(10, $census_dates);
         self::assertInstanceOf(CensusOfScotland1841::class, $census_dates[0]);
         self::assertInstanceOf(CensusOfScotland1851::class, $census_dates[1]);
         self::assertInstanceOf(CensusOfScotland1861::class, $census_dates[2]);
@@ -64,6 +81,7 @@ class CensusOfScotlandTest extends TestCase
         self::assertInstanceOf(CensusOfScotland1891::class, $census_dates[5]);
         self::assertInstanceOf(CensusOfScotland1901::class, $census_dates[6]);
         self::assertInstanceOf(CensusOfScotland1911::class, $census_dates[7]);
-        self::assertInstanceOf(RegisterOfScotland1939::class, $census_dates[8]);
+        self::assertInstanceOf(CensusOfScotland1921::class, $census_dates[8]);
+        self::assertInstanceOf(RegisterOfScotland1939::class, $census_dates[9]);
     }
 }

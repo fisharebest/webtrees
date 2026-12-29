@@ -37,6 +37,7 @@ readonly class CensusOfWales implements CensusPlaceInterface
             new CensusOfWales1891(),
             new CensusOfWales1901(),
             new CensusOfWales1911(),
+            new CensusOfWales1921(),
             new RegisterOfWales1939(),
         ];
     }

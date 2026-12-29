@@ -30,6 +30,7 @@ use Fisharebest\Webtrees\Census\CensusOfEngland1881;
 use Fisharebest\Webtrees\Census\CensusOfEngland1891;
 use Fisharebest\Webtrees\Census\CensusOfEngland1901;
 use Fisharebest\Webtrees\Census\CensusOfEngland1911;
+use Fisharebest\Webtrees\Census\CensusOfEngland1921;
 use Fisharebest\Webtrees\Census\RegisterOfEngland1939;
 
 #[CoversClass(CensusOfEngland::class)]
@@ -55,7 +56,7 @@ class CensusOfEnglandTest extends TestCase
 
         $census_dates = $census->allCensusDates();
 
-        self::assertCount(9, $census_dates);
+        self::assertCount(10, $census_dates);
         self::assertInstanceOf(CensusOfEngland1841::class, $census_dates[0]);
         self::assertInstanceOf(CensusOfEngland1851::class, $census_dates[1]);
         self::assertInstanceOf(CensusOfEngland1861::class, $census_dates[2]);
@@ -64,6 +65,7 @@ class CensusOfEnglandTest extends TestCase
         self::assertInstanceOf(CensusOfEngland1891::class, $census_dates[5]);
         self::assertInstanceOf(CensusOfEngland1901::class, $census_dates[6]);
         self::assertInstanceOf(CensusOfEngland1911::class, $census_dates[7]);
-        self::assertInstanceOf(RegisterOfEngland1939::class, $census_dates[8]);
+        self::assertInstanceOf(CensusOfEngland1921::class, $census_dates[8]);
+        self::assertInstanceOf(RegisterOfEngland1939::class, $census_dates[9]);
     }
 }

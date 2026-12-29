@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
+use Fisharebest\Webtrees\Census\CensusOfEngland1921;
 use Fisharebest\Webtrees\Census\CensusOfUnitedStates1790;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Factories\CacheFactory;
@@ -30,12 +31,31 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function substr_count;
+
 #[CoversClass(CensusAssistantModule::class)]
 class CensusAssistantModuleTest extends TestCase
 {
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(CensusAssistantModule::class));
+    }
+
+    public function testEngland1921ChildAges(): void
+    {
+        $module  = new CensusAssistantModule();
+        $census  = new CensusOfEngland1921();
+        $request = self::createRequest(HttpRequestMethod::POST->value)->withParsedBody([
+            'census' => $census::class,
+        ]);
+
+        $header = (string) $module->postCensusHeaderAction($request)->getBody();
+        $row    = $module->censusTableEmptyRow($census);
+
+        self::assertSame('19 JUN 1921', $census->censusDate());
+        self::assertStringContainsString('>Children</th>', $header);
+        self::assertStringContainsString('>Ages</th>', $header);
+        self::assertSame(14, substr_count($row, 'type="text"'));
     }
 
     public function testPostCensusHeaderAcceptsOfferedCensus(): void
