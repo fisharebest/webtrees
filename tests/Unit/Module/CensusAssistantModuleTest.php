@@ -25,6 +25,7 @@ use Fisharebest\Webtrees\Census\CensusOfIreland;
 use Fisharebest\Webtrees\Census\CensusOfUnitedStates1790;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Factories\CacheFactory;
+use Fisharebest\Webtrees\Http\Controllers\AutoCompletePlace;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\CensusAssistantModule;
@@ -37,7 +38,9 @@ use function array_keys;
 use function array_map;
 use function count;
 use function preg_match_all;
+use function route;
 use function substr_count;
+use function view;
 
 #[CoversClass(CensusAssistantModule::class)]
 class CensusAssistantModuleTest extends TestCase
@@ -92,6 +95,17 @@ class CensusAssistantModuleTest extends TestCase
             self::assertSame($schedules[$census->censusDate()], $matches[1]);
             self::assertSame(count($matches[1]), substr_count($module->censusTableEmptyRow($census), 'type="text"'));
         }
+    }
+
+    public function testPlaceSuggestionsUseTheIndividualsTree(): void
+    {
+        self::createDatabase();
+        $tree       = (new TreeService(new GedcomImportService()))->create('test-tree', 'Test tree');
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 NAME Jo /Smith/\n1 DEAT Y", null, $tree);
+        $html       = view('modules/census-assistant', ['individual' => $individual]);
+        $url        = route(AutoCompletePlace::class, ['tree' => $tree->name()]);
+
+        self::assertStringContainsString('data-wt-autocomplete-url="' . $url . '"', $html);
     }
 
     public function testPostCensusHeaderAcceptsOfferedCensus(): void

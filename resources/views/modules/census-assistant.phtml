@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\Http\Controllers\AutoCompletePlace;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -55,7 +56,13 @@ use Fisharebest\Webtrees\Individual;
                     <?= I18N::translate('Place') ?>
                 </label>
 
-                <input class="form-control" id="census-assistant-place" name="ca_place">
+                <input
+                    class="form-control"
+                    id="census-assistant-place"
+                    name="ca_place"
+                    autocomplete="off"
+                    data-wt-autocomplete-url="<?= e(route(AutoCompletePlace::class, ['tree' => $individual->tree()->name()])) ?>"
+                >
             </div>
         </div>
     </div>
