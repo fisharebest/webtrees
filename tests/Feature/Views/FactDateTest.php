@@ -24,12 +24,15 @@ use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Source;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function in_array;
+use function substr;
 use function substr_count;
 use function view;
 
@@ -61,6 +64,28 @@ class FactDateTest extends TestCase
         yield 'LDS confirmation' => ['CONL'];
         yield 'LDS endowment' => ['ENDL'];
         yield 'LDS child sealing' => ['SLGC'];
+    }
+
+    public function testAgeBeforeBurialIsStillShown(): void
+    {
+        $individual = $this->individual("1 BURI\n2 DATE 1 JAN 1950");
+        $fact       = new Fact("1 RESI\n2 DATE 1 JAN 1949", $individual, '');
+
+        $html = view('fact-date', ['cal_link' => false, 'fact' => $fact, 'record' => $individual, 'time' => false]);
+
+        self::assertStringContainsString('(aged 49 years)', $html);
+    }
+
+    public function testBurialWithoutDeathDateShowsOnlyRecordedAge(): void
+    {
+        $individual = $this->individual("1 BURI\n2 DATE 1 JAN 1950");
+        $fact       = new Fact("1 BURI\n2 DATE 1 JAN 1950\n2 AGE 49y", $individual, '');
+
+        $html = view('fact-date', ['cal_link' => false, 'fact' => $fact, 'record' => $individual, 'time' => false]);
+
+        self::assertStringContainsString('49 years', $html);
+        self::assertStringNotContainsString('50 years', $html);
+        self::assertStringNotContainsString('date of death', $html);
     }
 
     #[DataProvider('tagsWithoutCalculatedAge')]
@@ -112,7 +137,7 @@ class FactDateTest extends TestCase
 
     public function testIndividualEventOnDateOfDeathShowsDateInsteadOfAge(): void
     {
-        $individual = $this->individual(true);
+        $individual = $this->individual("1 DEAT\n2 DATE 1 JAN 1950");
         $fact       = new Fact("1 BURI\n2 DATE 1 JAN 1950", $individual, '');
 
         $html = view('fact-date', ['cal_link' => false, 'fact' => $fact, 'record' => $individual, 'time' => false]);
@@ -135,7 +160,7 @@ class FactDateTest extends TestCase
     {
         $family = self::createStub(Family::class);
         $family->method('tag')->willReturn('FAM');
-        $family->method('husband')->willReturn($this->individual(true));
+        $family->method('husband')->willReturn($this->individual("1 DEAT\n2 DATE 1 JAN 1950"));
         $family->method('tree')->willReturn(self::createStub(Tree::class));
         $fact = new Fact("1 MARR\n2 DATE 1 JAN 2100", $family, '');
 
@@ -147,7 +172,7 @@ class FactDateTest extends TestCase
 
     public function testPosthumousIndividualFactDoesNotWarnAboutElapsedYears(): void
     {
-        $individual = $this->individual(true);
+        $individual = $this->individual("1 DEAT\n2 DATE 1 JAN 1950");
         $fact       = new Fact("1 EVEN\n2 DATE 1 JAN 2100", $individual, '');
 
         $html = view('fact-date', ['cal_link' => false, 'fact' => $fact, 'record' => $individual, 'time' => false]);
@@ -158,12 +183,22 @@ class FactDateTest extends TestCase
 
     public function testPosthumousLdsFactDoesNotShowTimeAfterDeath(): void
     {
-        $individual = $this->individual(true);
+        $individual = $this->individual("1 DEAT\n2 DATE 1 JAN 1950");
         $fact = new Fact("1 SLGC\n2 DATE 1 JAN 1960", $individual, '');
 
         $html = view('fact-date', ['cal_link' => false, 'fact' => $fact, 'record' => $individual, 'time' => false]);
 
         self::assertStringNotContainsString('after death', $html);
+        self::assertStringNotContainsString('<span class="age">', $html);
+    }
+
+    public function testProbateAfterCremationWithUndatedDeathShowsNoAgeOrInterval(): void
+    {
+        $individual = $this->individual('1 DEAT Y', "1 CREM\n2 DATE 1 JAN 1950");
+        $fact       = new Fact("1 PROB\n2 DATE 1 JAN 1951", $individual, '');
+
+        $html = view('fact-date', ['cal_link' => false, 'fact' => $fact, 'record' => $individual, 'time' => false]);
+
         self::assertStringNotContainsString('<span class="age">', $html);
     }
 
@@ -204,16 +239,33 @@ class FactDateTest extends TestCase
         self::assertStringContainsString('<span class="age">30', $html);
     }
 
-    private function individual(bool $has_death_event = false): Individual
+    public function testSourceDateDisplaysWithoutAnAge(): void
+    {
+        $source = self::createStub(Source::class);
+        $source->method('tag')->willReturn('SOUR');
+        $fact = new Fact("1 EVEN\n2 DATE 1 JAN 1930", $source, '');
+
+        $html = view('fact-date', ['cal_link' => false, 'fact' => $fact, 'record' => $source, 'time' => false]);
+
+        self::assertStringContainsString('1930', $html);
+        self::assertStringNotContainsString('<span class="age">', $html);
+    }
+
+    private function individual(string ...$death_events): Individual
     {
         $individual = self::createStub(Individual::class);
         $individual->method('tag')->willReturn('INDI');
         $individual->method('tree')->willReturn(self::createStub(Tree::class));
         $individual->method('getBirthDate')->willReturn(new Date('1 JAN 1900'));
-        $death_events = $has_death_event ? [new Fact("1 DEAT\n2 DATE 1 JAN 1950", $individual, '')] : [];
-        $individual->method('facts')->willReturn(new Collection($death_events));
+        $facts = new Collection();
+        foreach ($death_events as $gedcom) {
+            $facts->push(new Fact($gedcom, $individual, ''));
+        }
+        $individual->method('facts')->willReturnCallback(static fn (array $tags): Collection => $facts->filter(
+            static fn (Fact $fact): bool => in_array(substr($fact->tag(), 5), $tags, true)
+        ));
         $individual->method('sex')->willReturn(Sex::Male);
-        $individual->method('isDead')->willReturn($has_death_event);
+        $individual->method('isDead')->willReturn($death_events !== []);
 
         return $individual;
     }

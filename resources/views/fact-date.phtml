@@ -2,16 +2,14 @@
 
 declare(strict_types=1);
 
-use Fisharebest\Webtrees\Age;
-use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Family;
-use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\AgeAtEventService;
 
 /**
  * @var bool         $cal_link
@@ -20,113 +18,69 @@ use Fisharebest\Webtrees\Registry;
  * @var bool         $time
  */
 
-$gedcom      = $fact->gedcom();
+$service     = Registry::container()->get(AgeAtEventService::class);
 $fact_record = $fact->record();
+$ages        = $service->recordedAges($fact);
 $html        = '';
 
-$patterns = [
-    'AGE'      => '/\n2 AGE (.+)/',
-    'HUSB:AGE' => '/\n2 HUSB\n3 AGE (.+)/',
-    'WIFE:AGE' => '/\n2 WIFE\n3 AGE (.+)/',
-];
-$ages = [];
-foreach ($patterns as $role => $pattern) {
-    if (preg_match($pattern, $gedcom, $match) === 1) {
-        $ages[$role] = Registry::elementFactory()->make($fact->tag() . ':' . $role)->value($match[1], $record->tree());
-    } else {
-        $ages[$role] = '';
+foreach ($ages as $role => $age) {
+    if ($age !== '') {
+        $ages[$role] = Registry::elementFactory()->make($fact->tag() . ':' . $role)->value($age, $record->tree());
     }
 }
 
-if (preg_match('/\n2 DATE (.+)/', $gedcom, $match) === 1) {
-    [, $tag] = explode(':', $fact->tag());
-    $date = new Date($match[1]);
+if ($fact->attribute('DATE') !== '') {
+    $date = $fact->date();
     $html .= ' ' . $date->display($cal_link ? $record->tree() : null, null, true);
 
     // Time isn't valid GEDCOM, but it is widely used.
-    if ($time && preg_match('/\n3 TIME (.+)/', $gedcom, $match) === 1) {
+    if ($time && preg_match('/\n3 TIME (.+)/', $fact->gedcom(), $match) === 1) {
         $html .= ' – <span class="date">' . $match[1] . '</span>';
     }
 
-    if (
-        $record instanceof Individual &&
-        $record === $fact_record &&
-        in_array($tag, Gedcom::BIRTH_EVENTS, true) &&
-        $record->tree()->getPreference('SHOW_PARENTS_AGE') === '1'
-    ) {
+    if ($service->showParentAges($fact, $record)) {
         $html .= view('fact-parents-age', ['individual' => $record, 'birth_date' => $date]);
     }
+}
 
-    $people = [];
-    if (!in_array($tag, ['BIRT', '_CREA', '_TODO', 'BAPL', 'CONL', 'ENDL', 'SLGC', 'SLGS'], true)) {
-        if ($record instanceof Individual) {
-            $people = ['AGE' => $record];
-        } elseif ($record instanceof Family) {
-            $people = ['HUSB:AGE' => $record->husband(), 'WIFE:AGE' => $record->wife()];
-        }
-    }
+if ($record instanceof Individual || $record instanceof Family) {
+    foreach ($service->calculatedAges($fact, $record) as $role => $result) {
+        $age = $result['age'];
 
-    foreach ($people as $role => $person) {
-        if (!$person instanceof Individual) {
-            continue;
-        }
+        if ($result['since_death']) {
+            if ($record instanceof Family) {
+                $text = I18N::translate('%s after death', $age->durationString());
+            } elseif ($age->isZero()) {
+                $text = I18N::translate('(on the date of death)');
+            } else {
+                $text = I18N::translate('(%s after death)', $age->durationString());
+            }
+        } else {
+            // Show identical text once, retaining any warning about an implausible age.
+            if ($ages[$role] === $age->durationString()) {
+                $ages[$role] = $age->toString();
+                continue;
+            }
 
-        // Burial and cremation dates are not substitutes for the actual date of death.
-        $death_date = $person->facts(['DEAT'])->first()?->date();
-        $show_age   = $tag === 'DEAT' || $death_date === null || Date::compare($date, $death_date) <= 0 || !$person->isDead();
-        $age_text   = '';
+            $text = $age->toString();
 
-        if ($show_age) {
-            $recorded_role = $role;
-            if ($record instanceof Individual && $ages[$role] === '' && $fact_record instanceof Family) {
-                $recorded_role = match ($person) {
-                    $fact_record->husband() => 'HUSB:AGE',
-                    $fact_record->wife()    => 'WIFE:AGE',
-                    default                 => $role,
+            if ($record instanceof Individual || $ages[$role] !== '') {
+                $text = match ($result['sex']) {
+                    Sex::Male   => I18N::translateContext('Male', '(aged %s)', $text),
+                    Sex::Female => I18N::translateContext('Female', '(aged %s)', $text),
+                    default     => I18N::translate('(aged %s)', $text),
                 };
             }
-
-            $age = new Age($person->getBirthDate(), $date);
-            if ($ages[$recorded_role] !== '' && $ages[$recorded_role] === $age->durationString()) {
-                // Show identical text once, retaining any warning about an implausible age.
-                $ages[$recorded_role] = $age->toString();
-            } elseif ($record instanceof Family || !$age->isZero()) {
-                $age_text = $age->toString();
-                if ($age_text !== '' && ($record instanceof Individual || $ages[$role] !== '')) {
-                    $age_text = match ($person->sex()) {
-                        Sex::Male   => I18N::translateContext('Male', '(aged %s)', $age_text),
-                        Sex::Female => I18N::translateContext('Female', '(aged %s)', $age_text),
-                        default     => I18N::translate('(aged %s)', $age_text),
-                    };
-                }
-            }
-        } elseif ($record instanceof Family && $death_date->isOK()) {
-            $duration = (new Age($death_date, $date))->durationString();
-            if ($duration !== '') {
-                $age_text = I18N::translate('%s after death', $duration) . ' ' . view('icons/warning');
-            }
         }
 
-        // On an individual page the date of death takes precedence over the age at the event.
-        if ($record instanceof Individual && $tag !== 'DEAT' && $death_date?->isOK() && Date::compare($death_date, $date) <= 0) {
-            $elapsed = new Age($death_date, $date);
-            if ($elapsed->isZero()) {
-                $age_text = I18N::translate('(on the date of death)');
-            } elseif ($elapsed->isValid()) {
-                $age_text = I18N::translate('(%s after death)', $elapsed->durationString());
-            }
-
-            if ($fact_record instanceof Family && $age_text !== '') {
-                $age_text .= view('icons/warning');
-            }
+        if ($result['warning']) {
+            $text .= ' ' . view('icons/warning');
         }
 
-        if ($age_text !== '') {
-            if ($record instanceof Individual) {
-                $html .= ' <span class="age">' . $age_text . '</span>';
-            } else {
-                $ages[$role] = trim($ages[$role] . ' ' . $age_text);
-            }
+        if ($record instanceof Individual) {
+            $html .= ' <span class="age">' . $text . '</span>';
+        } else {
+            $ages[$role] = trim($ages[$role] . ' ' . $text);
         }
     }
 }

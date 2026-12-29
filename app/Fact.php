@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees;
 use Fisharebest\Webtrees\Comparators\TagComparator;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Enums\Restriction;
+use Fisharebest\Webtrees\Services\AgeAtEventService;
 use Fisharebest\Webtrees\Services\FactSortService;
 use Fisharebest\Webtrees\Services\GedcomService;
 use Fisharebest\Collection\Collection;
@@ -375,10 +376,7 @@ class Fact
             // Fact date
             $date = $this->date();
             if ($date->isOK()) {
-                if (
-                    $this->record instanceof Individual && in_array($this->tag, Gedcom::BIRTH_EVENTS, true) &&
-                    $this->record->tree()->getPreference('SHOW_PARENTS_AGE') === '1'
-                ) {
+                if (Registry::container()->get(AgeAtEventService::class)->showParentAges($this, $this->record)) {
                     $attributes[] = $date->display() . view('fact-parents-age', ['individual' => $this->record, 'birth_date' => $date]);
                 } else {
                     $attributes[] = $date->display();
