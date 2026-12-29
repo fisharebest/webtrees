@@ -37,7 +37,6 @@ use function session_set_save_handler;
 use function session_start;
 use function session_status;
 use function session_write_close;
-
 use function substr;
 
 use const PHP_SESSION_ACTIVE;
