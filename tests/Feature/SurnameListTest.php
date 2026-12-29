@@ -294,7 +294,7 @@ class SurnameListTest extends TestCase
         self::assertStringContainsString('2 events', $properties[0]['summary']);
         self::assertStringContainsString('1 individual', $properties[1]['summary']);
         self::assertStringContainsString('3 events', $properties[1]['summary']);
-        self::assertMatchesRegularExpression('~<bdi>Leeds</bdi></td>\s*<td data-order="1">1</td>\s*<td data-order="2">2</td>~', $html);
+        self::assertMatchesRegularExpression('~<bdi>Leeds</bdi>\s*</td>\s*<td data-order="1">1</td>\s*<td data-order="2">2</td>~', $html);
     }
 
     public function testMarriedOnlySurnameIsDiscoverableThroughTheIndexFilter(): void

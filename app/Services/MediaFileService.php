@@ -362,7 +362,7 @@ class MediaFileService
             ->from('gedcom')
             ->whereGreaterThan('gedcom.gedcom_id', 0)
             ->pluck('media_folder', in: Collection::class)
-            ->unique();
+            ->uniqueBy(static fn (string $folder): string => $folder);
 
         $disk_folders = new Collection($media_roots);
 
@@ -378,7 +378,7 @@ class MediaFileService
         }
 
         return $disk_folders->concat($db_folders)
-            ->unique()
+            ->uniqueBy(static fn (string $folder): string => $folder)
             ->sort(I18N::compare(...))
             ->mapWithKeys(static fn (string $folder): array => [$folder => $folder]);
     }

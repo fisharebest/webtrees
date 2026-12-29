@@ -157,7 +157,7 @@ class AdminService
             ->orderBy(DB::ascending('xrefs'))
             ->pluck(DB::groupConcat('d_gid'), in: Collection::class)
             ->map($distinct_order_by)
-            ->unique()
+            ->uniqueBy(static fn (string $xrefs): string => $xrefs)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Individual => Registry::individualFactory()->make($xref, $tree), explode(',', $xrefs)))
             ->array();
 

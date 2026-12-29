@@ -666,6 +666,6 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
             }
         }
 
-        return $families->unique();
+        return $families->uniqueBy(static fn (Family $family): string => $family->xref());
     }
 }

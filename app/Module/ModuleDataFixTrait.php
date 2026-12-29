@@ -82,12 +82,11 @@ trait ModuleDataFixTrait
         foreach ($candidates as $type => $xrefs) {
             $records = $records->concat($xrefs
                 ->concat($pending[$type] ?? [])
+                ->uniqueBy(static fn (string $xref): string => $xref)
                 ->map(static fn (string $xref): object => (object) ['xref' => $xref, 'type' => $type]));
         }
 
-        return $records
-            ->unique(static fn (object $record): array => [$record->xref, $record->type])
-            ->sort(static fn (object $x, object $y) => $x->xref <=> $y->xref);
+        return $records->sort(static fn (object $x, object $y) => $x->xref <=> $y->xref);
     }
 
     /**

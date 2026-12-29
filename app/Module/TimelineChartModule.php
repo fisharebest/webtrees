@@ -118,12 +118,10 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
         $ajax  = Validator::queryParams($request)->boolean('ajax', false);
         $xrefs = array_unique($xrefs);
 
-
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
         // Find the requested individuals.
         $individuals = (new Collection($xrefs))
-            ->unique()
             ->map(static fn (string $xref): Individual|null => Registry::individualFactory()->make($xref, $tree))
             ->filter()
             ->filter(GedcomRecord::accessFilter());
@@ -234,7 +232,7 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
         }
 
         // do not add the same fact twice (prevents marriages from being added multiple times)
-        $indifacts = $indifacts->unique(static fn (Fact $fact): string => $fact->id());
+        $indifacts = $indifacts->uniqueBy(static fn (Fact $fact): string => $fact->id());
 
         if ($scale === 0) {
             $scale = (int) (($topyear - $baseyear) / 20 * $indifacts->count() / 4);
