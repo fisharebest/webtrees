@@ -30,4 +30,18 @@ class EsriMapsTest extends TestCase
     {
         self::assertTrue(class_exists(EsriMaps::class));
     }
+
+    public function testExternalEndpoints(): void
+    {
+        $endpoints = (new EsriMaps())->externalEndpoints();
+
+        self::assertNotEmpty($endpoints);
+
+        foreach ($endpoints as $endpoint) {
+            self::assertNotSame('', $endpoint->host);
+            self::assertNotSame('', $endpoint->operator);
+            self::assertMatchesRegularExpression('/^[A-Z]{2}$/', $endpoint->country);
+            self::assertStringStartsWith('https://', $endpoint->privacyUrl);
+        }
+    }
 }
