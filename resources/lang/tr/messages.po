@@ -5307,11 +5307,6 @@ msgstr "Filtre"
 msgid "Find a source"
 msgstr "Bir kaynak bul"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Özel bir karakter bul"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Tüm olası ilişkileri bul"
@@ -6728,10 +6723,6 @@ msgstr "Kazakistan"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Medya nesnelerini koru"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Açık tut"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14141,7 +14132,6 @@ msgstr "Vatandaş"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "kapat"

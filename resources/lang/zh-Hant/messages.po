@@ -5685,11 +5685,6 @@ msgstr "過濾器"
 msgid "Find a source"
 msgstr "找一個來源"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "找一個特殊字符"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "找到所有可能的關係"
@@ -7224,10 +7219,6 @@ msgstr "哈薩克斯坦"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "保持多媒體對象"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "保持打開"
 
 # I18N: A configuration setting
 #. I18N: A configuration setting
@@ -15219,7 +15210,6 @@ msgstr ""
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "關閉"

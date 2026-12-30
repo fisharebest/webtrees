@@ -5313,11 +5313,6 @@ msgstr "Filtrer"
 msgid "Find a source"
 msgstr "Find en kilde"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Find et specielt tegn"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Find alle mulige slægtsskaber"
@@ -6735,10 +6730,6 @@ msgstr "Kasakhstan"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Behold medie objekter"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Hold åben"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14137,7 +14128,6 @@ msgstr "statsborger"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "luk"

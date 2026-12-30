@@ -5312,11 +5312,6 @@ msgstr "Szűrő"
 msgid "Find a source"
 msgstr "Forrás keresése"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Különleges karakter keresése"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Minden lehetséges kapcsolat keresése"
@@ -6733,10 +6728,6 @@ msgstr "Kazahsztán"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Médiaobjektumok megtartása"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Maradjon nyitva"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14135,7 +14126,6 @@ msgstr "polgár"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "bezárás"

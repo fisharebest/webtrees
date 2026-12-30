@@ -22,7 +22,7 @@ namespace Fisharebest\Webtrees\Elements;
 use Fisharebest\Webtrees\Tree;
 
 use function e;
-use function view;
+use function preg_replace;
 
 /**
  * NAME_PERSONAL := {Size=1:120}
@@ -32,18 +32,6 @@ use function view;
 class NamePieceGiven extends AbstractElement
 {
     protected const int MAXIMUM_LENGTH = 120;
-
-    /**
-     * An edit control for this data.
-     */
-    public function edit(string $id, string $name, string $value, Tree $tree): string
-    {
-        return
-            '<div class="input-group">' .
-            parent::edit($id, $name, $value, $tree) .
-            view('edit/input-addon-keyboard', ['id' => $id]) .
-            '</div>';
-    }
 
     /**
      * Display the value of this type of element.

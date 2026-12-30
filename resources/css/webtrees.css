@@ -1050,10 +1050,6 @@ a > .wt-icon-arrow-up:hover {
     content: url(icons/individual.png);
 }
 
-.wt-icon-keyboard {
-    content: url(icons/keyboard.png);
-}
-
 .wt-icon-media {
     content: url(icons/media.png);
 }

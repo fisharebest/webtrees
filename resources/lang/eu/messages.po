@@ -5294,11 +5294,6 @@ msgstr "Filtroa"
 msgid "Find a source"
 msgstr "Datu-iturria bilatu"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Karaktere bereiza bilatu"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Edozein harremanetan bilatu"
@@ -6707,10 +6702,6 @@ msgstr "Kazakhstan"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Media objektuak gorde"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Irekia mantendu"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14076,7 +14067,6 @@ msgstr "herritarra"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #, fuzzy
 msgid "close"

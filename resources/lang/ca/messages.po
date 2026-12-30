@@ -5311,11 +5311,6 @@ msgstr "Filtra"
 msgid "Find a source"
 msgstr "Cerca una font"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Cerca un caràcter especial"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Cerca tots els parentius possibles"
@@ -6731,10 +6726,6 @@ msgstr "Kazakhstan"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Conserva els objectes multimèdia"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Mantenir obert"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14125,7 +14116,6 @@ msgstr "ciutadà"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "tanca"

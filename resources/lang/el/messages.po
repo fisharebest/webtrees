@@ -5311,11 +5311,6 @@ msgstr "Φίλτρο"
 msgid "Find a source"
 msgstr "Εύρεση πηγής"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Εύρεση ειδικού χαρακτήρα"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Εύρεση όλων των πιθανών σχέσεων"
@@ -6732,10 +6727,6 @@ msgstr "Καζακστάν"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Διατηρήστε αντικείμενα πολυμέσων"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Διατήρησε ανοικτό"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14134,7 +14125,6 @@ msgstr "πολίτης"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "κλείσιμο"

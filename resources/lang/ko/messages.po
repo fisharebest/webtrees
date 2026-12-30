@@ -5289,11 +5289,6 @@ msgstr "필터"
 msgid "Find a source"
 msgstr "출처 찾기"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "특별한 캐릭터 찾기"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "가능한 모든 관계 찾기"
@@ -6711,10 +6706,6 @@ msgstr "카자흐스탄"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "미디어 개체 유지"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "열린 상태로 유지"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14119,7 +14110,6 @@ msgstr "시민"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "닫기"

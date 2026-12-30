@@ -5284,11 +5284,6 @@ msgstr "Penyaring"
 msgid "Find a source"
 msgstr "Temukan sumber"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Temukan karakter khusus"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Temukan semua kemungkinan hubungan"
@@ -6701,10 +6696,6 @@ msgstr "Kazakhstana"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Simpan media"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Tetap buka"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14076,7 +14067,6 @@ msgstr "Penduduk"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "tutup"

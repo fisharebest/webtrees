@@ -5336,11 +5336,6 @@ msgstr "Prohledat"
 msgid "Find a source"
 msgstr "Hledat pramen"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Hledat speciální znak"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Najít všechny možné vztahy"
@@ -6758,10 +6753,6 @@ msgstr "Kazachstán"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Zachovat objekty médií"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Ponechat otevřené"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14167,7 +14158,6 @@ msgstr "občan"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "zavřít"

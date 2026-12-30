@@ -5313,11 +5313,6 @@ msgstr "Filtrar"
 msgid "Find a source"
 msgstr "Procurar uma fonte"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Encontrar um caracter especial"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Encontrar todos os parentescos possíveis"
@@ -6735,10 +6730,6 @@ msgstr "Cazaquistão"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Guardar objectos multimédia"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Manter aberto"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14148,7 +14139,6 @@ msgstr "cidadão"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "fechar"

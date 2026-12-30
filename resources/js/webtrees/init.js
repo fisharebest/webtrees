@@ -15,7 +15,7 @@
 
 import { autocomplete } from './autocomplete';
 import { confirmDialog } from './confirm';
-import { hideElements, initializeWhenReady, onDocumentReady, pasteAtCursor, persistentToggle, setColorTheme, showElements, watchForColorThemeChanges } from './dom';
+import { initializeWhenReady, onDocumentReady, persistentToggle, setColorTheme, watchForColorThemeChanges } from './dom';
 import { initializeLocationEditor } from './pages/location-edit';
 import {
   initializeCalendarLocalization,
@@ -51,7 +51,6 @@ import {
 import { initializeDatatables } from './datatables';
 import { initializeGallery } from './gallery';
 import { configureCsrfInterceptor, httpPost } from './http';
-import { initializeOnScreenKeyboard } from './on-screen-keyboard';
 import {
   initializeAjaxModalPage,
   initializeAnniversariesListPage,
@@ -131,7 +130,6 @@ export function initializeWebtreesPage() {
     initializeMediaFileFields(root);
     initializeNoteStructureControls(root);
     initializeOptionalFields(root);
-    initializeOnScreenKeyboard({ hideElements, pasteAtCursor, showElements }, root);
     initializePasswordToggles(root);
     initializePedigreeMapPage(root);
     initializePlaceHierarchyMapPage(root);

@@ -5387,11 +5387,6 @@ msgstr "إنتقاء"
 msgid "Find a source"
 msgstr "بحث عن مصدر"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "بحث عن حرف معين"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "البحث عن جميع العلاقات الممكنة"
@@ -6807,10 +6802,6 @@ msgstr "كازاخستان"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "الحفاظ على كائنات الوسائط"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "يترك مفتوح"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14238,7 +14229,6 @@ msgstr ""
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "إغلاق"

@@ -5292,11 +5292,6 @@ msgstr "Lọc"
 msgid "Find a source"
 msgstr "Tìm một nguồn"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Tìm ký tự đặc biệt"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Tìm tất cả các quan hệ có thể có"
@@ -6713,10 +6708,6 @@ msgstr "Kazakhstan"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Giữ các đối tượng đa phương tiện"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Tiếp tục mở"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14125,7 +14116,6 @@ msgstr ""
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "đóng"

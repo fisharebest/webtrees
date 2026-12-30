@@ -5294,11 +5294,6 @@ msgstr "فیلتر"
 msgid "Find a source"
 msgstr "یافتن منبع"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "یافتن حرف خاص"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "یافت همه خویشاوندی های ممکن"
@@ -6707,10 +6702,6 @@ msgstr "قزاقستان"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "موضوعات رسانه ای را حفظ کنید"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "باز نگه دارید"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14071,7 +14062,6 @@ msgstr "شهروند"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "بستن"

@@ -5292,11 +5292,6 @@ msgstr "Զտել"
 msgid "Find a source"
 msgstr "Գտեք աղբյուր"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Գտեք հատուկ կերպար"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Գտեք բոլոր հնարավոր հարաբերությունները"
@@ -6702,10 +6697,6 @@ msgstr "Ղազախստան"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Պահպանեք լրատվամիջոցների օբյեկտները"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Բաց պահեք"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14066,7 +14057,6 @@ msgstr "քաղաքացի"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "փակել"

@@ -397,7 +397,6 @@ msgstr ""
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr ""
@@ -3224,11 +3223,6 @@ msgstr ""
 msgid "Edit the name"
 msgstr ""
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr ""
-
 #: resources/views/edit/link-child-to-family.phtml
 msgid "A child may have more than one set of parents. The relationship between the child and the parents can be biological, legal, or based on local culture and tradition. If no pedigree is specified, then a biological relationship will be assumed."
 msgstr ""
@@ -4453,10 +4447,6 @@ msgstr ""
 
 #: resources/views/modals/media-file-fields.phtml
 msgid "Create a unique filename"
-msgstr ""
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
 msgstr ""
 
 #. I18N: a restriction on viewing data

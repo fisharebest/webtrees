@@ -5695,11 +5695,6 @@ msgstr "Filtri"
 msgid "Find a source"
 msgstr "Gjeje një burim"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Gjeje një karakter special"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Gjej të gjitha lidhjet e mundshme familjare"
@@ -7225,10 +7220,6 @@ msgstr "Kazakstani"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "Mbaj media objektet"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr ""
 
 # I18N: A configuration setting
 #. I18N: A configuration setting
@@ -15173,7 +15164,6 @@ msgstr ""
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "mbylle"

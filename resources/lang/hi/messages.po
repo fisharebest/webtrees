@@ -5292,11 +5292,6 @@ msgstr "फिल्टर"
 msgid "Find a source"
 msgstr "एक स्रोत ढूंढें"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "कोई विशेष अक्षर खोजें"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "हरएक मुमकिन संबंध खोजें"
@@ -6705,10 +6700,6 @@ msgstr "कजाखस्तान"
 #: resources/views/admin/trees-import.phtml
 msgid "Keep media objects"
 msgstr "मीडिया ऑब्जेक्ट रखें"
-
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "खुला रखें"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -14069,7 +14060,6 @@ msgstr "नागरिक"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "बंद करें"
