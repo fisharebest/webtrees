@@ -99,7 +99,7 @@ class CensusAssistantModuleTest extends TestCase
 
     public function testUpdateCensusAssistantRejectsNonCensusClass(): void
     {
-        $request = self::createRequest(RequestMethodInterface::METHOD_POST, [], [
+        $request = self::createRequest(RequestMethodInterface::METHOD_POST)->withParsedBody([
             'ca_title'       => '',
             'ca_place'       => '',
             'ca_citation'    => '',

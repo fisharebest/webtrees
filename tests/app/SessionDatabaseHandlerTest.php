@@ -19,15 +19,24 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
-use Fisharebest\Webtrees\TestCase;
-
 /**
  * @covers \Fisharebest\Webtrees\SessionDatabaseHandler
  */
 class SessionDatabaseHandlerTest extends TestCase
 {
-    public function testClass(): void
+    protected static bool $uses_database = true;
+
+    public function testValidateId(): void
     {
-        self::assertTrue(class_exists(SessionDatabaseHandler::class));
+        $handler = new SessionDatabaseHandler(self::createRequest());
+        $id      = $handler->create_sid();
+
+        self::assertFalse($handler->validateId($id));
+        $handler->read($id);
+        $handler->write($id, '');
+        self::assertTrue($handler->validateId($id));
+        self::assertFalse($handler->validateId($handler->create_sid()));
+        $handler->destroy($id);
+        self::assertFalse($handler->validateId($id));
     }
 }

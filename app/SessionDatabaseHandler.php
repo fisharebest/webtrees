@@ -20,9 +20,11 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees;
 
 use Psr\Http\Message\ServerRequestInterface;
+use RuntimeException;
 use SessionHandlerInterface;
 
 use function date;
+use function session_create_id;
 use function time;
 
 /**
@@ -49,6 +51,18 @@ class SessionDatabaseHandler implements SessionHandlerInterface
         return true;
     }
 
+    // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps -- Required by SessionHandlerInterface.
+    public function create_sid(): string
+    {
+        $id = session_create_id();
+
+        if ($id === false) {
+            throw new RuntimeException('Unable to create a session ID.');
+        }
+
+        return $id;
+    }
+
     public function read($id): string
     {
         $this->row = DB::table('session')
@@ -56,6 +70,13 @@ class SessionDatabaseHandler implements SessionHandlerInterface
             ->first();
 
         return $this->row->session_data ?? '';
+    }
+
+    public function validateId(string $id): bool
+    {
+        return DB::table('session')
+            ->where('session_id', '=', $id)
+            ->exists();
     }
 
     public function write($id, $data): bool
