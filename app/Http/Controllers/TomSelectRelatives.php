@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\RelationshipService;
@@ -61,11 +62,10 @@ final class TomSelectRelatives
                 $relationship = html_entity_decode(strip_tags($path[0]->fullName())) . ': ' . $relationship;
             }
 
-            $data[] = [
-                'value'        => $at . $relative->xref() . $at,
-                'text'         => view('selects/individual', ['individual' => $relative]),
-                'relationship' => $relationship,
-            ];
+            $data[] = Html::tomSelectOption(
+                $at . $relative->xref() . $at,
+                view('selects/individual', ['individual' => $relative]),
+            ) + ['relationship' => $relationship];
         }
 
         return response(['data' => $data, 'nextUrl' => null]);

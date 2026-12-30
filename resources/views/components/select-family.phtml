@@ -32,7 +32,7 @@ $at = $at ?? '';
         <?php $option_html = view('selects/family', ['family' => $family]); ?>
         <option
             value="<?= e($at . $family->xref() . $at) ?>"
-            data-ts-option="<?= e(json_encode(['text' => $option_html])) ?>"
+            data-wt-html="<?= e($option_html) ?>"
         >
             <?= strip_tags($option_html) ?>
         </option>

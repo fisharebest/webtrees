@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Repository;
 use Fisharebest\Webtrees\Services\SearchService;
@@ -42,7 +43,7 @@ final class TomSelectRepository extends AbstractTomSelectHandler
     /**
      * Perform the search
      *
-     * @return Collection<array{text:string,value:string}>
+     * @return Collection<array{value:string,text:string,wtHtml:string}>
      */
     protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection
     {
@@ -56,9 +57,9 @@ final class TomSelectRepository extends AbstractTomSelectHandler
             $results = $this->search_service->searchRepositories([$tree], $search, $offset, $limit);
         }
 
-        return $results->map(static fn (Repository $repository): array => [
-            'text'  => view('selects/repository', ['repository' => $repository]),
-            'value' => $at . $repository->xref() . $at,
-        ]);
+        return $results->map(static fn (Repository $repository): array => Html::tomSelectOption(
+            $at . $repository->xref() . $at,
+            view('selects/repository', ['repository' => $repository]),
+        ));
     }
 }

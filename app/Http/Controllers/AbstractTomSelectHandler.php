@@ -66,7 +66,7 @@ abstract class AbstractTomSelectHandler
      *
      * @param string $at    "@" or ""
      *
-     * @return Collection<array{text:string,value:string}>
+     * @return Collection<array{value:string,text:string,wtHtml:string}>
      */
     abstract protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection;
 }

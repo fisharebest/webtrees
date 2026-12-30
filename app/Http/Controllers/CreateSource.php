@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
@@ -97,12 +98,9 @@ final class CreateSource
 
         $record = $tree->createRecord($gedcom);
 
-        // value and text are for autocomplete
-        // HTML is for interactive modals
         return response([
-            'value' => '@' . $record->xref() . '@',
-            'text'  => view('selects/source', ['source' => $record]),
-            'html'  => view('modals/record-created', [
+            'option' => Html::tomSelectOption('@' . $record->xref() . '@', view('selects/source', ['source' => $record])),
+            'html'   => view('modals/record-created', [
                 'title' => I18N::translate('The source has been created'),
                 'name'  => $record->fullName(),
                 'url'   => $record->url(),

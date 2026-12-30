@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Submitter;
@@ -42,7 +43,7 @@ final class TomSelectSubmitter extends AbstractTomSelectHandler
     /**
      * Perform the search
      *
-     * @return Collection<array{text:string,value:string}>
+     * @return Collection<array{value:string,text:string,wtHtml:string}>
      */
     protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection
     {
@@ -56,9 +57,9 @@ final class TomSelectSubmitter extends AbstractTomSelectHandler
             $results = $this->search_service->searchSubmitters([$tree], $search, $offset, $limit);
         }
 
-        return $results->map(static fn (Submitter $submitter): array => [
-            'text'  => view('selects/submitter', ['submitter' => $submitter]),
-            'value' => $at . $submitter->xref() . $at,
-        ]);
+        return $results->map(static fn (Submitter $submitter): array => Html::tomSelectOption(
+            $at . $submitter->xref() . $at,
+            view('selects/submitter', ['submitter' => $submitter]),
+        ));
     }
 }

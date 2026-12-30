@@ -22,8 +22,10 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectIndividual;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectRelatives;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\RelationshipService;
+use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -67,6 +69,29 @@ class TomSelectIndividualTest extends TestCase
         self::assertTrue(class_exists(TomSelectIndividual::class));
     }
 
+    public function testPreselectedAndSearchLabelsKeepFormattingSeparateFromText(): void
+    {
+        self::createDatabase();
+        $import_service = new GedcomImportService();
+        $tree_service   = new TreeService($import_service);
+        $tree           = $tree_service->create('test', 'Test tree');
+        $import_service->importRecord("0 @I1@ INDI\n1 NAME Jo <Lee> & Sam /Smith/\n1 DEAT Y", $tree, true);
+
+        $controller = new TomSelectIndividual(new SearchService($tree_service));
+        $request    = self::createRequest()->withQueryParams(['at' => '', 'query' => 'I1']);
+        $response   = $controller->get($request, $tree);
+        $option     = json_decode((string) $response->getBody(), true)['data'][0];
+        $select     = view('components/select-individual', [
+            'individual' => Registry::individualFactory()->make('I1', $tree),
+            'name'       => 'xref',
+            'tree'       => $tree,
+        ]);
+
+        self::assertStringContainsString('<Lee> & Sam', $option['text']);
+        self::assertStringContainsString('&lt;Lee&gt; &amp; Sam', $option['wtHtml']);
+        self::assertStringContainsString('data-wt-html="' . e($option['wtHtml']) . '"', $select);
+    }
+
     public function testRelativesForIndividualAndFamilyEvents(): void
     {
         self::createDatabase();
@@ -97,6 +122,7 @@ class TomSelectIndividualTest extends TestCase
         self::assertSame(['I3', 'I2', 'I5', 'I4'], array_column($data, 'value'));
         self::assertSame('mother', $data[0]['relationship']);
         self::assertStringNotContainsString('mother', $data[0]['text']);
+        self::assertStringNotContainsString('mother', $data[0]['wtHtml']);
 
         $request  = $request->withQueryParams(['at' => '@'])->withAttribute('xref', 'F3');
         $response = $controller->get($request, $tree);
