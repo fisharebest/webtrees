@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
@@ -64,7 +65,9 @@ class FixWtObjeSortTag extends AbstractModule implements ModuleDataFixInterface
     {
         return $this->individualsToFixQuery($tree, $params)
             ->whereEqual('i_file', $tree->id())
-            ->whereRaw('(i_gedcom LIKE ? OR i_gedcom LIKE ?)', ["%\n1 _WT_OBJE_SORT %", "%\n1 _WT_OBJE_SORT %"])
+            ->whereNested(static fn (QueryBuilder $query): QueryBuilder => $query
+                ->whereLike('i_gedcom', "%\n1 _WT_OBJE_SORT %")
+                ->orWhereLike('i_gedcom', "%\n1 _WT_OBJE_SORT %"))
             ->pluck('i_id', in: Collection::class);
     }
 
