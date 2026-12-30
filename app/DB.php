@@ -21,8 +21,6 @@ namespace Fisharebest\Webtrees;
 
 use Fisharebest\Database\DB as BaseDB;
 use Fisharebest\Database\Driver;
-use Fisharebest\Database\Query\AliasedExpression;
-use Fisharebest\Database\Query\Expression;
 use PDO;
 use Pdo\Firebird;
 use Pdo\Mysql;
@@ -116,31 +114,14 @@ final class DB extends BaseDB
             Driver::SqlServer  =>
                 'SET language us_english;', // For timestamp columns
             Driver::Firebird   =>
-                'SET NAMES UTF8;',
+                '',
         };
 
-        $pdo->exec($sql);
-
-        parent::attach(pdo: $pdo, prefix: $prefix);
-    }
-
-    /**
-     * Some code relies on a case-sensitive collation in the database.
-     * Until we can convert MySQL/MariaDB databases, we need to cast them in queries.
-     */
-    public static function binaryColumn(string $column, string|null $alias = null): Expression|AliasedExpression
-    {
-        $driver = self::connection()->driver();
-
-        if ($driver === Driver::MariaDB || $driver === Driver::MySQL) {
-            if ($alias === null) {
-                return self::raw('CAST(' . $column . ' AS binary)');
-            }
-
-            return self::alias(self::raw('CAST(' . $column . ' AS binary)'), $alias);
+        if ($sql !== '') {
+            $pdo->exec($sql);
         }
 
-        return self::column($column);
+        parent::attach(pdo: $pdo, prefix: $prefix);
     }
 
     public static function driverName(): string

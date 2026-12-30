@@ -46,10 +46,7 @@ use Fisharebest\Webtrees\Tree;
     </div>
 
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= I18N::translate('Find relationships via ancestors') ?>
-        </legend>
+        <?= view('components/legend', ['label' => I18N::translate('Find relationships via ancestors')]) ?>
         <div class="col-form-label col-sm-3 wt-page-options-label" aria-hidden="true"></div>
         <div class="col-sm-9 wt-page-options-value">
             <?php if ($ancestors_only) : ?>
@@ -62,10 +59,7 @@ use Fisharebest\Webtrees\Tree;
     </fieldset>
 
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= I18N::translate('Find the closest relationships') ?>
-        </legend>
+        <?= view('components/legend', ['label' => I18N::translate('Find the closest relationships')]) ?>
         <div class="col-form-label col-sm-3 wt-page-options-label" aria-hidden="true"></div>
         <div class="col-sm-9 wt-page-options-value">
             <?php if ($max_recursion === 0) : ?>
@@ -80,9 +74,7 @@ use Fisharebest\Webtrees\Tree;
     <div class="row mb-3">
         <div class="col-form-label col-sm-3 wt-page-options-label"></div>
         <div class="col-sm-9 wt-page-options-value">
-            <button class="btn btn-primary" type="submit">
-                <?= /* I18N: A button label. */ I18N::translate('view') ?>
-            </button>
+            <?= view('components/apply') ?>
 
             <button class="btn btn-link" type="button" data-wt-swap-individuals-button data-wt-swap-first="#xref" data-wt-swap-second="#xref2" data-wt-swap-form=".wt-page-options-relationships-chart">
                 <?= /* I18N: Reverse the order of two individuals */

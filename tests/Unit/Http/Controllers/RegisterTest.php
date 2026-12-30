@@ -19,14 +19,19 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\Controllers\Register;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
+use Fisharebest\Webtrees\Module\UserMessagesModule;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\CaptchaService;
 use Fisharebest\Webtrees\Services\EmailService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\MessageService;
 use Fisharebest\Webtrees\Services\RateLimitService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
@@ -35,9 +40,35 @@ use Fisharebest\Webtrees\SiteUser;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function view;
+
 #[CoversClass(Register::class)]
 class RegisterTest extends TestCase
 {
+    public function testInvalidEmailStopsRegistration(): void
+    {
+        self::createDatabase();
+        Site::setPreference('USE_REGISTRATION_MODULE', '1');
+        $captcha_service = self::createStub(CaptchaService::class);
+        $captcha_service->method('isRobot')->willReturn(false);
+        $clock        = new SystemClock();
+        $user_service = new UserService($clock);
+        $controller   = new Register($captcha_service, new EmailService(), new RateLimitService($clock), $user_service);
+        $request      = self::createRequest('POST', [], [
+            'comments' => 'Please register me',
+            'email'    => 'not-an-email',
+            'password' => 'secret',
+            'realname' => 'New User',
+            'username' => 'new-user',
+        ]);
+
+        $controller->post($request);
+
+        self::assertSame('Please enter a valid email address.', FlashMessages::getMessages()[0]->text);
+        self::assertNull($user_service->findByUserName('new-user'));
+        self::assertSame(0, DB::query()->from('message')->count());
+    }
+
     public function testRegistrationEmailUsesSiteUserForReplyToWhenTreeIsSelected(): void
     {
         self::createDatabase();
@@ -52,6 +83,7 @@ class RegisterTest extends TestCase
         $captcha_service->method('isRobot')->willReturn(false);
 
         $email_service = self::createMock(EmailService::class);
+        $email_service->method('isValidEmail')->willReturn(true);
         $email_service->expects(self::once())
             ->method('send')
             ->with(
@@ -86,5 +118,31 @@ class RegisterTest extends TestCase
         );
 
         $controller->post($request);
+    }
+
+    public function testStoredEmailIsEscapedInRegistrationAndMessages(): void
+    {
+        self::createDatabase();
+        $tree         = (new TreeService(new GedcomImportService()))->create('family', 'Family');
+        $user_service = new UserService(new SystemClock());
+        $recipient    = $user_service->create('recipient', 'Recipient', 'recipient@example.org', 'secret');
+        $user         = $user_service->create('sender', 'Sender', 'a<b>&c@example.org', 'secret');
+        Auth::login($recipient);
+        DB::query(table: 'message')->insert(values: [
+            'sender'     => $user->email(),
+            'ip_address' => '127.0.0.1',
+            'user_id'    => $recipient->id(),
+            'subject'    => 'Registration',
+            'body'       => 'New account',
+            'created'    => DB::now(),
+        ]);
+
+        $module = new UserMessagesModule(new MessageService(new EmailService(), $user_service));
+        $module->setName('user_messages');
+        $messages = $module->getBlock($tree, 1, UserMessagesModule::CONTEXT_EMBED);
+        $success  = view('register-success-page', ['title' => 'Registration', 'user' => $user]);
+
+        self::assertStringContainsString('<bdi>a&lt;b&gt;&amp;c@example.org</bdi>', $messages);
+        self::assertStringContainsString('<b>a&lt;b&gt;&amp;c@example.org</b>', $success);
     }
 }

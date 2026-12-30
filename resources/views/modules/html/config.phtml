@@ -48,26 +48,14 @@ use Fisharebest\Webtrees\I18N;
 </div>
 
 <fieldset class="row mb-3">
-    <!-- For Safari -->
-    <legend class="visually-hidden">
-        <?= I18N::translate('Show the date and time of update') ?>
-    </legend>
-    <div class="col-form-label col-sm-3" aria-hidden="true">
-        <?= I18N::translate('Show the date and time of update') ?>
-    </div>
+    <?= view('components/legend', ['label' => I18N::translate('Show the date and time of update'), 'class' => 'col-form-label col-sm-3']) ?>
     <div class="col-sm-9">
         <?= view('components/radios-inline', ['name' => 'show_timestamp', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $show_timestamp]) ?>
     </div>
 </fieldset>
 
 <fieldset class="row mb-3">
-    <!-- For Safari -->
-    <legend class="visually-hidden">
-        <?= I18N::translate('Show this block for which languages') ?>
-    </legend>
-    <div class="col-form-label col-sm-3" aria-hidden="true">
-        <?= I18N::translate('Show this block for which languages') ?>
-    </div>
+    <?= view('components/legend', ['label' => I18N::translate('Show this block for which languages'), 'class' => 'col-form-label col-sm-3']) ?>
     <div class="col-sm-9">
         <?= view('edit/language-checkboxes', ['languages' => $languages]) ?>
     </div>

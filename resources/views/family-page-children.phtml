@@ -11,25 +11,40 @@ use Fisharebest\Webtrees\I18N;
  * @var Family $family
  */
 
+$children    = $family->children();
+$child_count = $children->count();
+
 ?>
 
 <div class="align-self-center">
     <div class="badge bg-secondary m-2">
-        <?php if ($family->children()->count() === 0) : ?>
+        <?php if ($child_count === 0) : ?>
             <?= I18N::translate('No children') ?>
         <?php else : ?>
-            <?= I18N::plural('%s child', '%s children', $family->children()->count(), I18N::number($family->children()->count())) ?>
+            <?= I18N::plural('%s child', '%s children', $child_count, I18N::number($child_count)) ?>
         <?php endif ?>
     </div>
-    <?php foreach ($family->children() as $n => $child) : ?>
+    <?php foreach ($family->facts(['NCHI']) as $fact) : ?>
+        <?php
+        $value = $fact->value();
+        if (!ctype_digit($value) || (int) $value === $child_count) {
+            continue;
+        }
+
+        ?>
+        <div class="badge bg-warning m-2">
+            <?= I18N::plural('%s child', '%s children', (int) $value, I18N::number((int) $value)) ?>
+        </div>
+    <?php endforeach ?>
+    <?php foreach ($children as $n => $child) : ?>
         <div class="d-flex">
             <?= view('chart-box', ['individual' => $child]) ?>
             <div class="wt-chart-horizontal-spacer">
-                <?php if ($family->children()->count() === 1) : ?>
+                <?php if ($child_count === 1) : ?>
                     <div class="wt-chart-horizontal-line"></div>
                 <?php elseif ($n === 0) : ?>
                     <div class="wt-chart-horizontal-first-child"></div>
-                <?php elseif ($n + 1 === $family->children()->count()) : ?>
+                <?php elseif ($n + 1 === $child_count) : ?>
                     <div class="wt-chart-horizontal-last-child"></div>
                 <?php else : ?>
                     <div class="wt-chart-horizontal-middle-child"><div class="wt-chart-horizontal-line"></div></div>
@@ -47,7 +62,7 @@ use Fisharebest\Webtrees\I18N;
                 <?= I18N::translate('Add a daughter') ?>
             </a>
             <br>
-            <?php if ($family->numberOfChildren() > 1) : ?>
+            <?php if ($child_count > 1) : ?>
                 <a class="btn btn-link" href="<?= e(route(ReorderChildren::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref()])) ?>">
                     <?= I18N::translate('Re-order children') ?>
                 </a>
@@ -55,7 +70,7 @@ use Fisharebest\Webtrees\I18N;
         </div>
     <?php endif ?>
 </div>
-<?php if ($family->children()->count() !== 1) : ?>
+<?php if ($child_count !== 1) : ?>
     <div class="wt-chart-horizontal-spacer">
         <div class="wt-chart-horizontal-line"></div>
     </div>

@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Charts\BarChartData;
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var bool $can_edit_places
+ * @var BarChartData $chart_data
+ * @var object|null $leaflet_config
+ * @var array{features:list<array<string,mixed>>,unmapped:list<array{place:string,individuals:int,events:int}>,periods:list<array{int,int,float,float}>} $places
+ */
+
+$tabs = $places['periods'] !== [] && $places['features'] !== [];
+$population_title = I18N::translate('Population');
+$events_title = I18N::translate('Locations');
+
+?>
+
+<?php if ($chart_data->hasData()) : ?>
+    <?= view('statistics/other/charts/column', [
+        'chart_data'    => $chart_data,
+        'chart_options' => [
+            'plugins' => ['legend' => ['display' => true]],
+            'scales'  => ['y' => ['ticks' => ['precision' => 0]]],
+        ],
+        'chart_ratio'   => 3,
+        'chart_title'   => I18N::translate('Births, marriages and deaths by decade'),
+        'language'      => I18N::languageTag(),
+    ]) ?>
+<?php endif ?>
+
+<?php if ($tabs) : ?>
+    <div class="nav nav-tabs mt-4 d-print-none" role="tablist" aria-label="<?= I18N::translate('Maps') ?>">
+        <button type="button" class="nav-link active" id="surname-population-tab" data-bs-toggle="tab" data-bs-target="#surname-population" role="tab" aria-controls="surname-population" aria-selected="true"><?= $population_title ?></button>
+        <button type="button" class="nav-link" id="surname-events-tab" data-bs-toggle="tab" data-bs-target="#surname-events" role="tab" aria-controls="surname-events" aria-selected="false"><?= $events_title ?></button>
+    </div>
+<?php endif ?>
+
+<div class="<?= $tabs ? 'tab-content pt-3' : '' ?>">
+    <?php if ($places['periods'] !== []) : ?>
+        <div id="surname-population" <?php if ($tabs) : ?>class="tab-pane active d-print-block" role="tabpanel" aria-labelledby="surname-population-tab"<?php endif ?>>
+            <h4 class="h5 mt-4 <?= $tabs ? 'd-none d-print-block' : '' ?>"><?= $population_title ?></h4>
+            <?= view('modules/surname-list/distribution', [
+                'leaflet_config' => $leaflet_config,
+                'periods'        => $places['periods'],
+            ]) ?>
+        </div>
+    <?php endif ?>
+
+    <?php if ($places['features'] !== [] || $places['unmapped'] !== []) : ?>
+        <div id="surname-events" data-wt-return-tab="surname-events-tab" <?php if ($tabs) : ?>class="tab-pane d-print-block" role="tabpanel" aria-labelledby="surname-events-tab"<?php endif ?>>
+            <h4 class="h5 mt-4 <?= $tabs ? 'd-none d-print-block' : '' ?>"><?= $events_title ?></h4>
+            <?php if ($places['features'] !== []) : ?>
+                <?= view('modules/places/tab', [
+                    'data'           => ['type' => 'FeatureCollection', 'features' => $places['features']],
+                    'leaflet_config' => $leaflet_config,
+                    'show_sidebar'   => false,
+                ]) ?>
+            <?php endif ?>
+
+            <?php if ($places['unmapped'] !== []) : ?>
+                <?php $paginate = count($places['unmapped']) > 10 ?>
+                <table id="wt-surname-places" class="table table-sm <?= $paginate ? 'wt-datatables d-none' : '' ?>"
+                    <?php if ($paginate) : ?>
+                        <?= view('lists/datatables-attributes') ?>
+                        data-order='[[1,"desc"],[0,"asc"]]'
+                    <?php endif ?>>
+                    <?php if ($places['features'] !== []) : ?>
+                        <caption class="caption-top"><?= I18N::translate('Places not shown on the map') ?></caption>
+                    <?php endif ?>
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= I18N::translate('Place') ?></th>
+                            <th scope="col" class="dt-head-left text-start"><?= I18N::translate('Individuals') ?></th>
+                            <th scope="col" class="dt-head-left text-start"><?= I18N::translate('Events') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($places['unmapped'] as $row) : ?>
+                            <tr>
+                                <td>
+                                    <bdi><?= e($row['place']) ?></bdi>
+                                    <?php if ($can_edit_places) : ?>
+                                        <?= view('components/edit-coordinates', ['place' => $row['place']]) ?>
+                                    <?php endif ?>
+                                </td>
+                                <td data-order="<?= $row['individuals'] ?>"><?= I18N::number($row['individuals']) ?></td>
+                                <td data-order="<?= $row['events'] ?>"><?= I18N::number($row['events']) ?></td>
+                            </tr>
+                        <?php endforeach ?>
+                    </tbody>
+                </table>
+            <?php endif ?>
+        </div>
+    <?php endif ?>
+</div>

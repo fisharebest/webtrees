@@ -52,7 +52,7 @@ class PendingChangesLogTest extends TestCase
 
         DB::query(table: 'change')->insertBatch([
             [
-                'change_time' => '2024-06-15 12:00:00',
+                'change_time' => '2024-06-15 12:00:00.400741',
                 'gedcom_id'   => $tree->id(),
                 'xref'        => 'X1',
                 'old_gedcom'  => '',

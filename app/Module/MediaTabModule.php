@@ -83,10 +83,11 @@ class MediaTabModule extends AbstractModule implements ModuleTabInterface
     public function getTabContent(Individual $individual): string
     {
         return view('modules/media/tab', [
-            'can_edit'   => $individual->canEdit(),
+            'can_edit'        => $individual->canEdit(),
             'clipboard_facts' => $this->clipboard_service->pastableFactsOfType($individual, $this->supportedFacts()),
-            'individual' => $individual,
-            'facts'      => $this->getFactsWithMedia($individual),
+            'individual'      => $individual,
+            'facts'           => $this->getFactsWithMedia($individual),
+            'url'             => $individual->url() . '#tab-' . $this->name(),
         ]);
     }
 

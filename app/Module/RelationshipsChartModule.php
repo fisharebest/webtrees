@@ -330,7 +330,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
                 }
             }
             echo '<div class="wt-chart wt-chart-relationships">';
-            echo '<table style="border-collapse: collapse; margin: 20px 50px;">';
+            echo '<table>';
             for ($row = $max_y; $row >= $min_y; --$row) {
                 echo '<tr>';
                 for ($col = 0; $col <= $max_x; ++$col) {

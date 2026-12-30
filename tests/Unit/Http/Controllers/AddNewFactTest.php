@@ -19,15 +19,131 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\Controllers\AddNewFact;
+use Fisharebest\Webtrees\Http\Controllers\EditFact;
+use Fisharebest\Webtrees\Module\ModuleTabInterface;
+use Fisharebest\Webtrees\Module\WebtreesTheme;
+use Fisharebest\Webtrees\Services\GedcomEditService;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Services\UserService;
+use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
+
+use function e;
+use function rawurlencode;
+use function route;
 
 #[CoversClass(AddNewFact::class)]
 class AddNewFactTest extends TestCase
 {
-    public function testClass(): void
+    private ModuleService $modules;
+    private Tree $tree;
+    private UserInterface $user;
+
+    protected function setUp(): void
     {
-        self::assertTrue(class_exists(AddNewFact::class));
+        parent::setUp();
+        self::createDatabase();
+        $this->modules = new ModuleService();
+        $this->modules->bootModules(new WebtreesTheme());
+        $this->user = (new UserService(new SystemClock()))->create('editor', 'Editor', 'editor@example.com', 'secret');
+        $this->user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        $this->user->setPreference(UserInterface::PREF_AUTO_ACCEPT_EDITS, '1');
+        Auth::login($this->user);
+        $this->tree = (new TreeService(new GedcomImportService()))->create('test', 'Test');
+    }
+
+    public function testAddNoteReturnsToNotesTab(): void
+    {
+        $tree       = $this->tree;
+        $individual = $tree->createIndividual("0 @@ INDI\n1 NAME Jane /Smith/");
+        $attributes = ['tree' => $tree, 'xref' => $individual->xref()];
+        $url        = $individual->url() . '#tab-notes';
+        $request    = self::createRequest(query: ['url' => $url], attributes: $attributes + ['fact' => 'NOTE']);
+        $tab        = $this->modules->findByName('notes');
+        self::assertInstanceOf(ModuleTabInterface::class, $tab);
+        $link = route(AddNewFact::class, ['tree' => $tree->name(), 'xref' => $individual->xref(), 'fact' => 'NOTE', 'url' => $url]);
+        self::assertStringContainsString(e($link), $tab->getTabContent($individual));
+
+        $service = new GedcomEditService();
+        $html    = (string) (new AddNewFact($this->user, $service))->get($request, $tree)->getBody();
+        self::assertStringContainsString('name="url" value="' . e($url) . '"', $html);
+        self::assertStringContainsString('href="' . e($url) . '"', $html);
+
+        $request = self::createRequest('POST', params: [
+            'levels' => ['1'],
+            'tags'   => ['NOTE'],
+            'values' => ['A note'],
+            'url'    => $url,
+        ], attributes: $attributes + ['fact_id' => 'new']);
+        $response = (new EditFact($service, $this->modules))->post($request, $tree);
+        self::assertSame($url, $response->getHeaderLine('Location'));
+    }
+
+    public function testEditLinksReturnToTheIndividualsTab(): void
+    {
+        $tree       = $this->tree;
+        $individual = $tree->createIndividual("0 @@ INDI\n1 NAME Jane /Smith/\n1 NOTE Existing note\n1 FAMS @F1@");
+        (new GedcomImportService())->importRecord("0 @F1@ FAM\n1 WIFE @" . $individual->xref() . "@\n1 MARR\n2 SOUR Register\n2 OBJE @M1@", $tree, true);
+        self::createRequest(attributes: ['tree' => $tree]);
+
+        foreach (['notes', 'sources_tab', 'media'] as $name) {
+            $tab = $this->modules->findByName($name);
+            self::assertInstanceOf(ModuleTabInterface::class, $tab);
+            $html = $tab->getTabContent($individual);
+            $url  = $individual->url() . '#tab-' . $name;
+            self::assertStringContainsString('url=' . rawurlencode($url) . '" title="Edit"', $html);
+        }
+    }
+
+    public function testOccupationGroupsOnlyEmptyOptionalFields(): void
+    {
+        Site::setPreference('HIDE_ADDR_EMAIL', '1');
+        $tree       = $this->tree;
+        $individual = $tree->createIndividual("0 @@ INDI\n1 NAME Jane /Smith/\n1 OCCU Weaver\n2 ADDR\n3 CITY Leeds\n2 EMAIL jane@example.com");
+        $attributes = ['tree' => $tree, 'xref' => $individual->xref()];
+        $service    = new GedcomEditService();
+        $request    = self::createRequest(attributes: $attributes + ['fact' => 'OCCU']);
+        $html       = (string) (new AddNewFact($this->user, $service))->get($request, $tree)->getBody();
+
+        self::assertStringNotContainsString('Edit with all GEDCOM tags', $html);
+        self::assertStringNotContainsString('name="tags[]" value="EMAIL"', $html);
+        self::assertMatchesRegularExpression('/data-wt-optional-fields="[^"]+-OCCU-ADDR"[^>]+title="Address, [^"]*Fax, Cause"/', $html);
+        self::assertStringContainsString('-OCCU-ADDR" hidden disabled>', $html);
+        self::assertStringContainsString('-OCCU-ADDR-ADR1" hidden disabled>', $html);
+
+        $fact = $individual->facts(['OCCU'])->first();
+        self::assertNotNull($fact);
+        $request = self::createRequest(attributes: $attributes + ['fact_id' => $fact->id()]);
+        $html    = (string) (new EditFact($service, $this->modules))->get($request, $tree, $this->user)->getBody();
+
+        self::assertStringNotContainsString('-OCCU-ADDR" hidden disabled>', $html);
+        self::assertStringNotContainsString('-OCCU-ADDR-CITY" hidden disabled>', $html);
+        self::assertStringContainsString('value="Leeds"', $html);
+        self::assertStringContainsString('value="jane@example.com"', $html);
+    }
+
+    public function testShowAllExpandsOptionalFieldsButRespectsSitePreferences(): void
+    {
+        Site::setPreference('HIDE_ADDR_EMAIL', '1');
+        $individual = $this->tree->createIndividual("0 @@ INDI\n1 NAME Jane /Smith/");
+        $request    = self::createRequest(
+            query: ['include_hidden' => '1'],
+            attributes: ['tree' => $this->tree, 'xref' => $individual->xref(), 'fact' => 'OCCU'],
+        );
+
+        $html = (string) (new AddNewFact($this->user, new GedcomEditService()))->get($request, $this->tree)->getBody();
+
+        self::assertStringNotContainsString('data-wt-optional-fields', $html);
+        self::assertStringContainsString('name="tags[]" value="ADDR"', $html);
+        self::assertStringContainsString('name="tags[]" value="CITY"', $html);
+        self::assertStringNotContainsString('name="tags[]" value="EMAIL"', $html);
     }
 }

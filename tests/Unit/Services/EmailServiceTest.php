@@ -20,11 +20,13 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Services;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Services\EmailService;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function function_exists;
 
@@ -35,6 +37,25 @@ class EmailServiceTest extends TestCase
     {
         parent::setUp();
         self::createDatabase();
+    }
+
+    #[TestWith(['', 'user+tag@example.com', 'reply@example.com', 'From address is empty.'])]
+    #[TestWith(['sender@example.com', 'invalid', 'reply@example.com', 'To address: Email "invalid"'])]
+    #[TestWith(['sender@example.com', 'user@example.com', "bad\naddress", 'Reply-To address:'])]
+    public function testLogsInvalidAddress(string $from, string $to, string $reply_to, string $error): void
+    {
+        $sender = self::createStub(UserInterface::class);
+        $sender->method('email')->willReturn($from);
+        $recipient = self::createStub(UserInterface::class);
+        $recipient->method('email')->willReturn($to);
+        $reply = self::createStub(UserInterface::class);
+        $reply->method('email')->willReturn($reply_to);
+
+        self::assertFalse((new EmailService())->send($sender, $recipient, $reply, 'Test', 'Message', '<p>Message</p>'));
+
+        $errors = DB::query()->from('log')->whereEqual('log_type', 'error')->pluck('log_message');
+        self::assertCount(1, $errors);
+        self::assertStringStartsWith('Cannot create email: ' . $error, $errors[0]);
     }
 
     public function testSend(): void

@@ -22,7 +22,6 @@ namespace Fisharebest\Webtrees\Tests\Unit\Module;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
-use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Statistics;
@@ -181,8 +180,9 @@ class StatisticsChartModuleTest extends TestCase
 
     public function testStatisticsDataQueryResults(): void
     {
-        $tree       = $this->importTree('demo.ged');
-        $statistics = new StatisticsData($tree, Registry::container()->get(UserService::class));
+        $tree = $this->importTree('demo.ged');
+        Registry::container()->set(Tree::class, $tree);
+        $statistics = Registry::container()->get(StatisticsData::class);
 
         self::assertGreaterThan(0, $statistics->countIndividuals());
         self::assertSame(

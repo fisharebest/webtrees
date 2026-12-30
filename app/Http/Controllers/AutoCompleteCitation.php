@@ -83,6 +83,6 @@ final class AutoCompleteCitation extends AbstractAutocompleteHandler
             }
         }
 
-        return $pages->unique();
+        return $pages->uniqueBy(static fn (string $page): string => $page);
     }
 }

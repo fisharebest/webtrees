@@ -32,10 +32,7 @@ use Fisharebest\Collection\Collection;
             <?= I18N::translate('Given name') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <div class="input-group">
-                <input class= "form-control" type="text" name="firstname" id="firstname" value="<?= e($firstname) ?>" autofocus>
-                <?= view('edit/input-addon-keyboard', ['id' => 'firstname']) ?>
-            </div>
+            <input class="form-control" type="text" name="firstname" id="firstname" value="<?= e($firstname) ?>" autofocus>
         </div>
     </div>
 
@@ -44,10 +41,7 @@ use Fisharebest\Collection\Collection;
             <?= I18N::translate('Surname') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <div class="input-group">
-                <input class="form-control" type="text" name="lastname" id="lastname" value="<?= e($lastname) ?>">
-                <?= view('edit/input-addon-keyboard', ['id' => 'lastname']) ?>
-            </div>
+            <input class="form-control" type="text" name="lastname" id="lastname" value="<?= e($lastname) ?>">
         </div>
     </div>
 
@@ -61,13 +55,7 @@ use Fisharebest\Collection\Collection;
     </div>
 
     <fieldset class="row">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= I18N::translate('Phonetic algorithm') ?>
-        </legend>
-        <div class="col-sm-3 col-form-label wt-page-options-label" aria-hidden="true">
-            <?= I18N::translate('Phonetic algorithm') ?>
-        </div>
+        <?= view('components/legend', ['label' => I18N::translate('Phonetic algorithm'), 'class' => 'col-sm-3 col-form-label wt-page-options-label']) ?>
         <div class="col-sm-9 wt-page-options-value">
             <div class="form-check form-check-inline">
                 <input class="form-check-input" type="radio" name="soundex" value="Russell" <?= $soundex === 'Russell' ? 'checked' : '' ?> id="russell">
@@ -89,7 +77,10 @@ use Fisharebest\Collection\Collection;
     <div class="row">
         <label class="col-sm-3 col-form-label wt-page-options-label"></label>
         <div class="col-sm-9 wt-page-options-value">
-            <input type="submit" class="btn btn-primary" value="<?=  /* I18N: A button label. */ I18N::translate('search') ?>">
+            <button type="submit" class="btn btn-primary">
+                <?= view('icons/search') ?>
+                <?= /* I18N: A button label. */ I18N::translate('search') ?>
+            </button>
         </div>
     </div>
 
@@ -105,5 +96,3 @@ use Fisharebest\Collection\Collection;
         <?= view('search-results', ['individuals' => $individuals, 'search_families' => false, 'search_individuals' => true, 'search_locations' => false, 'search_notes' => false, 'search_sources' => false, 'search_repositories' => false, 'tree' => $tree]) ?>
     <?php endif ?>
 <?php endif ?>
-
-<?= view('modals/on-screen-keyboard') ?>

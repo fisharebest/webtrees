@@ -12,7 +12,7 @@ use Fisharebest\Collection\Collection;
  * @var array<string,string>       $date_options
  * @var array<string,string>       $fields
  * @var array<string,string>       $field_labels
- * @var Collection<Individual> $individuals
+ * @var Collection<Individual>|null $individuals
  * @var array<string,string>       $modifiers
  * @var array<string,string>       $name_options
  * @var array<string,string>       $other_fields
@@ -41,15 +41,19 @@ use Fisharebest\Collection\Collection;
         <?php endforeach ?>
 
         <div class="row">
-            <div class="col-sm-3 col-form-label wt-page-options-label">
+            <label class="col-sm-3 col-form-label wt-page-options-label" for="other_field">
                 <?= I18N::translate('Add more fields') ?>
-            </div>
+            </label>
 
             <div class="col-sm-6 wt-page-options-value">
                 <?= view('components/select', ['name' => 'other_field', 'selected' => '', 'options' => ['' => ''] + $other_fields]) ?>
             </div>
 
             <div class="col-sm-3 wt-page-options-value">
+                <button type="submit" class="btn btn-secondary" name="add_field" value="1">
+                    <?= view('icons/add') ?>
+                    <?= /* I18N: A button label. */ I18N::translate('add') ?>
+                </button>
             </div>
         </div>
 
@@ -85,7 +89,10 @@ use Fisharebest\Collection\Collection;
 
         <div class="row mb-3">
             <div class="col">
-                <input type="submit" class="btn btn-primary" value="<?= /* I18N: A button label. */ I18N::translate('search') ?>">
+                <button type="submit" class="btn btn-primary">
+                    <?= view('icons/search') ?>
+                    <?= /* I18N: A button label. */ I18N::translate('search') ?>
+                </button>
             </div>
         </div>
 
@@ -93,7 +100,7 @@ use Fisharebest\Collection\Collection;
     </form>
 </div>
 
-<?php if (array_filter($fields, static fn (string $value): bool => $value !== '') !== []) : ?>
+<?php if ($individuals !== null) : ?>
     <?php if ($individuals->isEmpty()) : ?>
         <div class="alert alert-info">
             <?= I18N::translate('No results found.') ?>

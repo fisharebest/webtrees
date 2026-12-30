@@ -49,16 +49,13 @@ use Fisharebest\Webtrees\I18N;
         </div>
     </div>
 
-    <div class="row mb-3">
-        <label for="xref" class="col-sm-3 col-form-label">
-            <?= /* I18N: Label for a configuration option */
-            I18N::translate('Show this block for which languages') ?>
-        </label>
+    <fieldset class="row mb-3">
+        <?= view('components/legend', ['label' => /* I18N: Label for a configuration option */ I18N::translate('Show this block for which languages'), 'class' => 'col-sm-3 col-form-label']) ?>
 
         <div class="col-sm-9">
             <?= view('edit/language-checkboxes', ['languages' => $languages]) ?>
         </div>
-    </div>
+    </fieldset>
 
     <div class="row mb-3">
         <label for="block_order" class="col-sm-3 col-form-label">

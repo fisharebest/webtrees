@@ -29,6 +29,7 @@ use Fisharebest\Webtrees\Http\Controllers\HomePage;
 use Fisharebest\Webtrees\Http\Controllers\Login;
 use Fisharebest\Webtrees\Http\Controllers\Logout;
 use Fisharebest\Webtrees\Http\Controllers\ManageTrees;
+use Fisharebest\Webtrees\Http\Controllers\Messages;
 use Fisharebest\Webtrees\Http\Controllers\PendingChanges;
 use Fisharebest\Webtrees\Http\Controllers\SelectLanguage;
 use Fisharebest\Webtrees\Http\Controllers\SelectTheme;
@@ -314,6 +315,7 @@ trait ModuleThemeTrait
             if ($tree instanceof Tree) {
                 return new Menu(I18N::translate('My pages'), '#', 'menu-mymenu', [], array_filter([
                     $this->menuMyPage($tree),
+                    new Menu(I18N::translate('Messages'), route(Messages::class, ['tree' => $tree->name()]), 'menu-messages'),
                     $this->menuMyIndividualRecord($tree),
                     $this->menuMyPedigree($tree),
                     $this->menuMyAccount($tree),

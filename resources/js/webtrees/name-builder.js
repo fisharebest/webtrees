@@ -95,8 +95,6 @@ export function buildNameFromParts(npfx, givn, spfx, surn, nsfx, sex) {
   const usesEastAsian = ['Han', 'Jpan', 'Kore'].includes(script);
   const separator = usesEastAsian ? '' : ' ';
   const surnameFirst = usesEastAsian || document.documentElement.dataset.wtSurnameFirst === '1';
-  const patronym = lang === 'is';
-  const slash = patronym ? '' : '/';
 
   // GIVN and SURN may be comma-separated lists.
   npfx = trim(npfx);
@@ -108,6 +106,7 @@ export function buildNameFromParts(npfx, givn, spfx, surn, nsfx, sex) {
   const surname_separator = spfx.endsWith('\'') || spfx.endsWith('\u2019') ? '' : ' ';
 
   const surname = trim(spfx + surname_separator + surn);
+  const slash = lang === 'is' && surname === '' ? '' : '/';
 
   const name = surnameFirst ?
     slash + surname + slash + separator + givn :

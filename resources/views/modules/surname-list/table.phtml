@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Module\SurnameListModule;
+use Fisharebest\Webtrees\SurnameIndexEntry;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var array<SurnameIndexEntry> $index
+ * @var bool                     $married
+ * @var SurnameListModule        $module
+ * @var string                   $title
+ * @var Tree                     $tree
+ */
+
+uasort($index, static fn (SurnameIndexEntry $a, SurnameIndexEntry $b): int => I18N::compare($a->surname, $b->surname));
+$special = [
+    ''                       => I18N::translate('The individual did not have a surname.'),
+    Individual::NOMEN_NESCIO => I18N::translate('The individual’s surname is not known.'),
+];
+$first = [];
+foreach (array_keys($special) as $key) {
+    if (isset($index[$key])) {
+        $first[$key] = $index[$key];
+    }
+}
+
+?>
+
+<table id="wt-surname-index" class="table table-sm table-bordered wt-datatables d-none"
+    <?= view('lists/datatables-attributes') ?>
+    data-order='[[0,"asc"]]'>
+    <caption class="visually-hidden"><?= $title ?></caption>
+    <thead>
+        <tr>
+            <th scope="col" class="dt-head-left text-start"><?= I18N::translate('Surname') ?></th>
+            <th scope="col" class="dt-head-left text-start"><?= I18N::translate('Individuals') ?></th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php $position = 0 ?>
+        <?php foreach ($first + $index as $entry) : ?>
+            <?php
+            $label       = $entry->baseLabel();
+            $description = $special[$entry->surname] ?? null;
+            $url         = $module->listUrl($tree, ['surname' => $entry->surname, 'married' => $married]);
+            ?>
+            <tr>
+                <td class="text-start" data-order="<?= ++$position ?>" data-search="<?= $description === null ? e($entry->surname . ' ' . $label . ' ' . $entry->label()) : '' ?>">
+                    <?php if ($description === null) : ?>
+                        <a class="ut" href="<?= e($url) ?>"><?= e($label) ?></a>
+                    <?php else : ?>
+                        <a class="ut fst-italic" href="<?= e($url) ?>" title="<?= e($description) ?>">— <?= e($label) ?></a>
+                    <?php endif ?>
+                </td>
+                <td data-order="<?= $entry->individuals ?>">
+                    <?= I18N::number($entry->individuals) ?>
+                </td>
+            </tr>
+        <?php endforeach ?>
+    </tbody>
+</table>

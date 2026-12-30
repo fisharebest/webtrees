@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+
+/** @var string $table_id */
+
+?>
+
+<button type="button" class="btn btn-link p-0 mb-2" aria-controls="<?= $table_id ?>" aria-expanded="false" data-wt-table-preview>
+    <span><?= I18N::translate('Show more') ?></span>
+    <span hidden><?= I18N::translate('Show less') ?></span>
+</button>

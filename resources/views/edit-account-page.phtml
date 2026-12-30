@@ -169,11 +169,13 @@ use Fisharebest\Webtrees\Tree;
 
 <?php if ($show_delete_option) : ?>
     <div class="row mb-3">
-        <div class="col-sm-3 wt-page-options-label"></div>
+        <div class="col-sm-3 col-form-label wt-page-options-label" id="delete-account-label">
+            <?= I18N::translate('Delete your account') ?>
+        </div>
         <div class="col-sm-9 wt-page-options-value">
-            <a href="#" class="btn btn-danger" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', e($user->userName())) ?>" data-wt-post-url="<?= e(route(AccountDelete::class)) ?>">
+            <a href="#" class="btn btn-danger" aria-labelledby="delete-account-label" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', e($user->userName())) ?>" data-wt-post-url="<?= e(route(AccountDelete::class)) ?>">
                 <?= view('icons/delete') ?>
-                <?= I18N::translate('Delete your account') ?>
+                <?= I18N::translate('delete') ?>
             </a>
         </div>
     </div>

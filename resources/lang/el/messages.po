@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:20+0000\n"
+"POT-Creation-Date: 2026-12-26 16:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -976,10 +976,6 @@ msgstr "Συντομογραφία"
 msgid "Accept"
 msgstr "Αποδοχή"
 
-#: resources/views/pending-changes-page.phtml
-msgid "Accept all changes"
-msgstr "Αποδοχή όλων των αλλαγών"
-
 #: resources/views/admin/components.phtml
 #: resources/views/admin/trees-privacy.phtml
 msgid "Access level"
@@ -1394,7 +1390,6 @@ msgstr "Βάπτιση ενήλικα"
 msgid "Advanced search"
 msgstr "Αναζήτηση για προχωρημένους"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Afghanistan"
 msgstr "Αφγανιστάν"
@@ -1470,7 +1465,6 @@ msgstr "Ηλικία γονέων δίπλα στην ημερομηνία γε�
 msgid "Agency"
 msgstr "Υπηρεσία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Albania"
 msgstr "Αλβανία"
@@ -1485,7 +1479,6 @@ msgstr "Συλλογή"
 msgid "Albuquerque, New Mexico, United States"
 msgstr "Αλμπουκέρκη, Νέο Μεξικό, Ηνωμένες Πολιτείες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Algeria"
 msgstr "Αλγερία"
@@ -1543,11 +1536,6 @@ msgid "Allow other modules to edit text using a “WYSIWYG” editor, instead of
 msgstr "Επιτρέψτε σε άλλες ενότητες να επεξεργάζονται κείμενο χρησιμοποιώντας ένα πρόγραμμα επεξεργασίας “WYSIWYG”, αντί να χρησιμοποιούν κώδικες HTML."
 
 #. I18N: A configuration setting
-#: resources/views/admin/trees-preferences.phtml
-msgid "Allow users to see raw GEDCOM records"
-msgstr "Επέτρεψε στους χρήστες να δουν πηγαίες εγγραφές GEDCOM"
-
-#. I18N: A configuration setting
 #: resources/views/admin/site-registration.phtml
 msgid "Allow visitors to request a new user account"
 msgstr "Να επιτρέπεται στους επισκέπτες να αιτηθούν λογαριασμό νέου χρήστη"
@@ -1562,7 +1550,6 @@ msgstr "Επίσης γνωστός ως"
 msgid "Alternative spelling of surname"
 msgstr "Εναλλακτική γραφή του επωνύμου"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "American Samoa"
 msgstr "Αμερικανική Σαμόα"
@@ -1668,17 +1655,14 @@ msgstr "αναγνωριστικό πηγής Ancestry.com"
 msgid "Anchorage, Alaska, United States"
 msgstr "Άνκορεϊτζ, Αλάσκα, ΗΠΑ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Andorra"
 msgstr "Ανδόρα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Angola"
 msgstr "Ανγκόλα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Anguilla"
 msgstr "Ανγκουίλα"
@@ -1699,12 +1683,10 @@ msgstr "Ακύρωση"
 msgid "Answer"
 msgstr "Απάντηση"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Antarctica"
 msgstr "Ανταρκτική"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Antigua and Barbuda"
 msgstr "Antigua und Barbuda"
@@ -1799,7 +1781,6 @@ msgstr "Είστε βέβαιοι ότι θέλετε να απορρίψετε 
 msgid "Are you sure you want to remove this item from your list of favorites?"
 msgstr "Είστε σίγουροι ότι θέλετε να αφαιρέσετε αυτό το αντικείμενο από τον κατάλογο των αγαπημένων σας;"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Argentina"
 msgstr "Αργεντινή"
@@ -1808,12 +1789,10 @@ msgstr "Αργεντινή"
 msgid "Argentina, Colombia, Mexico, Chile, Uruguay, Peru, Israel"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Armenia"
 msgstr "Αρμενία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Aruba"
 msgstr "Αρούμπα"
@@ -1894,7 +1873,6 @@ msgctxt "NOMINATIVE"
 msgid "August"
 msgstr "Αύγουστος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Australia"
 msgstr "Αυστραλία"
@@ -1903,12 +1881,12 @@ msgstr "Αυστραλία"
 msgid "Australia / New Zealand"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Austria"
 msgstr "Αυστρία"
 
-#: app/Gedcom.php resources/views/lists/sources-table.phtml
+#: app/Gedcom.php resources/views/admin/control-panel.phtml
+#: resources/views/lists/sources-table.phtml
 #: resources/views/modals/source-fields.phtml
 msgid "Author"
 msgstr "Συντάκτης"
@@ -1919,6 +1897,8 @@ msgstr "Συντάκτης τελευταίας αλλαγής"
 
 #. I18N: Automatic suggestions when you type
 #: app/Http/Controllers/ModulesMapAutocomplete.php
+#: app/Module/GeonamesAutocomplete.php
+#: app/Module/OpenRouteServiceAutocomplete.php
 #: resources/views/admin/control-panel.phtml
 msgid "Autocomplete"
 msgstr "Αυτόματη συμπλήρωση"
@@ -1979,22 +1959,18 @@ msgstr "Μέσος όρος τέκνων ανά οικογένεια"
 msgid "Avoid spaces and punctuation. A family name might be a good choice."
 msgstr "Αποφύγετε κενά και σημεία στίξης. Ένα οικογενειακό όνομα μπορεί να είναι μια καλή επιλογή."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Azerbaijan"
 msgstr "Αζερμπαϊτζάν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bahamas"
 msgstr "Μπαχάμες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bahrain"
 msgstr "Μπαχρέιν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bangladesh"
 msgstr "Μπαγκλαντές"
@@ -2076,7 +2052,6 @@ msgstr "Βάπτιση υιού"
 msgid "Bar mitzvah"
 msgstr "Εβραϊκή περιτομή"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Barbados"
 msgstr "Μπαρμπάντος"
@@ -2098,7 +2073,6 @@ msgstr "Baton Rouge, Λουιζιάνα, Ηνωμένες Πολιτείες"
 msgid "Begins with"
 msgstr "Ξεκινάει με"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Belarus"
 msgstr "Λευκορωσία"
@@ -2108,22 +2082,18 @@ msgstr "Λευκορωσία"
 msgid "Belgian Chocolate"
 msgstr "Βελγική σοκολάτα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Belgium"
 msgstr "Βέλγιο"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Belize"
 msgstr "Μπελίζ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Benin"
 msgstr "Μπενίν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bermuda"
 msgstr "Βερμούδα"
@@ -2137,7 +2107,6 @@ msgstr "Βέρνη, Ελβετία"
 msgid "Best man"
 msgstr "Κουμπάρος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bhutan"
 msgstr "Μπουτάν"
@@ -2352,12 +2321,10 @@ msgstr "Μπογκοτά, Κολομβία"
 msgid "Boise, Idaho, United States"
 msgstr "Boise, Αϊντάχο, Ηνωμένες Πολιτείες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bolivia"
 msgstr "Βολιβία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bonaire, Sint Eustatius and Saba"
@@ -2374,7 +2341,6 @@ msgstr "Βιβλίο"
 msgid "Born in the covenant"
 msgstr "Γεννήθηκε στη διαθήκη"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bosnia and Herzegovina"
 msgstr "Bosnien und Herzegowina"
@@ -2392,7 +2358,6 @@ msgstr "Και οι δύο εν ζωή"
 msgid "Both dead"
 msgstr "Και οι δυο απεβίωσαν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Botswana"
 msgstr "Μποτσουάνα"
@@ -2402,7 +2367,6 @@ msgstr "Μποτσουάνα"
 msgid "Bountiful, Utah, United States"
 msgstr "Bountiful, Γιούτα, Ηνωμένες Πολιτείες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bouvet Island"
 msgstr "Bouvetinsel"
@@ -2419,7 +2383,6 @@ msgstr "Κλάδοι"
 msgid "Branches of the %s family"
 msgstr "Κλάδοι της οικογένειας %s"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Brazil"
 msgstr "Βραζιλία"
@@ -2447,12 +2410,10 @@ msgstr "Μπρίσμπεϊν, Αυστραλία"
 msgid "Brit milah"
 msgstr "Μπριτ Μιλά"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "British Indian Ocean Territory"
 msgstr "Britisches Territorium im Indischen Ozean"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "British Virgin Islands"
 msgstr "Βρετανικοί Παρθένοι νήσοι"
@@ -2462,7 +2423,6 @@ msgstr "Βρετανικοί Παρθένοι νήσοι"
 msgid "Brother"
 msgstr "Αδελφός"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Brunei Darussalam"
 msgstr "Μπρουνάι Νταρουσαλάμ"
@@ -2472,7 +2432,6 @@ msgstr "Μπρουνάι Νταρουσαλάμ"
 msgid "Buenos Aires, Argentina"
 msgstr "Μπουένος Άιρες, Αργεντινή"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bulgaria"
 msgstr "Βουλγαρία"
@@ -2575,6 +2534,10 @@ msgid "Burial of a parent"
 msgstr "Ταφή ενός γονέα"
 
 #: app/Services/IndividualFactsService.php
+msgid "Burial of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Burial of a paternal grandfather"
 msgstr "Ταφή ενός πατρικού παππού"
 
@@ -2612,12 +2575,10 @@ msgstr "Σημείο ενταφιασμού που περιέχει"
 msgid "Burials"
 msgstr "Ταφές"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Burkina Faso"
 msgstr "Μπουρκίνα Φάσο"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Burundi"
 msgstr "Μπουρούντι"
@@ -2669,12 +2630,10 @@ msgstr "Κάλγκαρι, Αλμπέρτα, Καναδάς"
 msgid "Call number"
 msgstr "Καλέστε το τηλέφωνο"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cambodia"
 msgstr "Kambodscha"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cameroon"
 msgstr "Καμερούν"
@@ -2684,7 +2643,6 @@ msgstr "Καμερούν"
 msgid "Campinas, Brazil"
 msgstr "Campinas, Βραζιλία"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Canada"
 msgstr "Καναδάς"
@@ -2694,7 +2652,6 @@ msgstr "Καναδάς"
 msgid "Cannot write to the folder “%s”."
 msgstr "Δεν είναι δυνατή η εγγραφή στο φάκελο “%s”."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cape Verde"
 msgstr "Kap Verde"
@@ -2740,7 +2697,6 @@ msgstr "Αιτία θανάτου"
 msgid "Caution! This may take a long time. Be patient."
 msgstr "Προσοχή! Αυτό μπορεί να διαρκέσει πολύ. Κάνε υπομονή."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cayman Islands"
 msgstr "νήσοι Κεϊμαν"
@@ -2779,7 +2735,6 @@ msgstr "Τοποθεσία απογραφής"
 msgid "Census transcript"
 msgstr "Έκθεση απογραφής"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Central African Republic"
 msgstr "Κεντρική Αφρικανική Δημοκρατία"
@@ -2793,7 +2748,6 @@ msgstr "Αιώνας"
 msgid "Certificate"
 msgstr "Πιστοποιητικό"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Chad"
 msgstr "Τσάντ"
@@ -2973,12 +2927,10 @@ msgstr "Τα παιδιά παίρνουν το επώνυμο της μητέρ
 msgid "Children's data"
 msgstr "Δεδομένα παιδιών"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Chile"
 msgstr "Χιλή"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "China"
 msgstr "Κίνα"
@@ -3074,7 +3026,6 @@ msgstr "Βάπτιση αδελφής"
 msgid "Christening of a son"
 msgstr "Βάπτιση γιου"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Christmas Island"
 msgstr "νήσος Χριστουγέννων"
@@ -3149,7 +3100,6 @@ msgstr "Θυρεός"
 msgid "Cochabamba, Bolivia"
 msgstr "Cochabamba, Βολιβία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cocos (Keeling) Islands"
 msgstr "Kokosinseln"
@@ -3164,7 +3114,6 @@ msgstr "Καφές και κρέμα"
 msgid "Cold Day"
 msgstr "Κρύα μέρα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Colombia"
 msgstr "Κολομβία"
@@ -3213,7 +3162,6 @@ msgstr ""
 msgid "Communicate directly with other users, using private messages."
 msgstr "Επικοινωνήστε απευθείας με άλλους χρήστες, χρησιμοποιώντας ιδιωτικά μηνύματα."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Comoros"
 msgstr "Komoren"
@@ -3347,7 +3295,6 @@ msgstr "Μετατροπή %s ετικέτες σε GEDCOM 5.5.1"
 msgid "Convert to"
 msgstr "Μετατροπή σε"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cook Islands"
 msgstr "νήσοι Κούκ"
@@ -3367,7 +3314,6 @@ msgstr "Κοπενγχάγη, Δανία"
 
 #: resources/views/edit/icon-fact-copy.phtml
 #: resources/views/individual-page-name.phtml
-#: resources/views/modules/share-url/share.phtml
 msgid "Copy"
 msgstr "Αντιγραφή"
 
@@ -3402,7 +3348,6 @@ msgstr "Διορθώστε τις εγγραφές NAME της φόρμας “J
 msgid "Correspondence"
 msgstr "Αλληλογραφία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Costa Rica"
 msgstr "Κόστα Ρίκα"
@@ -3420,10 +3365,6 @@ msgstr "Μετρήστε τις επισκέψεις σε κάθε σελίδα"
 #: app/Gedcom.php
 msgid "Country"
 msgstr "Χώρα"
-
-#: app/Http/Controllers/ManageMediaData.php
-msgid "Create"
-msgstr "Δημιουργία"
 
 #: app/Http/Controllers/CreateTree.php
 #: resources/views/admin/control-panel.phtml
@@ -3605,6 +3546,10 @@ msgid "Cremation of a parent"
 msgstr "Αποτέφρωση γονέα"
 
 #: app/Services/IndividualFactsService.php
+msgid "Cremation of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Cremation of a paternal grandfather"
 msgstr "Αποτέφρωση πατρικού παππού"
 
@@ -3632,17 +3577,14 @@ msgstr "Αποτέφρωση συζύγου"
 msgid "Cremation of a wife"
 msgstr "Αποτέφρωση της συζύγου"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Croatia"
 msgstr "Κροατία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cuba"
 msgstr "Κούβα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Curaçao"
 msgstr "Κουρασάο"
@@ -3668,6 +3610,10 @@ msgstr "Οι προσαρμοσμένες ετικέτες GEDCOM δεν ενθ�
 msgid "Custom module"
 msgstr "Προσαρμοσμένη ενότητα"
 
+#: resources/views/admin/control-panel.phtml
+msgid "Custom modules"
+msgstr ""
+
 #: app/Module/PrivacyPolicy.php
 #, fuzzy
 msgid "Custom statement"
@@ -3682,12 +3628,10 @@ msgstr "Εξατομικευμένο καλοσώρισμα χρήστη"
 msgid "Customize this page"
 msgstr "Εξατομίκευση παρούσας σελίδας"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cyprus"
 msgstr "Κύπρος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Czech Republic"
 msgstr "Τσεχική Δημοκρατία"
@@ -3697,7 +3641,6 @@ msgstr "Τσεχική Δημοκρατία"
 msgid "Córdoba, Argentina"
 msgstr "Κόρδοβα, Αργεντινή"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Côte d’Ivoire"
 msgstr "Ακτή Ελεφαντοστού"
@@ -4155,6 +4098,10 @@ msgid "Death of a parent"
 msgstr "Θάνατος γονέα"
 
 #: app/Services/IndividualFactsService.php
+msgid "Death of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Death of a paternal grandfather"
 msgstr "Θάνατος πατρικού παππού"
 
@@ -4241,8 +4188,7 @@ msgstr "Ορισμός"
 msgid "Degree"
 msgstr "Βαθμός/Πτυχίο"
 
-#: app/Http/Controllers/ManageMediaData.php app/Module/FixPrimaryTag.php
-#: resources/views/admin/locations.phtml
+#: app/Module/FixPrimaryTag.php resources/views/admin/locations.phtml
 #: resources/views/admin/trees-privacy.phtml resources/views/admin/trees.phtml
 #: resources/views/admin/users-table-options.phtml
 #: resources/views/edit-blocks-block.phtml
@@ -4265,21 +4211,9 @@ msgstr "Διαγραφή"
 msgid "Delete inactive users"
 msgstr "Διαγραφή ανενεργών χρηστών"
 
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Delete selected messages"
-msgstr "Διαγραφή επιλεγμένων μηνυμάτων"
-
-#: resources/views/admin/modules.phtml
-msgid "Delete the preferences for this module."
-msgstr "Διαγράψτε τις προτιμήσεις για αυτήν την ενότητα."
-
 #: resources/views/individual-page-name.phtml
 msgid "Delete this name"
 msgstr "Διαγράψτε αυτό το όνομα"
-
-#: resources/views/admin/locations.phtml
-msgid "Delete unused locations"
-msgstr "Διαγραφή αχρησιμοποίητων θέσεων"
 
 #: resources/views/edit-account-page.phtml
 msgid "Delete your account"
@@ -4293,7 +4227,6 @@ msgstr "Διαγράφοντας την οικογένεια θα αποσυνδ
 msgid "Deleting…"
 msgstr "Γίνεται διαγραφή…"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Democratic Republic of the Congo"
 msgstr "Demokr. Republik Kongo (ehem. Zaire)"
@@ -4302,7 +4235,6 @@ msgstr "Demokr. Republik Kongo (ehem. Zaire)"
 msgid "Demographic data"
 msgstr "Δημογραφικά δεδομένα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Denmark"
 msgstr "Dänemark"
@@ -4409,6 +4341,10 @@ msgstr "Άμεσοι πρόγονοι"
 msgid "Direct line ancestors and their families"
 msgstr "Άμεσοι πρόγονοι και οι οικογένειες τους"
 
+#: resources/views/admin/control-panel.phtml
+msgid "Disabled"
+msgstr ""
+
 #: resources/views/lists/datatables-attributes.phtml
 #, php-format
 msgid "Display %s"
@@ -4437,7 +4373,6 @@ msgstr "Αίτηση διαζυγίου"
 msgid "Divorces by century"
 msgstr "Διαζύγια ανα αιώνα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Djibouti"
 msgstr "Dschibuti"
@@ -4468,18 +4403,15 @@ msgstr "Έγγραφο"
 msgid "Domain name"
 msgstr "Όνομα τομέα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Dominica"
 msgstr "Ντομίνικα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Dominican Republic"
 msgstr "Dominikanische Republik"
 
 #: app/Module/ClippingsCartModule.php
-#: resources/views/modules/share-anniversary/share.phtml
 msgid "Download"
 msgstr "Λήψη"
 
@@ -4545,7 +4477,6 @@ msgstr "Παλαιότερο διαζύγιο"
 msgid "Earliest marriage"
 msgstr "Παλαιότερος γάμος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ecuador"
 msgstr "Εκουαδόρ"
@@ -4630,12 +4561,10 @@ msgstr "Έντμοντον, Αλμπέρτα, Καναδάς"
 msgid "Education"
 msgstr "Εκπαίδευση"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Egypt"
 msgstr "Αίγυπτος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "El Salvador"
 msgstr "Ελ Σαλβαδόρ"
@@ -4745,10 +4674,17 @@ msgstr "Σπίτι προίκα"
 msgid "Engagement"
 msgstr "Αρραβώνας"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "England"
 msgstr "Αγγλία"
+
+#: app/Elements/PlaceLatitude.php
+msgid "Enter a latitude between 90° S and 90° N."
+msgstr ""
+
+#: app/Elements/PlaceLongtitude.php
+msgid "Enter a longitude between 180° W and 180° E."
+msgstr ""
 
 #: resources/views/modules/favorites/favorites.phtml
 msgid "Enter an optional note about this favorite"
@@ -4767,12 +4703,10 @@ msgstr ""
 msgid "Entire record"
 msgstr "Πλήρης εγγραφή"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Equatorial Guinea"
 msgstr "Ισημερινλη Γουϊνεα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Eritrea"
 msgstr "Ερυθραία"
@@ -4796,12 +4730,10 @@ msgstr "Όνομα ακινήτου"
 msgid "Estimated dates for birth and death"
 msgstr "Εκτιμώμενες ημερομηνίες για γέννηση και θάνατο"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Estonia"
 msgstr "Εσθονία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ethiopia"
 msgstr "Αιθιοπία"
@@ -5040,7 +4972,6 @@ msgstr "Γεγονότα για νέες οικογένειες"
 msgid "Facts for new individuals"
 msgstr "Γεγονότα για νέα άτομα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Falkland Islands"
 msgstr "Falklandinseln"
@@ -5240,7 +5171,6 @@ msgstr "Διάγραμμα βεντάλια"
 msgid "Fan chart of %s"
 msgstr "Διάγραμμα βεντάλια: %s"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Faroe Islands"
 msgstr "νήσοι Φερόες"
@@ -5317,7 +5247,6 @@ msgstr ""
 msgid "Field value"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Fiji"
 msgstr "Φίτζι"
@@ -5382,11 +5311,6 @@ msgstr "Φίλτρο"
 msgid "Find a source"
 msgstr "Εύρεση πηγής"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Εύρεση ειδικού χαρακτήρα"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Εύρεση όλων των πιθανών σχέσεων"
@@ -5418,7 +5342,6 @@ msgstr "Εύρεση κοντινότερων σχέσεων"
 msgid "Find unrelated individuals"
 msgstr "Εύρεση ατόμων χωρίς συγγένεια"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Finland"
 msgstr "Φιλανδία"
@@ -5561,7 +5484,6 @@ msgstr "Θετός πατέρας"
 msgid "Foster mother"
 msgstr "Θετή μητέρα"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "France"
 msgstr "Γαλλία"
@@ -5581,17 +5503,14 @@ msgstr "Φράιμπουργκ, Γερμανία"
 msgid "French"
 msgstr "Γαλλικά"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "French Guiana"
 msgstr "Γαλλική Γουϊνέα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "French Polynesia"
 msgstr "Γαλλική Πολυνησία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "French Southern Territories"
 msgstr "Γαλλικές νότιες περιοχές"
@@ -5692,12 +5611,10 @@ msgstr "Αναγνωριστικό GOV"
 msgid "GOV identifier type"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Gabon"
 msgstr "Γκαμπόν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Gambia"
 msgstr "Γκάμπια"
@@ -5797,16 +5714,16 @@ msgstr "Γεωγραφικά δεδομένα"
 
 #. I18N: find latitude/longitude for a place
 #: app/Http/Controllers/ModulesMapGeoLocations.php
+#: app/Module/MapGeoLocationGeonames.php
+#: app/Module/MapGeoLocationOpenRouteService.php
 #: resources/views/admin/control-panel.phtml
 msgid "Geolocation"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Georgia"
 msgstr "Γεωργία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Germany"
 msgstr "Γερμανία"
@@ -5815,12 +5732,10 @@ msgstr "Γερμανία"
 msgid "Germany / Austria"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ghana"
 msgstr "Γκάνα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Gibraltar"
 msgstr "Γιβραλτάρ"
@@ -5901,7 +5816,6 @@ msgstr "Μεγαλύτερη ηλικία κατά τον θάνατο"
 msgid "Greatest age between siblings"
 msgstr "Μεγαλύτερη ηλικία μεταξύ αδελφών"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Greece"
 msgstr "Ελλάδα"
@@ -5917,7 +5831,6 @@ msgstr "Ελληνικά"
 msgid "Green Beam"
 msgstr "Πράσινη δέσμη"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Greenland"
 msgstr "Γροιλανδία"
@@ -5927,7 +5840,6 @@ msgstr "Γροιλανδία"
 msgid "Gregorian"
 msgstr "Γρηγοριανό"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Grenada"
 msgstr "Γρενάδα"
@@ -5937,12 +5849,10 @@ msgstr "Γρενάδα"
 msgid "Guadalajara, Mexico"
 msgstr "Γκουανταλαχάρα, Μεξικό"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guadeloupe"
 msgstr "Γουαδελούπη"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guam"
 msgstr "Γκουάμ"
@@ -5961,7 +5871,6 @@ msgctxt "MALE"
 msgid "Guardian"
 msgstr "Κηδεμόνας"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guatemala"
 msgstr "Γουατεμάλα"
@@ -5976,22 +5885,18 @@ msgstr "Πόλη της Γουατεμάλας, Γουατεμάλα"
 msgid "Guayaquil, Ecuador"
 msgstr "Γκουαγιακίλ, Εκουαδόρ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guernsey"
 msgstr "Γκέρνσεϊ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guinea"
 msgstr "Γουινέα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guinea-Bissau"
 msgstr "Γουινέα-Μπισάου"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guyana"
 msgstr "Γουιάνα"
@@ -6005,7 +5910,6 @@ msgstr "Κώδικας HTML"
 msgid "Hair color"
 msgstr "Χρώμα μαλλιών"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Haiti"
 msgstr "Αΐτη"
@@ -6062,7 +5966,6 @@ msgstr "αποτεφρώθηκε"
 msgid "Header"
 msgstr "Κεφαλίδα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Heard Island and McDonald Islands"
 msgstr "Heard und McDonaldinseln"
@@ -6198,13 +6101,11 @@ msgstr "Ολοκαύτωμα"
 msgid "Home page"
 msgstr "Αρχική σελίδα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Honduras"
 msgstr "Ονδούρα"
 
 #. I18N: Location of an LDS church temple
-#. I18N: Name of a country or state
 #: app/Elements/TempleCode.php app/StatisticsData.php
 msgid "Hong Kong"
 msgstr "Χονγκ Κονγκ"
@@ -6244,7 +6145,6 @@ msgstr "Χιούστον, Τέξας, Ηνωμένες Πολιτείες"
 msgid "How much recursion to use when searching for relationships"
 msgstr "Πόση αναδρομή να χρησιμοποιήσετε κατά την αναζήτηση σχέσεων"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Hungary"
 msgstr "Ουγγαρία"
@@ -6268,7 +6168,6 @@ msgstr "Ηλικία συζύγου (άντρα)"
 msgid "IP address"
 msgstr "Διεύθυνση IP"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Iceland"
 msgstr "Ισλανδία"
@@ -6524,7 +6423,6 @@ msgstr "Συμπεριλάβετε τις ετικέτες <code>&lt;style&gt;&l
 msgid "Include the individual’s immediate family"
 msgstr "Να συμπεριληφθεί η άμεση οικογένειά του ατόμου"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "India"
 msgstr "Ινδία"
@@ -6637,7 +6535,6 @@ msgstr "Άτομα"
 msgid "Individuals with sources"
 msgstr "Άτομα με πηγές"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Indonesia"
 msgstr "Indonesien"
@@ -6709,27 +6606,22 @@ msgstr ""
 msgid "Invalid GEDCOM value."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Iran"
 msgstr "Ιράν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Iraq"
 msgstr "Ιράκ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ireland"
 msgstr "Ιρλανδία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Isle of Man"
 msgstr "νήσος του Μάν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Israel"
 msgstr "Ισραήλ"
@@ -6742,7 +6634,6 @@ msgstr "Μπορεί να χρειαστούν αρκετά λεπτά για τ
 msgid "It is not recommended to use custom GEDCOM tags. This data can be lost when you transfer it to other applications."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Italy"
 msgstr "Ιταλία"
@@ -6752,7 +6643,6 @@ msgstr "Ιταλία"
 msgid "Jalali"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Jamaica"
 msgstr "Τζαμάϊκα"
@@ -6763,12 +6653,10 @@ msgctxt "NOMINATIVE"
 msgid "January"
 msgstr "Ιανουάριος"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Japan"
 msgstr "Ιαπωνία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Jersey"
@@ -6790,7 +6678,6 @@ msgstr "Γιοχάνεσμπουργκ, Νότια Αφρική"
 msgid "John /DOE/"
 msgstr "Γιώργος /Παπαδόπουλος/"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Jordan"
 msgstr "Ιορδανία"
@@ -6832,7 +6719,6 @@ msgstr "Δικαιοδοσία"
 msgid "Kansas City, Missouri, United States"
 msgstr "Κάνσας Σίτι, Μιζούρι, Ηνωμένες Πολιτείες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kazakhstan"
 msgstr "Καζακστάν"
@@ -6842,17 +6728,12 @@ msgstr "Καζακστάν"
 msgid "Keep media objects"
 msgstr "Διατηρήστε αντικείμενα πολυμέσων"
 
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Διατήρησε ανοικτό"
-
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 msgid "Keep the existing “last change” information"
 msgstr "Διατήρηση των πληροφοριών της παρούσας “τελευταίας αλλαγής”"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kenya"
 msgstr "Κένυα"
@@ -6861,7 +6742,6 @@ msgstr "Κένυα"
 msgid "Keyword examples"
 msgstr "Παραδείγματα λέξεων-κλειδιών"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Kiribati"
@@ -6872,12 +6752,10 @@ msgstr "Κιριμπάτι"
 msgid "Kona, Hawaii, United States"
 msgstr "Kona, Χαβάη, Ηνωμένες Πολιτείες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Korea"
 msgstr "Κορέα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kuwait"
 msgstr "Κουβέιτ"
@@ -6887,7 +6765,6 @@ msgstr "Κουβέιτ"
 msgid "Kyiv, Ukraine"
 msgstr "Κίεβο, Ουκρανία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kyrgyzstan"
 msgstr "Kirgisistan"
@@ -6972,7 +6849,6 @@ msgstr "Γλώσσα"
 msgid "Languages"
 msgstr "Γλώσσες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Laos"
 msgstr "Λάος"
@@ -7058,7 +6934,6 @@ msgstr "Τελευταίος γάμος"
 msgid "Latitude"
 msgstr "Γεωγραφικό Πλάτος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Latvia"
 msgstr "Λεττονία"
@@ -7095,7 +6970,6 @@ msgstr "Αφήστε αυτήν την καταχώρηση κενή για να
 msgid "Leaves"
 msgstr "Φύλλα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Lebanon"
 msgstr "Λίβανος"
@@ -7125,7 +6999,6 @@ msgstr ""
 msgid "Length of marriage"
 msgstr "Διάρκεια γάμου"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Lesotho"
 msgstr "Λεσότο"
@@ -7149,17 +7022,14 @@ msgctxt "paper size"
 msgid "Letter"
 msgstr "Επιστολή"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Liberia"
 msgstr "Λιβερία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Libya"
 msgstr "Λιβύη"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Liechtenstein"
 msgstr "Λίχτενσταϊν"
@@ -7237,7 +7107,6 @@ msgstr "Κατάλογος"
 msgid "Lists"
 msgstr "Κατάλογοι"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Lithuania"
 msgstr "Λιθουανία"
@@ -7335,22 +7204,18 @@ msgstr "Louisville, Κεντάκι, Ηνωμένες Πολιτείες"
 msgid "Lubbock, Texas, United States"
 msgstr "Lubbock, Τέξας, Ηνωμένες Πολιτείες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Luxembourg"
 msgstr "Luxemburg"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Macau"
 msgstr "Macao"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Macedonia"
 msgstr "πΓΔΜ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Madagascar"
 msgstr "Μαγαδασκάρη"
@@ -7370,17 +7235,14 @@ msgstr "Περιοδικό"
 msgid "Maidenhead location code"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Malawi"
 msgstr "Μαλάουι"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Malaysia"
 msgstr "Μαλαισία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Maldives"
 msgstr "Μαλδίβες"
@@ -7398,12 +7260,10 @@ msgstr "Άρρεν"
 msgid "Males"
 msgstr "Άρρενες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mali"
 msgstr "Μάλι"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Malta"
 msgstr "Μάλτα"
@@ -7687,12 +7547,10 @@ msgstr "Γάμοι ανα αιώνα"
 msgid "Married name"
 msgstr "Όνομα γάμου"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Marshall Islands"
 msgstr "νήσοι Μάρσαλ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Martinique"
 msgstr "Μαρτινίκα"
@@ -7717,12 +7575,10 @@ msgstr "Ταιριάξτε το ακριβές κείμενο, εκτός εάν
 msgid "Matomo™ / Piwik™ analytics"
 msgstr "Αναλυτικά στοιχεία Matomo ™ / Piwik ™"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mauritania"
 msgstr "Μαυριτανία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mauritius"
 msgstr "Μαυρίκιος"
@@ -7743,7 +7599,6 @@ msgctxt "NOMINATIVE"
 msgid "May"
 msgstr "Μάιος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mayotte"
 msgstr "Μαγιότ"
@@ -7912,7 +7767,6 @@ msgstr "Μήνυμα"
 msgid "Messages"
 msgstr "Μηνύματα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mexico"
 msgstr "Μεξικό"
@@ -7932,7 +7786,6 @@ msgstr "Μικροδιαφάνεια"
 msgid "Microfilm"
 msgstr "Μικροφίλμ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Micronesia"
 msgstr "Μικρονησία"
@@ -7968,7 +7821,9 @@ msgstr "Επιμελητής"
 msgid "Moderators"
 msgstr "Συντονιστές"
 
-#: resources/views/admin/components.phtml resources/views/admin/modules.phtml
+#: resources/views/admin/components.phtml
+#: resources/views/admin/control-panel.phtml
+#: resources/views/admin/modules.phtml
 msgid "Module"
 msgstr "Δομοστοιχείο"
 
@@ -7991,7 +7846,6 @@ msgstr "Διαχείριση δομοστοιχείου"
 msgid "Modules"
 msgstr "Δομοστοιχεία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Moldova"
 msgstr "Μολδαβία"
@@ -8001,17 +7855,14 @@ msgstr "Μολδαβία"
 msgid "Mon"
 msgstr "Δευ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Monaco"
 msgstr "Μονακό"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mongolia"
 msgstr "Mongolei"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Montenegro"
 msgstr "Μαυροβούνιο"
@@ -8069,12 +7920,10 @@ msgstr "Monticello, Γιούτα, Ηνωμένες Πολιτείες"
 msgid "Montreal, Quebec, Canada"
 msgstr "Μόντρεαλ, Κεμπέκ, Καναδάς"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Montserrat"
 msgstr "Μοντσερράτ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Morocco"
 msgstr "Μαρόκο"
@@ -8178,7 +8027,6 @@ msgstr "Μετακίνηση του αντικειμένου πολυμέσων;
 msgid "Move up"
 msgstr "Μετακίνηση επάνω"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mozambique"
 msgstr "Μοζαμβίκη"
@@ -8219,7 +8067,6 @@ msgstr "Οι σελίδες μου"
 msgid "My pedigree"
 msgstr "Το γενεαλογικό μου οριζόντιο διάγραμμα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Myanmar"
 msgstr "Myanmar (Burma)"
@@ -8277,7 +8124,6 @@ msgstr "Ονόματα"
 msgid "Namesake"
 msgstr "Συνώνυμος/συνονόματος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Namibia"
 msgstr "Ναμίμπια"
@@ -8303,7 +8149,6 @@ msgstr "Υπηκοότητα"
 msgid "Naturalization"
 msgstr "Πολιτογράφιση"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nauru"
 msgstr "Ναουρού"
@@ -8318,12 +8163,10 @@ msgstr "Nauvoo (νέο), Ιλινόις, Ηνωμένες Πολιτείες"
 msgid "Nauvoo (original), Illinois, United States"
 msgstr "Nauvoo (πρωτότυπο), Ιλινόις, Ηνωμένες Πολιτείες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nepal"
 msgstr "Νεπάλ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Netherlands"
 msgstr "Ολλανδία"
@@ -8337,7 +8180,6 @@ msgstr "Ποτέ"
 msgid "Never married"
 msgstr "Δεν παντρεύτηκε ποτέ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "New Caledonia"
 msgstr "Neukaledonien"
@@ -8351,7 +8193,6 @@ msgstr "Νέα ετικέτα GEDCOM"
 msgid "New York, New York, United States"
 msgstr "Νέα Υόρκη, ΗΠΑ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "New Zealand"
 msgstr "Νέα Ζηλανδία"
@@ -8395,7 +8236,6 @@ msgstr "Το επόμενο email υπενθύμισης θα σταλεί με�
 msgid "Next image"
 msgstr "Επόμενη εικόνα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nicaragua"
 msgstr "Νικαράγουα"
@@ -8404,17 +8244,14 @@ msgstr "Νικαράγουα"
 msgid "Nickname"
 msgstr "Παρατσούκλι"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Niger"
 msgstr "Νίγηρας"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nigeria"
 msgstr "Νιγηρία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Niue"
 msgstr "Νιούε"
@@ -8517,6 +8354,7 @@ msgstr "Δεν βρέθηκε προκαθορισμένο κείμενο"
 msgid "No privacy policy has been configured for this website."
 msgstr "Δεν έχει ρυθμιστεί πολιτική απορρήτου για αυτή την ιστοσελίδα."
 
+#: app/Module/FixSearchAndReplace.php
 #: resources/views/lists/datatables-attributes.phtml
 msgid "No records to display"
 msgstr "Δεν υπάρχουν εγγραφές προς εμφάνιση"
@@ -8568,7 +8406,6 @@ msgstr "Nominatim"
 msgid "None"
 msgstr "Κανένα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Norfolk Island"
 msgstr "Norfolkinsel"
@@ -8577,7 +8414,6 @@ msgstr "Norfolkinsel"
 msgid "Normally, any changes made to a family tree need to be reviewed by a moderator. This option allows a user to make changes without needing a moderator."
 msgstr "Κανονικά, τυχόν αλλαγές που γίνονται σε ένα οικογενειακό δέντρο πρέπει να ελέγχονται από έναν επόπτη. Αυτή η επιλογή επιτρέπει στον χρήστη να κάνει αλλαγές χωρίς να χρειάζεται συντονιστής."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "North Korea"
 msgstr "Βόρειος Κορέα"
@@ -8586,17 +8422,14 @@ msgstr "Βόρειος Κορέα"
 msgid "Northern America"
 msgstr "Βόρεια Αμερική"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Northern Ireland"
 msgstr "Βόρεια Ιρλανδία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Northern Mariana Islands"
 msgstr "Βόρειοι νήσοι Μαριάνα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Norway"
 msgstr "Νορβηγία"
@@ -8795,7 +8628,6 @@ msgstr "Επάγγελμα"
 msgid "Occupations"
 msgstr "Επαγγέλματα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Occupied Palestinian Territory"
 msgstr "Κατειλημμένη Παλαιστινιακή Περιοχή"
@@ -8849,7 +8681,6 @@ msgstr "Γηραιότερη μητέρα"
 msgid "Olivia"
 msgstr "Ολίβια"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Oman"
 msgstr "Ομάν"
@@ -9029,12 +8860,10 @@ msgstr "Σελιδοποίηση"
 msgid "Painting"
 msgstr "Ζωγραφικός πίνακας"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Pakistan"
 msgstr "Πακιστάν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Palau"
 msgstr "Παλάου"
@@ -9049,7 +8878,6 @@ msgstr "Παλέτα Χρωμάτων"
 msgid "Palmyra, New York, United States"
 msgstr "Παλμύρα, Νέα Υόρκη, Ηνωμένες Πολιτείες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Panama"
 msgstr "Παναμάς"
@@ -9064,12 +8892,10 @@ msgstr "Πόλη του Παναμά, Παναμάς"
 msgid "Papeete, Tahiti"
 msgstr "Papeete, Ταϊτή"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Papua New Guinea"
 msgstr "Παπούα-Νέα Γουινέα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Paraguay"
 msgstr "Παραγουάη"
@@ -9177,12 +9003,10 @@ msgstr ""
 msgid "Perth, Australia"
 msgstr "Πέρθ, Αυστραλία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Peru"
 msgstr "Περού"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Philippines"
 msgstr "Φιλιππίνες"
@@ -9255,7 +9079,6 @@ msgstr ""
 msgid "Pink Plastic"
 msgstr "Ροζ πλαστικό"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Pitcairn"
 msgstr "Pitcairninseln"
@@ -9437,7 +9260,6 @@ msgstr "Παρακαλώ εισάγετε μια έγκυρη διεύθυνση
 msgid "Please try again."
 msgstr "Παρακαλώ προσπαθήστε ξανά."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Poland"
 msgstr "Πολωνία"
@@ -9473,7 +9295,6 @@ msgstr "Πόρτο Αλέγκρε, Βραζιλία"
 msgid "Portrait"
 msgstr "Κατακόρυφη"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Portugal"
 msgstr "Πορτογαλία"
@@ -9539,7 +9360,7 @@ msgstr "Προεδρικό γραφείο"
 msgid "Preston, England"
 msgstr "Πρέστον, Αγγλία"
 
-#: app/Http/Controllers/DataFixData.php app/Http/Controllers/DataFixPreview.php
+#: app/Http/Controllers/DataFixPreview.php
 #: resources/views/admin/analytics-edit.phtml
 msgid "Preview"
 msgstr "Προεπισκόπηση"
@@ -9556,7 +9377,8 @@ msgstr "Εκτύπωση βασικών γενονότων όταν ειναι �
 msgid "Priority"
 msgstr "Προτεραιότητα"
 
-#: app/Http/Controllers/TreePrivacy.php resources/views/admin/trees.phtml
+#: app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml resources/views/admin/trees.phtml
 msgid "Privacy"
 msgstr "Απόρρητο"
 
@@ -9626,7 +9448,6 @@ msgstr ""
 msgid "Publication"
 msgstr "Δημοσίευση"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Puerto Rico"
 msgstr "Πουέρτο Ρίκο"
@@ -9636,7 +9457,6 @@ msgstr "Πουέρτο Ρίκο"
 msgid "Purpose of processing"
 msgstr "Σκοπός επεξεργασίας"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Qatar"
 msgstr "Κατάρ"
@@ -9822,10 +9642,6 @@ msgstr "Οι κανονικές εκφράσεις είναι μια προηγ�
 msgid "Reject"
 msgstr "Απόρριψη"
 
-#: resources/views/pending-changes-page.phtml
-msgid "Reject all changes"
-msgstr "Απόρριψη όλων των αλλαγών"
-
 #. I18N: Name of a module/report
 #: app/Module/IndividualFamiliesReportModule.php
 #: resources/xml/reports/individual_ext_report.xml
@@ -9963,10 +9779,6 @@ msgstr "Αντικατάσταση με"
 msgid "Replacement text"
 msgstr "Κείμενα προς αντικατάσταση"
 
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Reply"
-msgstr "Απάντηση"
-
 #: resources/views/admin/modules.phtml resources/views/report-select-page.phtml
 msgid "Report"
 msgstr "Αναφορά"
@@ -10010,7 +9822,6 @@ msgstr "Αποθετήριο"
 msgid "Repository name"
 msgstr "Όνομα Αποθετηρίου"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Republic of the Congo"
 msgstr "Δημοκρατία του Κονγκό"
@@ -10109,7 +9920,6 @@ msgstr "Δικαίωμα διαγραφής, αντίρρησης και περ�
 msgid "Role"
 msgstr "Ρόλος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Romania"
 msgstr "Ρουμανία"
@@ -10145,17 +9955,14 @@ msgstr "Παρατσούκλι"
 msgid "Russell"
 msgstr "Russell"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Russia"
 msgstr "Ρωσία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Rwanda"
 msgstr "Ρουάντα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Réunion"
 msgstr "Επανένωση"
@@ -10204,39 +10011,32 @@ msgstr "Σακραμέντο, Καλιφόρνια, Ηνωμένες Πολιτ�
 msgid "Sage"
 msgstr "Φασκόμηλο"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Barthélemy"
 msgstr "Άγιος Βαρθολομαίος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Helena"
 msgstr "Αγ. Ελένη"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Kitts and Nevis"
 msgstr "St. Kitts und Nevis"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Lucia"
 msgstr "Αγ. Λουκία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Martin"
 msgstr "Άγιος Μαρτίνος (Γαλλικό τμήμα)"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Pierre and Miquelon"
 msgstr "St. Pierre und Miquelon"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Vincent and the Grenadines"
 msgstr "St. Vincent und die Grenadinen"
@@ -10250,7 +10050,6 @@ msgstr "Σολτ Λέικ Σίτι, Γιούτα, Ηνωμένες Πολιτε�
 msgid "Same as uploaded file"
 msgstr "Όμοιο με το αρχείο που ανέβηκε"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Samoa"
 msgstr "Σαμόα"
@@ -10270,7 +10069,6 @@ msgstr "Σαν Ντιέγκο, Καλιφόρνια, Ηνωμένες Πολιτ
 msgid "San José, Costa Rica"
 msgstr "Σαν Χοσέ, Κόστα Ρίκα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "San Marino"
 msgstr "Σαν Μαρίνο"
@@ -10290,7 +10088,6 @@ msgstr "Σαντιάγκο, Χιλή"
 msgid "Santo Domingo, Dominican Republic"
 msgstr "Σάντο Ντομίνγκο, Δομινικανή Δημοκρατία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sao Tome and Principe"
 msgstr "Σάο Τομέ και Πρίνσιπε"
@@ -10300,7 +10097,6 @@ msgstr "Σάο Τομέ και Πρίνσιπε"
 msgid "Sat"
 msgstr "Σαβ"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Saudi Arabia"
 msgstr "Σαουδική Αραβία"
@@ -10313,7 +10109,6 @@ msgstr "Σχήμα"
 msgid "School or college"
 msgstr "Σχολή ή πανεπιστήμιο ή κολλέγιο"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Scotland"
 msgstr "Σκωτία"
@@ -10348,8 +10143,7 @@ msgstr "Η σφράγιση ακυρώθηκε (διαζύγιο)"
 
 #. I18N: A button label.
 #. I18N: Name of a module
-#: app/Module/SearchMenuModule.php resources/views/admin/data-fix-page.phtml
-#: resources/views/admin/location-edit.phtml
+#: app/Module/SearchMenuModule.php resources/views/admin/location-edit.phtml
 #: resources/views/layouts/default.phtml
 #: resources/views/modules/descendancy/sidebar.phtml
 #: resources/views/modules/fix-place-names/options.phtml
@@ -10499,12 +10293,6 @@ msgctxt "MALE"
 msgid "Seller"
 msgstr "Πωλητής"
 
-#: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
-#: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Send"
-msgstr "Αποστολή"
-
 #: app/Http/Controllers/Contact.php app/Http/Controllers/Message.php
 #: app/StatisticsData.php
 #: resources/views/modules/user-messages/user-messages.phtml
@@ -10557,7 +10345,6 @@ msgstr "Αποστολή email"
 msgid "Sending server name"
 msgstr "Όνομα Διακομιστή (Αποστολέα)"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Senegal"
 msgstr "Σενεγάλη"
@@ -10581,7 +10368,6 @@ msgctxt "NOMINATIVE"
 msgid "September"
 msgstr "Σεπτέμβριος"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Serbia"
 msgstr "Σερβία"
@@ -10659,11 +10445,6 @@ msgstr "Show dead people<br><br>Set the privacy access level for all dead people
 msgid "Set the status to “approved”."
 msgstr "Ορίστε την κατάσταση σε “εγκεκριμένη”."
 
-#. I18N: Help text for the “Allow users to see raw GEDCOM records” configuration setting
-#: resources/views/admin/trees-preferences.phtml
-msgid "Setting this to <b>Yes</b> will place links on individuals, sources, and families to let users bring up another window containing the raw data taken right out of the GEDCOM file."
-msgstr "Η ρύθμιση σε <b>Ναι</b> θα τοποθετήσει συνδέσμους σε άτομα, πηγές και οικογένειες για να επιτρέψει στους χρήστες να εμφανίσουν ένα άλλο παράθυρο που περιέχει τα ανεπεξέργαστα δεδομένα που έχουν ληφθεί απευθείας από το αρχείο GEDCOM."
-
 #: resources/views/layouts/setup.phtml
 msgid "Setup wizard for webtrees"
 msgstr "Εγκατάσταση webtrees"
@@ -10677,7 +10458,6 @@ msgstr "Εγκατάσταση webtrees"
 msgid "Sex"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Seychelles"
 msgstr "Σεϋχελλες"
@@ -11045,6 +10825,7 @@ msgstr "Εμφάνιση στους συντονιστές"
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/modals/restriction-fields.phtml
 msgid "Show to members"
@@ -11052,6 +10833,7 @@ msgstr "Εμφάνιση στα μέλη"
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/modals/restriction-fields.phtml
 msgid "Show to visitors"
@@ -11092,7 +10874,6 @@ msgstr "Πλευρική μπάρα"
 msgid "Sidebars"
 msgstr "Πλευρικές μπάρες"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sierra Leone"
 msgstr "Σιέρα Λεόνε"
@@ -11121,12 +10902,10 @@ msgstr ""
 msgid "Simple dates are assumed to be in the gregorian calendar. To specify a date in another calendar, add a keyword before the date. This keyword is optional if the month or year format make the date unambiguous."
 msgstr "Οι απλές ημερομηνίες υποτίθεται ότι είναι στο Γρηγοριανό ημερολόγιο. Για να καθορίσετε μια ημερομηνία σε άλλο ημερολόγιο, προσθέστε μια λέξη-κλειδί πριν από την ημερομηνία. Αυτή η λέξη-κλειδί είναι προαιρετική εάν η μορφή του μήνα ή του έτους καθιστά την ημερομηνία ξεκάθαρη."
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Singapore"
 msgstr "Σιγκαπούρη"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Sint Maarten"
@@ -11196,12 +10975,10 @@ msgstr "Προβολή φωτογραφιών"
 msgid "Slide show interval"
 msgstr "Διάστημα παρουσίασης"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Slovakia"
 msgstr "Σλοβακία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Slovenia"
 msgstr "Σλοβενία"
@@ -11219,12 +10996,10 @@ msgstr "Snowflake, Αριζόνα, Ηνωμένες Πολιτείες"
 msgid "Social security number"
 msgstr "Αριθμός κοινωνικής ασφάλισης"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Solomon Islands"
 msgstr "νήσοι Σολομώντα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Somalia"
 msgstr "Σομαλία"
@@ -11369,7 +11144,6 @@ msgstr "Πηγές δεδομένων"
 msgid "Sources to the events"
 msgstr "Πηγές στα γεγονότα"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "South Africa"
 msgstr "Νότιος Αφρική"
@@ -11378,7 +11152,6 @@ msgstr "Νότιος Αφρική"
 msgid "South America"
 msgstr "Νότια Αμερική"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "South Georgia and the South Sandwich Islands"
 msgstr "Νότια Γεωργία και Νότιοι νήσοι Σαντουϊτς"
@@ -11387,12 +11160,10 @@ msgstr "Νότια Γεωργία και Νότιοι νήσοι Σαντουϊ�
 msgid "South Korea"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "South Sudan"
 msgstr "Νότιο Σουδάν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Spain"
 msgstr "Ισπανία"
@@ -11431,7 +11202,6 @@ msgstr "Σύζυγοι"
 msgid "Spouses and children"
 msgstr "Συζυγοι και τέκνα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sri Lanka"
 msgstr "Σρι Λάνκα"
@@ -11566,7 +11336,6 @@ msgstr "Όνομα αποστολέα"
 msgid "Submitters"
 msgstr "Υποβολείς"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sudan"
 msgstr "Σουδάν"
@@ -11581,13 +11350,16 @@ msgstr "Κυρ"
 msgid "Supervisory authority"
 msgstr "Εποπτική αρχή"
 
+#: resources/views/admin/control-panel.phtml
+msgid "Support"
+msgstr ""
+
 #. I18N: %s is a URL/link to the project website
 #: resources/views/admin/control-panel.phtml
 #, php-format
 msgid "Support and documentation can be found at %s."
 msgstr "Υποστήριξη και Εγχειρίδιο Χρήσης μπορείτε να βρείτε στο %s."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Suriname"
 msgstr "Σουρινάμ"
@@ -11643,7 +11415,6 @@ msgstr "Τα επώνυμα είναι κεκλιμένα για να δείξο
 msgid "Suva, Fiji"
 msgstr "Σούβα, Φίτζι"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Svalbard and Jan Mayen"
 msgstr "Svalbard und Jan Mayeninseln"
@@ -11653,17 +11424,14 @@ msgstr "Svalbard und Jan Mayeninseln"
 msgid "Swap individuals"
 msgstr "Ανταλλάξτε άτομα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Swaziland"
 msgstr "Swasiland"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sweden"
 msgstr "Σουηδία"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Switzerland"
 msgstr "Ελβετία"
@@ -11677,7 +11445,6 @@ msgstr "Σύδνεϋ, Αυστραλία"
 msgid "Synchronize family trees with GEDCOM files"
 msgstr "Συγχρονίστε οικογενειακά δέντρα με αρχεία GEDCOM"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Syria"
 msgstr "Συρία"
@@ -11729,12 +11496,10 @@ msgstr "Καρτέλες"
 msgid "Taipei, Taiwan"
 msgstr "Ταϊπέι, Ταϊβάν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Taiwan"
 msgstr "Ταϊβάν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tajikistan"
 msgstr "Τατζικιστάν"
@@ -11744,7 +11509,6 @@ msgstr "Τατζικιστάν"
 msgid "Tampico, Mexico"
 msgstr "Τάμπικο, Μεξικό"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tanzania"
 msgstr "Τανζανία"
@@ -11793,7 +11557,6 @@ msgstr "Κείμενο"
 msgid "Text direction"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Thailand"
 msgstr "Ταϊλάνδη"
@@ -12933,7 +12696,6 @@ msgstr "Χρονοδιάγραμμα"
 msgid "Timestamp"
 msgstr "Χρονικό αποτύπωμα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Timor-Leste"
 msgstr "Τιμόρ-Λέστε"
@@ -13020,12 +12782,10 @@ msgstr ""
 msgid "To use this service, you need an account."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Togo"
 msgstr "Τόγκο"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tokelau"
 msgstr "Τοκελάου"
@@ -13040,7 +12800,6 @@ msgstr "Τόκυο, Ιαπωνία"
 msgid "Tombstone"
 msgstr "Επιτύμβια πλάκα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tonga"
 msgstr "Τόνγκα"
@@ -13194,7 +12953,6 @@ msgstr ""
 msgid "Tree"
 msgstr "Δέντρο"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Trinidad and Tobago"
 msgstr "Τρινιντάντ και Τομπάγκο"
@@ -13209,12 +12967,10 @@ msgstr "Τρουχίγιο, Περού"
 msgid "Tue"
 msgstr "Τρι"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tunisia"
 msgstr "Τυνησία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Turkey"
 msgstr "Τουρκία"
@@ -13223,17 +12979,14 @@ msgstr "Τουρκία"
 msgid "Turkey, UAE, Indonesia, Malaysia, Vietnam"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Turkmenistan"
 msgstr "Τουρκμενιστάν"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Turks and Caicos Islands"
 msgstr "Turks- und Caicosinseln"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tuvalu"
 msgstr "Τουβαλού"
@@ -13317,22 +13070,18 @@ msgstr "Είδος ερευνητικής εργασίας"
 msgid "URL"
 msgstr "URL"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "US Minor Outlying Islands"
 msgstr "Kleinere amerikanische Überseeinseln"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "US Virgin Islands"
 msgstr "Αμερικανικοί Παρθένοι Νήσοι"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Uganda"
 msgstr "Ουγκάντα"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ukraine"
 msgstr "Ουκρανία"
@@ -13357,17 +13106,14 @@ msgstr "Μοναδικό αναγνωριστικό"
 msgid "Unique identifiers allow the same record to be found in different family trees and in different systems. They will be added whenever records are created or updated. If you do not want unique identifiers to be displayed, you can hide them using the privacy rules."
 msgstr "Τα μοναδικά αναγνωριστικά επιτρέπουν την ίδια εγγραφή να βρεθεί σε διαφορετικά οικογενειακά δέντρα και σε διαφορετικά συστήματα. Θα προστεθούν κάθε φορά που δημιουργούνται ή ενημερώνονται οι εγγραφές. Εάν δεν θέλετε να εμφανίζονται μοναδικά αναγνωριστικά, μπορείτε να τα αποκρύψετε χρησιμοποιώντας τους κανόνες απορρήτου."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "United Arab Emirates"
 msgstr "Vereinigte Arabische Emirate"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "United Kingdom"
 msgstr "Ηνωμένο Βασίλειο"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "United States"
 msgstr "Ηνωμένες Πολιτείες Αμερικής"
@@ -13424,14 +13170,6 @@ msgstr "Αποσυμπίεση «%s» σε προσωρινό φάκελο…"
 msgid "Upcoming events"
 msgstr "Συμβάντα"
 
-#: app/Http/Controllers/DataFixData.php
-msgid "Update"
-msgstr "Ενημέρωση"
-
-#: resources/views/admin/data-fix-page.phtml
-msgid "Update all"
-msgstr "Ενημέρωση όλων"
-
 #. I18N: Name of a module
 #: app/Module/FixPlaceNames.php
 msgid "Update place names"
@@ -13468,7 +13206,6 @@ msgstr "Αποστολή Αρχείων Πολυμέσων"
 msgid "Upload one or more media files from your local computer. Media files can be pictures, video, audio, or other formats."
 msgstr "Ανεβάστε ένα ή περισσότερα αρχεία πολυμέσων από τον τοπικό υπολογιστή σας. Τα αρχεία πολυμέσων μπορούν να είναι εικόνες, βίντεο, ήχοι ή άλλες μορφές."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Uruguay"
 msgstr "Ουρουγουάη"
@@ -13615,7 +13352,6 @@ msgstr "Χρήστες"
 msgid "User’s account has been inactive too long: "
 msgstr "Αυτός ο χρήστης είναι ανενεργός για πολύ καιρό: "
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Uzbekistan"
 msgstr "Ουζμπεκιστάν"
@@ -13625,7 +13361,6 @@ msgstr "Ουζμπεκιστάν"
 msgid "Vancouver, British Columbia, Canada"
 msgstr "Βανκούβερ, Βρετανική Κολομβία, Καναδάς"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Vanuatu"
 msgstr "Βανουάτου"
@@ -13635,12 +13370,10 @@ msgstr "Βανουάτου"
 msgid "Various statistics charts."
 msgstr "Διάφορα γραφήματα στατιστικών."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Vatican City"
 msgstr "Βατικανό"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Venezuela"
 msgstr "Βενεζουέλα"
@@ -13665,6 +13398,7 @@ msgid "Vernal, Utah, United States"
 msgstr "Vernal, Γιούτα, Ηνωμένες Πολιτείες"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/database-information.phtml
 msgid "Version"
 msgstr "Έκδοση"
@@ -13674,7 +13408,6 @@ msgstr "Έκδοση"
 msgid "Video"
 msgstr "Βίντεο"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Vietnam"
 msgstr "Βιετνάμ"
@@ -13724,12 +13457,10 @@ msgstr "Επισκέπτης"
 msgid "Vital records"
 msgstr "Ληξιαρχικές πράξεις"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Wales"
 msgstr "Ουαλία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Wallis and Futuna"
 msgstr "Wallis und Futunainseln"
@@ -13815,7 +13546,6 @@ msgstr "Κείμενο καλοσωρίσματος στην αρχική σελ
 msgid "Welcome to this genealogy website"
 msgstr "Καλώς ήλθατε σε αυτό τον γενεαλογικό ιστοτόπο"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Western Sahara"
 msgstr "Δυτική Σαχάρα"
@@ -13849,6 +13579,11 @@ msgstr "Όταν ένας χρήστης συσχετίζεται με μια μ
 #: resources/views/modules/privacy-policy/page.phtml
 #, php-format
 msgid "Where we operate online services that children may access directly, the minimum age for consent in our jurisdiction is %s years."
+msgstr ""
+
+#. I18N: A configuration setting
+#: resources/views/admin/trees-preferences.phtml
+msgid "Who can edit raw GEDCOM data"
 msgstr ""
 
 #. I18N: A configuration setting
@@ -13939,7 +13674,6 @@ msgstr "Yahrzeiten"
 msgid "Year:"
 msgstr "Έτος:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Yemen"
 msgstr "Υεμένη"
@@ -14174,12 +13908,10 @@ msgstr "Ο διακομιστής ιστού σας χρησιμοποιεί PHP
 msgid "ZIP"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Zambia"
 msgstr "Ζαμπία"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Zimbabwe"
 msgstr "Ζιμπάμπουε"
@@ -14205,6 +13937,7 @@ msgstr ""
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
+#: resources/views/pending-changes-page.phtml
 #, fuzzy
 msgid "accept"
 msgstr "αποδοχή"
@@ -14231,6 +13964,7 @@ msgstr "αποδοχή"
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
+#: resources/views/pending-changes-page.phtml
 #, fuzzy
 msgid "accept all"
 msgstr "αποδοχή όλων"
@@ -14251,8 +13985,9 @@ msgstr "προσθήκη"
 
 #. I18N: A button label.
 #: resources/views/admin/locations.phtml
+#, fuzzy
 msgid "add place"
-msgstr "Προσθήκη τοποθεσίας"
+msgstr "προσθήκη τοποθεσίας"
 
 #. I18N: The name given to a child by its adoptive parents
 #: app/Elements/NameType.php
@@ -14279,6 +14014,12 @@ msgstr "επίσης γνωστός ως"
 #: resources/xml/reports/descendancy_report.xml
 msgid "and"
 msgstr "και"
+
+#. I18N: A button label. Apply the selected options.
+#: resources/views/components/apply.phtml
+#, fuzzy
+msgid "apply"
+msgstr "εφαρμογή"
 
 #: resources/views/admin/trees-import.phtml
 msgid "automatic"
@@ -14384,7 +14125,6 @@ msgstr "πολίτης"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "κλείσιμο"
@@ -14423,6 +14163,11 @@ msgstr "σύντομη λίστα"
 msgid "continue"
 msgstr "συνέχεια"
 
+#: resources/views/modules/share-url/share.phtml
+#, fuzzy
+msgid "copy"
+msgstr "αντιγραφή"
+
 #: app/Elements/GeneatiqueAct.php
 msgctxt "NOUN"
 msgid "copy"
@@ -14430,6 +14175,7 @@ msgstr ""
 
 #. I18N: A button label.
 #: app/Elements/PafUid.php app/Elements/Uid.php
+#: resources/views/admin/media-create.phtml
 #: resources/views/admin/trees-create.phtml
 msgid "create"
 msgstr "δημιουργία"
@@ -14464,12 +14210,26 @@ msgid "degrees"
 msgstr "μοίρες"
 
 #. I18N: A button label.
+#: app/Http/Controllers/ManageMediaData.php
 #: resources/views/admin/changes-log.phtml
 #: resources/views/admin/clean-data.phtml resources/views/admin/locations.phtml
-#: resources/views/admin/site-logs.phtml
+#: resources/views/admin/modules.phtml resources/views/admin/site-logs.phtml
 #: resources/views/admin/users-cleanup.phtml
+#: resources/views/edit-account-page.phtml
+#: resources/views/modules/stories/config.phtml
+#: resources/views/modules/user-messages/user-messages.phtml
 msgid "delete"
 msgstr "διαγραφή"
+
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "delete selected messages"
+msgstr "διαγραφή επιλεγμένων μηνυμάτων"
+
+#: resources/views/admin/locations.phtml
+#, fuzzy
+msgid "delete unused locations"
+msgstr "διαγραφή αχρησιμοποίητων θέσεων"
 
 #: resources/xml/reports/descendancy_report.xml
 msgctxt "FEMALE"
@@ -14496,6 +14256,7 @@ msgstr "κάτω"
 #: resources/views/admin/site-logs.phtml
 #: resources/views/admin/trees-export.phtml
 #: resources/views/modules/clippings/download.phtml
+#: resources/views/modules/share-anniversary/share.phtml
 #: resources/views/report-setup-page.phtml
 msgid "download"
 msgstr "λήψη"
@@ -14507,7 +14268,9 @@ msgstr "αριθμός d’Aboville"
 #: resources/views/admin/components.phtml
 #: resources/views/family-page-menu.phtml
 #: resources/views/individual-page-menu.phtml
-#: resources/views/media-page-menu.phtml resources/views/record-page-menu.phtml
+#: resources/views/media-page-menu.phtml
+#: resources/views/modules/stories/config.phtml
+#: resources/views/record-page-menu.phtml
 msgid "edit"
 msgstr "επεξεργασία"
 
@@ -14565,11 +14328,6 @@ msgstr "πλήρης κύκλος"
 #: app/Elements/HierarchicalRelationship.php
 msgid "geographic"
 msgstr "γεωγραφικός"
-
-#. I18N: A button label.
-#: resources/views/edit/new-individual.phtml
-msgid "go to new individual"
-msgstr "πηγαίνετε σε νέο άτομο"
 
 #. I18N: layout option for the fan chart
 #: app/Module/FanChartModule.php
@@ -14830,6 +14588,11 @@ msgstr ""
 msgid "political"
 msgstr "πολιτική"
 
+#: app/Http/Controllers/DataFixData.php
+#, fuzzy
+msgid "preview"
+msgstr "προεπισκόπηση"
+
 #. I18N: A button label, previous page
 #: resources/js/webtrees/gallery.js
 #: resources/views/individual-page-images.phtml
@@ -14868,6 +14631,11 @@ msgstr "αμφισβητήσιμα αποδεικτικά στοιχεία"
 msgid "records"
 msgstr "αρχεία"
 
+#: resources/views/pending-changes-page.phtml
+#, fuzzy
+msgid "reject"
+msgstr "απόρριψη"
+
 #: resources/views/family-page-pending.phtml
 #: resources/views/individual-page-pending.phtml
 #: resources/views/media-page-pending.phtml
@@ -14886,6 +14654,11 @@ msgctxt "You should review the deletion and then accept or reject it."
 msgid "reject"
 msgstr "απόρριψη"
 
+#: resources/views/pending-changes-page.phtml
+#, fuzzy
+msgid "reject all"
+msgstr "απόρριψη όλων"
+
 #. I18N: the status of an edit accepted/rejected/pending
 #: app/Enums/ChangeStatus.php
 msgid "rejected"
@@ -14901,10 +14674,10 @@ msgstr "θρησκευτική"
 msgid "religious name"
 msgstr "θρησκευτικό όνομα"
 
-#. I18N: A button label.
-#: resources/views/search-replace-page.phtml
-msgid "replace"
-msgstr "αντικατάσταση"
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "reply"
+msgstr "απάντηση"
 
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
@@ -14938,7 +14711,6 @@ msgstr "δεξιά"
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 #: resources/views/edit/link-child-to-family.phtml
 #: resources/views/edit/link-spouse-to-individual.phtml
-#: resources/views/edit/new-individual.phtml
 #: resources/views/edit/raw-gedcom-fact.phtml
 #: resources/views/edit/raw-gedcom-record.phtml
 #: resources/views/edit/reorder-children.phtml
@@ -14947,7 +14719,6 @@ msgstr "δεξιά"
 #: resources/views/edit/reorder-media.phtml
 #: resources/views/edit/reorder-names.phtml
 #: resources/views/edit/shared-note.phtml
-#: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-save-cancel.phtml
 #: resources/views/modules/custom-css-js/edit.phtml
 #: resources/views/modules/edit-block-config.phtml
@@ -14966,8 +14737,21 @@ msgstr "δεξιά"
 msgid "save"
 msgstr "αποθήκευση"
 
+#. I18N: A button label. Return to the previous page after saving.
+#: resources/views/components/save-and-return.phtml
+#, fuzzy
+msgid "save and return"
+msgstr "αποθήκευση και επιστροφή"
+
+#. I18N: A button label. View the newly created record after saving.
+#: resources/views/components/save-and-return.phtml
+#, fuzzy
+msgid "save and view"
+msgstr "αποθήκευση και προβολή"
+
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
+#: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/site-logs.phtml
 #: resources/views/modules/media-list/page.phtml
 #: resources/views/search-advanced-page.phtml
@@ -14996,6 +14780,13 @@ msgstr "επιλογή όλων"
 msgid "select none"
 msgstr "απεπιλογή όλων"
 
+#: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
+#: resources/views/contact-page.phtml resources/views/message-page.phtml
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "send"
+msgstr "αποστολή"
+
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "sex"
 msgstr "φύλο"
@@ -15006,8 +14797,7 @@ msgstr ""
 
 #: resources/views/admin/tags.phtml
 #: resources/views/admin/trees-preferences.phtml
-#: resources/views/edit/password.phtml resources/views/modules/faq/config.phtml
-#: resources/views/modules/stories/config.phtml
+#: resources/views/edit/password.phtml
 msgid "show"
 msgstr "Εμφάνιση"
 
@@ -15028,12 +14818,9 @@ msgstr "εμφάνιση αλλαγών που έχουν καταγραφεί �
 #: resources/views/modules/recent-changes/changes-list.phtml
 #: resources/views/modules/user-blog/list.phtml
 #: resources/views/modules/yahrzeit/list.phtml
+#, fuzzy
 msgid "show more"
-msgstr "Δείτε περισσότερα"
-
-#: resources/views/modules/statistics-chart/custom.phtml
-msgid "show the chart"
-msgstr "εμφάνιση της σχεδίασης"
+msgstr "δείτε περισσότερα"
 
 #. I18N: A button label.
 #: resources/views/login-page.phtml
@@ -15064,8 +14851,9 @@ msgstr "Ταξινόμηση ανά ημερομηνία"
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/occupation_report.xml
 #: resources/xml/reports/relative_ext_report.xml
+#, fuzzy
 msgid "sort by date of birth"
-msgstr "Ταξινόμηση ανά ημερομηνία γεννήσης"
+msgstr "ταξινόμηση ανά ημερομηνία γεννήσης"
 
 #: resources/xml/reports/bdm_report.xml
 #: resources/xml/reports/cemetery_report.xml
@@ -15077,8 +14865,9 @@ msgstr "Ταξινόμηση ανά ημερομηνία θανάτου"
 #. I18N: A button label.
 #: resources/views/edit/reorder-families.phtml
 #: resources/xml/reports/marriage_report.xml
+#, fuzzy
 msgid "sort by date of marriage"
-msgstr "Ταξινόμηση ανά ημερομηνία γάμου"
+msgstr "ταξινόμηση ανά ημερομηνία γάμου"
 
 #. I18N: An option in a list-box
 #: app/Module/OnThisDayModule.php app/Module/RecentChangesModule.php
@@ -15171,27 +14960,23 @@ msgstr "αναξιόπιστα στοιχεία"
 msgid "up"
 msgstr "πάνω"
 
+#: app/Http/Controllers/DataFixData.php
 #: resources/views/admin/trees-unconnected.phtml
+#, fuzzy
 msgid "update"
-msgstr "Ενημέρωση"
+msgstr "ενημέρωση"
+
+#: resources/views/admin/data-fix-page.phtml
+#: resources/views/search-replace-page.phtml
+#, fuzzy
+msgid "update all"
+msgstr "ενημέρωση όλων"
 
 #. I18N: A button label.
 #: resources/views/admin/media-upload.phtml
 msgid "upload"
 msgstr "μεταφόρτωση"
 
-#. I18N: A button label.
-#: resources/views/branches-page.phtml
-#: resources/views/modules/ancestors-chart/page.phtml
-#: resources/views/modules/compact-chart/page.phtml
-#: resources/views/modules/descendancy-chart/page.phtml
-#: resources/views/modules/family-book-chart/page.phtml
-#: resources/views/modules/fanchart/page.phtml
-#: resources/views/modules/hourglass-chart/page.phtml
-#: resources/views/modules/interactive-tree/page.phtml
-#: resources/views/modules/pedigree-chart/page.phtml
-#: resources/views/modules/pedigree-map/page.phtml
-#: resources/views/modules/relationships-chart/page.phtml
 #: resources/views/report-setup-page.phtml
 msgid "view"
 msgstr "προβολή"
@@ -15284,7 +15069,6 @@ msgid_plural "±%s years"
 msgstr[0] "±%s χρόνο"
 msgstr[1] "±%s χρόνια"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Åland Islands"
 msgstr "νήσοι Ώλαντ"

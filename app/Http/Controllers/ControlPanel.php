@@ -120,8 +120,9 @@ final class ControlPanel
         $filesystem      = new Filesystem(new LocalFilesystemAdapter(Webtrees::ROOT_DIR));
         $files_to_delete = $this->housekeeping_service->deleteOldWebtreesFiles($filesystem);
 
-        $custom_updates = $this->module_service
-            ->findByInterface(ModuleCustomInterface::class)
+        $custom_modules = $this->module_service->findByInterface(ModuleCustomInterface::class, true, true);
+        $custom_updates = $custom_modules
+            ->filter(static fn (ModuleCustomInterface $module): bool => $module->isEnabled())
             ->filter(static fn (ModuleCustomInterface $module): bool => version_compare($module->customModuleLatestVersion(), $module->customModuleVersion()) > 0);
 
         $multiple_tree_threshold = $this->admin_service->multipleTreeThreshold();
@@ -168,6 +169,7 @@ final class ControlPanel
             'block_modules_enabled'             => $this->module_service->findByInterface(ModuleBlockInterface::class),
             'chart_modules_disabled'            => $this->module_service->findByInterface(ModuleChartInterface::class, true),
             'chart_modules_enabled'             => $this->module_service->findByInterface(ModuleChartInterface::class),
+            'custom_modules'                    => $custom_modules,
             'custom_updates'                    => $custom_updates,
             'data_fix_modules_disabled'         => $this->module_service->findByInterface(ModuleDataFixInterface::class, true),
             'data_fix_modules_enabled'          => $this->module_service->findByInterface(ModuleDataFixInterface::class),

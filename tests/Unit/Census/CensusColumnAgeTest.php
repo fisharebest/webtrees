@@ -43,4 +43,17 @@ class CensusColumnAgeTest extends TestCase
 
         self::assertSame('32', $column->generate($individual, $individual));
     }
+
+    public function testNewbornAndFutureBirth(): void
+    {
+        $census = self::createStub(CensusInterface::class);
+        $census->method('censusDate')->willReturn('30 JUN 1832');
+        $column = new CensusColumnAge($census, '', '');
+
+        $individual = self::createStub(Individual::class);
+        $individual->method('getEstimatedBirthDate')->willReturn(new Date('30 JUN 1832'), new Date('1 JUL 1832'));
+
+        self::assertSame('0', $column->generate($individual, $individual));
+        self::assertSame('', $column->generate($individual, $individual));
+    }
 }

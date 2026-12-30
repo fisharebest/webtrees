@@ -15,7 +15,8 @@
 
 import { autocomplete } from './autocomplete';
 import { confirmDialog } from './confirm';
-import { hideElements, initializeWhenReady, onDocumentReady, pasteAtCursor, persistentToggle, setColorTheme, showElements, watchForColorThemeChanges } from './dom';
+import { initializeWhenReady, onDocumentReady, persistentToggle, setColorTheme, watchForColorThemeChanges } from './dom';
+import { initializeLocationEditor } from './pages/location-edit';
 import {
   initializeCalendarLocalization,
   initializeCalendarWidgetButtons,
@@ -31,13 +32,13 @@ import {
   initializeLatLongReformatInputs,
   initializeMediaFileFields,
   initializeNoteStructureControls,
+  initializeOptionalFields,
   initializePasswordToggles,
   initializeReorderButtons,
   initializeRequiredSelectForms,
   initializeSetupBaseUrlFields,
   initializeSetupMysqlConnection,
   initializeShowMoreButtons,
-  initializeSingleMessageDeleteButtons,
   initializeSortableLists,
   initializeSortByDateButtons,
   initializeSubmitOnChangeControls,
@@ -50,7 +51,6 @@ import {
 import { initializeDatatables } from './datatables';
 import { initializeGallery } from './gallery';
 import { configureCsrfInterceptor, httpPost } from './http';
-import { initializeOnScreenKeyboard } from './on-screen-keyboard';
 import {
   initializeAjaxModalPage,
   initializeAnniversariesListPage,
@@ -70,6 +70,8 @@ import {
   initializeSearchResultsPage,
   initializeStatisticsChartCustomPage,
   initializeStatisticsChartPage,
+  initializeSurnameDistribution,
+  initializeSurnameIndex,
   initializeTimelineChartPage,
 } from './pages';
 
@@ -127,7 +129,7 @@ export function initializeWebtreesPage() {
     initializeLatLongReformatInputs(root);
     initializeMediaFileFields(root);
     initializeNoteStructureControls(root);
-    initializeOnScreenKeyboard({ hideElements, pasteAtCursor, showElements }, root);
+    initializeOptionalFields(root);
     initializePasswordToggles(root);
     initializePedigreeMapPage(root);
     initializePlaceHierarchyMapPage(root);
@@ -139,11 +141,13 @@ export function initializeWebtreesPage() {
     initializeSetupBaseUrlFields(root);
     initializeSetupMysqlConnection(root);
     initializeShowMoreButtons(root);
-    initializeSingleMessageDeleteButtons(root);
     initializeSortableLists(root);
     initializeSortByDateButtons(root);
     initializeStatisticsChartCustomPage(root);
     initializeStatisticsChartPage(root);
+    initializeSurnameDistribution(root);
+    initializeLocationEditor(root);
+    initializeSurnameIndex(root);
     initializeSubmitOnChangeControls(root);
     initializeSubmitSelectedUrlButtons(root);
     initializeSwapIndividualsButtons(root);
@@ -169,15 +173,21 @@ export function initializeWebtreesPage() {
       .forEach((element) => persistentToggle(element));
   });
 
-  // Prevent form re-submission via accidental double-click.
-  document.addEventListener('submit', function (event) {
-    if (event.target.method === 'POST') {
-      if (event.target.classList.contains('form-is-submitting')) {
-        event.preventDefault();
-      } else {
-        event.target.classList.add('form-is-submitting');
-      }
+  // Let form and document handlers cancel the submission before guarding against double-clicks.
+  window.addEventListener('submit', (event) => {
+    const form = event.target;
+
+    if (event.defaultPrevented || form.method !== 'post') {
+      return;
     }
+
+    if (form.classList.contains('form-is-submitting')) {
+      event.preventDefault();
+      return;
+    }
+
+    form.classList.add('form-is-submitting');
+    setTimeout(() => form.classList.remove('form-is-submitting'), 1000);
   });
 
   /**
@@ -225,6 +235,12 @@ export function initializeWebtreesPage() {
 
     event.preventDefault();
 
+    if (target.classList.contains('post-in-progress')) {
+      return;
+    }
+
+    target.classList.add('post-in-progress');
+
     httpPost(target.dataset.wtPostUrl).then(() => {
       if ('wtReloadUrl' in target.dataset) {
         // Go somewhere else. e.g. the home page after logout.
@@ -235,6 +251,8 @@ export function initializeWebtreesPage() {
       }
     }).catch((error) => {
       alert(error);
+    }).finally(() => {
+      target.classList.remove('post-in-progress');
     });
   };
 

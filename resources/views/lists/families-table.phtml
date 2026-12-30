@@ -3,110 +3,98 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Age;
-use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\ResearchTasks;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 
 // Unique ID prefix for HTML id/for attributes on checkbox/label pairs
-$table_id          = Registry::idFactory()->id();
-$today             = new Date(strtoupper(date('d M Y')));
-$today_jd          = Registry::timestampFactory()->todayJulianDay();
-$hundred_years_ago = Registry::timestampFactory()->todayJulianDay() - 36525;
+$table_id = Registry::idFactory()->id();
 
 /**
  * @var Tree                   $tree
  * @var Collection<Family> $families
  */
 
+$tasks = ResearchTasks::families($families);
+
 ?>
 
-<div class="btn-toolbar d-none justify-content-between mb-2 wt-table-filters" role="toolbar" aria-label="<?= I18N::translate('Filter') ?>">
+<div class="btn-toolbar d-none justify-content-between gap-2 mb-2 wt-table-filters" role="toolbar" aria-label="<?= I18N::translate('Filter') ?>">
     <div class="btn-group btn-group-sm" role="group" aria-label="<?= I18N::translate('Alive or dead') ?>">
-        <input id="<?= e($table_id) ?>-bg-dead-N" class="btn-check" type="checkbox" data-filter-column="12" data-filter-value="N" autocomplete="off">
+        <input id="<?= e($table_id) ?>-bg-dead-N" class="btn-check" type="checkbox" data-filter-column="11" data-filter-value="N" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-dead-N" class="btn btn-outline-secondary btn-sm" title="<?= I18N::translate('Show individuals who are alive or couples where both partners are alive.') ?>">
             <?= I18N::translate('Both alive') ?>
         </label>
 
-        <input id="<?= e($table_id) ?>-bg-dead-W" class="btn-check" type="checkbox" data-filter-column="12" data-filter-value="W" autocomplete="off">
+        <input id="<?= e($table_id) ?>-bg-dead-W" class="btn-check" type="checkbox" data-filter-column="11" data-filter-value="W" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-dead-W" class="btn btn-outline-secondary" title="<?= I18N::translate('Show couples where only the female partner is dead.') ?>">
             <?= I18N::translate('Widower') ?>
         </label>
 
-        <input id="<?= e($table_id) ?>-bg-dead-H" class="btn-check" type="checkbox" data-filter-column="12" data-filter-value="H" autocomplete="off">
+        <input id="<?= e($table_id) ?>-bg-dead-H" class="btn-check" type="checkbox" data-filter-column="11" data-filter-value="H" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-dead-H" class="btn btn-outline-secondary" title="<?= I18N::translate('Show couples where only the male partner is dead.') ?>">
             <?= I18N::translate('Widow') ?>
         </label>
 
-        <input id="<?= e($table_id) ?>-bg-dead-Y" class="btn-check" type="checkbox" data-filter-column="12" data-filter-value="Y" autocomplete="off">
+        <input id="<?= e($table_id) ?>-bg-dead-Y" class="btn-check" type="checkbox" data-filter-column="11" data-filter-value="Y" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-dead-Y" class="btn btn-outline-secondary" title="<?= I18N::translate('Show individuals who are dead or couples where both partners are dead.') ?>">
             <?= I18N::translate('Both dead') ?>
         </label>
     </div>
 
     <div class="btn-group btn-group-sm" role="group" aria-label="<?= I18N::translate('Roots') ?>">
-        <input id="<?= e($table_id) ?>-bg-roots-R" class="btn-check" type="checkbox" data-filter-column="13" data-filter-value="R" autocomplete="off">
+        <input id="<?= e($table_id) ?>-bg-roots-R" class="btn-check" type="checkbox" data-filter-column="12" data-filter-value="R" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-roots-R" class="btn btn-outline-secondary" title="<?= I18N::translate('Show “roots” couples or individuals. These individuals may also be called “patriarchs”. They are individuals who have no parents recorded in the database.') ?>">
             <?= I18N::translate('Roots') ?>
         </label>
 
-        <input id="<?= e($table_id) ?>-bg-roots-L" class="btn-check" type="checkbox" data-filter-column="13" data-filter-value="L" autocomplete="off">
+        <input id="<?= e($table_id) ?>-bg-roots-L" class="btn-check" type="checkbox" data-filter-column="12" data-filter-value="L" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-roots-L" class="btn btn-outline-secondary" title="<?= I18N::translate('Show “leaves” couples or individuals. These are individuals who are alive but have no children recorded in the database.') ?>">
             <?= I18N::translate('Leaves') ?>
         </label>
     </div>
 
     <div class="btn-group btn-group-sm" role="group" aria-label="<?= I18N::translate('Marriage') ?>">
-        <input id="<?= e($table_id) ?>-bg-marr-U" class="btn-check" type="checkbox" data-filter-column="11" data-filter-value="U" autocomplete="off">
+        <input id="<?= e($table_id) ?>-bg-marr-U" class="btn-check" type="checkbox" data-filter-column="10" data-filter-value="U" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-marr-U" class="btn btn-outline-secondary" title="<?= I18N::translate('Show couples with an unknown marriage date.') ?>">
             <?= I18N::translate('Not married') ?>
         </label>
 
-        <input id="<?= e($table_id) ?>-bg-marr-YES" class="btn-check" type="checkbox" data-filter-column="11" data-filter-value="YES" autocomplete="off">
-        <label for="<?= e($table_id) ?>-bg-marr-YES" class="btn btn-outline-secondary" title="<?= I18N::translate('Show couples who married more than 100 years ago.') ?>">
-            <?= I18N::translate('Marriage') ?>&gt;100
-        </label>
-
-        <input id="<?= e($table_id) ?>-bg-marr-Y100" class="btn-check" type="checkbox" data-filter-column="11" data-filter-value="Y100" autocomplete="off">
-        <label for="<?= e($table_id) ?>-bg-marr-Y100" class="btn btn-outline-secondary" title="<?= I18N::translate('Show couples who married within the last 100 years.') ?>">
-            <?= I18N::translate('Marriage') ?>&lt;=100
-        </label>
-
-        <input id="<?= e($table_id) ?>-bg-marr-D" class="btn-check" type="checkbox" data-filter-column="11" data-filter-value="D" autocomplete="off">
+        <input id="<?= e($table_id) ?>-bg-marr-D" class="btn-check" type="checkbox" data-filter-column="10" data-filter-value="D" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-marr-D" class="btn btn-outline-secondary" title="<?= I18N::translate('Show divorced couples.') ?>">
             <?= I18N::translate('Divorce') ?>
         </label>
 
-        <input id="<?= e($table_id) ?>-bg-marr-M" class="btn-check" type="checkbox" data-filter-column="11" data-filter-value="M" autocomplete="off">
+        <input id="<?= e($table_id) ?>-bg-marr-M" class="btn-check" type="checkbox" data-filter-column="10" data-filter-value="M" autocomplete="off">
         <label for="<?= e($table_id) ?>-bg-marr-M" class="btn btn-outline-secondary" title="<?= I18N::translate('Show couples where either partner married more than once.') ?>">
             <?= I18N::translate('Multiple marriages') ?>
         </label>
     </div>
+
+    <?= view('lists/research-tasks', ['tasks' => $tasks]) ?>
 </div>
 
 <table class="table table-bordered table-sm wt-table-family wt-datatables d-none"
         <?= view('lists/datatables-attributes') ?>
-        data-columns='[{"type":"text"},{"type":"text"},{"type":"num"},{"type":"text"},{"type":"text"},{"type":"num"},{"type":"text"},{"type":"num"},{"type":"text"},{"type":"num"},{"visible":"<?= $tree->getPreference('SHOW_LAST_CHANGE')==='1' ? 'true' : 'false'?>"},{"sortable":false},{"sortable":false},{"sortable":false}]'
+        data-columns='[{"type":"text"},{"type":"text"},{"type":"num"},{"type":"text"},{"type":"text"},{"type":"num"},{"type":"text"},{"type":"text"},{"type":"num"},{"visible":"<?= $tree->getPreference('SHOW_LAST_CHANGE')==='1' ? 'true' : 'false'?>"},{"sortable":false},{"sortable":false},{"sortable":false}]'
         data-sorting='[[1,"asc"]]'
     >
     <thead>
         <tr>
             <th><?= I18N::translate('Given names') ?></th>
             <th><?= I18N::translate('Surname') ?></th>
-            <th><?= I18N::translate('Age') ?></th>
+            <th class="dt-head-left text-start"><?= I18N::translate('Age') ?></th>
             <th><?= I18N::translate('Given names') ?></th>
             <th><?= I18N::translate('Surname') ?></th>
-            <th><?= I18N::translate('Age') ?></th>
+            <th class="dt-head-left text-start"><?= I18N::translate('Age') ?></th>
             <th><?= I18N::translate('Marriage') ?></th>
-            <th title="<?= I18N::translate('Anniversary') ?>">
-                <?= view('icons/anniversary') ?>
-            </th>
             <th><?= I18N::translate('Place') ?></th>
-            <th title="<?= I18N::translate('Children') ?>">
+            <th class="dt-head-left text-start" title="<?= I18N::translate('Children') ?>">
                 <?= view('icons/children') ?>
             </th>
             <th <?= $tree->getPreference('SHOW_LAST_CHANGE')==='1' ? '' : 'hidden="hidden"'?>>
@@ -119,14 +107,14 @@ $hundred_years_ago = Registry::timestampFactory()->todayJulianDay() - 36525;
     </thead>
 
     <tbody>
-        <?php foreach ($families as $family) : ?>
+        <?php foreach ($families as $key => $family) : ?>
             <?php $husb = $family->husband() ?? Registry::individualFactory()->new('H', '0 @H@ INDI', null, $family->tree()) ?>
             <?php $wife = $family->wife() ?? Registry::individualFactory()->new('W', '0 @W@ INDI', null, $family->tree()) ?>
 
-            <tr class="<?= $family->isPendingAddition() ? 'wt-new' : '' ?> <?= $family->isPendingDeletion() ? 'wt-old' : '' ?>">
+            <tr class="<?= $family->isPendingAddition() ? 'wt-new' : '' ?> <?= $family->isPendingDeletion() ? 'wt-old' : '' ?>" data-wt-tasks="<?= $tasks->rows[$key] ?>">
                 <!-- Husband name -->
                 <td colspan="2" data-sort="<?= e(str_replace([',', Individual::PRAENOMEN_NESCIO, Individual::NOMEN_NESCIO], 'AAAA', implode(',', array_reverse(explode(',', $husb->sortName()))))) ?>">
-                    <?php foreach ($husb->getAllNames() as $num => $name) : ?>
+                    <?php foreach ($husb->getDisplayNames() as $num => $name) : ?>
                         <?php if ($name['type'] !== '_MARNM' || $num === $husb->getPrimaryName()) : ?>
                             <div>
                                 <a title="<?= $name['type'] === '_MARNM' ? I18N::translate('Married name') :  '' ?>" href="<?= e($family->url()) ?>" class="<?= $num === $husb->getPrimaryName() ? '' : 'text-muted' ?>">
@@ -151,7 +139,7 @@ $hundred_years_ago = Registry::timestampFactory()->todayJulianDay() - 36525;
 
                 <!-- Wife name -->
                 <td colspan="2" data-sort="<?= e(str_replace([',', Individual::PRAENOMEN_NESCIO, Individual::NOMEN_NESCIO], 'AAAA', implode(',', array_reverse(explode(',', $wife->sortName()))))) ?>">
-                    <?php foreach ($wife->getAllNames() as $num => $name) : ?>
+                    <?php foreach ($wife->getDisplayNames() as $num => $name) : ?>
                         <?php if ($name['type'] !== '_MARNM' || $num === $wife->getPrimaryName()) : ?>
                             <div>
                                 <a title="<?= $name['type'] === '_MARNM' ? I18N::translate('Married name') :  '' ?>" href="<?= e($family->url()) ?>" class="<?= $num === $wife->getPrimaryName() ? '' : 'text-muted' ?>">
@@ -191,12 +179,6 @@ $hundred_years_ago = Registry::timestampFactory()->todayJulianDay() - 36525;
                     <?php endif ?>
                 </td>
 
-                <!-- Marriage anniversary -->
-                <?php $age = new Age($family->getMarriageDate(), $today) ?>
-                <td class="text-center" data-sort="<?= $age->ageDays() ?>">
-                    <?= $age->ageYearsString() ?>
-                </td>
-
                 <!-- Marriage place -->
                 <td data-sort="<?= e($family->getMarriagePlace()->gedcomName()) ?>">
                     <?php foreach ($family->getAllMarriagePlaces() as $marriage_place) : ?>
@@ -217,13 +199,9 @@ $hundred_years_ago = Registry::timestampFactory()->todayJulianDay() - 36525;
                     <?= view('components/datetime', ['timestamp' => $family->lastChangeTimestamp()]) ?>
                 </td>
 
-                <!-- Filter by marriage date -->
+                <!-- Filter by marital status -->
                 <td hidden="hidden">
-                    <?php if ($family->getMarriageDate()->maximumJulianDay() > $hundred_years_ago && $family->getMarriageDate()->maximumJulianDay() <= $today_jd) : ?>
-                        Y100
-                    <?php elseif ($family->facts(['MARR'])->isNotEmpty()) : ?>
-                        YES
-                    <?php else : ?>
+                    <?php if (!$is_married) : ?>
                         U
                     <?php endif ?>
                     <?php if ($family->facts(['DIV'])->isNotEmpty()) : ?>
@@ -264,7 +242,7 @@ $hundred_years_ago = Registry::timestampFactory()->todayJulianDay() - 36525;
 
     <tfoot>
         <tr>
-            <th colspan="14">
+            <th colspan="13">
                 <div class="btn-group btn-group-sm">
                     <label>
                         <input type="checkbox" data-bs-toggle="collapse" data-bs-target=".wt-table-family .wt-individual-list-parents" data-wt-persist="show-families-parents" autocomplete="off">

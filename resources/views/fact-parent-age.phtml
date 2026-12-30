@@ -14,10 +14,6 @@ use Fisharebest\Webtrees\I18N;
 
 $years = $age->ageYearsString();
 
-if ($years === '' && !$died) {
-    return;
-}
-
 $title = match ($sex) {
     Sex::Female => $died ? I18N::translate('Death of a mother') : I18N::translate('Mother’s age'),
     Sex::Male   => $died ? I18N::translate('Death of a father') : I18N::translate('Father’s age'),

@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Http\Middleware;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -30,7 +31,13 @@ use Psr\Http\Server\RequestHandlerInterface;
 use function array_key_first;
 use function http_build_query;
 use function is_string;
+use function parse_url;
+use function str_ends_with;
+use function str_starts_with;
 use function strlen;
+use function substr;
+
+use const PHP_URL_PATH;
 
 final readonly class PrettyUrls implements MiddlewareInterface
 {
@@ -49,17 +56,15 @@ final readonly class PrettyUrls implements MiddlewareInterface
                 throw new HttpBadRequestException();
             }
 
-            // Convert the ugly URL into a pretty URL.
-            unset($query['route']);
-            $uri = $uri
-                ->withQuery(http_build_query($query))
-                ->withPath($route);
+            // Preserve the public URI for redirects and links. Use the route path for internal routing.
+            $pretty_url = $uri->withPath($route);
+            $path       = $pretty_url->getPath();
 
-            // Are we generating pretty URLs?
-            $rewrite_urls = (bool) $request->getAttribute('rewrite_urls', false);
-
-            if ($rewrite_urls) {
+            if ((bool) $request->getAttribute('rewrite_urls', false)) {
                 // We are creating pretty URLs, but received an ugly one. Probably an old bookmark. Redirect it.
+                unset($query['route']);
+                $uri = $pretty_url->withQuery(http_build_query($query));
+
                 return Registry::responseFactory()
                     ->redirectUrl($uri, HttpStatusCode::PermanentRedirect)
                     ->withHeader('Link', '<' . $uri . '>; rel="canonical"');
@@ -80,8 +85,15 @@ final readonly class PrettyUrls implements MiddlewareInterface
             }
         }
 
-        // Continue processing with a pretty URL.
-        $request = $request->withUri($uri);
+        // Keep the installation directory in the public URI, but not in the route path.
+        $base_url  = Validator::attributes($request)->string('base_url');
+        $base_path = parse_url($base_url, PHP_URL_PATH);
+
+        if (is_string($base_path) && str_starts_with($path, $base_path)) {
+            $path = substr($path, strlen($base_path));
+        }
+
+        $request = $request->withUri($uri)->withAttribute('route_path', $path);
 
         return $handler->handle($request);
     }

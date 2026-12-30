@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\AccessLevel;
+use Fisharebest\Webtrees\Http\Controllers\TreePage;
 use Fisharebest\Webtrees\Services\GedcomExportService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
@@ -40,6 +41,31 @@ class GedcomExportServiceTest extends TestCase
     public function testClass(): void
     {
         self::assertTrue(class_exists(GedcomExportService::class));
+    }
+
+    public function testHeaderUsesTreeUrlAndLatestIndexedChangeDate(): void
+    {
+        self::createDatabase();
+
+        $import_service = new GedcomImportService();
+        $tree_service   = new TreeService($import_service);
+        $tree           = $tree_service->create('first', 'First');
+        $other_tree     = $tree_service->create('second', 'Second');
+        $factory        = new Psr17Factory();
+        $service        = new GedcomExportService($factory, $factory);
+        $tree_url       = 'https://webtrees.test';
+
+        $import_service->importRecord("0 @I1@ INDI\n1 CHAN\n2 DATE 1 JAN 2025", $other_tree, true);
+        $import_service->importRecord("0 @I1@ INDI\n1 BIRT\n2 DATE 1 JAN 2026", $tree, true);
+
+        $header = $service->createHeader($tree, 'UTF-8', true, AccessLevel::Hidden);
+        self::assertStringContainsString("\n2 DATA " . $tree_url . "\n1 DEST", $header);
+
+        $import_service->importRecord("0 @F1@ FAM\n1 CHAN\n2 DATE 29 FEB 2024\n3 TIME 12:34:56", $tree, true);
+        $import_service->importRecord("0 @I2@ INDI\n1 CHAN\n2 DATE 31 DEC 2023", $tree, true);
+
+        $header = $service->createHeader($tree, 'UTF-8', false, AccessLevel::Hidden);
+        self::assertStringContainsString("\n2 DATA " . $tree_url . "\n3 DATE 29 FEB 2024\n1 DEST", $header);
     }
 
     public function testExportsAllRecordTypesInXrefOrderWithAndWithoutPrivacyFiltering(): void

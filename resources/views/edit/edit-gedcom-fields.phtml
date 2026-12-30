@@ -3,6 +3,11 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Elements\EmptyElement;
+use Fisharebest\Webtrees\Elements\SexValue;
+use Fisharebest\Webtrees\Elements\XrefAssociate;
+use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Controllers\TomSelectRelatives;
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 
@@ -10,39 +15,61 @@ use Fisharebest\Webtrees\Tree;
  * @var string        $gedcom
  * @var array<string> $hierarchy
  * @var string        $prefix
+ * @var GedcomRecord|null $record
+ * @var bool          $show_all
  * @var Tree          $tree
  */
 
 preg_match_all('/^(\d+) (\w+) ?(.*)/m', $gedcom, $matches);
 [, $levels, $tags, $values] = $matches;
-$levels   = array_map(static fn (string $x): int => (int) $x, $levels);
-$keys     = array_keys($levels);
-$elements = [];
-$ids      = [];
-$indent   = [];
-$collapse = [];
+$levels       = array_map(static fn (string $x): int => (int) $x, $levels);
+$keys         = array_keys($levels);
+$elements     = [];
+$ids          = [];
+$indent       = [];
+$collapse     = [];
+$groups       = [];
+$group_ends   = [];
+$group_starts = [];
 
-foreach ($keys as $num => $key) {
+foreach ($keys as $key) {
     $hierarchy[$levels[$key]] = $tags[$key];
     $elements[$key]           = Registry::elementFactory()->make(implode(':', array_slice($hierarchy, 0, 1 + $levels[$key])));
     $ids[$key]                = Registry::idFactory()->id() . '-' . implode('-', array_slice($hierarchy, 0, 1 + $levels[$key]));
 
-    // Does this element have any children?
-    $has_subtags = ($levels[$key + 1] ?? 0) > $levels[$key];
-
-    // Do these children have values?
+    // Find the next sibling and check for data anywhere in this subtree.
     $has_subtags_with_values = false;
-    for ($n = $key + 1; $n < count($keys) && $levels[$n] > $levels[$key]; ++$n) {
-        if ($values[$n] !== '') {
+    $next                    = $key + 1;
+    while (isset($levels[$next]) && $levels[$next] > $levels[$key]) {
+        if ($values[$next] !== '') {
             $has_subtags_with_values = true;
-            break;
         }
+        ++$next;
     }
 
-    $indent[$key] = $elements[$key]->collapseChildren() && $has_subtags;
+    $indent[$key]   = $elements[$key]->collapseChildren() && $next > $key + 1;
+    $collapse[$key] = $key > 0 && $indent[$key] && !$has_subtags_with_values;
 
-    $collapse[$key] = $num > 0 && $indent[$key] && !$has_subtags_with_values;
+    // Group consecutive optional siblings, keeping each one's children with it.
+    if ($show_all || $values[$key] !== '' || $has_subtags_with_values) {
+        continue;
+    }
+
+    $parent = Registry::elementFactory()->make(implode(':', array_slice($hierarchy, 0, $levels[$key])));
+    if (!str_ends_with($parent->subtags()[$tags[$key]] ?? '', ':?')) {
+        continue;
+    }
+
+    $start              = $group_starts[$key] ?? $key;
+    $groups[$start][]   = strip_tags($elements[$key]->label());
+    $group_ends[$start] = $key;
+
+    if (($levels[$next] ?? null) === $levels[$key]) {
+        $group_starts[$next] = $start;
+    }
 }
+
+$group_ends = array_flip($group_ends);
 
 ?>
 <?php foreach ($keys as $key) : ?>
@@ -50,8 +77,22 @@ foreach ($keys as $num => $key) {
         <?php if ($collapse[$key - 1] ?? false) : ?>
             <div id="collapse-<?= $ids[$key] ?>" class="collapse wt-nested-edit-fields">
         <?php else : ?>
-                <div class="wt-nested-edit-fields">
+            <div class="wt-nested-edit-fields">
         <?php endif ?>
+    <?php endif ?>
+
+    <?php if (isset($groups[$key])) : ?>
+        <?php
+        $labels  = I18N::list($groups[$key]);
+        $preview = count($groups[$key]) > 3 ? I18N::list(array_slice($groups[$key], 0, 3)) . '…' : $labels;
+        ?>
+        <button type="button" class="btn btn-sm text-body-secondary d-flex align-items-center w-100 mb-2 p-0 border-0" data-wt-optional-fields="#optional-<?= e($ids[$key]) ?>" aria-controls="optional-<?= e($ids[$key]) ?>" aria-label="<?= e($labels) ?>" title="<?= e($labels) ?>">
+            <span class="border-top flex-grow-1 d-sm-none px-2"></span>
+            <span class="border rounded-pill px-2 text-truncate"><?= e($preview) ?></span>
+            <span class="border-top flex-grow-1 px-2"></span>
+        </button>
+        <fieldset id="optional-<?= e($ids[$key]) ?>" hidden disabled>
+            <?= view('components/legend', ['label' => e($labels)]) ?>
     <?php endif ?>
 
     <?php if ($elements[$key] instanceof EmptyElement && $values[$key] === '') : ?>
@@ -59,29 +100,46 @@ foreach ($keys as $num => $key) {
         <input type="hidden" name="<?= e($prefix) ?>tags[]" value="<?= e($tags[$key]) ?>">
         <input type="hidden" name="<?= e($prefix) ?>values[]" value="">
     <?php else : ?>
-        <div class="row mb-3">
-            <label class="col-sm-3 col-form-label" for="<?= e($ids[$key]) ?>">
-                <?= $elements[$key]->label() ?>
-                <?php if ($collapse[$key]) : ?>
-                    <button class="btn btn-link" data-bs-target="#collapse-<?= $ids[$key + 1] ?>" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapse-<?= $ids[$key + 1] ?>" type="button">
-                        <?= view('icons/expand') ?>
-                        <?= view('icons/collapse') ?>
-                    </button>
-                <?php endif ?>
-            </label>
+        <?php if ($elements[$key] instanceof SexValue) : ?>
+            <fieldset class="row mb-3">
+                <?= view('components/legend', ['label' => $elements[$key]->label(), 'class' => 'col-sm-3 col-form-label']) ?>
+        <?php else : ?>
+            <div class="row mb-3">
+                <label class="col-sm-3 col-form-label" for="<?= e($ids[$key]) ?>">
+                    <?= $elements[$key]->label() ?>
+                    <?php if ($collapse[$key]) : ?>
+                        <button class="btn btn-link" data-bs-target="#collapse-<?= $ids[$key + 1] ?>" data-bs-toggle="collapse" aria-expanded="false" aria-controls="collapse-<?= $ids[$key + 1] ?>" type="button">
+                            <?= view('icons/expand') ?>
+                            <?= view('icons/collapse') ?>
+                        </button>
+                    <?php endif ?>
+                </label>
+        <?php endif ?>
 
-            <div class="col-sm">
+            <div class="col-sm"
+                <?php if ($elements[$key] instanceof XrefAssociate && isset($record)) : ?>
+                    data-wt-relatives-url="<?= e(route(TomSelectRelatives::class, ['tree' => $tree->name(), 'xref' => $record->xref(), 'at' => '@'])) ?>"
+                <?php endif ?>
+            >
                 <input type="hidden" name="<?= e($prefix) ?>levels[]" value="<?= $levels[$key] ?>">
                 <input type="hidden" name="<?= e($prefix) ?>tags[]" value="<?= e($tags[$key]) ?>">
                 <?= $elements[$key]->edit($ids[$key], $prefix . 'values[]', strtr($values[$key], ["\r" => "\n"]), $tree) ?>
             </div>
-        </div>
+        <?php if ($elements[$key] instanceof SexValue) : ?>
+            </fieldset>
+        <?php else : ?>
+            </div>
+        <?php endif ?>
     <?php endif ?>
 
     <?php for ($n = $key; $levels[$n] >= ($levels[$key + 1] ?? $levels[0]); $n--) : ?>
         <?php if ($indent[$n]) : ?>
             <?php $indent[$n] = false ?>
             </div>
+        <?php endif ?>
+        <?php if (isset($group_ends[$n])) : ?>
+            <?php unset($group_ends[$n]) ?>
+            </fieldset>
         <?php endif ?>
         <?php if ($levels[$n] === ($levels[$key + 1] ?? $levels[0])) : ?>
             <?php break; ?>

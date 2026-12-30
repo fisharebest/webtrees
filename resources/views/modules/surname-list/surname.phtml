@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Charts\BarChartData;
+use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Module\SurnameListModule;
+use Fisharebest\Webtrees\SurnameIndexEntry;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var list<array{head:Individual,size:int}> $branches
+ * @var bool                     $can_edit_places
+ * @var BarChartData             $chart_data
+ * @var array<SurnameIndexEntry> $compounds
+ * @var Collection<Family>       $families
+ * @var array<array-key,int>     $forms
+ * @var array<array-key,int>     $given_names
+ * @var Collection<Individual>   $individuals
+ * @var object|null              $leaflet_config
+ * @var string                   $list_title
+ * @var bool                     $married
+ * @var Collection<Individual>   $married_only
+ * @var SurnameListModule        $module
+ * @var array<SurnameIndexEntry> $partners
+ * @var array{features:list<array<string,mixed>>,unmapped:list<array{place:string,individuals:int,events:int}>,periods:list<array{int,int,float,float}>} $places
+ * @var string                   $surname
+ * @var array{earliest_birth:Fact|null,earliest_place:Fact|null,average_children:float|null,families:int} $summary
+ * @var string                   $title
+ * @var Tree                     $tree
+ */
+
+$sections = [];
+if (count($forms) > 1 || $given_names !== [] || $compounds !== []) {
+    $sections['names'] = I18N::translate('Names');
+}
+if ($chart_data->hasData() || $places['periods'] !== [] || $places['features'] !== [] || $places['unmapped'] !== []) {
+    $sections['distribution'] = I18N::translate('Distribution');
+}
+if ($partners !== [] || $branches !== []) {
+    $sections['connections'] = I18N::translate('Connections');
+}
+if ($individuals->isNotEmpty() || $married_only->isNotEmpty()) {
+    $sections['individuals'] = I18N::translate('Individuals');
+}
+if ($families->isNotEmpty()) {
+    $sections['families'] = I18N::translate('Families');
+}
+
+?>
+
+<div class="wt-page-content position-relative z-0"
+    <?php if (count($sections) > 1) : ?>
+        data-bs-spy="scroll" data-bs-target="#surname-navigation"
+        data-bs-root-margin="-1px 0px -50%" data-bs-threshold="0,0.01,0.1,0.5,1"
+    <?php endif ?>>
+    <h2 id="surname-overview" class="wt-page-title fs-2 text-break mb-2"><?= $title ?></h2>
+
+    <?php if (count($sections) > 1) : ?>
+        <nav id="surname-navigation" class="nav nav-underline justify-content-center sticky-lg-top bg-body border-bottom mb-3 d-print-none" aria-label="<?= $list_title ?>">
+            <a class="nav-link" href="#surname-overview"><?= I18N::translate('Overview') ?></a>
+            <?php foreach ($sections as $id => $heading) : ?>
+                <a class="nav-link" href="#surname-<?= $id ?>"><?= $heading ?></a>
+            <?php endforeach ?>
+        </nav>
+    <?php endif ?>
+
+    <?= view('modules/surname-list/statistics', $summary + [
+        'branches'    => count($branches),
+        'forms'       => count($forms),
+        'individuals' => $individuals->count(),
+        'surname'     => $surname,
+    ]) ?>
+
+    <?php foreach ($sections as $id => $heading) : ?>
+        <section id="surname-<?= $id ?>" class="pt-4 pt-lg-5" aria-labelledby="surname-<?= $id ?>-title">
+            <h3 id="surname-<?= $id ?>-title" class="text-center mb-2"><?= $heading ?></h3>
+
+            <?php if ($id === 'names') : ?>
+                <div class="row g-4">
+                    <?php if ($given_names !== []) : ?>
+                        <div class="col-12 col-xl">
+                            <?= view('modules/surname-list/frequencies', [
+                                'rows'  => $given_names,
+                                'table' => 'given-names',
+                                'title' => I18N::translate('Given names'),
+                            ]) ?>
+                        </div>
+                    <?php endif ?>
+                    <?php if (count($forms) > 1 || $compounds !== []) : ?>
+                        <div class="col-12 col-xl">
+                            <?php if (count($forms) > 1) : ?>
+                                <?= view('modules/surname-list/frequencies', [
+                                    'rows'  => $forms,
+                                    'table' => 'forms',
+                                    'title' => I18N::translate('Recorded forms'),
+                                ]) ?>
+                            <?php endif ?>
+                            <?php if ($compounds !== []) : ?>
+                                <div class="<?= count($forms) > 1 ? 'pt-3' : '' ?>">
+                                    <?= view('modules/surname-list/frequencies', [
+                                        'rows'    => $compounds,
+                                        'module'  => $module,
+                                        'table'   => 'compounds',
+                                        'title'   => I18N::translate('Surnames recorded together'),
+                                        'tree'    => $tree,
+                                    ]) ?>
+                                </div>
+                            <?php endif ?>
+                        </div>
+                    <?php endif ?>
+                </div>
+            <?php elseif ($id === 'distribution') : ?>
+                <?= view('modules/surname-list/geography', [
+                    'can_edit_places' => $can_edit_places,
+                    'chart_data'     => $chart_data,
+                    'leaflet_config' => $leaflet_config,
+                    'places'         => $places,
+                ]) ?>
+            <?php elseif ($id === 'connections') : ?>
+                <div class="row g-4">
+                    <?php if ($partners !== []) : ?>
+                        <div class="col-12 col-xl">
+                            <?= view('modules/surname-list/frequencies', [
+                                'rows'    => $partners,
+                                'module'  => $module,
+                                'surname' => $surname,
+                                'table'   => 'partners',
+                                'title'   => I18N::translate('Other surnames of partners'),
+                                'tree'    => $tree,
+                            ]) ?>
+                        </div>
+                    <?php endif ?>
+                    <?php if ($branches !== []) : ?>
+                        <div class="col-12 col-xl">
+                            <?= view('modules/surname-list/frequencies', [
+                                'rows'  => $branches,
+                                'table' => 'branches',
+                                'title' => I18N::translate('Family branches'),
+                            ]) ?>
+                        </div>
+                    <?php endif ?>
+                </div>
+            <?php elseif ($id === 'individuals') : ?>
+                <?= view('lists/individuals-table', [
+                    'individuals'  => $individuals,
+                    'married'      => $married,
+                    'married_only' => $married_only,
+                    'sosa'         => false,
+                    'tree'         => $tree,
+                ]) ?>
+            <?php elseif ($id === 'families') : ?>
+                <?= view('lists/families-table', ['families' => $families, 'tree' => $tree]) ?>
+            <?php endif ?>
+        </section>
+    <?php endforeach ?>
+</div>
+
+<?php if ($can_edit_places && $places['unmapped'] !== []) : ?>
+    <?= view('modals/ajax') ?>
+<?php endif ?>

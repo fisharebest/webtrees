@@ -28,8 +28,8 @@ use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
-use Fisharebest\Webtrees\Statistics;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Fisharebest\Webtrees\Module\FamilyTreeStatisticsModule;
 
@@ -52,7 +52,7 @@ class FamilyTreeStatisticsModuleTest extends TestCase
         Auth::login($user);
 
         $tree = (new TreeService(new GedcomImportService()))->create('first', 'First');
-        Registry::container()->set(Statistics::class, new Statistics($module_service, $tree, $user_service));
+        Registry::container()->set(Tree::class, $tree);
         $html = (new FamilyTreeStatisticsModule($module_service))
             ->getBlock($tree, 0, ModuleBlockInterface::CONTEXT_EMBED);
 

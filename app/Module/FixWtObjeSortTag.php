@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
@@ -26,6 +27,7 @@ use Fisharebest\Webtrees\Services\DataFixService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 
+use function in_array;
 use function str_contains;
 
 use const PHP_INT_MAX;
@@ -54,7 +56,7 @@ class FixWtObjeSortTag extends AbstractModule implements ModuleDataFixInterface
     }
 
     /**
-     * XREFs of media records that might need fixing.
+     * XREFs of individuals that might need fixing.
      *
      * @param array<string,string> $params
      *
@@ -63,8 +65,9 @@ class FixWtObjeSortTag extends AbstractModule implements ModuleDataFixInterface
     public function individualsToFix(Tree $tree, array $params): Collection
     {
         return $this->individualsToFixQuery($tree, $params)
-            ->whereEqual('i_file', $tree->id())
-            ->whereRaw('(i_gedcom LIKE ? OR i_gedcom LIKE ?)', ["%\n1 _WT_OBJE_SORT %", "%\n1 _WT_OBJE_SORT %"])
+            ->whereNested(static fn (QueryBuilder $query): QueryBuilder => $query
+                ->whereLike('i_gedcom', "%\n1 \\_WT\\_OBJE\\_SORT %")
+                ->orWhereLike('i_gedcom', "%\n1 \\_PGV\\_OBJE\\_SORT %"))
             ->pluck('i_id', in: Collection::class);
     }
 
@@ -119,7 +122,7 @@ class FixWtObjeSortTag extends AbstractModule implements ModuleDataFixInterface
             ->sort($callback);
 
         $gedcom = '0 @' . $record->xref() . "@ INDI\n" . $record->facts([], false, null, true)
-            ->filter(static fn (Fact $fact): bool => $fact->tag() !== 'INDI:OBJE' && $fact->tag() !== 'INDI:_WT_OBJE_SORT' && $fact->tag() !== '_PGV_OBJE_SORT:OBJE')
+            ->filter(static fn (Fact $fact): bool => !in_array($fact->tag(), ['INDI:OBJE', 'INDI:_WT_OBJE_SORT', 'INDI:_PGV_OBJE_SORT'], true))
             ->map(static fn (Fact $fact): string => $fact->gedcom())
             ->implode("\n");
 

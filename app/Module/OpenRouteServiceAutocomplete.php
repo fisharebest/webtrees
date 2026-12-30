@@ -77,7 +77,7 @@ class OpenRouteServiceAutocomplete extends AbstractModule implements ModuleConfi
      */
     public function title(): string
     {
-        return I18N::translate('OpenRouteService');
+        return I18N::translate('OpenRouteService') . ' — ' . I18N::translate('Autocomplete');
     }
 
     public function isEnabledByDefault(): bool

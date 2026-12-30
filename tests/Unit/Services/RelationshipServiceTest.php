@@ -62,6 +62,31 @@ class RelationshipServiceTest extends TestCase
         return $tree;
     }
 
+    public function testCloseRelativesUseTheShortestPathWithinTwoFamilies(): void
+    {
+        $tree = $this->importFamilies([
+            "0 @I1@ INDI\n1 FAMC @F1@\n1 FAMS @F2@",
+            "0 @I2@ INDI\n1 SEX F\n1 FAMS @F1@\n1 FAMC @F3@",
+            "0 @I3@ INDI\n1 SEX M\n1 FAMC @F2@",
+            "0 @I4@ INDI\n1 SEX F\n1 FAMS @F3@\n1 FAMC @F4@",
+            "0 @I5@ INDI\n1 SEX M\n1 FAMS @F4@",
+            "0 @F1@ FAM\n1 WIFE @I2@\n1 CHIL @I1@",
+            "0 @F2@ FAM\n1 HUSB @I1@\n1 CHIL @I3@",
+            "0 @F3@ FAM\n1 WIFE @I4@\n1 CHIL @I2@",
+            "0 @F4@ FAM\n1 HUSB @I5@\n1 CHIL @I4@",
+        ]);
+
+        $individual = Registry::individualFactory()->make('I1', $tree);
+        self::assertInstanceOf(Individual::class, $individual);
+
+        $relatives = [];
+        foreach ((new RelationshipService())->closeRelativePaths($individual) as $path) {
+            $relatives[] = end($path)->xref();
+        }
+
+        self::assertSame(['I2', 'I3', 'I4'], $relatives);
+    }
+
     public function testFamilyGroupsListDirectFamiliesBeforeDistinctStepfamilies(): void
     {
         $tree = $this->importFamilies([

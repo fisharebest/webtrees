@@ -37,6 +37,7 @@ readonly class CensusOfScotland implements CensusPlaceInterface
             new CensusOfScotland1891(),
             new CensusOfScotland1901(),
             new CensusOfScotland1911(),
+            new CensusOfScotland1921(),
             new RegisterOfScotland1939()
         ];
     }

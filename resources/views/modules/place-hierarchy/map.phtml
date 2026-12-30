@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\Auth;
+
 /**
  * @var array<mixed> $data
  * @var object       $leaflet_config
@@ -21,3 +23,6 @@ declare(strict_types=1);
     <ul class="col-sm-3 wt-map-sidebar wt-page-options-value list-unstyled px-md-1 mb-0" data-wt-map-sidebar></ul>
 </div>
 
+<?php if (Auth::isAdmin()) : ?>
+    <?= view('modals/ajax') ?>
+<?php endif ?>

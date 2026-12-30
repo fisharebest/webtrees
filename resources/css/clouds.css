@@ -19,10 +19,6 @@
 :root {
     --chart-line-radius: 1rem;
     --chart-line: solid gray thin;
-    --link-color-hover: #f00;
-    --link-color: #039;
-    --link-decoration-hover: none;
-    --link-decoration: none;
     --sex-f-bg: #ffdddd;
     --sex-f-fg: #aaaaaa;
     --sex-m-bg: #ddddff;
@@ -87,7 +83,6 @@ table {
 
 ::backdrop, .wt-global {
     background: #c8e7ff url(clouds/images/background.png) repeat-x fixed top left;
-    color: #006;
 }
 
 .wt-header-wrapper {
@@ -297,7 +292,8 @@ table {
     content: url(clouds/menu/list-fam.png);
 }
 
-.menu-list-indi::before {
+.menu-list-indi::before,
+.menu-list-surnames::before {
     content: url(clouds/menu/list-indi.png);
 }
 
@@ -402,7 +398,6 @@ table {
 }
 
 .wt-page-options-value {
-    color: #006;
     background-color: #ecf5ff;
     border: thin solid #ccc;
     padding: 0.25rem 0.75rem;
@@ -577,7 +572,6 @@ fieldset,
 .list_value,
 .list_value_wrap,
 .messagebox,
-.optionbox,
 .wt-chart-box,
 .person0,
 .person1,
@@ -674,7 +668,6 @@ div.fact_SHARED_NOTE {
     border-radius: 3px;
     font-weight: normal;
     text-align: center;
-    min-width: 20%;
 }
 
 .wt-facts-table td {
@@ -774,23 +767,6 @@ div.fact_SHARED_NOTE {
 
 .search_hit {
     background-color: #ff0;
-}
-
-.descriptionbox {
-    font-size: 12px;
-    border: 1px solid #ccc;
-    vertical-align: top;
-    padding: 3px;
-}
-
-.optionbox {
-    font-size: 1rem;
-    background-color: #ecf5ff;
-    color: #006;
-    border: solid #ccc 1px;
-    vertical-align: top;
-    white-space: nowrap;
-    padding: 3px;
 }
 
 .red {
@@ -1113,7 +1089,6 @@ div.faq_body {
 }
 
 /* Tbl hdrs and Light Text */
-.descriptionbox,
 .list_label,
 .list_label a {
     background-color: #95b8e0;
@@ -1216,10 +1191,6 @@ a > .wt-icon-arrow-up:hover {
 
 .wt-icon-individual {
     content: url(icons/individual.png);
-}
-
-.wt-icon-keyboard {
-    content: url(icons/keyboard.png);
 }
 
 .wt-icon-media {

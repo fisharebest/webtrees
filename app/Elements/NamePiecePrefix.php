@@ -19,10 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Elements;
 
-use Fisharebest\Webtrees\Tree;
-
-use function view;
-
 /**
  * NAME_PIECE_PREFIX := {Size=1:30}
  * [ <NAME_PIECE> | <NAME_PIECE_PREFIX>, <NAME_PIECE> ]
@@ -35,16 +31,4 @@ use function view;
 class NamePiecePrefix extends AbstractElement
 {
     protected const int MAXIMUM_LENGTH = 30;
-
-    /**
-     * An edit control for this data.
-     */
-    public function edit(string $id, string $name, string $value, Tree $tree): string
-    {
-        return
-            '<div class="input-group">' .
-            parent::edit($id, $name, $value, $tree) .
-            view('edit/input-addon-keyboard', ['id' => $id]) .
-            '</div>';
-    }
 }

@@ -40,7 +40,7 @@ use Fisharebest\Webtrees\Tree;
     <div class="col-auto">
         <div class="input-group">
             <?= view('components/select', ['name' => 'tree', 'selected' => $tree->name(), 'options' => $tree_names, 'aria_label' => I18N::translate('Family tree')]) ?>
-            <input type="submit" class="btn btn-primary" value="<?= I18N::translate('show') ?>">
+            <?= view('components/apply') ?>
         </div>
     </div>
 

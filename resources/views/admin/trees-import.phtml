@@ -40,43 +40,46 @@ use Fisharebest\Collection\Collection;
 
     <h2><?= I18N::translate('Select a GEDCOM file to import') ?></h2>
 
-    <div class="row mb-3">
-        <label class="col-form-label col-sm-4">
-            <input type="radio" name="source" id="import-client" value="client" checked>
-            <?= I18N::translate('A file on your computer') ?>
-        </label>
-        <div class="col-sm-8">
-            <input id="import-client-file" type="file" name="client_file" class="form-control">
-        </div>
-    </div>
-
-    <div class="row mb-3">
-        <label class="col-form-label col-sm-4">
-            <input type="radio" name="source" id="import-server" value="server">
-            <?= I18N::translate('A file on the server') ?>
-        </label>
-        <div class="col-sm-8">
-            <div class="input-group" dir="ltr">
-                <span class="input-group-text" dir="ltr">
-                    <?= e($data_folder) ?>
-                </span>
-
-                <select name="server_file" class="form-select" dir="ltr" id="import-server-file">
-                    <option selected="selected" value="">&nbsp;</option>
-                    <?php foreach ($gedcom_files as $gedcom_file) : ?>
-                        <option value="<?= e($gedcom_file) ?>" <?= $gedcom_file === $default_gedcom_file ? 'selected' : '' ?>>
-                            <?= e($gedcom_file) ?>
-                        </option>
-                    <?php endforeach ?>
-                    <?php if ($gedcom_files->isEmpty()) : ?>
-                        <option disabled selected>
-                            <?= I18N::translate('No GEDCOM files found.') ?>
-                        </option>
-                    <?php endif ?>
-                </select>
+    <fieldset>
+        <?= view('components/legend', ['label' => I18N::translate('Select a GEDCOM file to import')]) ?>
+        <div class="row mb-3">
+            <label class="col-form-label col-sm-4">
+                <input type="radio" name="source" id="import-client" value="client" checked>
+                <?= I18N::translate('A file on your computer') ?>
+            </label>
+            <div class="col-sm-8">
+                <input id="import-client-file" aria-label="<?= I18N::translate('A file on your computer') ?>" type="file" name="client_file" class="form-control">
             </div>
         </div>
-    </div>
+
+        <div class="row mb-3">
+            <label class="col-form-label col-sm-4">
+                <input type="radio" name="source" id="import-server" value="server">
+                <?= I18N::translate('A file on the server') ?>
+            </label>
+            <div class="col-sm-8">
+                <div class="input-group" dir="ltr">
+                    <span class="input-group-text" dir="ltr">
+                        <?= e($data_folder) ?>
+                    </span>
+
+                    <select name="server_file" class="form-select" dir="ltr" id="import-server-file" aria-label="<?= I18N::translate('A file on the server') ?>">
+                        <option selected="selected" value="">&nbsp;</option>
+                        <?php foreach ($gedcom_files as $gedcom_file) : ?>
+                            <option value="<?= e($gedcom_file) ?>" <?= $gedcom_file === $default_gedcom_file ? 'selected' : '' ?>>
+                                <?= e($gedcom_file) ?>
+                            </option>
+                        <?php endforeach ?>
+                        <?php if ($gedcom_files->isEmpty()) : ?>
+                            <option disabled selected>
+                                <?= I18N::translate('No GEDCOM files found.') ?>
+                            </option>
+                        <?php endif ?>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </fieldset>
 
     <hr>
 
@@ -124,6 +127,7 @@ use Fisharebest\Collection\Collection;
     <hr>
 
     <button type="submit" class="btn btn-primary">
+        <?= view('icons/save') ?>
         <?= /* I18N: A button label. */ I18N::translate('continue') ?>
     </button>
 

@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Http\Middleware;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\Controllers\Logout;
+use Fisharebest\Webtrees\Http\Controllers\SearchQuickAction;
 use Fisharebest\Webtrees\Http\Controllers\SelectLanguage;
 use Fisharebest\Webtrees\Http\Controllers\SelectTheme;
 use Fisharebest\Webtrees\I18N;
@@ -38,6 +39,7 @@ class CheckCsrf implements MiddlewareInterface
 {
     private const array EXCLUDE_ROUTES = [
         Logout::class,
+        SearchQuickAction::class,
         SelectLanguage::class,
         SelectTheme::class,
     ];

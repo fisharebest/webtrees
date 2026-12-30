@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Http\Controllers\MapDataCoordinates;
+
+/**
+ * @var float|null          $latitude
+ * @var object              $leaflet_config
+ * @var float|null          $longitude
+ * @var array<array<float>> $map_bounds
+ * @var array<float>        $marker_position
+ * @var string              $place
+ */
+
+?>
+
+<?= view('modals/header', ['title' => '<bdi>' . e($place) . '</bdi>']) ?>
+
+<div class="modal-body">
+    <?= view('components/location-editor', [
+        'action'          => route(MapDataCoordinates::class),
+        'latitude'        => $latitude,
+        'leaflet_config'  => $leaflet_config,
+        'longitude'       => $longitude,
+        'map_bounds'      => $map_bounds,
+        'marker_position' => $marker_position,
+        'parent_id'       => null,
+        'place'           => $place,
+        'place_id'        => null,
+        'url'             => null,
+    ]) ?>
+</div>

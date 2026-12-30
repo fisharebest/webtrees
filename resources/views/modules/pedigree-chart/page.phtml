@@ -43,20 +43,17 @@ use Fisharebest\Webtrees\Tree;
         </div>
     </div>
 
-    <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="style">
-            <?= I18N::translate('Layout') ?>
-        </label>
+    <fieldset class="row">
+        <?= view('components/legend', ['label' => I18N::translate('Layout'), 'class' => 'col-sm-3 col-form-label wt-page-options-label']) ?>
         <div class="col-sm-9 wt-page-options-value">
             <?= view('components/radios-inline', ['name' => 'style', 'options' => $styles, 'selected' => $style]) ?>
         </div>
-    </div>
+    </fieldset>
 
     <div class="row mb-3">
         <div class="col-sm-3 wt-page-options-label"></div>
         <div class="col-sm-9 wt-page-options-value">
-            <input class="btn btn-primary" type="submit" value="<?= /* I18N: A button label. */
-            I18N::translate('view') ?>">
+            <?= view('components/apply') ?>
         </div>
     </div>
 

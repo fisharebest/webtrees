@@ -32,6 +32,11 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function json_decode;
+use function view;
+
+use const JSON_THROW_ON_ERROR;
+
 #[CoversClass(DataFixData::class)]
 #[CoversClass(FixSearchAndReplace::class)]
 class DataFixDataTest extends TestCase
@@ -47,6 +52,8 @@ class DataFixDataTest extends TestCase
         $gedcom_import_service = new GedcomImportService();
         $tree_service          = new TreeService($gedcom_import_service);
         $tree                  = $tree_service->create('name', 'title');
+
+        $gedcom_import_service->importRecord("0 @I1@ INDI\n1 NAME Jane /DOE/", $tree, true);
 
         $data_fix_service   = new DataFixService();
         $datatables_service = new DatatablesService();
@@ -66,5 +73,10 @@ class DataFixDataTest extends TestCase
         $response = $controller->post($request, $tree);
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
+
+        $rows = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR)['data'];
+
+        self::assertStringContainsString(view('icons/search') . ' preview', $rows[0][1]);
+        self::assertStringContainsString(view('icons/data-fix') . ' update', $rows[0][1]);
     }
 }

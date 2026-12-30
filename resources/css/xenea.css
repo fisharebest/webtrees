@@ -19,10 +19,6 @@
 :root {
     --chart-line-radius: 1rem;
     --chart-line: solid gray thin;
-    --link-color-hover: #f00;
-    --link-color: #00f;
-    --link-decoration-hover: none;
-    --link-decoration: none;
     --sex-f-bg: #fff0f0;
     --sex-f-fg: #ff2080;
     --sex-m-bg: #f0f9ff;
@@ -80,10 +76,6 @@ table {
  * +---wt-footers
  *     +---wt-footer wt-footer-xxxxx
  */
-
-::backdrop, .wt-global {
-    color: #006;
-}
 
 .wt-header-wrapper {
     background-image: linear-gradient(to right, #06d, #acf);
@@ -277,7 +269,8 @@ table {
     content: url(xenea/menu/list-fam.png);
 }
 
-.menu-list-indi::before {
+.menu-list-indi::before,
+.menu-list-surnames::before {
     content: url(xenea/menu/list-indi.png);
 }
 
@@ -616,10 +609,6 @@ div.fact_SHARED_NOTE {
     font-weight: normal;
 }
 
-.wt-facts-table > tbody > tr > th {
-    min-width: 20%;
-}
-
 .wt-facts-table td {
     background-color: #ecf5ff;
     border: 1px solid #c3dfff;
@@ -725,23 +714,6 @@ div.fact_SHARED_NOTE {
 
 .search_hit {
     background-color: #ff0;
-}
-
-.descriptionbox {
-    color: #006;
-    font-size: 12px;
-    background-color: #c3dfff;
-    vertical-align: top;
-    padding: 3px;
-}
-
-.optionbox {
-    background-color: #ecf5ff;
-    font-size: 1rem;
-    border: solid #c3dfff 1px;
-    vertical-align: top;
-    white-space: nowrap;
-    padding: 3px;
 }
 
 .red {
@@ -1066,10 +1038,6 @@ a > .wt-icon-arrow-up:hover {
 
 .wt-icon-individual {
     content: url(icons/individual.png);
-}
-
-.wt-icon-keyboard {
-    content: url(icons/keyboard.png);
 }
 
 .wt-icon-media {

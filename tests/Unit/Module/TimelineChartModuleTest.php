@@ -30,6 +30,18 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(TimelineChartModule::class)]
 class TimelineChartModuleTest extends TestCase
 {
+    private function chartHtml(Tree $tree): string
+    {
+        $module = new class () extends TimelineChartModule {
+            public function chartHtml(Tree $tree): string
+            {
+                return (string) $this->chart($tree, ['I1'], 10)->getBody();
+            }
+        };
+
+        return $module->chartHtml($tree);
+    }
+
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(TimelineChartModule::class));
@@ -42,14 +54,8 @@ class TimelineChartModuleTest extends TestCase
         $tree = (new TreeService($import))->create('timeline', 'Timeline');
         $import->importRecord("0 @I1@ INDI\n1 BIRT\n2 DATE 29 FEB 1904\n1 CHR\n2 DATE @#DJULIAN@ 16 FEB 1904\n1 DEAT\n2 DATE 1 MAR 1904", $tree, true);
 
-        $module = new class () extends TimelineChartModule {
-            public function chartHtml(Tree $tree): string
-            {
-                return (string) $this->chart($tree, ['I1'], 10)->getBody();
-            }
-        };
         $document = new DOMDocument();
-        $document->loadHTML($module->chartHtml($tree));
+        $document->loadHTML($this->chartHtml($tree));
         $chart = $document->getElementById('timeline_chart');
         $cursor = $document->getElementById('agebox0');
         $birth_event = $document->getElementById('fact0');
@@ -67,5 +73,20 @@ class TimelineChartModuleTest extends TestCase
         self::assertSame($birth_event->getAttribute('data-wt-timeline-mean-y'), $christening->getAttribute('data-wt-timeline-mean-y'));
         self::assertNotSame($birth_event->getAttribute('style'), $christening->getAttribute('style'));
         self::assertEqualsWithDelta(($birth + 1) * $scale, (float) $death->getAttribute('data-wt-timeline-mean-y'), 0.000001);
+    }
+
+    public function testMarriageOnlyLabelsSpousesWithCalculatedAges(): void
+    {
+        self::createDatabase();
+        $import = new GedcomImportService();
+        $tree   = (new TreeService($import))->create('timeline', 'Timeline');
+        $import->importRecord("0 @I1@ INDI\n1 SEX M\n1 BIRT\n2 DATE 1800\n1 DEAT Y\n1 FAMS @F1@", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 SEX F\n1 BIRT\n2 DATE BEF 1800\n1 DEAT Y\n1 FAMS @F1@", $tree, true);
+        $import->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@\n1 MARR\n2 DATE 1830", $tree, true);
+
+        $html = $this->chartHtml($tree);
+
+        self::assertStringContainsString('Husband’s age 30 years', $html);
+        self::assertStringNotContainsString('Wife’s age', $html);
     }
 }

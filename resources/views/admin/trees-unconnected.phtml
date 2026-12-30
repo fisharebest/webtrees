@@ -30,6 +30,7 @@ use Fisharebest\Collection\Collection;
     <?= view('components/checkbox-inline', ['label' => I18N::translate('Include aliases'), 'checked' => $aliases, 'name' => 'aliases']) ?>
 
     <button type="submit" class="btn btn-primary">
+        <?= view('icons/sync') ?>
         <?= I18N::translate('update') ?>
     </button>
 

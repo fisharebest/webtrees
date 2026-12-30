@@ -65,8 +65,26 @@ class TopSurnamesModuleTest extends TestCase
         $html = (new TopSurnamesModule($module_service))
             ->getBlock($tree, 0, ModuleBlockInterface::CONTEXT_EMBED);
 
-        self::assertStringContainsString('Smith', $html);
+        self::assertStringContainsString('>SMITH</a>', $html);
         self::assertStringContainsString('data-sort="2"', $html);
-        self::assertStringNotContainsString('Jones', $html);
+        self::assertStringNotContainsString('JONES', $html);
+    }
+
+    public function testTagCloudLinksPrefixedSurnameToItsIndexEntry(): void
+    {
+        self::createDatabase();
+        $module_service = new ModuleService();
+        $module_service->bootModules(new WebtreesTheme());
+
+        $import_service = new GedcomImportService();
+        $tree           = (new TreeService($import_service))->create('first', 'First');
+        $import_service->importRecord("0 @I1@ INDI\n1 NAME Jan /van der Lee/\n2 SPFX van der\n2 SURN Lee\n1 DEAT Y", $tree, true);
+
+        $html = (new TopSurnamesModule($module_service))
+            ->getBlock($tree, 0, ModuleBlockInterface::CONTEXT_EMBED, ['info_style' => 'tagcloud']);
+
+        self::assertStringContainsString('Lee (1)', $html);
+        self::assertStringNotContainsString('van der Lee', $html);
+        self::assertStringContainsString('surname=LEE', $html);
     }
 }

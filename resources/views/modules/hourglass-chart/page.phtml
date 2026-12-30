@@ -42,23 +42,19 @@ use Fisharebest\Webtrees\Tree;
         </div>
     </div>
 
-    <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
+    <div class="row mb-3">
+        <label class="col-form-label col-sm-3 wt-page-options-label" for="spouses-1">
             <?= I18N::translate('Layout') ?>
-        </legend>
-        <div class="col-form-label col-sm-3 wt-page-options-label" aria-hidden="true">
-            <?= I18N::translate('Layout') ?>
-        </div>
+        </label>
         <div class="col-sm-9 wt-page-options-value">
             <?= view('components/checkbox', ['label' => I18N::translate('Show spouses'), 'name' => 'spouses', 'checked' => $spouses]) ?>
         </div>
-    </fieldset>
+    </div>
 
     <div class="row mb-3">
         <div class="col-sm-3 wt-page-options-label"></div>
         <div class="col-sm-9 wt-page-options-value">
-            <input class="btn btn-primary" type="submit" value="<?= /* I18N: A button label. */ I18N::translate('view') ?>">
+            <?= view('components/apply') ?>
         </div>
     </div>
 

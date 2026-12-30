@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:20+0000\n"
+"POT-Creation-Date: 2026-12-26 16:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -977,10 +977,6 @@ msgstr "Rövidítés"
 msgid "Accept"
 msgstr "Elfogadás"
 
-#: resources/views/pending-changes-page.phtml
-msgid "Accept all changes"
-msgstr "Összes változtatás elfogadása"
-
 #: resources/views/admin/components.phtml
 #: resources/views/admin/trees-privacy.phtml
 msgid "Access level"
@@ -1395,7 +1391,6 @@ msgstr "Felnőttkeresztelő"
 msgid "Advanced search"
 msgstr "Részletes keresés"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Afghanistan"
 msgstr "Afganisztán"
@@ -1471,7 +1466,6 @@ msgstr "Szülők kora a gyermek születésnapja mellett"
 msgid "Agency"
 msgstr "Képviselet"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Albania"
 msgstr "Albánia"
@@ -1486,7 +1480,6 @@ msgstr "Album"
 msgid "Albuquerque, New Mexico, United States"
 msgstr "Albuquerque, Új Mexikó, Egyesült Államok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Algeria"
 msgstr "Algéria"
@@ -1544,11 +1537,6 @@ msgid "Allow other modules to edit text using a “WYSIWYG” editor, instead of
 msgstr "Engedélyezzük a többi modul szövegszerkesztését egy „WYSIWYG”-szerkesztő használatával – HTML-kódok helyett."
 
 #. I18N: A configuration setting
-#: resources/views/admin/trees-preferences.phtml
-msgid "Allow users to see raw GEDCOM records"
-msgstr "A felhasználók láthatják a nyers GEDCOM-bejegyzéseket"
-
-#. I18N: A configuration setting
 #: resources/views/admin/site-registration.phtml
 msgid "Allow visitors to request a new user account"
 msgstr "Engedélyezzük a látogatóknak új felhasználói fiók igénylését"
@@ -1563,7 +1551,6 @@ msgstr "Ismert, mint"
 msgid "Alternative spelling of surname"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "American Samoa"
 msgstr "Amerikai Szamoa"
@@ -1669,17 +1656,14 @@ msgstr ""
 msgid "Anchorage, Alaska, United States"
 msgstr "Anchorage, Alaszka, Egyesült Államok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Andorra"
 msgstr "Andorra"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Angola"
 msgstr "Angola"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Anguilla"
 msgstr "Anguilla"
@@ -1700,12 +1684,10 @@ msgstr "Érvénytelenítés"
 msgid "Answer"
 msgstr "Válasz"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Antarctica"
 msgstr "Antarktisz"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Antigua and Barbuda"
 msgstr "Antigua és Barbuda"
@@ -1800,7 +1782,6 @@ msgstr "Biztos, hogy el akarja utasítani a családfa összes változtatását?"
 msgid "Are you sure you want to remove this item from your list of favorites?"
 msgstr "Biztos, hogy törli ezt az elemet a kedvencei listájából?"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Argentina"
 msgstr "Argentína"
@@ -1809,12 +1790,10 @@ msgstr "Argentína"
 msgid "Argentina, Colombia, Mexico, Chile, Uruguay, Peru, Israel"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Armenia"
 msgstr "Örményország"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Aruba"
 msgstr "Aruba"
@@ -1895,7 +1874,6 @@ msgctxt "NOMINATIVE"
 msgid "August"
 msgstr "augusztus"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Australia"
 msgstr "Ausztrália"
@@ -1904,12 +1882,12 @@ msgstr "Ausztrália"
 msgid "Australia / New Zealand"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Austria"
 msgstr "Ausztria"
 
-#: app/Gedcom.php resources/views/lists/sources-table.phtml
+#: app/Gedcom.php resources/views/admin/control-panel.phtml
+#: resources/views/lists/sources-table.phtml
 #: resources/views/modals/source-fields.phtml
 msgid "Author"
 msgstr "Szerző"
@@ -1920,6 +1898,8 @@ msgstr "Utolsó módosító"
 
 #. I18N: Automatic suggestions when you type
 #: app/Http/Controllers/ModulesMapAutocomplete.php
+#: app/Module/GeonamesAutocomplete.php
+#: app/Module/OpenRouteServiceAutocomplete.php
 #: resources/views/admin/control-panel.phtml
 msgid "Autocomplete"
 msgstr ""
@@ -1980,22 +1960,18 @@ msgstr "Gyermekek átlagos száma családonként"
 msgid "Avoid spaces and punctuation. A family name might be a good choice."
 msgstr "Kerülje a szóközöket és írásjeleket. Egy családnév jó választás lehet."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Azerbaijan"
 msgstr "Azerbajdzsán"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bahamas"
 msgstr "Bahama-szigetek"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bahrain"
 msgstr "Bahrein"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bangladesh"
 msgstr "Banglades"
@@ -2077,7 +2053,6 @@ msgstr "Fiúgyermek keresztelése"
 msgid "Bar mitzvah"
 msgstr "Bar mitzvah"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Barbados"
 msgstr "Barbados"
@@ -2099,7 +2074,6 @@ msgstr "Baton Rouge, Louisiana, Egyesült Államok"
 msgid "Begins with"
 msgstr "Ezzel kezdődik"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Belarus"
 msgstr "Belorusszia"
@@ -2109,22 +2083,18 @@ msgstr "Belorusszia"
 msgid "Belgian Chocolate"
 msgstr "Belga csokoládé"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Belgium"
 msgstr "Belgium"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Belize"
 msgstr "Belize"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Benin"
 msgstr "Benin"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bermuda"
 msgstr "Bermuda"
@@ -2138,7 +2108,6 @@ msgstr "Bern, Svájc"
 msgid "Best man"
 msgstr "Legjobb ember"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bhutan"
 msgstr "Bhután"
@@ -2353,12 +2322,10 @@ msgstr "Bogota, Kolumbia"
 msgid "Boise, Idaho, United States"
 msgstr "Boise, Idaho, Egyesült Államok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bolivia"
 msgstr "Bolívia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bonaire, Sint Eustatius and Saba"
@@ -2375,7 +2342,6 @@ msgstr "Könyv"
 msgid "Born in the covenant"
 msgstr "Szövetségben született"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bosnia and Herzegovina"
 msgstr "Bosznia-Hercegovina"
@@ -2393,7 +2359,6 @@ msgstr "Mindkettő élő"
 msgid "Both dead"
 msgstr "Mindkettő elhunyt"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Botswana"
 msgstr "Botswana"
@@ -2403,7 +2368,6 @@ msgstr "Botswana"
 msgid "Bountiful, Utah, United States"
 msgstr "Bountiful, Utah, Egyesült Államok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bouvet Island"
 msgstr "Bouvet-sziget"
@@ -2420,7 +2384,6 @@ msgstr "Ágak"
 msgid "Branches of the %s family"
 msgstr "A(z) %s család ágai"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Brazil"
 msgstr "Brazília"
@@ -2448,12 +2411,10 @@ msgstr "Brisbane, Ausztrália"
 msgid "Brit milah"
 msgstr "Körülmetélés"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "British Indian Ocean Territory"
 msgstr "Brit Indiai-óceáni Terület"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "British Virgin Islands"
 msgstr "Brit Virgin-szigetek"
@@ -2463,7 +2424,6 @@ msgstr "Brit Virgin-szigetek"
 msgid "Brother"
 msgstr "Fiútestvér"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Brunei Darussalam"
 msgstr "Brunei Szultanátus"
@@ -2473,7 +2433,6 @@ msgstr "Brunei Szultanátus"
 msgid "Buenos Aires, Argentina"
 msgstr "Buenos Aires, Argentína"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bulgaria"
 msgstr "Bulgária"
@@ -2576,6 +2535,10 @@ msgid "Burial of a parent"
 msgstr "Szülő temetése"
 
 #: app/Services/IndividualFactsService.php
+msgid "Burial of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Burial of a paternal grandfather"
 msgstr "Apai nagyapa temetése"
 
@@ -2613,12 +2576,10 @@ msgstr "A temetés helye tartalmazza"
 msgid "Burials"
 msgstr "Temetések"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Burkina Faso"
 msgstr "Burkina Faso"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Burundi"
 msgstr "Burundi"
@@ -2670,12 +2631,10 @@ msgstr "Calgary, Alberta, Kanada"
 msgid "Call number"
 msgstr "Hívószám"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cambodia"
 msgstr "Kambodzsa"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cameroon"
 msgstr "Kamerun"
@@ -2685,7 +2644,6 @@ msgstr "Kamerun"
 msgid "Campinas, Brazil"
 msgstr "Campinas, Brazília"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Canada"
 msgstr "Kanada"
@@ -2695,7 +2653,6 @@ msgstr "Kanada"
 msgid "Cannot write to the folder “%s”."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cape Verde"
 msgstr "Zöld-foki szigetek"
@@ -2741,7 +2698,6 @@ msgstr "Halál oka"
 msgid "Caution! This may take a long time. Be patient."
 msgstr "Figyelem! A művelet időigényes lehet. Legyen türelemmel."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cayman Islands"
 msgstr "Kajmán-szigetek"
@@ -2780,7 +2736,6 @@ msgstr "Népszámlálás helye"
 msgid "Census transcript"
 msgstr "Statisztikai átirat"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Central African Republic"
 msgstr "Közép-Afrikai Köztársaság"
@@ -2794,7 +2749,6 @@ msgstr "Század"
 msgid "Certificate"
 msgstr "Igazolás"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Chad"
 msgstr "Csád"
@@ -2974,12 +2928,10 @@ msgstr "A gyerekek az anyjuk vezetéknevét viselik."
 msgid "Children's data"
 msgstr "Gyermekek adatai"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Chile"
 msgstr "Chile"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "China"
 msgstr "Kína"
@@ -3075,7 +3027,6 @@ msgstr "Lánytestvér keresztelése"
 msgid "Christening of a son"
 msgstr "Fiúgyermek keresztelése"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Christmas Island"
 msgstr "Karácsony-sziget"
@@ -3150,7 +3101,6 @@ msgstr "Címer"
 msgid "Cochabamba, Bolivia"
 msgstr "Cochabamba, Bolívia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cocos (Keeling) Islands"
 msgstr "Kókusz (Keeling)-szigetek"
@@ -3165,7 +3115,6 @@ msgstr "Kávé tejszínnel"
 msgid "Cold Day"
 msgstr "Hűvös nap"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Colombia"
 msgstr "Kolumbia"
@@ -3214,7 +3163,6 @@ msgstr ""
 msgid "Communicate directly with other users, using private messages."
 msgstr "Társalogjon közvetlenül más felhasználókkal – személyes üzenetekkel."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Comoros"
 msgstr "Comore-szigetek"
@@ -3348,7 +3296,6 @@ msgstr ""
 msgid "Convert to"
 msgstr "Átalakítás erre"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cook Islands"
 msgstr "Cook-szigetek"
@@ -3368,7 +3315,6 @@ msgstr "Koppenhága, Dánia"
 
 #: resources/views/edit/icon-fact-copy.phtml
 #: resources/views/individual-page-name.phtml
-#: resources/views/modules/share-url/share.phtml
 msgid "Copy"
 msgstr "Másolás"
 
@@ -3403,7 +3349,6 @@ msgstr "A helyes névbejegyzés (NAME) alakja „/NAGY/János” vagy „/NAGY/ 
 msgid "Correspondence"
 msgstr "Levelezés"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Costa Rica"
 msgstr "Costa Rica"
@@ -3421,10 +3366,6 @@ msgstr "Minden egyes oldal látogatottságának számolása"
 #: app/Gedcom.php
 msgid "Country"
 msgstr "Ország"
-
-#: app/Http/Controllers/ManageMediaData.php
-msgid "Create"
-msgstr "Létrehozás"
 
 #: app/Http/Controllers/CreateTree.php
 #: resources/views/admin/control-panel.phtml
@@ -3606,6 +3547,10 @@ msgid "Cremation of a parent"
 msgstr "Szülő hamvasztása"
 
 #: app/Services/IndividualFactsService.php
+msgid "Cremation of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Cremation of a paternal grandfather"
 msgstr "Apai nagyapa hamvasztása"
 
@@ -3633,17 +3578,14 @@ msgstr "Házastárs hamvasztása"
 msgid "Cremation of a wife"
 msgstr "Feleség hamvasztása"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Croatia"
 msgstr "Horvátország"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cuba"
 msgstr "Kuba"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Curaçao"
@@ -3670,6 +3612,10 @@ msgstr ""
 msgid "Custom module"
 msgstr "Egyedi modul"
 
+#: resources/views/admin/control-panel.phtml
+msgid "Custom modules"
+msgstr ""
+
 #: app/Module/PrivacyPolicy.php
 #, fuzzy
 msgid "Custom statement"
@@ -3684,12 +3630,10 @@ msgstr "Saját üdvözlőszöveg"
 msgid "Customize this page"
 msgstr "Saját oldalam testreszabása"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cyprus"
 msgstr "Ciprus"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Czech Republic"
 msgstr "Cseh Köztársaság"
@@ -3699,7 +3643,6 @@ msgstr "Cseh Köztársaság"
 msgid "Córdoba, Argentina"
 msgstr "Córdoba, Argentína"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Côte d’Ivoire"
 msgstr "Elefántcsontpart"
@@ -4156,6 +4099,10 @@ msgid "Death of a parent"
 msgstr "Szülő halála"
 
 #: app/Services/IndividualFactsService.php
+msgid "Death of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Death of a paternal grandfather"
 msgstr "Apai nagyapa halála"
 
@@ -4242,8 +4189,7 @@ msgstr "Meghatározás"
 msgid "Degree"
 msgstr "Fokozat"
 
-#: app/Http/Controllers/ManageMediaData.php app/Module/FixPrimaryTag.php
-#: resources/views/admin/locations.phtml
+#: app/Module/FixPrimaryTag.php resources/views/admin/locations.phtml
 #: resources/views/admin/trees-privacy.phtml resources/views/admin/trees.phtml
 #: resources/views/admin/users-table-options.phtml
 #: resources/views/edit-blocks-block.phtml
@@ -4266,21 +4212,9 @@ msgstr "Törlés"
 msgid "Delete inactive users"
 msgstr "Inaktív felhasználók törlése"
 
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Delete selected messages"
-msgstr "Kiválasztott üzenetek törlése"
-
-#: resources/views/admin/modules.phtml
-msgid "Delete the preferences for this module."
-msgstr "E modul beállításainak törlése."
-
 #: resources/views/individual-page-name.phtml
 msgid "Delete this name"
 msgstr "E név törlése"
-
-#: resources/views/admin/locations.phtml
-msgid "Delete unused locations"
-msgstr ""
 
 #: resources/views/edit-account-page.phtml
 msgid "Delete your account"
@@ -4294,7 +4228,6 @@ msgstr "A család törlése megszüntet minden kapcsolatot az egyes személyek k
 msgid "Deleting…"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Democratic Republic of the Congo"
 msgstr "Kongói Demokratikus Köztársaság"
@@ -4303,7 +4236,6 @@ msgstr "Kongói Demokratikus Köztársaság"
 msgid "Demographic data"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Denmark"
 msgstr "Dánia"
@@ -4410,6 +4342,10 @@ msgstr "Egyenes ági ősök"
 msgid "Direct line ancestors and their families"
 msgstr "Egyenes ági ősök és családjaik"
 
+#: resources/views/admin/control-panel.phtml
+msgid "Disabled"
+msgstr ""
+
 #: resources/views/lists/datatables-attributes.phtml
 #, php-format
 msgid "Display %s"
@@ -4438,7 +4374,6 @@ msgstr "Válókereset"
 msgid "Divorces by century"
 msgstr "Válások századok szerint"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Djibouti"
 msgstr "Dzsibuti"
@@ -4469,18 +4404,15 @@ msgstr "Dokumentum"
 msgid "Domain name"
 msgstr "Tartománynév"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Dominica"
 msgstr "Dominika"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Dominican Republic"
 msgstr "Dominikai Köztársaság"
 
 #: app/Module/ClippingsCartModule.php
-#: resources/views/modules/share-anniversary/share.phtml
 msgid "Download"
 msgstr "Letöltés"
 
@@ -4546,7 +4478,6 @@ msgstr "Legkorábbi válás"
 msgid "Earliest marriage"
 msgstr "Legkorábbi házasság"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ecuador"
 msgstr "Ecuador"
@@ -4631,12 +4562,10 @@ msgstr "Edmonton, Alberta, Kanada"
 msgid "Education"
 msgstr "Végzettség"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Egypt"
 msgstr "Egyiptom"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "El Salvador"
 msgstr "Salvador"
@@ -4746,10 +4675,17 @@ msgstr "Alapítványi ház"
 msgid "Engagement"
 msgstr "Eljegyzés"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "England"
 msgstr "Anglia"
+
+#: app/Elements/PlaceLatitude.php
+msgid "Enter a latitude between 90° S and 90° N."
+msgstr ""
+
+#: app/Elements/PlaceLongtitude.php
+msgid "Enter a longitude between 180° W and 180° E."
+msgstr ""
 
 #: resources/views/modules/favorites/favorites.phtml
 msgid "Enter an optional note about this favorite"
@@ -4768,12 +4704,10 @@ msgstr ""
 msgid "Entire record"
 msgstr "Összes bejegyzés"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Equatorial Guinea"
 msgstr "Egyenlítői Guinea"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Eritrea"
 msgstr "Eritrea"
@@ -4797,12 +4731,10 @@ msgstr "Birtok neve"
 msgid "Estimated dates for birth and death"
 msgstr "Születés és elhalálozás becsült dátuma"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Estonia"
 msgstr "Észtország"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ethiopia"
 msgstr "Etiópia"
@@ -5041,7 +4973,6 @@ msgstr "Új családok tényei"
 msgid "Facts for new individuals"
 msgstr "Új személyek tényei"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Falkland Islands"
 msgstr "Falkland-szigetek"
@@ -5241,7 +5172,6 @@ msgstr "Legyezőábra"
 msgid "Fan chart of %s"
 msgstr "%s legyezőábrája"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Faroe Islands"
 msgstr "Feröer-szigetek"
@@ -5318,7 +5248,6 @@ msgstr ""
 msgid "Field value"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Fiji"
 msgstr "Fidzsi"
@@ -5383,11 +5312,6 @@ msgstr "Szűrő"
 msgid "Find a source"
 msgstr "Forrás keresése"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Különleges karakter keresése"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Minden lehetséges kapcsolat keresése"
@@ -5419,7 +5343,6 @@ msgstr "A legközelebbi kapcsolat keresése"
 msgid "Find unrelated individuals"
 msgstr "Független személyek keresése"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Finland"
 msgstr "Finnország"
@@ -5562,7 +5485,6 @@ msgstr "Nevelőapa"
 msgid "Foster mother"
 msgstr "Nevelőanya"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "France"
 msgstr "Franciaország"
@@ -5582,17 +5504,14 @@ msgstr "Freiburg, Németország"
 msgid "French"
 msgstr "Francia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "French Guiana"
 msgstr "Francia Guyana"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "French Polynesia"
 msgstr "Francia Polinézia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "French Southern Territories"
 msgstr "Francia Déli Területek"
@@ -5693,12 +5612,10 @@ msgstr "GOV azonosító"
 msgid "GOV identifier type"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Gabon"
 msgstr "Gabon"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Gambia"
 msgstr "Gambia"
@@ -5798,16 +5715,16 @@ msgstr "Földrajzi adatok"
 
 #. I18N: find latitude/longitude for a place
 #: app/Http/Controllers/ModulesMapGeoLocations.php
+#: app/Module/MapGeoLocationGeonames.php
+#: app/Module/MapGeoLocationOpenRouteService.php
 #: resources/views/admin/control-panel.phtml
 msgid "Geolocation"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Georgia"
 msgstr "Grúzia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Germany"
 msgstr "Németország"
@@ -5816,12 +5733,10 @@ msgstr "Németország"
 msgid "Germany / Austria"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ghana"
 msgstr "Ghána"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Gibraltar"
 msgstr "Gibraltár"
@@ -5902,7 +5817,6 @@ msgstr "Legmagasabb kort megélt"
 msgid "Greatest age between siblings"
 msgstr "Legnagyobb korkülönbség testvérek között"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Greece"
 msgstr "Görögország"
@@ -5918,7 +5832,6 @@ msgstr "görög"
 msgid "Green Beam"
 msgstr "Zöld fénysugár"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Greenland"
 msgstr "Grönland"
@@ -5928,7 +5841,6 @@ msgstr "Grönland"
 msgid "Gregorian"
 msgstr "Gergely"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Grenada"
 msgstr "Grenada"
@@ -5938,12 +5850,10 @@ msgstr "Grenada"
 msgid "Guadalajara, Mexico"
 msgstr "Guadalajara, Mexikó"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guadeloupe"
 msgstr "Guadeloupe"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guam"
 msgstr "Guam"
@@ -5962,7 +5872,6 @@ msgctxt "MALE"
 msgid "Guardian"
 msgstr "Gondnok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guatemala"
 msgstr "Guatemala"
@@ -5977,22 +5886,18 @@ msgstr "Guatemala City, Guatemala"
 msgid "Guayaquil, Ecuador"
 msgstr "Guayaquil, Ecuador"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guernsey"
 msgstr "Guernsey"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guinea"
 msgstr "Guinea"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guinea-Bissau"
 msgstr "Bissau-Guinea"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guyana"
 msgstr "Guyana"
@@ -6006,7 +5911,6 @@ msgstr "HTML"
 msgid "Hair color"
 msgstr "Hajszín"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Haiti"
 msgstr "Haiti"
@@ -6063,7 +5967,6 @@ msgstr "Elhamvasztották"
 msgid "Header"
 msgstr "Fejléc"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Heard Island and McDonald Islands"
 msgstr "Heard- és McDonald-szigetek"
@@ -6199,13 +6102,11 @@ msgstr "Népirtás"
 msgid "Home page"
 msgstr "Honlap"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Honduras"
 msgstr "Honduras"
 
 #. I18N: Location of an LDS church temple
-#. I18N: Name of a country or state
 #: app/Elements/TempleCode.php app/StatisticsData.php
 msgid "Hong Kong"
 msgstr "Hongkong"
@@ -6245,7 +6146,6 @@ msgstr "Houston, Texas, Egyesült Államok"
 msgid "How much recursion to use when searching for relationships"
 msgstr "A kapcsolatkeresés milyen mélységig történjen"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Hungary"
 msgstr "Magyarország"
@@ -6269,7 +6169,6 @@ msgstr "Férj életkora"
 msgid "IP address"
 msgstr "IP-cím"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Iceland"
 msgstr "Izland"
@@ -6525,7 +6424,6 @@ msgstr "Tartalmazza a <code>&lt;style&gt;&lt;/style&gt;</code> címkéket."
 msgid "Include the individual’s immediate family"
 msgstr "Tartalmazza a személy közvetlen családját"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "India"
 msgstr "India"
@@ -6638,7 +6536,6 @@ msgstr "Személyek"
 msgid "Individuals with sources"
 msgstr "Személyek forrásokkal"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Indonesia"
 msgstr "Indonézia"
@@ -6710,27 +6607,22 @@ msgstr ""
 msgid "Invalid GEDCOM value."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Iran"
 msgstr "Irán"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Iraq"
 msgstr "Irak"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ireland"
 msgstr "Írország"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Isle of Man"
 msgstr "Man"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Israel"
 msgstr "Izrael"
@@ -6743,7 +6635,6 @@ msgstr "Néhány percig eltarthat a frissítés letöltése és telepítése. Ki
 msgid "It is not recommended to use custom GEDCOM tags. This data can be lost when you transfer it to other applications."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Italy"
 msgstr "Olaszország"
@@ -6753,7 +6644,6 @@ msgstr "Olaszország"
 msgid "Jalali"
 msgstr "Jalali"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Jamaica"
 msgstr "Jamaika"
@@ -6764,12 +6654,10 @@ msgctxt "NOMINATIVE"
 msgid "January"
 msgstr "január"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Japan"
 msgstr "Japán"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Jersey"
@@ -6791,7 +6679,6 @@ msgstr "Johannesburg, Dél Afrikai Köztársaság"
 msgid "John /DOE/"
 msgstr "/GIPSZ/ Jakab"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Jordan"
 msgstr "Jordánia"
@@ -6833,7 +6720,6 @@ msgstr "Joghatóság"
 msgid "Kansas City, Missouri, United States"
 msgstr "Kansas City, Missouri, Egyesült Államok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kazakhstan"
 msgstr "Kazahsztán"
@@ -6843,17 +6729,12 @@ msgstr "Kazahsztán"
 msgid "Keep media objects"
 msgstr "Médiaobjektumok megtartása"
 
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Maradjon nyitva"
-
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 msgid "Keep the existing “last change” information"
 msgstr "Tartsd meg az „utolsó módosítás” eddigi értékét"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kenya"
 msgstr "Kenya"
@@ -6862,7 +6743,6 @@ msgstr "Kenya"
 msgid "Keyword examples"
 msgstr "Kulcsszópéldák"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kiribati"
 msgstr "Kiribati"
@@ -6872,12 +6752,10 @@ msgstr "Kiribati"
 msgid "Kona, Hawaii, United States"
 msgstr "Kona, Hawaii, Egyesült Államok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Korea"
 msgstr "Koreai Köztársaság"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kuwait"
 msgstr "Kuvait"
@@ -6887,7 +6765,6 @@ msgstr "Kuvait"
 msgid "Kyiv, Ukraine"
 msgstr "Kijev, Ukrajna"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kyrgyzstan"
 msgstr "Kirgizisztán"
@@ -6972,7 +6849,6 @@ msgstr "Nyelv"
 msgid "Languages"
 msgstr "Nyelvek"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Laos"
 msgstr "Laosz"
@@ -7058,7 +6934,6 @@ msgstr "Legkésőbbi házasság"
 msgid "Latitude"
 msgstr "Szélesség"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Latvia"
@@ -7096,7 +6971,6 @@ msgstr "Az eredeti fájlnév megőrzéséhez hagyja üresen ezt a bejegyzést"
 msgid "Leaves"
 msgstr "Levelek"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Lebanon"
 msgstr "Libanon"
@@ -7126,7 +7000,6 @@ msgstr ""
 msgid "Length of marriage"
 msgstr "Házasság hossza"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Lesotho"
 msgstr "Lesothó"
@@ -7150,17 +7023,14 @@ msgctxt "paper size"
 msgid "Letter"
 msgstr "Letter (216 × 279 mm)"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Liberia"
 msgstr "Libéria"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Libya"
 msgstr "Líbia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Liechtenstein"
 msgstr "Liechtenstein"
@@ -7238,7 +7108,6 @@ msgstr "Lista"
 msgid "Lists"
 msgstr "Listák"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Lithuania"
 msgstr "Litvánia"
@@ -7336,22 +7205,18 @@ msgstr "Louisville, Kentucky, Egyesült Államok"
 msgid "Lubbock, Texas, United States"
 msgstr "Lubbock, Texas, Egyesült Államok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Luxembourg"
 msgstr "Luxemburg"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Macau"
 msgstr "Makaó"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Macedonia"
 msgstr "Macedónia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Madagascar"
 msgstr "Madagaszkár"
@@ -7371,17 +7236,14 @@ msgstr "Magazin"
 msgid "Maidenhead location code"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Malawi"
 msgstr "Malavi"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Malaysia"
 msgstr "Malajzia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Maldives"
 msgstr "Maldív-szigetek"
@@ -7399,12 +7261,10 @@ msgstr "Férfi"
 msgid "Males"
 msgstr "Férfiak"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mali"
 msgstr "Mali"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Malta"
 msgstr "Málta"
@@ -7688,12 +7548,10 @@ msgstr "Házasságok századok szerint"
 msgid "Married name"
 msgstr "Házassági név"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Marshall Islands"
 msgstr "Marshall-szigetek"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Martinique"
 msgstr "Martinique"
@@ -7718,12 +7576,10 @@ msgstr "Egyeztesse a pontos szöveget, kivéve, ha a szó közepén található.
 msgid "Matomo™ / Piwik™ analytics"
 msgstr "Matomo™ / Piwik™ analytics"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mauritania"
 msgstr "Mauritánia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mauritius"
 msgstr "Mauritius"
@@ -7744,7 +7600,6 @@ msgctxt "NOMINATIVE"
 msgid "May"
 msgstr "május"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mayotte"
 msgstr "Mayotte"
@@ -7913,7 +7768,6 @@ msgstr "Üzenet"
 msgid "Messages"
 msgstr "Üzenetek"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mexico"
 msgstr "Mexikó"
@@ -7933,7 +7787,6 @@ msgstr "Mikrofilmlemez"
 msgid "Microfilm"
 msgstr "Mikrofilm"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Micronesia"
 msgstr "Mikronézia"
@@ -7969,7 +7822,9 @@ msgstr "Webhelykezelő"
 msgid "Moderators"
 msgstr "Webhelykezelők"
 
-#: resources/views/admin/components.phtml resources/views/admin/modules.phtml
+#: resources/views/admin/components.phtml
+#: resources/views/admin/control-panel.phtml
+#: resources/views/admin/modules.phtml
 msgid "Module"
 msgstr "Modul"
 
@@ -7992,7 +7847,6 @@ msgstr "Moduladminisztráció"
 msgid "Modules"
 msgstr "Modulok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Moldova"
 msgstr "Moldva"
@@ -8002,17 +7856,14 @@ msgstr "Moldva"
 msgid "Mon"
 msgstr "H."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Monaco"
 msgstr "Monakó"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mongolia"
 msgstr "Mongólia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Montenegro"
 msgstr "Montenegró"
@@ -8070,12 +7921,10 @@ msgstr "Monticello, Utah, Egyesült Államok"
 msgid "Montreal, Quebec, Canada"
 msgstr "Montreal, Quebec, Kanada"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Montserrat"
 msgstr "Montserrat"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Morocco"
 msgstr "Marokkó"
@@ -8179,7 +8028,6 @@ msgstr "Áthelyezni a médiaobjektumot?"
 msgid "Move up"
 msgstr "Felfelé"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mozambique"
 msgstr "Mozambik"
@@ -8220,7 +8068,6 @@ msgstr "Oldalaim"
 msgid "My pedigree"
 msgstr "Saját ősfám"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Myanmar"
 msgstr "Mianmar"
@@ -8278,7 +8125,6 @@ msgstr "Nevek"
 msgid "Namesake"
 msgstr "Névrokon"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Namibia"
 msgstr "Namíbia"
@@ -8304,7 +8150,6 @@ msgstr "Nemzetiség"
 msgid "Naturalization"
 msgstr "Honosítás"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nauru"
 msgstr "Nauru"
@@ -8319,12 +8164,10 @@ msgstr "Nauvoo (új), Illinois, Egyesült Államok"
 msgid "Nauvoo (original), Illinois, United States"
 msgstr "Nauvoo (eredeti), Illinois, Egyesült Államok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nepal"
 msgstr "Nepál"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Netherlands"
 msgstr "Hollandia"
@@ -8338,7 +8181,6 @@ msgstr "Soha"
 msgid "Never married"
 msgstr "Sosem házasodott"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "New Caledonia"
 msgstr "Új-Kaledónia"
@@ -8352,7 +8194,6 @@ msgstr "Új GEDCOM tag"
 msgid "New York, New York, United States"
 msgstr "New York, New York, Egyesült Államok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "New Zealand"
 msgstr "Új-Zéland"
@@ -8396,7 +8237,6 @@ msgstr "A következő emlékeztető e-mailt ezután küldjük: "
 msgid "Next image"
 msgstr "Következő kép"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nicaragua"
 msgstr "Nicaragua"
@@ -8405,18 +8245,15 @@ msgstr "Nicaragua"
 msgid "Nickname"
 msgstr "Becenév"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Niger"
 msgstr "Niger"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nigeria"
 msgstr "Nigéria"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Niue"
 msgstr "Niue"
@@ -8519,6 +8356,7 @@ msgstr "Nincs előredefiniált szöveg"
 msgid "No privacy policy has been configured for this website."
 msgstr "Ehhez a weboldalhoz nem lett adatvédelmi szabályzat beállítva."
 
+#: app/Module/FixSearchAndReplace.php
 #: resources/views/lists/datatables-attributes.phtml
 msgid "No records to display"
 msgstr "Nincsenek kijelezni való adatok"
@@ -8570,7 +8408,6 @@ msgstr ""
 msgid "None"
 msgstr "Semmi"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Norfolk Island"
 msgstr "Norfolk-sziget"
@@ -8579,7 +8416,6 @@ msgstr "Norfolk-sziget"
 msgid "Normally, any changes made to a family tree need to be reviewed by a moderator. This option allows a user to make changes without needing a moderator."
 msgstr "Általában, a családfán végzett bármilyen módosítást webhelykezelőnek kell ellenőriznie. Ez az opció lehetővé teszi a felhasználó számára a felülvizsgálat nélküli változtatást."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "North Korea"
 msgstr "Észak-Korea"
@@ -8588,17 +8424,14 @@ msgstr "Észak-Korea"
 msgid "Northern America"
 msgstr "Észak-Amerika"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Northern Ireland"
 msgstr "Észak-Írország"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Northern Mariana Islands"
 msgstr "Északi-Mariana-szigetek"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Norway"
 msgstr "Norvégia"
@@ -8797,7 +8630,6 @@ msgstr "Foglalkozás"
 msgid "Occupations"
 msgstr "Foglalkozások"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Occupied Palestinian Territory"
 msgstr "Megszállt palesztin terület"
@@ -8851,7 +8683,6 @@ msgstr "Legidősebb anya"
 msgid "Olivia"
 msgstr "Olivazöld"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Oman"
 msgstr "Omán"
@@ -9031,12 +8862,10 @@ msgstr "Lapozás"
 msgid "Painting"
 msgstr "Festmény"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Pakistan"
 msgstr "Pakisztán"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Palau"
 msgstr "Palau"
@@ -9051,7 +8880,6 @@ msgstr "Színpaletta"
 msgid "Palmyra, New York, United States"
 msgstr "Palmyra, New York, Egyesült Államok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Panama"
 msgstr "Panama"
@@ -9066,12 +8894,10 @@ msgstr "Panamaváros, Panama"
 msgid "Papeete, Tahiti"
 msgstr "Papeete, Tahiti"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Papua New Guinea"
 msgstr "Pápua Új-Guinea"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Paraguay"
 msgstr "Paraguay"
@@ -9179,12 +9005,10 @@ msgstr ""
 msgid "Perth, Australia"
 msgstr "Perth, Ausztrália"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Peru"
 msgstr "Peru"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Philippines"
 msgstr "Fülöp-szigetek"
@@ -9257,7 +9081,6 @@ msgstr ""
 msgid "Pink Plastic"
 msgstr "Pasztellrubin"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Pitcairn"
 msgstr "Pitcairn-szigetek"
@@ -9439,7 +9262,6 @@ msgstr "Kérjük, írjon be egy érvényes e-mail címet."
 msgid "Please try again."
 msgstr "Kérem próbálja újra."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Poland"
 msgstr "Lengyelország"
@@ -9475,7 +9297,6 @@ msgstr "Porto Alegre, Brazília"
 msgid "Portrait"
 msgstr "Keskenyebb"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Portugal"
 msgstr "Portugália"
@@ -9541,7 +9362,7 @@ msgstr "Egyházvezetői hivatal (UNSZ)"
 msgid "Preston, England"
 msgstr "Preston, Anglia"
 
-#: app/Http/Controllers/DataFixData.php app/Http/Controllers/DataFixPreview.php
+#: app/Http/Controllers/DataFixPreview.php
 #: resources/views/admin/analytics-edit.phtml
 msgid "Preview"
 msgstr "Előnézet"
@@ -9558,7 +9379,8 @@ msgstr "Megjelenjenek az alapesemények, ha üresek"
 msgid "Priority"
 msgstr "Elsőbbség"
 
-#: app/Http/Controllers/TreePrivacy.php resources/views/admin/trees.phtml
+#: app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml resources/views/admin/trees.phtml
 msgid "Privacy"
 msgstr "Adatvédelem"
 
@@ -9628,7 +9450,6 @@ msgstr ""
 msgid "Publication"
 msgstr "Publikáció"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Puerto Rico"
 msgstr "Puerto Rico"
@@ -9638,7 +9459,6 @@ msgstr "Puerto Rico"
 msgid "Purpose of processing"
 msgstr "Az adatkezelés célja"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Qatar"
 msgstr "Katar"
@@ -9824,10 +9644,6 @@ msgstr "A „reguláris kifejezés” egy speciális minta szerinti szövegegyez
 msgid "Reject"
 msgstr "Elutasítás"
 
-#: resources/views/pending-changes-page.phtml
-msgid "Reject all changes"
-msgstr "Összes változtatás elutasítása"
-
 #. I18N: Name of a module/report
 #: app/Module/IndividualFamiliesReportModule.php
 #: resources/xml/reports/individual_ext_report.xml
@@ -9965,10 +9781,6 @@ msgstr "Csere erre"
 msgid "Replacement text"
 msgstr "Helyettesítő szöveg"
 
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Reply"
-msgstr "Válasz"
-
 #: resources/views/admin/modules.phtml resources/views/report-select-page.phtml
 msgid "Report"
 msgstr "Jelentés"
@@ -10012,7 +9824,6 @@ msgstr "Adattár"
 msgid "Repository name"
 msgstr "Adattár neve"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Republic of the Congo"
 msgstr "Kongó (Brazzaville)"
@@ -10111,7 +9922,6 @@ msgstr "Törléshez, tiltakozáshoz és korlátozáshoz való jog"
 msgid "Role"
 msgstr "Szerepkör"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Romania"
 msgstr "Románia"
@@ -10147,17 +9957,14 @@ msgstr "Elsődleges név"
 msgid "Russell"
 msgstr "Russell"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Russia"
 msgstr "Oroszország"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Rwanda"
 msgstr "Ruanda"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Réunion"
 msgstr "Reunion-sziget"
@@ -10206,39 +10013,32 @@ msgstr "Sacramento, Kalifornia, Egyesült Államok"
 msgid "Sage"
 msgstr "Zsályazöld"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Barthélemy"
 msgstr "Saint-Barthélemy"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Helena"
 msgstr "Szent Ilona"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Kitts and Nevis"
 msgstr "Saint Kitts és Nevis"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Lucia"
 msgstr "Szent Lucia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Martin"
 msgstr "Saint Martin"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Pierre and Miquelon"
 msgstr "St. Pierre és Miquelon"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Vincent and the Grenadines"
 msgstr "Saint Vincent és Grenadines"
@@ -10252,7 +10052,6 @@ msgstr "Salt Lake City, Utah, Egyesült Államok"
 msgid "Same as uploaded file"
 msgstr "Megegyezik a feltöltött fájllal"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Samoa"
 msgstr "Szamoa"
@@ -10272,7 +10071,6 @@ msgstr "San Diego, Kalifornia, Egyesült Államok"
 msgid "San José, Costa Rica"
 msgstr "San José, Costa Rica"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "San Marino"
 msgstr "San Marino"
@@ -10292,7 +10090,6 @@ msgstr "Santiago, Chile"
 msgid "Santo Domingo, Dominican Republic"
 msgstr "Santo Domingo, Dominikai Köztársaság"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sao Tome and Principe"
 msgstr "Sao Tome és Principe"
@@ -10302,7 +10099,6 @@ msgstr "Sao Tome és Principe"
 msgid "Sat"
 msgstr "Szo."
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Saudi Arabia"
 msgstr "Szaúd-Arábia"
@@ -10315,7 +10111,6 @@ msgstr "Séma"
 msgid "School or college"
 msgstr "Iskola vagy főiskola"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Scotland"
 msgstr "Skócia"
@@ -10350,8 +10145,7 @@ msgstr "Érvénytelenített pecsételés (válás)"
 
 #. I18N: A button label.
 #. I18N: Name of a module
-#: app/Module/SearchMenuModule.php resources/views/admin/data-fix-page.phtml
-#: resources/views/admin/location-edit.phtml
+#: app/Module/SearchMenuModule.php resources/views/admin/location-edit.phtml
 #: resources/views/layouts/default.phtml
 #: resources/views/modules/descendancy/sidebar.phtml
 #: resources/views/modules/fix-place-names/options.phtml
@@ -10501,12 +10295,6 @@ msgctxt "MALE"
 msgid "Seller"
 msgstr "Eladó"
 
-#: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
-#: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Send"
-msgstr "Elküld"
-
 #: app/Http/Controllers/Contact.php app/Http/Controllers/Message.php
 #: app/StatisticsData.php
 #: resources/views/modules/user-messages/user-messages.phtml
@@ -10559,7 +10347,6 @@ msgstr "E-mail küldése"
 msgid "Sending server name"
 msgstr "Szervernév küldése"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Senegal"
 msgstr "Szenegál"
@@ -10583,7 +10370,6 @@ msgctxt "NOMINATIVE"
 msgid "September"
 msgstr "szeptember"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Serbia"
 msgstr "Szerbia"
@@ -10661,11 +10447,6 @@ msgstr "Az összes elhunyt személy hozzáférési szintjének beállítása."
 msgid "Set the status to “approved”."
 msgstr "A státuszt állítsa „jóváhagyva” állapotúra."
 
-#. I18N: Help text for the “Allow users to see raw GEDCOM records” configuration setting
-#: resources/views/admin/trees-preferences.phtml
-msgid "Setting this to <b>Yes</b> will place links on individuals, sources, and families to let users bring up another window containing the raw data taken right out of the GEDCOM file."
-msgstr "Az <b>igen</b> hivatkozást helyez el személyekhez, forrásokhoz és családokhoz, hogy a felhasználók egy felugró ablakban megjeleníthessék a nyers adatokat egyenesen a GEDCOM-fájlból."
-
 #: resources/views/layouts/setup.phtml
 msgid "Setup wizard for webtrees"
 msgstr "A webtrees beállításvarázslója"
@@ -10679,7 +10460,6 @@ msgstr "A webtrees beállításvarázslója"
 msgid "Sex"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Seychelles"
 msgstr "Seychelle-szigetek"
@@ -11047,6 +10827,7 @@ msgstr "Mutasd a webhelyfelügyelőknek"
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/modals/restriction-fields.phtml
 msgid "Show to members"
@@ -11054,6 +10835,7 @@ msgstr "Mutasd a tagoknak"
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/modals/restriction-fields.phtml
 msgid "Show to visitors"
@@ -11094,7 +10876,6 @@ msgstr "Oldalpanel"
 msgid "Sidebars"
 msgstr "Oldalpanelok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sierra Leone"
 msgstr "Sierra Leone"
@@ -11123,12 +10904,10 @@ msgstr ""
 msgid "Simple dates are assumed to be in the gregorian calendar. To specify a date in another calendar, add a keyword before the date. This keyword is optional if the month or year format make the date unambiguous."
 msgstr "Az egyszerű dátumok feltételezetten Gergely-naptárbeliek. Más naptár a dátumot megelőző kulcsszó megadásával írható elő. Ez a kulcsszó elhagyható, ha a hónap vagy az év formátuma egyértelműsíti a dátumot."
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Singapore"
 msgstr "Szingapúr"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Sint Maarten"
@@ -11198,12 +10977,10 @@ msgstr "Diavetítés"
 msgid "Slide show interval"
 msgstr "Diavetítés időköze"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Slovakia"
 msgstr "Szlovákia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Slovenia"
 msgstr "Szlovénia"
@@ -11221,12 +10998,10 @@ msgstr "Snowflake, Arizona, Egyesült Államok"
 msgid "Social security number"
 msgstr "Társadalombiztosítási szám"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Solomon Islands"
 msgstr "Salamon-szigetek"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Somalia"
 msgstr "Szomália"
@@ -11371,7 +11146,6 @@ msgstr "Adatforrások"
 msgid "Sources to the events"
 msgstr "Események forrásai"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "South Africa"
 msgstr "Dél-Afrika"
@@ -11380,7 +11154,6 @@ msgstr "Dél-Afrika"
 msgid "South America"
 msgstr "Dél-Amerika"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "South Georgia and the South Sandwich Islands"
 msgstr "Déli-Georgia és Déli-Sandwich-szigetek"
@@ -11389,12 +11162,10 @@ msgstr "Déli-Georgia és Déli-Sandwich-szigetek"
 msgid "South Korea"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "South Sudan"
 msgstr "Dél-Szudán"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Spain"
 msgstr "Spanyolország"
@@ -11433,7 +11204,6 @@ msgstr "Házastársak"
 msgid "Spouses and children"
 msgstr "Házastársak és gyermekek"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sri Lanka"
 msgstr "Srí Lanka"
@@ -11568,7 +11338,6 @@ msgstr "Adatszolgáltató neve"
 msgid "Submitters"
 msgstr "Adatszolgáltatók"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sudan"
 msgstr "Szudán"
@@ -11583,13 +11352,16 @@ msgstr "Vas."
 msgid "Supervisory authority"
 msgstr "Felügyeleti hatóság"
 
+#: resources/views/admin/control-panel.phtml
+msgid "Support"
+msgstr ""
+
 #. I18N: %s is a URL/link to the project website
 #: resources/views/admin/control-panel.phtml
 #, php-format
 msgid "Support and documentation can be found at %s."
 msgstr "Támogatás és dokumentáció: %s."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Suriname"
 msgstr "Suriname"
@@ -11645,7 +11417,6 @@ msgstr "A vezetéknevek ragozottak a személy neme feltüntetése céljából."
 msgid "Suva, Fiji"
 msgstr "Suva, Fiji"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Svalbard and Jan Mayen"
 msgstr "Svalbard- és Jan Mayen-szigetek"
@@ -11655,17 +11426,14 @@ msgstr "Svalbard- és Jan Mayen-szigetek"
 msgid "Swap individuals"
 msgstr "A személyek cseréje"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Swaziland"
 msgstr "Szváziföld"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sweden"
 msgstr "Svédország"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Switzerland"
 msgstr "Svájc"
@@ -11679,7 +11447,6 @@ msgstr "Sydney, Ausztrália"
 msgid "Synchronize family trees with GEDCOM files"
 msgstr "A családfák összehangolása GEDCOM-fájlokkal"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Syria"
 msgstr "Szíria"
@@ -11731,12 +11498,10 @@ msgstr "Fülek"
 msgid "Taipei, Taiwan"
 msgstr "Taipei, Tajvan"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Taiwan"
 msgstr "Tajvan"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tajikistan"
 msgstr "Tádzsikisztán"
@@ -11746,7 +11511,6 @@ msgstr "Tádzsikisztán"
 msgid "Tampico, Mexico"
 msgstr "Tampico, Mexikó"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tanzania"
 msgstr "Tanzánia"
@@ -11795,7 +11559,6 @@ msgstr "Szöveg"
 msgid "Text direction"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Thailand"
 msgstr "Thaiföld"
@@ -12935,7 +12698,6 @@ msgstr "Idővonal"
 msgid "Timestamp"
 msgstr "Időbélyeg"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Timor-Leste"
 msgstr "Kelet-Timor"
@@ -13022,12 +12784,10 @@ msgstr ""
 msgid "To use this service, you need an account."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Togo"
 msgstr "Togó"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tokelau"
 msgstr "Tokelau-szigetek"
@@ -13042,7 +12802,6 @@ msgstr "Tokyo, Japán"
 msgid "Tombstone"
 msgstr "Sírkő"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tonga"
 msgstr "Tonga"
@@ -13196,7 +12955,6 @@ msgstr "Vontatmány"
 msgid "Tree"
 msgstr "Fa"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Trinidad and Tobago"
 msgstr "Trinidad és Tobago"
@@ -13211,12 +12969,10 @@ msgstr "Trujillo, Peru"
 msgid "Tue"
 msgstr "K."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tunisia"
 msgstr "Tunézia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Turkey"
 msgstr "Törökország"
@@ -13225,17 +12981,14 @@ msgstr "Törökország"
 msgid "Turkey, UAE, Indonesia, Malaysia, Vietnam"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Turkmenistan"
 msgstr "Türkmenisztán"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Turks and Caicos Islands"
 msgstr "Turks- és Caicos-szigetek"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tuvalu"
 msgstr "Tuvalu"
@@ -13319,22 +13072,18 @@ msgstr "Kutatási feladattípus"
 msgid "URL"
 msgstr "URL"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "US Minor Outlying Islands"
 msgstr "Egyesült Államok Külső Szigetei"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "US Virgin Islands"
 msgstr "Amerikai Virgin-szigetek"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Uganda"
 msgstr "Uganda"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ukraine"
 msgstr "Ukrajna"
@@ -13359,17 +13108,14 @@ msgstr "Egyedi azonosító"
 msgid "Unique identifiers allow the same record to be found in different family trees and in different systems. They will be added whenever records are created or updated. If you do not want unique identifiers to be displayed, you can hide them using the privacy rules."
 msgstr "Egyedi azonosítók segítségével az azonos bejegyzés megtalálható a különböző családfákban és rendszerekben. Mindannyiszor felvételre kerülnek, amikor bejegyzéseket hozunk létre vagy frissítünk. Ha nem akarja kijelezni az egyedi azonosítókat, elrejtheti őket az adatvédelmi szabályok használatával."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "United Arab Emirates"
 msgstr "Egyesült Arab Emirátusok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "United Kingdom"
 msgstr "Egyesült Királyság"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "United States"
 msgstr "Egyesült Államok"
@@ -13426,14 +13172,6 @@ msgstr "A(z) „%s” kibontása egy ideiglenes mappába…"
 msgid "Upcoming events"
 msgstr "Közelgő események"
 
-#: app/Http/Controllers/DataFixData.php
-msgid "Update"
-msgstr "Frissítés"
-
-#: resources/views/admin/data-fix-page.phtml
-msgid "Update all"
-msgstr "Mind frissítése"
-
 #. I18N: Name of a module
 #: app/Module/FixPlaceNames.php
 msgid "Update place names"
@@ -13470,7 +13208,6 @@ msgstr "Médiaállományok feltöltése"
 msgid "Upload one or more media files from your local computer. Media files can be pictures, video, audio, or other formats."
 msgstr "Egy vagy több médiafájl felöltése a számítógépéről. A médiafájl lehet kép, videó, hanganyag vagy egyéb formátum."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Uruguay"
 msgstr "Uruguay"
@@ -13617,7 +13354,6 @@ msgstr "Felhasználók"
 msgid "User’s account has been inactive too long: "
 msgstr "A felhasználó túl sokáig volt inaktív: "
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Uzbekistan"
 msgstr "Üzbegisztán"
@@ -13627,7 +13363,6 @@ msgstr "Üzbegisztán"
 msgid "Vancouver, British Columbia, Canada"
 msgstr "Vancouver, Brit Columbia, Kanada"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Vanuatu"
 msgstr "Vanuatu"
@@ -13637,12 +13372,10 @@ msgstr "Vanuatu"
 msgid "Various statistics charts."
 msgstr "Különböző statisztikai ábrák."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Vatican City"
 msgstr "Vatikán"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Venezuela"
 msgstr "Venezuela"
@@ -13667,6 +13400,7 @@ msgid "Vernal, Utah, United States"
 msgstr "Vernal, Utah, Egyesült Államok"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/database-information.phtml
 msgid "Version"
 msgstr "Verzió"
@@ -13676,7 +13410,6 @@ msgstr "Verzió"
 msgid "Video"
 msgstr "Videó"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Vietnam"
 msgstr "Vietnam"
@@ -13726,12 +13459,10 @@ msgstr "Látogató"
 msgid "Vital records"
 msgstr "Alapvető adatok"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Wales"
 msgstr "Wales"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Wallis and Futuna"
 msgstr "Wallis és Futuna"
@@ -13817,7 +13548,6 @@ msgstr "A bejelentkező oldal üdvözlőszövege"
 msgid "Welcome to this genealogy website"
 msgstr "Üdvözöljük ezen a származástani webhelyen"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Western Sahara"
 msgstr "Nyugat-Szahara"
@@ -13851,6 +13581,11 @@ msgstr "Megakadályozhatja a távolabbi, élő rokonok adatainak elérését azo
 #: resources/views/modules/privacy-policy/page.phtml
 #, php-format
 msgid "Where we operate online services that children may access directly, the minimum age for consent in our jurisdiction is %s years."
+msgstr ""
+
+#. I18N: A configuration setting
+#: resources/views/admin/trees-preferences.phtml
+msgid "Who can edit raw GEDCOM data"
 msgstr ""
 
 #. I18N: A configuration setting
@@ -13941,7 +13676,6 @@ msgstr "Évfordulók"
 msgid "Year:"
 msgstr "Év:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Yemen"
 msgstr "Jemen"
@@ -14176,12 +13910,10 @@ msgstr "Az Ön webszervere %s verziójú PHP-t használ, amelyhez már nem érke
 msgid "ZIP"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Zambia"
 msgstr "Zambia"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Zimbabwe"
 msgstr "Zimbabwe"
@@ -14207,6 +13939,7 @@ msgstr ""
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
+#: resources/views/pending-changes-page.phtml
 #, fuzzy
 msgid "accept"
 msgstr "elfogadás"
@@ -14233,6 +13966,7 @@ msgstr "elfogadás"
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
+#: resources/views/pending-changes-page.phtml
 #, fuzzy
 msgid "accept all"
 msgstr "összes elfogadása"
@@ -14281,6 +14015,12 @@ msgstr "ismert, mint"
 #: resources/xml/reports/descendancy_report.xml
 msgid "and"
 msgstr "és"
+
+#. I18N: A button label. Apply the selected options.
+#: resources/views/components/apply.phtml
+#, fuzzy
+msgid "apply"
+msgstr "alkalmazás"
 
 #: resources/views/admin/trees-import.phtml
 msgid "automatic"
@@ -14386,7 +14126,6 @@ msgstr "polgár"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "bezárás"
@@ -14425,6 +14164,11 @@ msgstr "felsorolás"
 msgid "continue"
 msgstr "tovább"
 
+#: resources/views/modules/share-url/share.phtml
+#, fuzzy
+msgid "copy"
+msgstr "másolás"
+
 #: app/Elements/GeneatiqueAct.php
 msgctxt "NOUN"
 msgid "copy"
@@ -14432,6 +14176,7 @@ msgstr ""
 
 #. I18N: A button label.
 #: app/Elements/PafUid.php app/Elements/Uid.php
+#: resources/views/admin/media-create.phtml
 #: resources/views/admin/trees-create.phtml
 msgid "create"
 msgstr "létrehozás"
@@ -14466,12 +14211,26 @@ msgid "degrees"
 msgstr "fok"
 
 #. I18N: A button label.
+#: app/Http/Controllers/ManageMediaData.php
 #: resources/views/admin/changes-log.phtml
 #: resources/views/admin/clean-data.phtml resources/views/admin/locations.phtml
-#: resources/views/admin/site-logs.phtml
+#: resources/views/admin/modules.phtml resources/views/admin/site-logs.phtml
 #: resources/views/admin/users-cleanup.phtml
+#: resources/views/edit-account-page.phtml
+#: resources/views/modules/stories/config.phtml
+#: resources/views/modules/user-messages/user-messages.phtml
 msgid "delete"
 msgstr "törlés"
+
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "delete selected messages"
+msgstr "kiválasztott üzenetek törlése"
+
+#: resources/views/admin/locations.phtml
+#, fuzzy
+msgid "delete unused locations"
+msgstr "nem használt helyek törlése"
 
 #: resources/xml/reports/descendancy_report.xml
 msgctxt "FEMALE"
@@ -14498,6 +14257,7 @@ msgstr "Le"
 #: resources/views/admin/site-logs.phtml
 #: resources/views/admin/trees-export.phtml
 #: resources/views/modules/clippings/download.phtml
+#: resources/views/modules/share-anniversary/share.phtml
 #: resources/views/report-setup-page.phtml
 msgid "download"
 msgstr "letöltés"
@@ -14509,7 +14269,9 @@ msgstr "d’Aboville szám"
 #: resources/views/admin/components.phtml
 #: resources/views/family-page-menu.phtml
 #: resources/views/individual-page-menu.phtml
-#: resources/views/media-page-menu.phtml resources/views/record-page-menu.phtml
+#: resources/views/media-page-menu.phtml
+#: resources/views/modules/stories/config.phtml
+#: resources/views/record-page-menu.phtml
 msgid "edit"
 msgstr "szerkesztés"
 
@@ -14567,11 +14329,6 @@ msgstr "teljes körös"
 #: app/Elements/HierarchicalRelationship.php
 msgid "geographic"
 msgstr "földrajzi"
-
-#. I18N: A button label.
-#: resources/views/edit/new-individual.phtml
-msgid "go to new individual"
-msgstr "folytatás új személlyel"
 
 #. I18N: layout option for the fan chart
 #: app/Module/FanChartModule.php
@@ -14832,6 +14589,11 @@ msgstr ""
 msgid "political"
 msgstr "politikai"
 
+#: app/Http/Controllers/DataFixData.php
+#, fuzzy
+msgid "preview"
+msgstr "előnézet"
+
 #. I18N: A button label, previous page
 #: resources/js/webtrees/gallery.js
 #: resources/views/individual-page-images.phtml
@@ -14870,6 +14632,11 @@ msgstr "megkérdőjelezhető bizonyíték"
 msgid "records"
 msgstr "bejegyzések"
 
+#: resources/views/pending-changes-page.phtml
+#, fuzzy
+msgid "reject"
+msgstr "elutasítás"
+
 #: resources/views/family-page-pending.phtml
 #: resources/views/individual-page-pending.phtml
 #: resources/views/media-page-pending.phtml
@@ -14888,6 +14655,11 @@ msgctxt "You should review the deletion and then accept or reject it."
 msgid "reject"
 msgstr "elutasítás"
 
+#: resources/views/pending-changes-page.phtml
+#, fuzzy
+msgid "reject all"
+msgstr "összes elutasítása"
+
 #. I18N: the status of an edit accepted/rejected/pending
 #: app/Enums/ChangeStatus.php
 msgid "rejected"
@@ -14903,10 +14675,10 @@ msgstr "vallási"
 msgid "religious name"
 msgstr "vallási név"
 
-#. I18N: A button label.
-#: resources/views/search-replace-page.phtml
-msgid "replace"
-msgstr "csere"
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "reply"
+msgstr "válasz"
 
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
@@ -14940,7 +14712,6 @@ msgstr "jobb"
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 #: resources/views/edit/link-child-to-family.phtml
 #: resources/views/edit/link-spouse-to-individual.phtml
-#: resources/views/edit/new-individual.phtml
 #: resources/views/edit/raw-gedcom-fact.phtml
 #: resources/views/edit/raw-gedcom-record.phtml
 #: resources/views/edit/reorder-children.phtml
@@ -14949,7 +14720,6 @@ msgstr "jobb"
 #: resources/views/edit/reorder-media.phtml
 #: resources/views/edit/reorder-names.phtml
 #: resources/views/edit/shared-note.phtml
-#: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-save-cancel.phtml
 #: resources/views/modules/custom-css-js/edit.phtml
 #: resources/views/modules/edit-block-config.phtml
@@ -14968,8 +14738,21 @@ msgstr "jobb"
 msgid "save"
 msgstr "mentés"
 
+#. I18N: A button label. Return to the previous page after saving.
+#: resources/views/components/save-and-return.phtml
+#, fuzzy
+msgid "save and return"
+msgstr "mentés és visszatérés"
+
+#. I18N: A button label. View the newly created record after saving.
+#: resources/views/components/save-and-return.phtml
+#, fuzzy
+msgid "save and view"
+msgstr "mentés és megtekintés"
+
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
+#: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/site-logs.phtml
 #: resources/views/modules/media-list/page.phtml
 #: resources/views/search-advanced-page.phtml
@@ -14998,6 +14781,13 @@ msgstr "mind kijelölése"
 msgid "select none"
 msgstr "kijelölés megszüntetése"
 
+#: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
+#: resources/views/contact-page.phtml resources/views/message-page.phtml
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "send"
+msgstr "elküld"
+
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "sex"
 msgstr "nem"
@@ -15008,8 +14798,7 @@ msgstr ""
 
 #: resources/views/admin/tags.phtml
 #: resources/views/admin/trees-preferences.phtml
-#: resources/views/edit/password.phtml resources/views/modules/faq/config.phtml
-#: resources/views/modules/stories/config.phtml
+#: resources/views/edit/password.phtml
 msgid "show"
 msgstr "mutasd"
 
@@ -15032,10 +14821,6 @@ msgstr "Genealógiai adatokban rögzített változások megjelenítése"
 #: resources/views/modules/yahrzeit/list.phtml
 msgid "show more"
 msgstr "mutass többet"
-
-#: resources/views/modules/statistics-chart/custom.phtml
-msgid "show the chart"
-msgstr "mutasd az ábrát"
 
 #. I18N: A button label.
 #: resources/views/login-page.phtml
@@ -15173,27 +14958,22 @@ msgstr "megbízhatatlan bizonyíték"
 msgid "up"
 msgstr "fel"
 
+#: app/Http/Controllers/DataFixData.php
 #: resources/views/admin/trees-unconnected.phtml
 msgid "update"
 msgstr "frissítés"
+
+#: resources/views/admin/data-fix-page.phtml
+#: resources/views/search-replace-page.phtml
+#, fuzzy
+msgid "update all"
+msgstr "mind frissítése"
 
 #. I18N: A button label.
 #: resources/views/admin/media-upload.phtml
 msgid "upload"
 msgstr "feltöltés"
 
-#. I18N: A button label.
-#: resources/views/branches-page.phtml
-#: resources/views/modules/ancestors-chart/page.phtml
-#: resources/views/modules/compact-chart/page.phtml
-#: resources/views/modules/descendancy-chart/page.phtml
-#: resources/views/modules/family-book-chart/page.phtml
-#: resources/views/modules/fanchart/page.phtml
-#: resources/views/modules/hourglass-chart/page.phtml
-#: resources/views/modules/interactive-tree/page.phtml
-#: resources/views/modules/pedigree-chart/page.phtml
-#: resources/views/modules/pedigree-map/page.phtml
-#: resources/views/modules/relationships-chart/page.phtml
 #: resources/views/report-setup-page.phtml
 msgid "view"
 msgstr "lássuk"
@@ -15286,7 +15066,6 @@ msgid_plural "±%s years"
 msgstr[0] "±%s év"
 msgstr[1] "±%s év"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Åland Islands"
 msgstr "Åland"

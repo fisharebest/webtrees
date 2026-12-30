@@ -28,7 +28,6 @@ use Fisharebest\Webtrees\Tree;
 use function e;
 use function preg_match;
 use function strip_tags;
-use function substr_count;
 use function view;
 
 /**
@@ -62,13 +61,15 @@ class NoteStructure extends SubmitterText
         // New note - either inline or shared
         return
             '<div id="' . e($id) . '-note-structure" data-wt-note-structure>' .
-            '<div id="' . e($id) . '-options" data-wt-note-options>' .
+            '<fieldset id="' . e($id) . '-options" data-wt-note-options>' .
+            view('components/legend', ['label' => $this->label()]) .
             view('components/radios-inline', ['name' => $id . '-options', 'options' => $options, 'selected' => 'inline']) .
-            '</div>' .
+            '</fieldset>' .
             '<div id="' . e($id) . '-inline" data-wt-note-inline>' .
             $submitter_text->edit($id, $name, $value, $tree) .
             '</div>' .
             '<div id="' . e($id) . '-shared" class="d-none" data-wt-note-shared>' .
+            '<label class="visually-hidden" for="' . e($id) . '-select">' . I18N::translate('shared note') . '</label>' .
             $xref_note->edit($id . '-select', $name, $value, $tree) .
             '</div>' .
             '</div>';
@@ -100,7 +101,7 @@ class NoteStructure extends SubmitterText
             $first_line    = '<a href="' . e($note->url()) . '">' . $note->fullName() . '</a>';
 
             // Shared note where the title is the same as the text
-            if ($html === '<p>' . strip_tags($note->fullName()) . '</p>') {
+            if ($this->singleParagraph($html) === strip_tags($note->fullName())) {
                 $value = '<a href="' . e($note->url()) . '">' . strip_tags($html) . '</a>';
 
                 return '<div>' . I18N::translate('%1$s: %2$s', $label, $value) . '</div>';
@@ -122,10 +123,9 @@ class NoteStructure extends SubmitterText
         $label = '<span class="label">' . I18N::translate('Note') . '</span>';
         $html  = $this->valueFormatted($value, $tree);
 
-        // Inline note with only one paragraph and inline markup?
-        if ($html === strip_tags($html, ['a', 'em', 'p', 'strong']) && substr_count($html, '<p>') === 1) {
-            $html  = strip_tags($html, ['a', 'em', 'strong']);
-            $value = '<span class="ut">' . $html . '</span>';
+        $paragraph = $this->singleParagraph($html);
+        if ($paragraph !== null) {
+            $value = '<span class="ut">' . $paragraph . '</span>';
 
             return '<div>' . I18N::translate('%1$s: %2$s', $label, $value) . '</div>';
         }
@@ -144,6 +144,18 @@ class NoteStructure extends SubmitterText
             '<div class="ps-4 collapse ut ' . ($expanded ? 'show' : '') . ' ' . e($id) . '">' .
             $html .
             '</div>';
+    }
+
+    private function singleParagraph(string $html): string|null
+    {
+        $inline    = strip_tags($html, ['a', 'em', 'strong']);
+        $paragraph = '<p>' . $inline . '</p>';
+
+        if ($html === $paragraph || $html === '<div class="wt-markdown">' . $paragraph . '</div>') {
+            return $inline;
+        }
+
+        return null;
     }
 
     /**

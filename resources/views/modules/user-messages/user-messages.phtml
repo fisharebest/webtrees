@@ -3,169 +3,31 @@
 declare(strict_types=1);
 
 use Carbon\CarbonImmutable;
-use Fisharebest\Webtrees\Http\Controllers\Message;
-use Fisharebest\Webtrees\Http\Controllers\MessageSelect;
-use Fisharebest\Webtrees\Http\Controllers\UserPage;
-use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Http\Controllers\Messages;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Module\ModuleInterface;
-use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Collection\Collection;
 
 /**
- * @var int                    $block_id
- * @var string                 $context
- * @var ModuleInterface        $module
- * @var Tree                   $tree
- * @var Collection<object{
- *     message_id:string,
- *     sender:string,
- *     ip_address:string,
- *     user_id:string,
- *     subject:string,
- *     body:string,
- *     created:CarbonImmutable
- * }&stdClass>                 $messages
- * @var Collection<User>   $users
- * @var UserService            $user_service
+ * @var Tree $tree
+ * @var Collection<object{message_id:string, sender:string, subject:string, created:CarbonImmutable, user:User|null}&stdClass> $messages
  */
 
 ?>
 
-<?php if ($users->isNotEmpty()) : ?>
-    <form method="post" action="<?= e(route(MessageSelect::class, ['tree' => $tree->name()])) ?>">
-        <input type="hidden" name="url" value="<?= e(route(UserPage::class, ['tree' => $tree->name()])) ?>">
-        <label for="to"><?= I18N::translate('Send a message') ?></label>
-
-        <div class="input-group">
-            <select class="form-select" id="to" name="to" required="required">
-                <option value=""><?= I18N::translate('&lt;select&gt;') ?></option>
-                <?php foreach ($users as $user) : ?>
-                    <option value="<?= e($user->userName()) ?>">
-                        <?= e($user->realName()) ?> - <?= e($user->userName()) ?>
-                    </option>
-                <?php endforeach ?>
-            </select>
-
-            <button type="submit" class="btn btn-primary"><?= I18N::translate('Send') ?></button>
+<?php foreach ($messages as $message) : ?>
+    <div class="mb-2">
+        <a class="d-block text-truncate" dir="auto" href="<?= e(route(Messages::class, ['tree' => $tree->name(), 'message_id' => $message->message_id])) ?>#subject<?= $message->message_id ?>">
+            <?= e($message->subject) ?>
+        </a>
+        <div class="small text-truncate">
+            <?= view('message-sender', ['user' => $message->user, 'sender' => $message->sender]) ?>
         </div>
-        <?= csrf_field() ?>
-    </form>
-    <br><br>
-<?php endif ?>
+        <small><?= view('components/datetime-diff', ['timestamp' => $message->created]) ?></small>
+    </div>
+<?php endforeach ?>
 
-<form
-    method="post"
-    action="<?= e(route(ModuleAction::class, ['action' => 'DeleteMessage', 'module' => $module->name(), 'context' => $context, 'tree' => $tree->name()])) ?>"
-    id="messageform"
-    name="messageform"
->
-    <?php if ($messages->isNotEmpty()) : ?>
-        <div class="table-responsive">
-            <table class="table-sm w-100">
-                <tr>
-                    <th class="wt-page-options-label">
-                        <?= I18N::translate('Delete') ?>
-                        <br>
-                        <a href="#"
-                           data-wt-checkbox-action="all"
-                           data-wt-checkbox-target="#block-<?= $block_id ?> :checkbox">
-                            <?= I18N::translate('All') ?>
-                        </a>
-                    </th>
-                    <th class="wt-page-options-label"><?= I18N::translate('Subject') ?></th>
-                    <th class="wt-page-options-label"><?= I18N::translate('Date sent') ?></th>
-                    <th class="wt-page-options-label"><?= I18N::translate('Email address') ?></th>
-                </tr>
-
-                <?php foreach ($messages as $message) : ?>
-                    <tr>
-                        <td class="wt-page-options-value center">
-                            <input type="checkbox" name="message_id[]" value="<?= $message->message_id ?>" id="cb_message<?= $message->message_id ?>">
-                        </td>
-
-                        <td class="wt-page-options-value">
-                            <a href="#message<?= $message->message_id ?>" data-bs-toggle="collapse" role="button"
-                               aria-expanded="false" aria-controls="message<?= $message->message_id ?>">
-                                <?= view('icons/expand') ?>
-                                <?= view('icons/collapse') ?>
-                                <b dir="auto"><?= e($message->subject) ?></b>
-                            </a>
-                        </td>
-
-                        <td class="wt-page-options-value">
-                            <?= view('components/datetime', ['timestamp' => $message->created]) ?>
-                        </td>
-
-                        <td class="wt-page-options-value">
-                            <?php $user = $user_service->findByIdentifier($message->sender) ?>
-
-                            <?php if ($user instanceof User) : ?>
-                                <bdi><?= e($user->realName()) ?></bdi> - <bdi><?= $user->email() ?></bdi>
-                            <?php else : ?>
-                                <a href="mailto:<?= e($message->sender) ?>"><?= e($message->sender) ?></a>
-                            <?php endif ?>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td class="wt-page-options-value" colspan="4">
-                            <div id="message<?= $message->message_id ?>" class="collapse">
-                                <div dir="auto" style="white-space: pre-wrap;">
-                                    <?= Registry::markdownFactory()->autolink($message->body) ?>
-                                </div>
-                                <br>
-
-                                <?php
-                                /* I18N: When replying to an email, the subject becomes “RE: subject” */
-                                if (!str_starts_with($message->subject, I18N::translate('RE: '))) {
-                                    $message->subject = I18N::translate('RE: ') . $message->subject;
-                                }
-
-                                // If this user still exists, show a reply link.
-                                if ($user instanceof User) {
-                                    $reply_url = route(Message::class, [
-                                        'subject' => $message->subject,
-                                        'to'      => $user->userName(),
-                                        'tree'    => $tree->name(),
-                                        'url'     => route(UserPage::class, ['tree' => $tree->name()]),
-                                    ]);
-                                    ?>
-
-                                    <a class="btn btn-primary" href="<?= e($reply_url) ?>"
-                                       title="<?= I18N::translate('Reply') ?>">
-                                        <?= I18N::translate('Reply') ?>
-                                    </a>
-                                <?php } ?>
-                                <button
-                                    type="button"
-                                    class="btn btn-danger wt-delete-message"
-                                    data-wt-confirm="<?= I18N::translate('Are you sure you want to delete this message? It cannot be retrieved later.') ?>"
-                                    data-wt-message-id="<?= $message->message_id ?>"
-                                    data-wt-single-message-delete
-                                    data-wt-single-message-form="#messageform"
-                                >
-                                    <?= I18N::translate('Delete') ?>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                <?php endforeach ?>
-            </table>
-        </div>
-        <p>
-            <button
-                type="submit"
-                class="btn btn-primary"
-                data-wt-confirm="<?= I18N::translate('Are you sure you want to delete this message? It cannot be retrieved later.') ?>"
-            >
-                <?= I18N::translate('Delete selected messages') ?>
-            </button>
-        </p>
-    <?php endif ?>
-
-    <?= csrf_field() ?>
-</form>
+<a href="<?= e(route(Messages::class, ['tree' => $tree->name()])) ?>">
+    <?= I18N::translate('View all messages') ?>
+</a>

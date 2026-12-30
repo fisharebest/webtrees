@@ -41,7 +41,7 @@ use Fisharebest\Webtrees\Report\InputDefinition;
                         <?= $input->control ?>
                         <?= $input->extra ?>
                     </div>
-                    <div id="caldivinput-<?= e($n) ?>" style="position:absolute;visibility:hidden;background-color:white;z-index:1000"></div>
+                    <div id="caldivinput-<?= e($n) ?>" class="wt-calendar-widget" hidden></div>
                 <?php else : ?>
                     <?= $input->control ?>
                 <?php endif ?>
@@ -49,10 +49,8 @@ use Fisharebest\Webtrees\Report\InputDefinition;
         </div>
     <?php endforeach ?>
 
-    <div class="row">
-        <div class="col-sm-3 col-form-label wt-page-options-label">
-            <?= I18N::translate('Format') ?>
-        </div>
+    <fieldset class="row">
+        <?= view('components/legend', ['label' => I18N::translate('Format'), 'class' => 'col-sm-3 col-form-label wt-page-options-label']) ?>
 
         <div class="col-sm-9 wt-page-options-value d-flex justify-content-around">
             <div class="text-center">
@@ -72,7 +70,7 @@ use Fisharebest\Webtrees\Report\InputDefinition;
                 <input type="radio" name="format" value="PDF" id="PDF" <?= $format === 'PDF' ? 'checked' : '' ?>>
             </div>
         </div>
-    </div>
+    </fieldset>
 
     <div class="row">
         <div class="col-sm-3 col-form-label wt-page-options-label"></div>

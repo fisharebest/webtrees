@@ -14,66 +14,88 @@
  */
 
 /**
- * Valid LATI/LONG according to GEDCOM standard.
+ * Convert decimal degrees, degrees/minutes or degrees/minutes/seconds to GEDCOM.
  *
- * @param {Element} field
+ * @param {string} value
  * @param {string} positivePrefix
  * @param {string} negativePrefix
+ * @param {number} limit
+ * @returns {string|null}
  */
-function reformatLatLong(field, positivePrefix, negativePrefix) {
-  let text = field.value.toUpperCase();
-  text = text.replace(/(^\s*)|(\s*$)/g, '');
-  text = text.replace(/ /g, ':');
-  text = text.replace(/\+/g, '');
-  text = text.replace(/-/g, negativePrefix);
-  text = text.replace(/,/g, '.');
+function parseLatLong(value, positivePrefix, negativePrefix, limit) {
+  const text = value.trim().toUpperCase()
+    .replace(/,/g, '.')
+    .replace(/\u2212/g, '-')
+    .replace(/DEG(?:REES?)?/g, '°')
+    .replace(/′/g, "'")
+    .replace(/″/g, '"')
+    .replace(/\s+/g, ' ')
+    .replace(/ *([°:'"]) */g, '$1');
 
-  // 0°34'11 => 0:34:11
-  text = text.replace(/\u00b0/g, ':');
-  text = text.replace(/\u0027/g, ':');
-
-  // 0:34:11.2W => W0.5698
-  text = text.replace(/^([0-9]+):([0-9]+):([0-9.]+)(.*)/g, function ($0, $1, $2, $3, $4) {
-    let number = parseFloat($1);
-    number += ($2 / 60);
-    number += ($3 / 3600);
-    number = Math.round(number * 1E4) / 1E4;
-
-    return $4 + number;
-  });
-
-  // 0:34W => W0.5667
-  text = text.replace(/^([0-9]+):([0-9]+)(.*)/g, function ($0, $1, $2, $3) {
-    let number = parseFloat($1);
-    number += ($2 / 60);
-    number = Math.round(number * 1E4) / 1E4;
-
-    return $3 + number;
-  });
-
-  // 0.5698W => W0.5698
-  text = text.replace(/(.*)([NSEW])$/g, '$2$1');
-
-  // 17.1234 => N17.1234
-  if (text && text.charAt(0) !== negativePrefix && text.charAt(0) !== positivePrefix) {
-    text = positivePrefix + text;
+  if (text === '') {
+    return '';
   }
 
-  field.value = text;
+  // Accept one sign or hemisphere, never competing directions.
+  const [, prefix, coordinate, suffix] = text.match(/^([NSEW+-])? ?(.*?) ?([NSEW])?$/);
+  if (prefix && suffix) {
+    return null;
+  }
+
+  let hemisphere = prefix || suffix || positivePrefix;
+  if (hemisphere === '+') {
+    hemisphere = positivePrefix;
+  } else if (hemisphere === '-') {
+    hemisphere = negativePrefix;
+  } else if (hemisphere !== positivePrefix && hemisphere !== negativePrefix) {
+    return null;
+  }
+
+  const decimal = coordinate.match(/^(\d+(?:\.\d+)?|\.\d+)°?$/);
+  if (decimal) {
+    const degrees = decimal[1].replace(/^\./, '0.');
+    return Number(degrees) <= limit ? hemisphere + degrees : null;
+  }
+
+  // Only the smallest unit may have a fractional part.
+  const parts = coordinate.match(/^(\d+)[°: ](\d+)[': ](\d+(?:\.\d+)?)"?$/) ||
+    coordinate.match(/^(\d+)[°: ](\d+(?:\.\d+)?)'?$/);
+  if (!parts) {
+    return null;
+  }
+
+  const [, degrees, minutes, seconds = 0] = parts.map(Number);
+  const total = degrees + minutes / 60 + seconds / 3600;
+  if (minutes >= 60 || seconds >= 60 || total > limit) {
+    return null;
+  }
+
+  return hemisphere + Number(total.toFixed(6));
+}
+
+function reformatLatLong(field, positivePrefix, negativePrefix, limit) {
+  const coordinate = parseLatLong(field.value, positivePrefix, negativePrefix, limit);
+  if (coordinate === null) {
+    field.setCustomValidity(field.dataset.wtCoordinateError);
+    return;
+  }
+
+  field.setCustomValidity('');
+  field.value = coordinate;
 }
 
 /**
- * @param {Element} field
+ * @param {HTMLInputElement} field
  */
 export function reformatLatitude(field) {
-  return reformatLatLong(field, 'N', 'S');
+  reformatLatLong(field, 'N', 'S', 90);
 }
 
 /**
- * @param {Element} field
+ * @param {HTMLInputElement} field
  */
 export function reformatLongitude(field) {
-  return reformatLatLong(field, 'E', 'W');
+  reformatLatLong(field, 'E', 'W', 180);
 }
 
 /**

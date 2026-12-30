@@ -32,14 +32,13 @@ use Fisharebest\Webtrees\Module\IndividualListModule;
 use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Module\ModuleListInterface;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Services\UserService;
 use SortDirection;
 
 use function abs;
-use function array_keys;
 use function array_map;
 use function array_reverse;
-use function array_shift;
 use function array_slice;
 use function arsort;
 use function asort;
@@ -51,6 +50,7 @@ use function implode;
 use function in_array;
 use function preg_match;
 use function preg_quote;
+use function reset;
 use function route;
 use function sprintf;
 use function str_replace;
@@ -63,6 +63,7 @@ readonly class StatisticsData
     public function __construct(
         private Tree $tree,
         private UserService $user_service,
+        private SurnameService $surname_service,
     ) {
     }
 
@@ -133,32 +134,7 @@ readonly class StatisticsData
      */
     public function commonSurnames(int $limit, int $threshold, string $sort): array
     {
-        // Use the count of base surnames.
-        $top_surnames = $limit === 0 ? [] : DB::query()
-            ->from('name')
-            ->whereEqual('n_file', $this->tree->id())
-            ->whereNotEqual('n_type', '_MARNM')
-            ->whereNotIn('n_surn', ['', Individual::NOMEN_NESCIO])
-            ->groupBy('n_surn')
-            ->havingGreaterThanOrEqual(DB::count('n_surn'), $threshold)
-            ->orderBy(DB::descending(DB::count('n_surn')))
-            ->limit($limit)
-            ->pluck('n_surn');
-
-        $surnames = [];
-
-        foreach ($top_surnames as $top_surname) {
-            $surnames[$top_surname] = DB::query()
-                ->from('name')
-                ->whereEqual('n_file', $this->tree->id())
-                ->whereNotEqual('n_type', '_MARNM')
-                ->whereEqual('n_surn', $top_surname)
-                ->groupBy('n_surn')
-                ->orderBy(DB::ascending('n_surn'))
-                ->pluck(DB::count('n_surn'), 'n_surn', in: Collection::class)
-                ->map(static fn (int|string $count): int => (int) $count)
-                ->array();
-        }
+        $surnames = $this->surname_service->topSurnames($this->tree, $limit, $threshold);
 
         switch ($sort) {
             default:
@@ -1286,7 +1262,7 @@ readonly class StatisticsData
     /**
      * @return array<int,int>
      */
-    private function countSurnamesByCountry(Tree $tree, string $surname): array
+    private function countSurnamesByCountry(Tree $tree, SurnameIndexEntry $surname): array
     {
         $rows = DB::query()
             ->from('places')
@@ -1294,9 +1270,10 @@ readonly class StatisticsData
             ->join('name', ['n_file' => 'pl_file', 'n_id' => 'pl_gid'])
             ->whereEqual('p_file', $tree->id())
             ->whereEqual('p_parent_id', 0)
-            ->whereEqual('n_surn', $surname)
+            ->whereNotEqual('n_type', '_MARNM')
+            ->whereIn('n_surn', $surname->base_names)
             ->groupBy('p_place')
-            ->pluck(DB::count(), 'p_place');
+            ->pluck(DB::countDistinct('n_id'), 'p_place');
 
         $totals = [];
 
@@ -1384,10 +1361,14 @@ readonly class StatisticsData
     ): string {
         switch ($chart_type) {
             case 'surname_distribution_chart':
-                $chart_title = I18N::translate('Surname distribution chart') . ': ' . $surname;
-                $surnames    = $this->commonSurnames(1, 0, 'count');
-                $surname     = I18N::listAnd(array_keys(array_shift($surnames) ?? []));
-                $data        = $this->createChartData($this->countSurnamesByCountry($this->tree, $surname));
+                $surnames = $this->surname_service->rankedSurnames($this->tree);
+                $entry = $surname === '' ? reset($surnames) : ($surnames[Surname::indexKey($surname)] ?? false);
+                if ($entry === false) {
+                    return I18N::translate('This information is not available.');
+                }
+
+                $chart_title = I18N::translate('Surname distribution chart') . ': ' . e($entry->baseLabel());
+                $data        = $this->createChartData($this->countSurnamesByCountry($this->tree, $entry));
                 break;
 
             case 'birth_distribution_chart':

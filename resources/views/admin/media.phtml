@@ -35,20 +35,23 @@ use Fisharebest\Collection\Collection;
             <tbody>
                 <tr>
                     <td>
-                        <label>
-                            <input type="radio" name="files" value="local" <?= $files === 'local' ? 'checked' : '' ?>>
-                            <?= /* I18N: “Local files” are stored on this computer */ I18N::translate('Local files') ?>
-                        </label>
-                        <br>
-                        <label>
-                            <input type="radio" name="files" value="external" <?= $files === 'external' ? 'checked' : '' ?>>
-                            <?= /* I18N: “External files” are stored on other computers */ I18N::translate('External files') ?>
-                        </label>
-                        <br>
-                        <label>
-                            <input type="radio" name="files" value="unused" <?= $files === 'unused' ? 'checked' : '' ?>>
-                            <?= I18N::translate('Unused files') ?>
-                        </label>
+                        <fieldset>
+                            <?= view('components/legend', ['label' => I18N::translate('Media files')]) ?>
+                            <label>
+                                <input type="radio" name="files" value="local" <?= $files === 'local' ? 'checked' : '' ?>>
+                                <?= /* I18N: “Local files” are stored on this computer */ I18N::translate('Local files') ?>
+                            </label>
+                            <br>
+                            <label>
+                                <input type="radio" name="files" value="external" <?= $files === 'external' ? 'checked' : '' ?>>
+                                <?= /* I18N: “External files” are stored on other computers */ I18N::translate('External files') ?>
+                            </label>
+                            <br>
+                            <label>
+                                <input type="radio" name="files" value="unused" <?= $files === 'unused' ? 'checked' : '' ?>>
+                                <?= I18N::translate('Unused files') ?>
+                            </label>
+                        </fieldset>
                     </td>
                     <td>
                         <?php if ($files === 'local' || $files === 'unused') : ?>
@@ -56,22 +59,25 @@ use Fisharebest\Collection\Collection;
                                 <div class="input-group-text"><?= e($data_folder) ?></div>
 
                                 <?php if ($media_folders->count() > 1) : ?>
-                                    <?= view('components/select', ['name' => 'media_folder', 'selected' => $media_folder, 'options' => $media_folders]) ?>
+                                    <?= view('components/select', ['name' => 'media_folder', 'selected' => $media_folder, 'options' => $media_folders, 'aria_label' => I18N::translate('Media folder')]) ?>
                                 <?php else : ?>
                                     <input aria-label="<?= I18N::translate('Media folder') ?>"
                                            type="text" class="form-control" name="media_folder" value="<?= e($media_folder) ?>" readonly>
                                 <?php endif ?>
                             </div>
 
-                            <label>
-                                <input type="radio" name="subfolders" value="include" <?= $subfolders === 'include' ? 'checked' : '' ?>>
-                                <?= I18N::translate('Include subfolders') ?>
-                            </label>
-                            <br>
-                            <label>
-                                <input type="radio" name="subfolders" value="exclude" <?= $subfolders === 'exclude' ? ' checked' : '' ?>>
-                                <?= I18N::translate('Exclude subfolders') ?>
-                            </label>
+                            <fieldset>
+                                <?= view('components/legend', ['label' => I18N::translate('Subfolders')]) ?>
+                                <label>
+                                    <input type="radio" name="subfolders" value="include" <?= $subfolders === 'include' ? 'checked' : '' ?>>
+                                    <?= I18N::translate('Include subfolders') ?>
+                                </label>
+                                <br>
+                                <label>
+                                    <input type="radio" name="subfolders" value="exclude" <?= $subfolders === 'exclude' ? ' checked' : '' ?>>
+                                    <?= I18N::translate('Exclude subfolders') ?>
+                                </label>
+                            </fieldset>
 
                         <?php elseif ($files === 'external') : ?>
                             <?= I18N::translate('External media files have a URL instead of a filename.') ?>
@@ -111,5 +117,8 @@ use Fisharebest\Collection\Collection;
             </tr>
         </thead>
     </table>
-    <?= view('modals/create-media-from-file', ['media_types' => $media_types]) ?>
+    <?= view('modals/create-media-from-file', [
+        'media_types' => $media_types,
+        'url'         => route(ManageMedia::class, ['files' => $files, 'media_folder' => $media_folder, 'subfolders' => $subfolders]),
+    ]) ?>
 </div>

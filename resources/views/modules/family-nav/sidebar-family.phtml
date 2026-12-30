@@ -35,10 +35,12 @@ $via        = prev($path);
             <tr class="text-center wt-family-navigator-parent <?= $spouse->sex()->cssClass() ?>">
                 <th class="align-middle wt-family-navigator-label" scope="row">
                     <?php if ($spouse === $individual) : ?>
-                        <?= $relationship_service->nameFromPath([$individual], I18N::language()) ?>
-                        <span class="icon-selected"><?= view('icons/user') ?></span>
+                        <div class="wt-relationship-label">
+                            <?= $relationship_service->nameFromPath([$individual], I18N::language()) ?>
+                            <span class="icon-selected"><?= view('icons/user') ?></span>
+                        </div>
                     <?php elseif ($spouse->childFamilies()->isNotEmpty()) : ?>
-                    <div class="dropdown">
+                    <div class="dropdown wt-relationship-label">
                         <a class="dropdown-toggle" href="#" role="button" id="dropdown-<?= e($spouse->xref()) ?>" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             <?= $relationship_service->nameFromPath($spouse_path, I18N::language()) ?>
                         </a>
@@ -60,7 +62,9 @@ $via        = prev($path);
                         </div>
                     </div>
                     <?php else : ?>
-                        <?= $relationship_service->nameFromPath($spouse_path, I18N::language()) ?>
+                        <div class="wt-relationship-label">
+                            <?= $relationship_service->nameFromPath($spouse_path, I18N::language()) ?>
+                        </div>
                     <?php endif ?>
                 </th>
 
@@ -83,10 +87,12 @@ $via        = prev($path);
             <tr class="text-center wt-family-navigator-child <?= $child->sex()->cssClass() ?>">
                 <th class="align-middle wt-family-navigator-label" scope="row">
                     <?php if ($child === $individual) : ?>
-                        <?= $relationship_service->nameFromPath([$individual], I18N::language()) ?>
-                        <span class="icon-selected"><?= view('icons/user') ?></span>
+                        <div class="wt-relationship-label">
+                            <?= $relationship_service->nameFromPath([$individual], I18N::language()) ?>
+                            <span class="icon-selected"><?= view('icons/user') ?></span>
+                        </div>
                     <?php elseif ($child->spouseFamilies()->isNotEmpty()) : ?>
-                        <div class="dropdown">
+                        <div class="dropdown wt-relationship-label">
                             <a class="dropdown-toggle" href="#" role="button" id="dropdown-<?= e($child->xref()) ?>" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                 <?= $relationship_service->nameFromPath([...$path, $child], I18N::language()) ?>
                             </a>
@@ -121,7 +127,9 @@ $via        = prev($path);
                             </div>
                         </div>
                     <?php else : ?>
-                        <?= $relationship_service->nameFromPath([...$path, $child], I18N::language()) ?>
+                        <div class="wt-relationship-label">
+                            <?= $relationship_service->nameFromPath([...$path, $child], I18N::language()) ?>
+                        </div>
                     <?php endif ?>
                 </th>
 

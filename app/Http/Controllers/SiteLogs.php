@@ -54,7 +54,7 @@ final class SiteLogs
     {
         $this->layout = 'layouts/administration';
 
-        // First and last change in the database
+        // First and last log entries in the user's time zone.
         $earliest = DB::query()
             ->from('log')
             ->orderBy(DB::ascending('log_time'))
@@ -64,13 +64,10 @@ final class SiteLogs
             ->orderBy(DB::descending('log_time'))
             ->value('log_time') ?? date('Y-m-d H:i:s');
 
-        $earliest = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $earliest, new DateTimeZone('UTC'))
-            ->setTimezone(new DateTimeZone($this->user->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC')))
-            ->format('Y-m-d');
-
-        $latest = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $latest, new DateTimeZone('UTC'))
-            ->setTimezone(new DateTimeZone($this->user->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC')))
-            ->format('Y-m-d');
+        $utc      = new DateTimeZone('UTC');
+        $timezone = new DateTimeZone($this->user->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC'));
+        $earliest = (new DateTimeImmutable($earliest, $utc))->setTimezone($timezone)->format('Y-m-d');
+        $latest   = (new DateTimeImmutable($latest, $utc))->setTimezone($timezone)->format('Y-m-d');
 
         $action   = Validator::queryParams($request)->string('action', '');
         $from     = Validator::queryParams($request)->string('from', $earliest);

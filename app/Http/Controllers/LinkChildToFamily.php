@@ -45,7 +45,7 @@ final class LinkChildToFamily
         $xref       = Validator::attributes($request)->isXref()->string('xref');
         $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, true);
-        $title      = I18N::translate('Link this individual to an existing family as a child');
+        $title      = I18N::translate('Link this individual to an existing family as a child, or change their pedigree');
 
         return $this->viewResponse('edit/link-child-to-family', [
             'individual' => $individual,

@@ -19,9 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
+use Fisharebest\Webtrees\Census\CensusInterface;
+use Fisharebest\Webtrees\Census\CensusOfEngland1921;
+use Fisharebest\Webtrees\Census\CensusOfIreland;
 use Fisharebest\Webtrees\Census\CensusOfUnitedStates1790;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Factories\CacheFactory;
+use Fisharebest\Webtrees\Http\Controllers\AutoCompletePlace;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\CensusAssistantModule;
@@ -30,12 +34,78 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function array_keys;
+use function array_map;
+use function count;
+use function preg_match_all;
+use function route;
+use function substr_count;
+use function view;
+
 #[CoversClass(CensusAssistantModule::class)]
 class CensusAssistantModuleTest extends TestCase
 {
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(CensusAssistantModule::class));
+    }
+
+    public function testEngland1921ChildAges(): void
+    {
+        $module  = new CensusAssistantModule();
+        $census  = new CensusOfEngland1921();
+        $request = self::createRequest(HttpRequestMethod::POST->value)->withParsedBody([
+            'census' => $census::class,
+        ]);
+
+        $header = (string) $module->postCensusHeaderAction($request)->getBody();
+        $row    = $module->censusTableEmptyRow($census);
+
+        self::assertSame('19 JUN 1921', $census->censusDate());
+        self::assertStringContainsString('>Children</th>', $header);
+        self::assertStringContainsString('>Ages</th>', $header);
+        self::assertSame(14, substr_count($row, 'type="text"'));
+    }
+
+    public function testIrishCensusSchedules(): void
+    {
+        $module    = new CensusAssistantModule();
+        $schedules = [
+            '1821'        => ['House', 'Storeys', 'Name', 'Relation', 'Age', 'Occupation', 'Acres', 'Observations'],
+            '1831'        => ['Name', 'Townland', 'House', 'Families', 'FamilyM', 'FamilyF', 'ServantsM', 'ServantsF', 'Total', 'Est', 'RC', 'Presb', 'Other', 'Observations'],
+            '06 JUN 1841' => ['Forenames', 'Surname', 'Years', 'Months', 'Sex', 'Relation', 'Condition', 'Married', 'Occupation', 'Education', 'Birthplace'],
+            '30 MAR 1851' => ['Forenames', 'Surname', 'Years', 'Months', 'Sex', 'Relation', 'Condition', 'Married', 'Occupation', 'Education', 'Birthplace', 'Infirm'],
+            '31 MAR 1901' => ['Forenames', 'Surname', 'Relation', 'Religion', 'Education', 'Years', 'Months', 'Sex', 'Occupation', 'Condition', 'Birthplace', 'Irish', 'Infirm'],
+            '02 APR 1911' => ['Forenames', 'Surname', 'Relation', 'Religion', 'Education', 'AgeM', 'AgeF', 'Occupation', 'Condition', 'YrM', 'ChA', 'ChL', 'Birthplace', 'Irish', 'Infirm'],
+            '18 APR 1926' => ['Name', 'Relation', 'Years', 'Months', 'Sex', 'Condition', 'Birthplace', 'Irish', 'Religion', 'Occupation', 'Employment', 'YrM', 'MoM', 'ChA', 'Under16'],
+        ];
+
+        $censuses = (new CensusOfIreland())->allCensusDates();
+        $dates    = array_map(static fn (CensusInterface $census): string => $census->censusDate(), $censuses);
+
+        self::assertSame(array_map('strval', array_keys($schedules)), $dates);
+
+        foreach ($censuses as $census) {
+            $request = self::createRequest(HttpRequestMethod::POST->value)->withParsedBody([
+                'census' => $census::class,
+            ]);
+            $header = (string) $module->postCensusHeaderAction($request)->getBody();
+            preg_match_all('/<th class="wt-census-assistant-field"[^>]*>([^<]*)<\\/th>/', $header, $matches);
+
+            self::assertSame($schedules[$census->censusDate()], $matches[1]);
+            self::assertSame(count($matches[1]), substr_count($module->censusTableEmptyRow($census), 'type="text"'));
+        }
+    }
+
+    public function testPlaceSuggestionsUseTheIndividualsTree(): void
+    {
+        self::createDatabase();
+        $tree       = (new TreeService(new GedcomImportService()))->create('test-tree', 'Test tree');
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 NAME Jo /Smith/\n1 DEAT Y", null, $tree);
+        $html       = view('modules/census-assistant', ['individual' => $individual]);
+        $url        = route(AutoCompletePlace::class, ['tree' => $tree->name()]);
+
+        self::assertStringContainsString('data-wt-autocomplete-url="' . $url . '"', $html);
     }
 
     public function testPostCensusHeaderAcceptsOfferedCensus(): void

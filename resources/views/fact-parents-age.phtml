@@ -2,34 +2,24 @@
 
 declare(strict_types=1);
 
-use Fisharebest\Webtrees\Age;
 use Fisharebest\Webtrees\Date;
-use Fisharebest\Webtrees\Enums\Sex;
-use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\AgeAtEventService;
 
 /**
  * @var Individual $individual
  * @var Date       $birth_date
  */
 
-$family = $individual->childFamilies()->first();
+$parents = Registry::container()->get(AgeAtEventService::class)->parentAges($individual, $birth_date);
 
 ?>
 
-<?php if ($family instanceof Family && $birth_date->isOK()) : ?>
+<?php if ($parents !== []) : ?>
     <span class="age">
-    <?php foreach ($family->spouses() as $parent) : ?>
-        <?php
-        $sex        = $parent->sex();
-        $death_date = $parent->getDeathDate();
-        $cutoff     = $birth_date->minimumJulianDay() + ($sex === Sex::Female ? 90 : 0);
-        ?>
-        <?= view('fact-parent-age', [
-            'age'  => new Age($parent->getBirthDate(), $birth_date),
-            'died' => $death_date->isOK() && $death_date->maximumJulianDay() < $cutoff,
-            'sex'  => $sex,
-        ]) ?>
+    <?php foreach ($parents as $parent) : ?>
+        <?= view('fact-parent-age', $parent) ?>
     <?php endforeach ?>
     </span>
 <?php endif ?>

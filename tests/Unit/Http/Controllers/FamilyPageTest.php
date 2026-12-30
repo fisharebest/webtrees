@@ -19,13 +19,48 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\Controllers\FamilyPage;
+use Fisharebest\Webtrees\Module\WebtreesTheme;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\ClipboardService;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+
+use function substr_count;
 
 #[CoversClass(FamilyPage::class)]
 class FamilyPageTest extends TestCase
 {
+    public function testChildCountWarnsOnlyForDifferentReportedCounts(): void
+    {
+        self::createDatabase();
+        (new ModuleService())->bootModules(new WebtreesTheme());
+        $user = (new UserService(new SystemClock()))->create('admin', 'Admin', 'admin@example.com', 'secret');
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        Auth::login($user);
+
+        $import = new GedcomImportService();
+        $tree   = (new TreeService($import))->create('test', 'Test');
+        $import->importRecord("0 @F1@ FAM\n1 NCHI 0\n1 NCHI 1\n1 NCHI 6", $tree, true);
+        $family = Registry::familyFactory()->make('F1', $tree);
+        self::assertNotNull($family);
+
+        $request = self::createRequest(attributes: ['tree' => $tree, 'xref' => 'F1', 'slug' => Registry::slugFactory()->make($family)]);
+        $html    = (string) (new FamilyPage($user, new ClipboardService()))->get($request, $tree)->getBody();
+
+        self::assertStringContainsString('No children', $html);
+        self::assertStringContainsString('1 child', $html);
+        self::assertStringContainsString('6 children', $html);
+        self::assertStringNotContainsString('Re-order children', $html);
+    }
+
     public function testClass(): void
     {
         self::assertTrue(class_exists(FamilyPage::class));

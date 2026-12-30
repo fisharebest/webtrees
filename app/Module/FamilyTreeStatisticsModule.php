@@ -20,17 +20,15 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
-use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Statistics;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ServerRequestInterface;
 
-use function array_slice;
 use function extract;
 use function view;
 
@@ -43,11 +41,10 @@ class FamilyTreeStatisticsModule extends AbstractModule implements ModuleBlockIn
     /** Show this number of surnames by default */
     private const string DEFAULT_NUMBER_OF_SURNAMES = '10';
 
-    private ModuleService $module_service;
-
-    public function __construct(ModuleService $module_service)
-    {
-        $this->module_service = $module_service;
+    public function __construct(
+        private ModuleService $module_service,
+        private SurnameService $surname_service = new SurnameService(),
+    ) {
     }
 
     public function title(): string
@@ -94,36 +91,7 @@ class FamilyTreeStatisticsModule extends AbstractModule implements ModuleBlockIn
         extract($config, EXTR_OVERWRITE);
 
         if ($show_common_surnames === '1') {
-            $subquery = DB::query()
-                ->select(
-                    DB::binaryColumn('n_surn', 'n_surn'),
-                    DB::binaryColumn('n_surname', 'n_surname'),
-                )
-                ->from('name')
-                ->whereEqual('n_file', $tree->id())
-                ->whereNotEqual('n_type', '_MARNM')
-                ->whereNotEqual('n_surn', '')
-                ->whereNotEqual('n_surn', Individual::NOMEN_NESCIO);
-
-            $query = DB::query()
-                ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))
-                ->fromSub($subquery, 'names')
-                ->groupBy('n_surn', 'n_surname');
-
-            /** @var array<array<int>> $top_surnames */
-            $top_surnames = [];
-
-            foreach ($query->get() as $row) {
-                $row->n_surn = $row->n_surn === '' ? $row->n_surname : $row->n_surn;
-                $row->n_surn = I18N::strtoupper(I18N::language()->normalize($row->n_surn));
-
-                $top_surnames[$row->n_surn][$row->n_surname] ??= 0;
-                $top_surnames[$row->n_surn][$row->n_surname] += (int) $row->total;
-            }
-
-            uasort($top_surnames, static fn (array $x, array $y): int => array_sum($y) <=> array_sum($x));
-
-            $top_surnames = array_slice($top_surnames, 0, $number_of_surnames, true);
+            $top_surnames = $this->surname_service->topSurnames($tree, $number_of_surnames);
 
             // Find a module providing individual lists
             $module = $this->module_service

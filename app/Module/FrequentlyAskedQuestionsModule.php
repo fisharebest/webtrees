@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Database\Query\QueryBuilder;
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Controllers\ControlPanel;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
@@ -351,6 +352,7 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
     public function getShowAction(ServerRequestInterface $request): ResponseInterface
     {
         $tree = Validator::attributes($request)->tree();
+        $user = Validator::attributes($request)->user();
 
         // Filter foreign languages.
         $faqs = $this->faqsForTree($tree)
@@ -358,9 +360,10 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
             ->array();
 
         return $this->viewResponse('modules/faq/show', [
-            'faqs'  => $faqs,
-            'title' => I18N::translate('Frequently asked questions'),
-            'tree'  => $tree,
+            'admin_url' => Auth::isAdmin($user) ? route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree->name()]) : null,
+            'faqs'      => $faqs,
+            'title'     => I18N::translate('Frequently asked questions'),
+            'tree'      => $tree,
         ]);
     }
 

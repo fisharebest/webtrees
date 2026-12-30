@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-The latest versions of the `main` and `2.1` branches are supported for security issues.
+The latest versions of the `main`, `2.2` and `2.1` branches are supported for security issues.
 
 ## Reporting a Vulnerability
 

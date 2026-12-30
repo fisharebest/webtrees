@@ -16,6 +16,22 @@
 import { requireDatasetValue, requireElement } from '../dom';
 
 /**
+ * @param {ParentNode} root
+ */
+export function initializeOptionalFields(root) {
+  root.querySelectorAll('button[data-wt-optional-fields]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const selector = requireDatasetValue(button, 'wtOptionalFields', 'optional fields selector');
+      const fields = requireElement(document, selector, HTMLFieldSetElement, 'optional fields');
+      fields.disabled = false;
+      fields.hidden = false;
+      button.remove();
+      fields.querySelector('input:not([type="hidden"]), textarea, select')?.focus();
+    });
+  });
+}
+
+/**
  * Text areas do not support the pattern attribute, so apply it via data-wt-pattern.
  *
  * @param {HTMLFormElement} form
@@ -255,41 +271,6 @@ export function initializeShowMoreButtons(root) {
 
       hiddenRows.forEach((row) => row.classList.remove('d-none'));
       button.remove();
-    });
-  });
-}
-
-/**
- * Initialize per-message delete buttons that submit only one selected message.
- *
- * @param {ParentNode} root
- */
-export function initializeSingleMessageDeleteButtons(root) {
-  root.querySelectorAll('[data-wt-single-message-delete]').forEach((button) => {
-    if (!(button instanceof HTMLButtonElement)) {
-      throw new Error('Single-message delete control must be a button element.');
-    }
-
-    button.addEventListener('click', async () => {
-      const confirmed = await window.webtrees.confirmDialog(requireDatasetValue(button, 'wtConfirm', 'single-message delete confirmation'));
-
-      if (!confirmed) {
-        return;
-      }
-
-      const formSelector = requireDatasetValue(button, 'wtSingleMessageForm', 'single-message delete form selector');
-      const form = requireElement(document, formSelector, HTMLFormElement, 'single-message delete form');
-      const messageId = requireDatasetValue(button, 'wtMessageId', 'single-message ID');
-      const messageCheckbox = requireElement(form, '#cb_message' + messageId, HTMLInputElement, 'single-message checkbox');
-
-      form.querySelectorAll(':scope input[type="checkbox"]').forEach((checkbox) => {
-        if (checkbox instanceof HTMLInputElement) {
-          checkbox.checked = false;
-        }
-      });
-
-      messageCheckbox.checked = true;
-      form.submit();
     });
   });
 }

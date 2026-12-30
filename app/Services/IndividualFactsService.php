@@ -31,6 +31,7 @@ use Fisharebest\Collection\Collection;
 use function explode;
 use function preg_match;
 use function preg_replace;
+use function str_contains;
 use function str_replace;
 
 /**
@@ -128,10 +129,7 @@ class IndividualFactsService
 
         $parent_facts = $this->parentFacts($individual, 1, $min_date, $max_date);
 
-        $spouse_facts = $individual->spouseFamilies()
-            ->filter(fn (Family $family): bool => $family->spouse($individual) instanceof Individual)
-            ->map(fn (Family $family): Collection => $this->spouseFacts($individual, $family->spouse($individual), $min_date, $max_date))
-            ->flatten();
+        $spouse_facts = $this->spouseFacts($individual, $min_date, $max_date);
 
         $child_facts = $individual->spouseFamilies()
             ->map(fn (Family $family): Collection => $this->childFacts($individual, $family, '_CHIL', '', $min_date, $max_date))
@@ -754,13 +752,17 @@ class IndividualFactsService
      * Spouse facts that are shown on an individual’s page.
      *
      * @param Individual $individual Show events that occurred during the lifetime of this individual
-     * @param Individual $spouse     Show events of this individual
      *
      * @return Collection<Fact>
      */
-    private function spouseFacts(Individual $individual, Individual $spouse, Date $min_date, Date $max_date): Collection
+    private function spouseFacts(Individual $individual, Date $min_date, Date $max_date): Collection
     {
-        $SHOW_RELATIVES_EVENTS = $individual->tree()->getPreference('SHOW_RELATIVES_EVENTS');
+        /** @var Collection<Fact> $facts */
+        $facts = new Collection();
+
+        if (!str_contains($individual->tree()->getPreference('SHOW_RELATIVES_EVENTS'), '_DEAT_SPOU')) {
+            return $facts;
+        }
 
         $death_of_a_spouse = [
             'INDI:DEAT' => [
@@ -780,13 +782,28 @@ class IndividualFactsService
             ],
         ];
 
-        /** @var Collection<Fact> $facts */
-        $facts = new Collection();
+        $death_of_a_partner = [
+            'INDI:DEAT' => ['U' => I18N::translate('Death of a partner')],
+            'INDI:BURI' => ['U' => I18N::translate('Burial of a partner')],
+            'INDI:CREM' => ['U' => I18N::translate('Cremation of a partner')],
+        ];
 
-        if (str_contains($SHOW_RELATIVES_EVENTS, '_DEAT_SPOU')) {
+        // When a couple has several family records, use their last family for the relationship label.
+        $couples = [];
+        foreach ($individual->spouseFamilies() as $family) {
+            $spouse = $family->spouse($individual);
+            if ($spouse instanceof Individual) {
+                $couples[$spouse->xref()] = [$spouse, $family];
+            }
+        }
+
+        foreach ($couples as [$spouse, $family]) {
+            $status = $family->facts(['ENGA', 'MARR', 'DIV', 'ANUL', '_NMR'], true)->last();
+            $labels = $status?->tag() === 'FAM:MARR' ? $death_of_a_spouse : $death_of_a_partner;
+
             foreach ($spouse->facts(['DEAT', 'BURI', 'CREM']) as $fact) {
                 if ($this->includeFact($fact, $min_date, $max_date)) {
-                    $facts->push($this->convertEvent($fact, $death_of_a_spouse[$fact->tag()], $spouse->sex()));
+                    $facts->push($this->convertEvent($fact, $labels[$fact->tag()], $spouse->sex()));
                 }
             }
         }

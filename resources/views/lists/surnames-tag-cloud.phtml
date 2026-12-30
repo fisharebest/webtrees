@@ -41,7 +41,7 @@ $minimum = $surnames === [] ? 0 : min(array_map(static fn (array $x): int => min
 
             ?>
             <?php if ($module instanceof ModuleListInterface) : ?>
-                <a class="ut" style="font-size:<?= $size ?>rem" href="<?= e($module->listUrl($tree, ['surname' => $surname] + $params)) ?>">
+                <a class="ut" style="font-size:<?= $size ?>rem" href="<?= e($module->listUrl($tree, ['surname' => $surn] + $params)) ?>">
                     <?= $label ?>
                 </a>
             <?php else : ?>

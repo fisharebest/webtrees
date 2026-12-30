@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:20+0000\n"
+"POT-Creation-Date: 2026-12-26 16:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -971,10 +971,6 @@ msgstr "Հապավում"
 msgid "Accept"
 msgstr "Ընդունել"
 
-#: resources/views/pending-changes-page.phtml
-msgid "Accept all changes"
-msgstr "Ընդունեք բոլոր փոփոխությունները"
-
 #: resources/views/admin/components.phtml
 #: resources/views/admin/trees-privacy.phtml
 msgid "Access level"
@@ -1387,7 +1383,6 @@ msgstr "Մեծահասակների մկրտություն"
 msgid "Advanced search"
 msgstr "Ընդլայնված որոնում"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Afghanistan"
 msgstr "Աֆղանստան"
@@ -1463,7 +1458,6 @@ msgstr "Ծնողների տարիքը երեխայի ծննդյան ամսաթվ
 msgid "Agency"
 msgstr "Գործակալություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Albania"
 msgstr "Ալբանիա"
@@ -1478,7 +1472,6 @@ msgstr "Ալբոմ"
 msgid "Albuquerque, New Mexico, United States"
 msgstr "Albuquerque, Նյու Մեքսիկո, Ամերիկայի Միացյալ Նահանգներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Algeria"
 msgstr "Ալժիր"
@@ -1535,11 +1528,6 @@ msgid "Allow other modules to edit text using a “WYSIWYG” editor, instead of
 msgstr "Թույլ տվեք այլ մոդուլներին խմբագրել տեքստը «WYSIWYG» խմբագրիչի միջոցով՝ HTML կոդերի փոխարեն:"
 
 #. I18N: A configuration setting
-#: resources/views/admin/trees-preferences.phtml
-msgid "Allow users to see raw GEDCOM records"
-msgstr "Թույլ տվեք օգտվողներին տեսնել չմշակված GEDCOM գրառումները"
-
-#. I18N: A configuration setting
 #: resources/views/admin/site-registration.phtml
 msgid "Allow visitors to request a new user account"
 msgstr "Թույլ տվեք այցելուներին նոր օգտվողի հաշիվ պահանջել"
@@ -1554,7 +1542,6 @@ msgstr "Հայտնի է նաև որպես"
 msgid "Alternative spelling of surname"
 msgstr "Ազգանվան այլընտրանքային ուղղագրություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "American Samoa"
 msgstr "Ամերիկյան Սամոա"
@@ -1660,17 +1647,14 @@ msgstr "Ancestry.com աղբյուրի նույնացուցիչը"
 msgid "Anchorage, Alaska, United States"
 msgstr "Anchorage, Ալյասկա, Ամերիկայի Միացյալ Նահանգներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Andorra"
 msgstr "Անդորրա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Angola"
 msgstr "Անգոլա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Anguilla"
 msgstr "Անգուիլա"
@@ -1691,12 +1675,10 @@ msgstr "Չեղյալ հայտարարում"
 msgid "Answer"
 msgstr "Պատասխանել"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Antarctica"
 msgstr "Անտարկտիկա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Antigua and Barbuda"
 msgstr "Անտիգուա և Բարբուդա"
@@ -1791,7 +1773,6 @@ msgstr "Իսկապե՞ս ուզում եք մերժել այս տոհմածառ�
 msgid "Are you sure you want to remove this item from your list of favorites?"
 msgstr "Իսկապե՞ս ուզում եք հեռացնել այս տարրը ձեր ընտրյալների ցանկից?"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Argentina"
 msgstr "Արգենտինա"
@@ -1800,12 +1781,10 @@ msgstr "Արգենտինա"
 msgid "Argentina, Colombia, Mexico, Chile, Uruguay, Peru, Israel"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Armenia"
 msgstr "Հայաստան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Aruba"
 msgstr "Արուբա"
@@ -1886,7 +1865,6 @@ msgctxt "NOMINATIVE"
 msgid "August"
 msgstr "օգոստոս"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Australia"
 msgstr "Ավստրալիա"
@@ -1895,12 +1873,12 @@ msgstr "Ավստրալիա"
 msgid "Australia / New Zealand"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Austria"
 msgstr "Ավստրիա"
 
-#: app/Gedcom.php resources/views/lists/sources-table.phtml
+#: app/Gedcom.php resources/views/admin/control-panel.phtml
+#: resources/views/lists/sources-table.phtml
 #: resources/views/modals/source-fields.phtml
 msgid "Author"
 msgstr "Հեղինակ"
@@ -1911,6 +1889,8 @@ msgstr "Վերջին փոփոխության հեղինակ"
 
 #. I18N: Automatic suggestions when you type
 #: app/Http/Controllers/ModulesMapAutocomplete.php
+#: app/Module/GeonamesAutocomplete.php
+#: app/Module/OpenRouteServiceAutocomplete.php
 #: resources/views/admin/control-panel.phtml
 msgid "Autocomplete"
 msgstr "Ավտոլրացում"
@@ -1971,22 +1951,18 @@ msgstr "Երեխաների միջին թիվը մեկ ընտանիքում"
 msgid "Avoid spaces and punctuation. A family name might be a good choice."
 msgstr "Խուսափեք բացատներից և կետադրական նշաններից: Ընտանեկան անունը կարող է լավ ընտրություն լինել:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Azerbaijan"
 msgstr "Ադրբեջան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bahamas"
 msgstr "Բահամյան կղզիներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bahrain"
 msgstr "Բահրեյն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bangladesh"
 msgstr "Բանգլադեշ"
@@ -2068,7 +2044,6 @@ msgstr "Որդու մկրտություն"
 msgid "Bar mitzvah"
 msgstr "Բար միցվա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Barbados"
 msgstr "Բարբադոս"
@@ -2090,7 +2065,6 @@ msgstr "Baton Rouge, Լուիզիանա, Ամերիկայի Միացյալ Նա�
 msgid "Begins with"
 msgstr "Սկսվում է"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Belarus"
 msgstr "Բելառուս"
@@ -2100,22 +2074,18 @@ msgstr "Բելառուս"
 msgid "Belgian Chocolate"
 msgstr "Բելգիական շոկոլադ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Belgium"
 msgstr "Բելգիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Belize"
 msgstr "Բելիզ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Benin"
 msgstr "Բենին"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bermuda"
 msgstr "Բերմուդյան կղզիներ"
@@ -2129,7 +2099,6 @@ msgstr "Բեռն, Շվեյցարիա"
 msgid "Best man"
 msgstr "Լավագույն մարդ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bhutan"
 msgstr "Բութան"
@@ -2343,12 +2312,10 @@ msgstr "Բոգոտա, Կոլումբիա"
 msgid "Boise, Idaho, United States"
 msgstr "Boise, Այդահո, Ամերիկայի Միացյալ Նահանգներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bolivia"
 msgstr "Բոլիվիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bonaire, Sint Eustatius and Saba"
@@ -2365,7 +2332,6 @@ msgstr "Գիրք"
 msgid "Born in the covenant"
 msgstr "Ծնվել է ուխտի մեջ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bosnia and Herzegovina"
 msgstr "Բոսնիա և Հերցեգովինա"
@@ -2383,7 +2349,6 @@ msgstr "Երկուսն էլ ողջ են"
 msgid "Both dead"
 msgstr "Երկուսն էլ մահացած"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Botswana"
 msgstr "Բոտսվանա"
@@ -2393,7 +2358,6 @@ msgstr "Բոտսվանա"
 msgid "Bountiful, Utah, United States"
 msgstr "Բաունթիֆուլ, Յուտա, Միացյալ Նահանգներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bouvet Island"
 msgstr "Բուվե կղզի"
@@ -2410,7 +2374,6 @@ msgstr "Մասնաճյուղեր"
 msgid "Branches of the %s family"
 msgstr "%s ընտանիքի մասնաճյուղեր"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Brazil"
 msgstr "Բրազիլիա"
@@ -2437,12 +2400,10 @@ msgstr "Բրիսբեն, Ավստրալիա"
 msgid "Brit milah"
 msgstr "Բրիտանացի Միլա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "British Indian Ocean Territory"
 msgstr "Բրիտանական Հնդկական օվկիանոսի տարածք"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "British Virgin Islands"
 msgstr "Բրիտանական Վիրջինյան կղզիներ"
@@ -2452,7 +2413,6 @@ msgstr "Բրիտանական Վիրջինյան կղզիներ"
 msgid "Brother"
 msgstr "Եղբայր"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Brunei Darussalam"
 msgstr "Բրունեյ Դարուսսալամ"
@@ -2462,7 +2422,6 @@ msgstr "Բրունեյ Դարուսսալամ"
 msgid "Buenos Aires, Argentina"
 msgstr "Բուենոս Այրես, Արգենտինա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Bulgaria"
 msgstr "Բուլղարիա"
@@ -2565,6 +2524,10 @@ msgid "Burial of a parent"
 msgstr "Ծնողի թաղումը"
 
 #: app/Services/IndividualFactsService.php
+msgid "Burial of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Burial of a paternal grandfather"
 msgstr "Հորական պապի հուղարկավորությունը"
 
@@ -2602,12 +2565,10 @@ msgstr "Թաղման վայրը պարունակում է"
 msgid "Burials"
 msgstr "Թաղումներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Burkina Faso"
 msgstr "Բուրկինա Ֆասո"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Burundi"
 msgstr "Բուրունդի"
@@ -2659,12 +2620,10 @@ msgstr "Կալգարի, Ալբերտա, Կանադա"
 msgid "Call number"
 msgstr "Զանգի համարը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cambodia"
 msgstr "Կամբոջա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cameroon"
 msgstr "Կամերուն"
@@ -2674,7 +2633,6 @@ msgstr "Կամերուն"
 msgid "Campinas, Brazil"
 msgstr "Կամպինաս, Բրազիլիա"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Canada"
 msgstr "Կանադա"
@@ -2684,7 +2642,6 @@ msgstr "Կանադա"
 msgid "Cannot write to the folder “%s”."
 msgstr "Հնարավոր չէ գրել «%s» թղթապանակում:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cape Verde"
 msgstr "Կաբո Վերդե"
@@ -2730,7 +2687,6 @@ msgstr "Մահվան պատճառ"
 msgid "Caution! This may take a long time. Be patient."
 msgstr "զգույշ Սա կարող է երկար ժամանակ տևել: Եղեք համբերատար։"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cayman Islands"
 msgstr "Կայմանյան կղզիներ"
@@ -2769,7 +2725,6 @@ msgstr "Մարդահամարի վայր"
 msgid "Census transcript"
 msgstr "Մարդահամարի արձանագրություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Central African Republic"
 msgstr "Կենտրոնական Աֆրիկյան Հանրապետություն"
@@ -2783,7 +2738,6 @@ msgstr "դար"
 msgid "Certificate"
 msgstr "Վկայական"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Chad"
 msgstr "Չադ"
@@ -2962,12 +2916,10 @@ msgstr "Երեխաները վերցնում են իրենց մոր ազգանո�
 msgid "Children's data"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Chile"
 msgstr "Չիլի"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "China"
 msgstr "Չինաստան"
@@ -3063,7 +3015,6 @@ msgstr "Քրոջ մկրտություն"
 msgid "Christening of a son"
 msgstr "Որդու մկրտություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Christmas Island"
 msgstr "Սուրբ Ծննդյան կղզի"
@@ -3138,7 +3089,6 @@ msgstr "զինանշան"
 msgid "Cochabamba, Bolivia"
 msgstr "Կոչաբամբա, Բոլիվիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cocos (Keeling) Islands"
 msgstr "Կոկոս (Քիլինգ) կղզիներ"
@@ -3153,7 +3103,6 @@ msgstr "Սուրճ և սերուցք"
 msgid "Cold Day"
 msgstr "Սառը օր"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Colombia"
 msgstr "Կոլումբիա"
@@ -3202,7 +3151,6 @@ msgstr "Սովորական ամուսնություն"
 msgid "Communicate directly with other users, using private messages."
 msgstr "Անմիջապես շփվեք այլ օգտատերերի հետ՝ օգտագործելով անձնական հաղորդագրություններ:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Comoros"
 msgstr "Կոմորներ"
@@ -3336,7 +3284,6 @@ msgstr "Փոխարկեք %s պիտակները GEDCOM 5.5.1-ի"
 msgid "Convert to"
 msgstr "Փոխարկել"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cook Islands"
 msgstr "Կուկի կղզիներ"
@@ -3356,7 +3303,6 @@ msgstr "Կոպենհագեն, Դանիա"
 
 #: resources/views/edit/icon-fact-copy.phtml
 #: resources/views/individual-page-name.phtml
-#: resources/views/modules/share-url/share.phtml
 msgid "Copy"
 msgstr "Պատճենել"
 
@@ -3391,7 +3337,6 @@ msgstr "«John/DOE/» կամ «John /DOE» ձևի ԱՆՎԱՆՈՒԹՅԱՆ գրա�
 msgid "Correspondence"
 msgstr "Նամակագրություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Costa Rica"
 msgstr "Կոստա Ռիկա"
@@ -3409,10 +3354,6 @@ msgstr "Հաշվեք յուրաքանչյուր էջի այցելություն�
 #: app/Gedcom.php
 msgid "Country"
 msgstr "Երկիր"
-
-#: app/Http/Controllers/ManageMediaData.php
-msgid "Create"
-msgstr "Ստեղծել"
 
 #: app/Http/Controllers/CreateTree.php
 #: resources/views/admin/control-panel.phtml
@@ -3594,6 +3535,10 @@ msgid "Cremation of a parent"
 msgstr "Ծնողի դիակիզումը"
 
 #: app/Services/IndividualFactsService.php
+msgid "Cremation of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Cremation of a paternal grandfather"
 msgstr "Հորական պապի դիակիզումը"
 
@@ -3621,17 +3566,14 @@ msgstr "Ամուսնու դիակիզում"
 msgid "Cremation of a wife"
 msgstr "Կնոջ դիակիզումը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Croatia"
 msgstr "Խորվաթիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cuba"
 msgstr "Կուբա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Curaçao"
 msgstr "Կյուրասաո"
@@ -3657,6 +3599,10 @@ msgstr "Հատուկ GEDCOM պիտակները չեն խրախուսվում: Փ
 msgid "Custom module"
 msgstr "Պատվերով մոդուլ"
 
+#: resources/views/admin/control-panel.phtml
+msgid "Custom modules"
+msgstr ""
+
 #: app/Module/PrivacyPolicy.php
 msgid "Custom statement"
 msgstr ""
@@ -3670,12 +3616,10 @@ msgstr "Պատվերով ողջույնի տեքստ"
 msgid "Customize this page"
 msgstr "Անհատականացրեք այս էջը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Cyprus"
 msgstr "Կիպրոս"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Czech Republic"
 msgstr "Չեխիայի Հանրապետություն"
@@ -3685,7 +3629,6 @@ msgstr "Չեխիայի Հանրապետություն"
 msgid "Córdoba, Argentina"
 msgstr "Կորդոբա, Արգենտինա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Côte d’Ivoire"
 msgstr "Կոտ դ’Իվուար"
@@ -4138,6 +4081,10 @@ msgid "Death of a parent"
 msgstr "Ծնողի մահ"
 
 #: app/Services/IndividualFactsService.php
+msgid "Death of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Death of a paternal grandfather"
 msgstr "Հորական պապի մահը"
 
@@ -4224,8 +4171,7 @@ msgstr "Սահմանում"
 msgid "Degree"
 msgstr "աստիճան"
 
-#: app/Http/Controllers/ManageMediaData.php app/Module/FixPrimaryTag.php
-#: resources/views/admin/locations.phtml
+#: app/Module/FixPrimaryTag.php resources/views/admin/locations.phtml
 #: resources/views/admin/trees-privacy.phtml resources/views/admin/trees.phtml
 #: resources/views/admin/users-table-options.phtml
 #: resources/views/edit-blocks-block.phtml
@@ -4248,21 +4194,9 @@ msgstr "Ջնջել"
 msgid "Delete inactive users"
 msgstr "Ջնջել ոչ ակտիվ օգտվողներին"
 
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Delete selected messages"
-msgstr "Ջնջել ընտրված հաղորդագրությունները"
-
-#: resources/views/admin/modules.phtml
-msgid "Delete the preferences for this module."
-msgstr "Ջնջել այս մոդուլի նախապատվությունները:"
-
 #: resources/views/individual-page-name.phtml
 msgid "Delete this name"
 msgstr "Ջնջել այս անունը"
-
-#: resources/views/admin/locations.phtml
-msgid "Delete unused locations"
-msgstr "Ջնջել չօգտագործված վայրերը"
 
 #: resources/views/edit-account-page.phtml
 msgid "Delete your account"
@@ -4276,7 +4210,6 @@ msgstr "Ընտանիքը ջնջելու դեպքում բոլոր անհատնե
 msgid "Deleting…"
 msgstr "Ջնջվում է…"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Democratic Republic of the Congo"
 msgstr "Կոնգոյի Դեմոկրատական Հանրապետություն"
@@ -4285,7 +4218,6 @@ msgstr "Կոնգոյի Դեմոկրատական Հանրապետություն"
 msgid "Demographic data"
 msgstr "Ժողովրդագրական տվյալներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Denmark"
 msgstr "Դանիա"
@@ -4392,6 +4324,10 @@ msgstr "Ուղիղ գծի նախնիներ"
 msgid "Direct line ancestors and their families"
 msgstr "Ուղիղ գծի նախնիները և նրանց ընտանիքները"
 
+#: resources/views/admin/control-panel.phtml
+msgid "Disabled"
+msgstr ""
+
 #: resources/views/lists/datatables-attributes.phtml
 #, php-format
 msgid "Display %s"
@@ -4420,7 +4356,6 @@ msgstr "Ամուսնալուծություն է ներկայացվել"
 msgid "Divorces by century"
 msgstr "Ամուսնալուծություններ ըստ դարերի"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Djibouti"
 msgstr "Ջիբութի"
@@ -4450,18 +4385,15 @@ msgstr "Փաստաթուղթ"
 msgid "Domain name"
 msgstr "Դոմենի անուն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Dominica"
 msgstr "Դոմինիկա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Dominican Republic"
 msgstr "Դոմինիկյան Հանրապետություն"
 
 #: app/Module/ClippingsCartModule.php
-#: resources/views/modules/share-anniversary/share.phtml
 msgid "Download"
 msgstr "Բեռնել"
 
@@ -4527,7 +4459,6 @@ msgstr "Ամենավաղ ամուսնալուծությունը"
 msgid "Earliest marriage"
 msgstr "Ամենավաղ ամուսնությունը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ecuador"
 msgstr "Էկվադոր"
@@ -4612,12 +4543,10 @@ msgstr "Էդմոնտոն, Ալբերտա, Կանադա"
 msgid "Education"
 msgstr "Կրթություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Egypt"
 msgstr "Եգիպտոս"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "El Salvador"
 msgstr "Էլ Սալվադոր"
@@ -4725,10 +4654,17 @@ msgstr "Օժանդակ տուն"
 msgid "Engagement"
 msgstr "Նշանադրություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "England"
 msgstr "Անգլիա"
+
+#: app/Elements/PlaceLatitude.php
+msgid "Enter a latitude between 90° S and 90° N."
+msgstr ""
+
+#: app/Elements/PlaceLongtitude.php
+msgid "Enter a longitude between 180° W and 180° E."
+msgstr ""
 
 #: resources/views/modules/favorites/favorites.phtml
 msgid "Enter an optional note about this favorite"
@@ -4747,12 +4683,10 @@ msgstr ""
 msgid "Entire record"
 msgstr "Ամբողջ ռեկորդը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Equatorial Guinea"
 msgstr "Հասարակածային Գվինեա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Eritrea"
 msgstr "Էրիթրեա"
@@ -4777,12 +4711,10 @@ msgstr "Գույքի անվանումը"
 msgid "Estimated dates for birth and death"
 msgstr "Ծննդյան և մահվան գնահատված ամսաթվերը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Estonia"
 msgstr "Էստոնիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ethiopia"
 msgstr "Եթովպիա"
@@ -5021,7 +4953,6 @@ msgstr "Փաստեր նորաստեղծ ընտանիքների համար"
 msgid "Facts for new individuals"
 msgstr "Փաստեր նոր անհատների համար"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Falkland Islands"
 msgstr "Ֆոլքլենդյան կղզիներ"
@@ -5221,7 +5152,6 @@ msgstr "Երկրպագուների աղյուսակ"
 msgid "Fan chart of %s"
 msgstr "%s-ի երկրպագուների աղյուսակը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Faroe Islands"
 msgstr "Ֆարերյան կղզիներ"
@@ -5298,7 +5228,6 @@ msgstr "Դաշտի անվանումը"
 msgid "Field value"
 msgstr "Դաշտի արժեքը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Fiji"
 msgstr "Ֆիջի"
@@ -5363,11 +5292,6 @@ msgstr "Զտել"
 msgid "Find a source"
 msgstr "Գտեք աղբյուր"
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr "Գտեք հատուկ կերպար"
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr "Գտեք բոլոր հնարավոր հարաբերությունները"
@@ -5399,7 +5323,6 @@ msgstr "Գտեք ամենամոտ հարաբերությունները"
 msgid "Find unrelated individuals"
 msgstr "Գտեք անկապ անհատներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Finland"
 msgstr "Ֆինլանդիա"
@@ -5542,7 +5465,6 @@ msgstr "Խնամատար հայր"
 msgid "Foster mother"
 msgstr "Խնամատար մայր"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "France"
 msgstr "Ֆրանսիա"
@@ -5562,17 +5484,14 @@ msgstr "Ֆրայբուրգ, Գերմանիա"
 msgid "French"
 msgstr "ֆրանսերեն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "French Guiana"
 msgstr "Ֆրանսիական Գվիանա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "French Polynesia"
 msgstr "Ֆրանսիական Պոլինեզիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "French Southern Territories"
 msgstr "Ֆրանսիական հարավային տարածքներ"
@@ -5674,12 +5593,10 @@ msgstr "GOV նույնացուցիչ"
 msgid "GOV identifier type"
 msgstr "GOV նույնացուցիչի տեսակը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Gabon"
 msgstr "Գաբոն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Gambia"
 msgstr "Գամբիա"
@@ -5777,16 +5694,16 @@ msgstr "Աշխարհագրական տվյալներ"
 
 #. I18N: find latitude/longitude for a place
 #: app/Http/Controllers/ModulesMapGeoLocations.php
+#: app/Module/MapGeoLocationGeonames.php
+#: app/Module/MapGeoLocationOpenRouteService.php
 #: resources/views/admin/control-panel.phtml
 msgid "Geolocation"
 msgstr "Երկրաբաշխություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Georgia"
 msgstr "Վրաստան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Germany"
 msgstr "Գերմանիա"
@@ -5795,12 +5712,10 @@ msgstr "Գերմանիա"
 msgid "Germany / Austria"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ghana"
 msgstr "Գանա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Gibraltar"
 msgstr "Ջիբրալթար"
@@ -5880,7 +5795,6 @@ msgstr "Մահվան ամենամեծ տարիքը"
 msgid "Greatest age between siblings"
 msgstr "Քույրերի և եղբայրների միջև ամենամեծ տարիքը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Greece"
 msgstr "Հունաստան"
@@ -5896,7 +5810,6 @@ msgstr "հունական"
 msgid "Green Beam"
 msgstr "Կանաչ ճառագայթ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Greenland"
 msgstr "Գրենլանդիա"
@@ -5906,7 +5819,6 @@ msgstr "Գրենլանդիա"
 msgid "Gregorian"
 msgstr "Գրիգորյանը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Grenada"
 msgstr "Գրենադա"
@@ -5916,12 +5828,10 @@ msgstr "Գրենադա"
 msgid "Guadalajara, Mexico"
 msgstr "Գվադալախարա, Մեքսիկա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guadeloupe"
 msgstr "Գվադելուպե"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guam"
 msgstr "Գուամ"
@@ -5940,7 +5850,6 @@ msgctxt "MALE"
 msgid "Guardian"
 msgstr "Պահապան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guatemala"
 msgstr "Գվատեմալա"
@@ -5955,22 +5864,18 @@ msgstr "Գվատեմալա Սիթի, Գվատեմալա"
 msgid "Guayaquil, Ecuador"
 msgstr "Գուայաքիլ, Էկվադոր"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guernsey"
 msgstr "Գերնսի"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guinea"
 msgstr "Գվինեա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guinea-Bissau"
 msgstr "Գվինեա-Բիսաու"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Guyana"
 msgstr "Գայանա"
@@ -5984,7 +5889,6 @@ msgstr "HTML"
 msgid "Hair color"
 msgstr "Մազերի գույն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Haiti"
 msgstr "Հաիթի"
@@ -6041,7 +5945,6 @@ msgstr "Նրան դիակիզել են"
 msgid "Header"
 msgstr "Վերնագիր"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Heard Island and McDonald Islands"
 msgstr "Հերդ կղզի և Մակդոնալդ կղզիներ"
@@ -6177,13 +6080,11 @@ msgstr "Հոլոքոստ"
 msgid "Home page"
 msgstr "Գլխավոր էջ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Honduras"
 msgstr "Հոնդուրաս"
 
 #. I18N: Location of an LDS church temple
-#. I18N: Name of a country or state
 #: app/Elements/TempleCode.php app/StatisticsData.php
 msgid "Hong Kong"
 msgstr "Հոնկոնգ"
@@ -6221,7 +6122,6 @@ msgstr "Հյուսթոն, Տեխաս, Ամերիկայի Միացյալ Նահա
 msgid "How much recursion to use when searching for relationships"
 msgstr "Որքա՞ն ռեկուրսիա օգտագործել հարաբերություններ որոնելիս"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Hungary"
 msgstr "Հունգարիա"
@@ -6245,7 +6145,6 @@ msgstr "Ամուսնու տարիքը"
 msgid "IP address"
 msgstr "IP հասցե"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Iceland"
 msgstr "Իսլանդիա"
@@ -6496,7 +6395,6 @@ msgstr "Ներառեք <code>&lt;style&gt;&lt;/style&gt;</code> թեգերը:"
 msgid "Include the individual’s immediate family"
 msgstr "Ներառեք անհատի անմիջական ընտանիքը"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "India"
 msgstr "Հնդկաստան"
@@ -6609,7 +6507,6 @@ msgstr "Անհատներ"
 msgid "Individuals with sources"
 msgstr "Աղբյուրներ ունեցող անհատներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Indonesia"
 msgstr "Ինդոնեզիա"
@@ -6680,27 +6577,22 @@ msgstr "Անվավեր GEDCOM թեգ:"
 msgid "Invalid GEDCOM value."
 msgstr "GEDCOM-ի անվավեր արժեք:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Iran"
 msgstr "Իրան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Iraq"
 msgstr "Իրաք"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ireland"
 msgstr "Իռլանդիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Isle of Man"
 msgstr "Մեն կղզի"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Israel"
 msgstr "Իսրայել"
@@ -6713,7 +6605,6 @@ msgstr "Թարմացումը ներբեռնելու և տեղադրելու հա
 msgid "It is not recommended to use custom GEDCOM tags. This data can be lost when you transfer it to other applications."
 msgstr "Խորհուրդ չի տրվում օգտագործել հատուկ GEDCOM պիտակներ: Այս տվյալները կարող են կորչել, երբ դրանք տեղափոխեք այլ հավելվածներ:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Italy"
 msgstr "Իտալիա"
@@ -6723,7 +6614,6 @@ msgstr "Իտալիա"
 msgid "Jalali"
 msgstr "Ջալալի"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Jamaica"
 msgstr "Ճամայկա"
@@ -6734,12 +6624,10 @@ msgctxt "NOMINATIVE"
 msgid "January"
 msgstr "հունվար"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Japan"
 msgstr "Ճապոնիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Jersey"
@@ -6761,7 +6649,6 @@ msgstr "Յոհանեսբուրգ, Հարավային Աֆրիկա"
 msgid "John /DOE/"
 msgstr "Ջոն /DOE/"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Jordan"
 msgstr "Հորդանան"
@@ -6802,7 +6689,6 @@ msgstr ""
 msgid "Kansas City, Missouri, United States"
 msgstr "Կանզաս Սիթի, Միսսուրի, Միացյալ Նահանգներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kazakhstan"
 msgstr "Ղազախստան"
@@ -6812,17 +6698,12 @@ msgstr "Ղազախստան"
 msgid "Keep media objects"
 msgstr "Պահպանեք լրատվամիջոցների օբյեկտները"
 
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr "Բաց պահեք"
-
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 msgid "Keep the existing “last change” information"
 msgstr "Պահպանեք գոյություն ունեցող «վերջին փոփոխության» տեղեկատվությունը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kenya"
 msgstr "Քենիա"
@@ -6831,7 +6712,6 @@ msgstr "Քենիա"
 msgid "Keyword examples"
 msgstr "Հիմնաբառերի օրինակներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kiribati"
 msgstr "Կիրիբատի"
@@ -6841,12 +6721,10 @@ msgstr "Կիրիբատի"
 msgid "Kona, Hawaii, United States"
 msgstr "Kona, Հավայան կղզիներ, Ամերիկայի Միացյալ Նահանգներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Korea"
 msgstr "Կորեա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kuwait"
 msgstr "Քուվեյթ"
@@ -6856,7 +6734,6 @@ msgstr "Քուվեյթ"
 msgid "Kyiv, Ukraine"
 msgstr "Կիև, Ուկրաինա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Kyrgyzstan"
 msgstr "Ղրղզստան"
@@ -6941,7 +6818,6 @@ msgstr "Լեզու"
 msgid "Languages"
 msgstr "Լեզուներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Laos"
 msgstr "Լաոս"
@@ -7027,7 +6903,6 @@ msgstr "Վերջին ամուսնությունը"
 msgid "Latitude"
 msgstr "Լայնություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Latvia"
 msgstr "Լատվիա"
@@ -7063,7 +6938,6 @@ msgstr "Այս գրառումը դատարկ թողեք՝ սկզբնական ֆ�
 msgid "Leaves"
 msgstr "Տերեւներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Lebanon"
 msgstr "Լիբանան"
@@ -7093,7 +6967,6 @@ msgstr "Երկարություն"
 msgid "Length of marriage"
 msgstr "Ամուսնության տևողությունը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Lesotho"
 msgstr "Լեսոտո"
@@ -7117,17 +6990,14 @@ msgctxt "paper size"
 msgid "Letter"
 msgstr "Նամակ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Liberia"
 msgstr "Լիբերիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Libya"
 msgstr "Լիբիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Liechtenstein"
 msgstr "Լիխտենշտեյն"
@@ -7205,7 +7075,6 @@ msgstr "Ցուցակ"
 msgid "Lists"
 msgstr "Ցուցակներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Lithuania"
 msgstr "Լիտվա"
@@ -7303,22 +7172,18 @@ msgstr "Լուիսվիլ, Կենտուկի, Ամերիկայի Միացյալ Ն
 msgid "Lubbock, Texas, United States"
 msgstr "Lubbock, Տեխաս, Ամերիկայի Միացյալ Նահանգներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Luxembourg"
 msgstr "Լյուքսեմբուրգ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Macau"
 msgstr "Մակաո"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Macedonia"
 msgstr "Մակեդոնիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Madagascar"
 msgstr "Մադագասկար"
@@ -7338,17 +7203,14 @@ msgstr "Ամսագիր"
 msgid "Maidenhead location code"
 msgstr "Maidenhead տեղադրության կոդը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Malawi"
 msgstr "Մալավի"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Malaysia"
 msgstr "Մալայզիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Maldives"
 msgstr "Մալդիվներ"
@@ -7366,12 +7228,10 @@ msgstr "Արական"
 msgid "Males"
 msgstr "Արուներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mali"
 msgstr "Մալի"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Malta"
 msgstr "Մալթա"
@@ -7654,12 +7514,10 @@ msgstr "Ամուսնությունները ըստ դարի"
 msgid "Married name"
 msgstr "Ամուսնացած անուն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Marshall Islands"
 msgstr "Մարշալյան կղզիներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Martinique"
 msgstr "Մարտինիկ"
@@ -7684,12 +7542,10 @@ msgstr "Համապատասխանեցրեք ճշգրիտ տեքստը, եթե ա�
 msgid "Matomo™ / Piwik™ analytics"
 msgstr "Matomo™ / Piwik™ վերլուծություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mauritania"
 msgstr "Մավրիտանիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mauritius"
 msgstr "Մավրիկիոս"
@@ -7710,7 +7566,6 @@ msgctxt "NOMINATIVE"
 msgid "May"
 msgstr "մայիս"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mayotte"
 msgstr "Մայոթ"
@@ -7878,7 +7733,6 @@ msgstr "Հաղորդագրություն"
 msgid "Messages"
 msgstr "Հաղորդագրություններ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mexico"
 msgstr "Մեքսիկա"
@@ -7898,7 +7752,6 @@ msgstr "Միկրոֆիշ"
 msgid "Microfilm"
 msgstr "Միկրոֆիլմ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Micronesia"
 msgstr "Միկրոնեզիա"
@@ -7933,7 +7786,9 @@ msgstr "Մոդերատոր"
 msgid "Moderators"
 msgstr "Մոդերատորներ"
 
-#: resources/views/admin/components.phtml resources/views/admin/modules.phtml
+#: resources/views/admin/components.phtml
+#: resources/views/admin/control-panel.phtml
+#: resources/views/admin/modules.phtml
 msgid "Module"
 msgstr "Մոդուլ"
 
@@ -7956,7 +7811,6 @@ msgstr "Մոդուլի կառավարում"
 msgid "Modules"
 msgstr "Մոդուլներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Moldova"
 msgstr "Մոլդովա"
@@ -7966,17 +7820,14 @@ msgstr "Մոլդովա"
 msgid "Mon"
 msgstr "Երկ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Monaco"
 msgstr "Մոնակո"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mongolia"
 msgstr "Մոնղոլիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Montenegro"
 msgstr "Մոնտենեգրո"
@@ -8034,12 +7885,10 @@ msgstr "Monticello, Յուտա, Ամերիկայի Միացյալ Նահանգն
 msgid "Montreal, Quebec, Canada"
 msgstr "Մոնրեալ, Քվեբեկ, Կանադա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Montserrat"
 msgstr "Մոնսերատ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Morocco"
 msgstr "Մարոկկո"
@@ -8143,7 +7992,6 @@ msgstr "Տեղափոխե՞լ մեդիա օբյեկտը?"
 msgid "Move up"
 msgstr "Շարժվեք վերև"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Mozambique"
 msgstr "Մոզամբիկ"
@@ -8184,7 +8032,6 @@ msgstr "Իմ էջերը"
 msgid "My pedigree"
 msgstr "Իմ տոհմը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Myanmar"
 msgstr "Մյանմար"
@@ -8242,7 +8089,6 @@ msgstr "Անուններ"
 msgid "Namesake"
 msgstr "Անվանակից"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Namibia"
 msgstr "Նամիբիա"
@@ -8268,7 +8114,6 @@ msgstr "Ազգություն"
 msgid "Naturalization"
 msgstr "Բնականացում"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nauru"
 msgstr "Նաուրու"
@@ -8283,12 +8128,10 @@ msgstr "Նավու (նոր), Իլինոյս, Միացյալ Նահանգներ"
 msgid "Nauvoo (original), Illinois, United States"
 msgstr "Նավու (օրիգինալ), Իլինոյս, ԱՄՆ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nepal"
 msgstr "Նեպալ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Netherlands"
 msgstr "Նիդեռլանդներ"
@@ -8302,7 +8145,6 @@ msgstr "Երբեք"
 msgid "Never married"
 msgstr "Երբեք ամուսնացած չէ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "New Caledonia"
 msgstr "Նոր Կալեդոնիա"
@@ -8316,7 +8158,6 @@ msgstr "Նոր GEDCOM պիտակ"
 msgid "New York, New York, United States"
 msgstr "Նյու Յորք, Նյու Յորք, Միացյալ Նահանգներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "New Zealand"
 msgstr "Նոր Զելանդիա"
@@ -8360,7 +8201,6 @@ msgstr "Հաջորդ էլփոստի հիշեցումը կուղարկվի դրա
 msgid "Next image"
 msgstr "Հաջորդ պատկերը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nicaragua"
 msgstr "Նիկարագուա"
@@ -8369,17 +8209,14 @@ msgstr "Նիկարագուա"
 msgid "Nickname"
 msgstr "Մականուն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Niger"
 msgstr "Նիգեր"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Nigeria"
 msgstr "Նիգերիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Niue"
 msgstr "Նիուե"
@@ -8481,6 +8318,7 @@ msgstr "Նախապես սահմանված տեքստ չկա"
 msgid "No privacy policy has been configured for this website."
 msgstr ""
 
+#: app/Module/FixSearchAndReplace.php
 #: resources/views/lists/datatables-attributes.phtml
 msgid "No records to display"
 msgstr "Ցուցադրման գրառումներ չկան"
@@ -8532,7 +8370,6 @@ msgstr "անվանական"
 msgid "None"
 msgstr "Ոչ մեկը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Norfolk Island"
 msgstr "Նորֆոլկ կղզի"
@@ -8541,7 +8378,6 @@ msgstr "Նորֆոլկ կղզի"
 msgid "Normally, any changes made to a family tree need to be reviewed by a moderator. This option allows a user to make changes without needing a moderator."
 msgstr "Սովորաբար, տոհմածառում կատարված ցանկացած փոփոխություն պետք է վերանայվի մոդերատորի կողմից: Այս տարբերակը թույլ է տալիս օգտվողին փոփոխություններ կատարել առանց մոդերատորի կարիքի:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "North Korea"
 msgstr "Հյուսիսային Կորեա"
@@ -8550,17 +8386,14 @@ msgstr "Հյուսիսային Կորեա"
 msgid "Northern America"
 msgstr "Հյուսիսային Ամերիկա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Northern Ireland"
 msgstr "Հյուսիսային Իռլանդիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Northern Mariana Islands"
 msgstr "Հյուսիսային Մարիանյան կղզիներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Norway"
 msgstr "Նորվեգիա"
@@ -8758,7 +8591,6 @@ msgstr "Զբաղմունք"
 msgid "Occupations"
 msgstr "Զբաղմունքներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Occupied Palestinian Territory"
 msgstr "Պաղեստինի օկուպացված տարածք"
@@ -8812,7 +8644,6 @@ msgstr "Ամենատարեց մայրը"
 msgid "Olivia"
 msgstr "Օլիվիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Oman"
 msgstr "Օման"
@@ -8989,12 +8820,10 @@ msgstr ""
 msgid "Painting"
 msgstr "Նկարչություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Pakistan"
 msgstr "Պակիստան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Palau"
 msgstr "Պալաու"
@@ -9009,7 +8838,6 @@ msgstr "Ներկապնակ"
 msgid "Palmyra, New York, United States"
 msgstr "Պալմիրա, Նյու Յորք, Ամերիկայի Միացյալ Նահանգներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Panama"
 msgstr "Պանամա"
@@ -9025,12 +8853,10 @@ msgstr "Պանամա Սիթի, Պանամա"
 msgid "Papeete, Tahiti"
 msgstr "Պապեետե, Թաիթի"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Papua New Guinea"
 msgstr "Պապուա Նոր Գվինեա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Paraguay"
 msgstr "Պարագվայ"
@@ -9138,12 +8964,10 @@ msgstr ""
 msgid "Perth, Australia"
 msgstr "Պերտ, Ավստրալիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Peru"
 msgstr "Պերու"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Philippines"
 msgstr "Ֆիլիպիններ"
@@ -9216,7 +9040,6 @@ msgstr "Արտահայտություն"
 msgid "Pink Plastic"
 msgstr "Վարդագույն Պլաստիկ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Pitcairn"
 msgstr "Փիթքերն"
@@ -9398,7 +9221,6 @@ msgstr "Խնդրում ենք մուտքագրել վավեր էլփոստի հ�
 msgid "Please try again."
 msgstr "Խնդրում ենք կրկին փորձել:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Poland"
 msgstr "Լեհաստան"
@@ -9434,7 +9256,6 @@ msgstr "Պորտո Ալեգրե, Բրազիլիա"
 msgid "Portrait"
 msgstr "Դիմանկար"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Portugal"
 msgstr "Պորտուգալիա"
@@ -9499,7 +9320,7 @@ msgstr "Նախագահի աշխատակազմ"
 msgid "Preston, England"
 msgstr "Պրեստոն, Անգլիա"
 
-#: app/Http/Controllers/DataFixData.php app/Http/Controllers/DataFixPreview.php
+#: app/Http/Controllers/DataFixPreview.php
 #: resources/views/admin/analytics-edit.phtml
 msgid "Preview"
 msgstr "Նախադիտում"
@@ -9516,7 +9337,8 @@ msgstr "Տպել հիմնական իրադարձությունները, երբ �
 msgid "Priority"
 msgstr "Առաջնահերթություն"
 
-#: app/Http/Controllers/TreePrivacy.php resources/views/admin/trees.phtml
+#: app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml resources/views/admin/trees.phtml
 msgid "Privacy"
 msgstr "Գաղտնիություն"
 
@@ -9584,7 +9406,6 @@ msgstr "Վստահված անձ"
 msgid "Publication"
 msgstr "Հրապարակում"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Puerto Rico"
 msgstr "Պուերտո Ռիկո"
@@ -9593,7 +9414,6 @@ msgstr "Պուերտո Ռիկո"
 msgid "Purpose of processing"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Qatar"
 msgstr "Քաթար"
@@ -9781,10 +9601,6 @@ msgstr "Կանոնավոր արտահայտությունները օրինաչա
 msgid "Reject"
 msgstr "Մերժել"
 
-#: resources/views/pending-changes-page.phtml
-msgid "Reject all changes"
-msgstr "Մերժել բոլոր փոփոխությունները"
-
 #. I18N: Name of a module/report
 #: app/Module/IndividualFamiliesReportModule.php
 #: resources/xml/reports/individual_ext_report.xml
@@ -9922,10 +9738,6 @@ msgstr "Փոխարինել հետ"
 msgid "Replacement text"
 msgstr "Փոխարինող տեքստ"
 
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Reply"
-msgstr "Պատասխանել"
-
 #: resources/views/admin/modules.phtml resources/views/report-select-page.phtml
 msgid "Report"
 msgstr "Հաշվետվություն"
@@ -9969,7 +9781,6 @@ msgstr "Պահեստարան"
 msgid "Repository name"
 msgstr "Պահեստի անվանումը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Republic of the Congo"
 msgstr "Կոնգոյի Հանրապետություն"
@@ -10064,7 +9875,6 @@ msgstr ""
 msgid "Role"
 msgstr "Դեր"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Romania"
 msgstr "Ռումինիա"
@@ -10100,17 +9910,14 @@ msgstr "մականունը"
 msgid "Russell"
 msgstr "Ռասել"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Russia"
 msgstr "Ռուսաստան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Rwanda"
 msgstr "Ռուանդա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Réunion"
 msgstr "Ռեյունիոն"
@@ -10156,38 +9963,31 @@ msgstr "Սակրամենտո, Կալիֆորնիա, Ամերիկայի Միաց�
 msgid "Sage"
 msgstr "իմաստուն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Barthélemy"
 msgstr "Սուրբ Բարթելեմի"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Helena"
 msgstr "Սուրբ Հելենա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Kitts and Nevis"
 msgstr "Սենթ Քիթս և Նևիս"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Lucia"
 msgstr "Սուրբ Լուչիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Martin"
 msgstr "Սեն Մարտեն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Pierre and Miquelon"
 msgstr "Սեն Պիեռ և Միկելոն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Saint Vincent and the Grenadines"
 msgstr "Սենթ Վինսենթ և Գրենադիններ"
@@ -10201,7 +10001,6 @@ msgstr "Սոլթ Լեյք Սիթի, Յուտա, Միացյալ Նահանգնե�
 msgid "Same as uploaded file"
 msgstr "Նույնը, ինչ վերբեռնված ֆայլը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Samoa"
 msgstr "Սամոա"
@@ -10221,7 +10020,6 @@ msgstr "Սան Դիեգո, Կալիֆորնիա, Միացյալ Նահանգնե
 msgid "San José, Costa Rica"
 msgstr "Սան Խոսե, Կոստա Ռիկա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "San Marino"
 msgstr "Սան Մարինո"
@@ -10241,7 +10039,6 @@ msgstr "Սանտյագո, Չիլի"
 msgid "Santo Domingo, Dominican Republic"
 msgstr "Սանտո Դոմինգո, Դոմինիկյան Հանրապետություն"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sao Tome and Principe"
 msgstr "Սան Տոմե և Պրինսիպ"
@@ -10251,7 +10048,6 @@ msgstr "Սան Տոմե և Պրինսիպ"
 msgid "Sat"
 msgstr "Շաբաթ"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Saudi Arabia"
 msgstr "Սաուդյան Արաբիա"
@@ -10264,7 +10060,6 @@ msgstr "Սխեման"
 msgid "School or college"
 msgstr "Դպրոց կամ քոլեջ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Scotland"
 msgstr "Շոտլանդիա"
@@ -10299,8 +10094,7 @@ msgstr "Կնքումը չեղյալ է հայտարարվել (ամուսնալ�
 
 #. I18N: A button label.
 #. I18N: Name of a module
-#: app/Module/SearchMenuModule.php resources/views/admin/data-fix-page.phtml
-#: resources/views/admin/location-edit.phtml
+#: app/Module/SearchMenuModule.php resources/views/admin/location-edit.phtml
 #: resources/views/layouts/default.phtml
 #: resources/views/modules/descendancy/sidebar.phtml
 #: resources/views/modules/fix-place-names/options.phtml
@@ -10449,12 +10243,6 @@ msgctxt "MALE"
 msgid "Seller"
 msgstr "Վաճառող"
 
-#: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
-#: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Send"
-msgstr "Ուղարկել"
-
 #: app/Http/Controllers/Contact.php app/Http/Controllers/Message.php
 #: app/StatisticsData.php
 #: resources/views/modules/user-messages/user-messages.phtml
@@ -10507,7 +10295,6 @@ msgstr "Ուղարկելով էլ"
 msgid "Sending server name"
 msgstr "Ուղարկվում է սերվերի անունը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Senegal"
 msgstr "Սենեգալ"
@@ -10531,7 +10318,6 @@ msgctxt "NOMINATIVE"
 msgid "September"
 msgstr "սեպտեմբեր"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Serbia"
 msgstr "Սերբիա"
@@ -10607,11 +10393,6 @@ msgstr "Սահմանեք գաղտնիության հասանելիության �
 msgid "Set the status to “approved”."
 msgstr "Կարգավիճակը դրեք «հաստատված»:"
 
-#. I18N: Help text for the “Allow users to see raw GEDCOM records” configuration setting
-#: resources/views/admin/trees-preferences.phtml
-msgid "Setting this to <b>Yes</b> will place links on individuals, sources, and families to let users bring up another window containing the raw data taken right out of the GEDCOM file."
-msgstr "Սահմանելով սա <b>Այո</b>-ը, հղումներ կտեղադրվեն անհատների, աղբյուրների և ընտանիքների վրա, որոնք թույլ կտան օգտատերերին բացել մեկ այլ պատուհան, որը պարունակում է անմիջապես GEDCOM ֆայլից վերցված չմշակված տվյալները:"
-
 #: resources/views/layouts/setup.phtml
 msgid "Setup wizard for webtrees"
 msgstr "Վեբ ծառերի տեղադրման հրաշագործ"
@@ -10625,7 +10406,6 @@ msgstr "Վեբ ծառերի տեղադրման հրաշագործ"
 msgid "Sex"
 msgstr "Սեռ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Seychelles"
 msgstr "Սեյշելներ"
@@ -10992,6 +10772,7 @@ msgstr "Ցույց տալ ղեկավարներին"
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/modals/restriction-fields.phtml
 msgid "Show to members"
@@ -10999,6 +10780,7 @@ msgstr "Ցույց տալ անդամներին"
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/modals/restriction-fields.phtml
 msgid "Show to visitors"
@@ -11039,7 +10821,6 @@ msgstr "Կողային գոտի"
 msgid "Sidebars"
 msgstr "Կողային գոտիներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sierra Leone"
 msgstr "Սիերա Լեոնե"
@@ -11068,12 +10849,10 @@ msgstr "Ստորագրություն"
 msgid "Simple dates are assumed to be in the gregorian calendar. To specify a date in another calendar, add a keyword before the date. This keyword is optional if the month or year format make the date unambiguous."
 msgstr "Ենթադրվում է, որ պարզ ամսաթվերը գրված են Գրիգորյան օրացույցում: Մեկ այլ օրացույցում ամսաթիվ նշելու համար ավելացրեք հիմնաբառ ամսաթվից առաջ: Այս հիմնաբառը պարտադիր չէ, եթե ամսվա կամ տարվա ձևաչափը ամսաթիվը դարձնում է միանշանակ:"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Singapore"
 msgstr "Սինգապուր"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Sint Maarten"
@@ -11142,12 +10921,10 @@ msgstr "Սլայդ շոու"
 msgid "Slide show interval"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Slovakia"
 msgstr "Սլովակիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Slovenia"
 msgstr "Սլովենիա"
@@ -11165,12 +10942,10 @@ msgstr "Snowflake, Արիզոնա, Ամերիկայի Միացյալ Նահան�
 msgid "Social security number"
 msgstr "Սոցիալական ապահովության համարը"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Solomon Islands"
 msgstr "Սողոմոնի կղզիներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Somalia"
 msgstr "Սոմալի"
@@ -11314,7 +11089,6 @@ msgstr ""
 msgid "Sources to the events"
 msgstr "Իրադարձությունների աղբյուրները"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "South Africa"
 msgstr "Հարավային Աֆրիկա"
@@ -11323,7 +11097,6 @@ msgstr "Հարավային Աֆրիկա"
 msgid "South America"
 msgstr "Հարավային Ամերիկա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "South Georgia and the South Sandwich Islands"
 msgstr "Հարավային Ջորջիա և Հարավային Սենդվիչ կղզիներ"
@@ -11332,12 +11105,10 @@ msgstr "Հարավային Ջորջիա և Հարավային Սենդվիչ կ�
 msgid "South Korea"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "South Sudan"
 msgstr "Հարավային Սուդան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Spain"
 msgstr "Իսպանիա"
@@ -11376,7 +11147,6 @@ msgstr "Ամուսիններ"
 msgid "Spouses and children"
 msgstr "Ամուսիններ և երեխաներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sri Lanka"
 msgstr "Շրի Լանկա"
@@ -11511,7 +11281,6 @@ msgstr "Ներկայացնողի անունը"
 msgid "Submitters"
 msgstr "Ներկայացնողներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sudan"
 msgstr "Սուդան"
@@ -11525,13 +11294,16 @@ msgstr "Արև"
 msgid "Supervisory authority"
 msgstr ""
 
+#: resources/views/admin/control-panel.phtml
+msgid "Support"
+msgstr ""
+
 #. I18N: %s is a URL/link to the project website
 #: resources/views/admin/control-panel.phtml
 #, php-format
 msgid "Support and documentation can be found at %s."
 msgstr "Աջակցություն և փաստաթղթեր կարելի է գտնել %s կայքում:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Suriname"
 msgstr "Սուրինամ"
@@ -11587,7 +11359,6 @@ msgstr "Ազգանունները շեղվում են՝ ցույց տալու ա�
 msgid "Suva, Fiji"
 msgstr "Սուվա, Ֆիջի"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Svalbard and Jan Mayen"
 msgstr "Սվալբարդ և Յան Մայեն"
@@ -11597,17 +11368,14 @@ msgstr "Սվալբարդ և Յան Մայեն"
 msgid "Swap individuals"
 msgstr "Փոխանակում անհատներին"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Swaziland"
 msgstr "Սվազիլենդ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Sweden"
 msgstr "Շվեդիա"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Switzerland"
 msgstr "Շվեյցարիա"
@@ -11621,7 +11389,6 @@ msgstr "Սիդնեյ, Ավստրալիա"
 msgid "Synchronize family trees with GEDCOM files"
 msgstr "Համաժամացրեք տոհմածառերը GEDCOM ֆայլերի հետ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Syria"
 msgstr "Սիրիա"
@@ -11673,12 +11440,10 @@ msgstr "Ներդիրներ"
 msgid "Taipei, Taiwan"
 msgstr "Թայփեյ, Թայվան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Taiwan"
 msgstr "Թայվան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tajikistan"
 msgstr "Տաջիկստան"
@@ -11688,7 +11453,6 @@ msgstr "Տաջիկստան"
 msgid "Tampico, Mexico"
 msgstr "Տամպիկո, Մեքսիկա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tanzania"
 msgstr "Տանզանիա"
@@ -11736,7 +11500,6 @@ msgstr "Տեքստ"
 msgid "Text direction"
 msgstr "Տեքստի ուղղություն"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "Thailand"
 msgstr "Թաիլանդ"
@@ -12874,7 +12637,6 @@ msgstr "Ժամանակացույց"
 msgid "Timestamp"
 msgstr "Ժամացույց"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Timor-Leste"
 msgstr "Թիմոր-Լեստե"
@@ -12960,12 +12722,10 @@ msgstr "Այս ծառայությունից օգտվելու համար ձեզ �
 msgid "To use this service, you need an account."
 msgstr "Այս ծառայությունից օգտվելու համար ձեզ հարկավոր է հաշիվ:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Togo"
 msgstr "Տոգո"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tokelau"
 msgstr "Տոկելաու"
@@ -12980,7 +12740,6 @@ msgstr "Տոկիո, Ճապոնիա"
 msgid "Tombstone"
 msgstr "Տապանաքար"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tonga"
 msgstr "Տոնգա"
@@ -13133,7 +12892,6 @@ msgstr "Թեյլեր"
 msgid "Tree"
 msgstr "Ծառ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Trinidad and Tobago"
 msgstr "Տրինիդադ և Տոբագո"
@@ -13148,12 +12906,10 @@ msgstr "Տրուխիլյո, Պերու"
 msgid "Tue"
 msgstr "Երք"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tunisia"
 msgstr "Թունիս"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Turkey"
 msgstr "Թուրքիա"
@@ -13162,17 +12918,14 @@ msgstr "Թուրքիա"
 msgid "Turkey, UAE, Indonesia, Malaysia, Vietnam"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Turkmenistan"
 msgstr "Թուրքմենստան"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Turks and Caicos Islands"
 msgstr "Թերքս և Կայկոս կղզիներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Tuvalu"
 msgstr "Տուվալու"
@@ -13256,22 +13009,18 @@ msgstr "Հետազոտական առաջադրանքի տեսակը"
 msgid "URL"
 msgstr "URL"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "US Minor Outlying Islands"
 msgstr "ԱՄՆ հեռավոր փոքր կղզիներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "US Virgin Islands"
 msgstr "ԱՄՆ Վիրջինյան կղզիներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Uganda"
 msgstr "Ուգանդա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Ukraine"
 msgstr "Ուկրաինա"
@@ -13296,17 +13045,14 @@ msgstr "Եզակի նույնացուցիչ"
 msgid "Unique identifiers allow the same record to be found in different family trees and in different systems. They will be added whenever records are created or updated. If you do not want unique identifiers to be displayed, you can hide them using the privacy rules."
 msgstr "Եզակի նույնացուցիչները թույլ են տալիս նույն գրառումը գտնել տարբեր տոհմածառերում և տարբեր համակարգերում: Դրանք կավելացվեն, երբ գրառումները ստեղծվեն կամ թարմացվեն: Եթե դուք չեք ցանկանում, որ եզակի նույնացուցիչները ցուցադրվեն, կարող եք թաքցնել դրանք՝ օգտագործելով գաղտնիության կանոնները:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "United Arab Emirates"
 msgstr "Արաբական Միացյալ Էմիրություններ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "United Kingdom"
 msgstr "Միացյալ Թագավորություն"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 msgid "United States"
 msgstr "Միացյալ Նահանգներ"
@@ -13363,14 +13109,6 @@ msgstr "Ապափակել «%s»-ը ժամանակավոր պանակ…"
 msgid "Upcoming events"
 msgstr "Առաջիկա իրադարձություններ"
 
-#: app/Http/Controllers/DataFixData.php
-msgid "Update"
-msgstr "Թարմացնել"
-
-#: resources/views/admin/data-fix-page.phtml
-msgid "Update all"
-msgstr "Թարմացրեք բոլորը"
-
 #. I18N: Name of a module
 #: app/Module/FixPlaceNames.php
 msgid "Update place names"
@@ -13407,7 +13145,6 @@ msgstr "Վերբեռնեք մեդիա ֆայլեր"
 msgid "Upload one or more media files from your local computer. Media files can be pictures, video, audio, or other formats."
 msgstr "Վերբեռնեք մեկ կամ մի քանի մեդիա ֆայլ ձեր տեղական համակարգչից: Մեդիա ֆայլերը կարող են լինել նկարներ, վիդեո, աուդիո կամ այլ ձևաչափեր:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Uruguay"
 msgstr "Ուրուգվայ"
@@ -13553,7 +13290,6 @@ msgstr "Օգտատերեր"
 msgid "User’s account has been inactive too long: "
 msgstr "Օգտատիրոջ հաշիվը չափազանց երկար ժամանակ անգործուն է. "
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Uzbekistan"
 msgstr "Ուզբեկստան"
@@ -13563,7 +13299,6 @@ msgstr "Ուզբեկստան"
 msgid "Vancouver, British Columbia, Canada"
 msgstr "Վանկուվեր, Բրիտանական Կոլումբիա, Կանադա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Vanuatu"
 msgstr "Վանուատու"
@@ -13573,12 +13308,10 @@ msgstr "Վանուատու"
 msgid "Various statistics charts."
 msgstr "Տարբեր վիճակագրության գծապատկերներ:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Vatican City"
 msgstr "Վատիկան քաղաք"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Venezuela"
 msgstr "Վենեսուելա"
@@ -13602,6 +13335,7 @@ msgid "Vernal, Utah, United States"
 msgstr "Vernal, Յուտա, Ամերիկայի Միացյալ Նահանգներ"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/database-information.phtml
 msgid "Version"
 msgstr "Տարբերակ"
@@ -13611,7 +13345,6 @@ msgstr "Տարբերակ"
 msgid "Video"
 msgstr "Տեսանյութ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Vietnam"
 msgstr "Վիետնամ"
@@ -13661,12 +13394,10 @@ msgstr "Այցելու"
 msgid "Vital records"
 msgstr "Կենսական գրառումներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Wales"
 msgstr "Ուելս"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Wallis and Futuna"
 msgstr "Ուոլիս և Ֆուտունա"
@@ -13751,7 +13482,6 @@ msgstr "Ողջույնի տեքստ մուտքի էջում"
 msgid "Welcome to this genealogy website"
 msgstr "Բարի գալուստ այս ծագումնաբանության կայք"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Western Sahara"
 msgstr "Արևմտյան Սահարա"
@@ -13785,6 +13515,11 @@ msgstr "Եթե օգտատերը կապված է տոհմածառի առանձի�
 #: resources/views/modules/privacy-policy/page.phtml
 #, php-format
 msgid "Where we operate online services that children may access directly, the minimum age for consent in our jurisdiction is %s years."
+msgstr ""
+
+#. I18N: A configuration setting
+#: resources/views/admin/trees-preferences.phtml
+msgid "Who can edit raw GEDCOM data"
 msgstr ""
 
 #. I18N: A configuration setting
@@ -13875,7 +13610,6 @@ msgstr "Յահրզեյթեն"
 msgid "Year:"
 msgstr "Տարի:"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Yemen"
 msgstr "Եմեն"
@@ -14109,12 +13843,10 @@ msgstr "Ձեր վեբ սերվերն օգտագործում է PHP %s տարբե
 msgid "ZIP"
 msgstr "ZIP"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Zambia"
 msgstr "Զամբիա"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Zimbabwe"
 msgstr "Զիմբաբվե"
@@ -14140,6 +13872,7 @@ msgstr "_WT_OBJE_SORT թեգերն օգտագործվել են վեբ ծառեր
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
+#: resources/views/pending-changes-page.phtml
 msgid "accept"
 msgstr ""
 
@@ -14165,6 +13898,7 @@ msgstr "ընդունել"
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
+#: resources/views/pending-changes-page.phtml
 msgid "accept all"
 msgstr ""
 
@@ -14212,6 +13946,12 @@ msgstr "հայտնի է նաև որպես"
 #: resources/xml/reports/descendancy_report.xml
 msgid "and"
 msgstr "և"
+
+#. I18N: A button label. Apply the selected options.
+#: resources/views/components/apply.phtml
+#, fuzzy
+msgid "apply"
+msgstr "կիրառել"
 
 #: resources/views/admin/trees-import.phtml
 msgid "automatic"
@@ -14317,7 +14057,6 @@ msgstr "քաղաքացի"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "փակել"
@@ -14356,6 +14095,11 @@ msgstr "կոմպակտ ցուցակ"
 msgid "continue"
 msgstr "շարունակել"
 
+#: resources/views/modules/share-url/share.phtml
+#, fuzzy
+msgid "copy"
+msgstr "պատճենել"
+
 #: app/Elements/GeneatiqueAct.php
 msgctxt "NOUN"
 msgid "copy"
@@ -14363,6 +14107,7 @@ msgstr "պատճենել"
 
 #. I18N: A button label.
 #: app/Elements/PafUid.php app/Elements/Uid.php
+#: resources/views/admin/media-create.phtml
 #: resources/views/admin/trees-create.phtml
 msgid "create"
 msgstr "ստեղծել"
@@ -14395,12 +14140,26 @@ msgid "degrees"
 msgstr "աստիճաններ"
 
 #. I18N: A button label.
+#: app/Http/Controllers/ManageMediaData.php
 #: resources/views/admin/changes-log.phtml
 #: resources/views/admin/clean-data.phtml resources/views/admin/locations.phtml
-#: resources/views/admin/site-logs.phtml
+#: resources/views/admin/modules.phtml resources/views/admin/site-logs.phtml
 #: resources/views/admin/users-cleanup.phtml
+#: resources/views/edit-account-page.phtml
+#: resources/views/modules/stories/config.phtml
+#: resources/views/modules/user-messages/user-messages.phtml
 msgid "delete"
 msgstr "ջնջել"
+
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "delete selected messages"
+msgstr "ջնջել ընտրված հաղորդագրությունները"
+
+#: resources/views/admin/locations.phtml
+#, fuzzy
+msgid "delete unused locations"
+msgstr "ջնջել չօգտագործված վայրերը"
 
 #: resources/xml/reports/descendancy_report.xml
 msgctxt "FEMALE"
@@ -14427,6 +14186,7 @@ msgstr "ներքեւ"
 #: resources/views/admin/site-logs.phtml
 #: resources/views/admin/trees-export.phtml
 #: resources/views/modules/clippings/download.phtml
+#: resources/views/modules/share-anniversary/share.phtml
 #: resources/views/report-setup-page.phtml
 msgid "download"
 msgstr "բեռնել"
@@ -14438,7 +14198,9 @@ msgstr "համարը դ’Աբովիլից հետո"
 #: resources/views/admin/components.phtml
 #: resources/views/family-page-menu.phtml
 #: resources/views/individual-page-menu.phtml
-#: resources/views/media-page-menu.phtml resources/views/record-page-menu.phtml
+#: resources/views/media-page-menu.phtml
+#: resources/views/modules/stories/config.phtml
+#: resources/views/record-page-menu.phtml
 msgid "edit"
 msgstr "խմբագրել"
 
@@ -14496,11 +14258,6 @@ msgstr "ամբողջական շրջան"
 #: app/Elements/HierarchicalRelationship.php
 msgid "geographic"
 msgstr "աշխարհագրական"
-
-#. I18N: A button label.
-#: resources/views/edit/new-individual.phtml
-msgid "go to new individual"
-msgstr "գնալ նոր անհատի"
 
 #. I18N: layout option for the fan chart
 #: app/Module/FanChartModule.php
@@ -14761,6 +14518,11 @@ msgstr "պարզ տեքստ"
 msgid "political"
 msgstr "քաղաքական"
 
+#: app/Http/Controllers/DataFixData.php
+#, fuzzy
+msgid "preview"
+msgstr "նախադիտում"
+
 #. I18N: A button label, previous page
 #: resources/js/webtrees/gallery.js
 #: resources/views/individual-page-images.phtml
@@ -14799,6 +14561,11 @@ msgstr "կասկածելի ապացույցներ"
 msgid "records"
 msgstr "գրառումներ"
 
+#: resources/views/pending-changes-page.phtml
+#, fuzzy
+msgid "reject"
+msgstr "մերժել"
+
 #: resources/views/family-page-pending.phtml
 #: resources/views/individual-page-pending.phtml
 #: resources/views/media-page-pending.phtml
@@ -14817,6 +14584,11 @@ msgctxt "You should review the deletion and then accept or reject it."
 msgid "reject"
 msgstr "մերժել"
 
+#: resources/views/pending-changes-page.phtml
+#, fuzzy
+msgid "reject all"
+msgstr "մերժել բոլորը"
+
 #. I18N: the status of an edit accepted/rejected/pending
 #: app/Enums/ChangeStatus.php
 msgid "rejected"
@@ -14832,10 +14604,10 @@ msgstr "կրոնական"
 msgid "religious name"
 msgstr "կրոնական անուն"
 
-#. I18N: A button label.
-#: resources/views/search-replace-page.phtml
-msgid "replace"
-msgstr "փոխարինել"
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "reply"
+msgstr "պատասխանել"
 
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
@@ -14869,7 +14641,6 @@ msgstr "ճիշտ"
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 #: resources/views/edit/link-child-to-family.phtml
 #: resources/views/edit/link-spouse-to-individual.phtml
-#: resources/views/edit/new-individual.phtml
 #: resources/views/edit/raw-gedcom-fact.phtml
 #: resources/views/edit/raw-gedcom-record.phtml
 #: resources/views/edit/reorder-children.phtml
@@ -14878,7 +14649,6 @@ msgstr "ճիշտ"
 #: resources/views/edit/reorder-media.phtml
 #: resources/views/edit/reorder-names.phtml
 #: resources/views/edit/shared-note.phtml
-#: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-save-cancel.phtml
 #: resources/views/modules/custom-css-js/edit.phtml
 #: resources/views/modules/edit-block-config.phtml
@@ -14897,8 +14667,21 @@ msgstr "ճիշտ"
 msgid "save"
 msgstr "փրկել"
 
+#. I18N: A button label. Return to the previous page after saving.
+#: resources/views/components/save-and-return.phtml
+#, fuzzy
+msgid "save and return"
+msgstr "պահպանել և վերադառնալ"
+
+#. I18N: A button label. View the newly created record after saving.
+#: resources/views/components/save-and-return.phtml
+#, fuzzy
+msgid "save and view"
+msgstr "պահպանել և դիտել"
+
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
+#: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/site-logs.phtml
 #: resources/views/modules/media-list/page.phtml
 #: resources/views/search-advanced-page.phtml
@@ -14926,6 +14709,13 @@ msgstr "ընտրել բոլորը"
 msgid "select none"
 msgstr "ընտրել ոչ մեկը"
 
+#: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
+#: resources/views/contact-page.phtml resources/views/message-page.phtml
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "send"
+msgstr "ուղարկել"
+
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "sex"
 msgstr "Սեռ"
@@ -14936,8 +14726,7 @@ msgstr "ընդհանուր նշում"
 
 #: resources/views/admin/tags.phtml
 #: resources/views/admin/trees-preferences.phtml
-#: resources/views/edit/password.phtml resources/views/modules/faq/config.phtml
-#: resources/views/modules/stories/config.phtml
+#: resources/views/edit/password.phtml
 msgid "show"
 msgstr "ցույց տալ"
 
@@ -14960,10 +14749,6 @@ msgstr "ցույց տալ տոհմաբանական տվյալների մեջ գ�
 #: resources/views/modules/yahrzeit/list.phtml
 msgid "show more"
 msgstr "ցույց տալ ավելին"
-
-#: resources/views/modules/statistics-chart/custom.phtml
-msgid "show the chart"
-msgstr "ցույց տալ աղյուսակը"
 
 #. I18N: A button label.
 #: resources/views/login-page.phtml
@@ -15101,27 +14886,22 @@ msgstr "անհուսալի ապացույցներ"
 msgid "up"
 msgstr "վերև"
 
+#: app/Http/Controllers/DataFixData.php
 #: resources/views/admin/trees-unconnected.phtml
 msgid "update"
 msgstr "թարմացնել"
+
+#: resources/views/admin/data-fix-page.phtml
+#: resources/views/search-replace-page.phtml
+#, fuzzy
+msgid "update all"
+msgstr "թարմացրեք բոլորը"
 
 #. I18N: A button label.
 #: resources/views/admin/media-upload.phtml
 msgid "upload"
 msgstr "վերբեռնել"
 
-#. I18N: A button label.
-#: resources/views/branches-page.phtml
-#: resources/views/modules/ancestors-chart/page.phtml
-#: resources/views/modules/compact-chart/page.phtml
-#: resources/views/modules/descendancy-chart/page.phtml
-#: resources/views/modules/family-book-chart/page.phtml
-#: resources/views/modules/fanchart/page.phtml
-#: resources/views/modules/hourglass-chart/page.phtml
-#: resources/views/modules/interactive-tree/page.phtml
-#: resources/views/modules/pedigree-chart/page.phtml
-#: resources/views/modules/pedigree-map/page.phtml
-#: resources/views/modules/relationships-chart/page.phtml
 #: resources/views/report-setup-page.phtml
 msgid "view"
 msgstr "դիտել"
@@ -15214,7 +14994,6 @@ msgid_plural "±%s years"
 msgstr[0] "±%s տարի"
 msgstr[1] "±%s տարիներ"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 msgid "Åland Islands"
 msgstr "Ալանդյան կղզիներ"

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 10:20+0000\n"
+"POT-Creation-Date: 2026-12-26 16:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -987,10 +987,6 @@ msgstr ""
 msgid "Accept"
 msgstr "Apstiprināt"
 
-#: resources/views/pending-changes-page.phtml
-msgid "Accept all changes"
-msgstr ""
-
 #: resources/views/admin/components.phtml
 #: resources/views/admin/trees-privacy.phtml
 msgid "Access level"
@@ -1405,7 +1401,6 @@ msgstr ""
 msgid "Advanced search"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Afghanistan"
@@ -1482,7 +1477,6 @@ msgstr ""
 msgid "Agency"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Albania"
@@ -1498,7 +1492,6 @@ msgstr "Albums"
 msgid "Albuquerque, New Mexico, United States"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Algeria"
@@ -1557,11 +1550,6 @@ msgid "Allow other modules to edit text using a “WYSIWYG” editor, instead of
 msgstr ""
 
 #. I18N: A configuration setting
-#: resources/views/admin/trees-preferences.phtml
-msgid "Allow users to see raw GEDCOM records"
-msgstr ""
-
-#. I18N: A configuration setting
 #: resources/views/admin/site-registration.phtml
 msgid "Allow visitors to request a new user account"
 msgstr ""
@@ -1576,7 +1564,6 @@ msgstr ""
 msgid "Alternative spelling of surname"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "American Samoa"
@@ -1683,19 +1670,16 @@ msgstr ""
 msgid "Anchorage, Alaska, United States"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Andorra"
 msgstr "Andora"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Angola"
 msgstr "Angola"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Anguilla"
@@ -1717,13 +1701,11 @@ msgstr ""
 msgid "Answer"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Antarctica"
 msgstr "Antarktika"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Antigua and Barbuda"
@@ -1819,7 +1801,6 @@ msgstr ""
 msgid "Are you sure you want to remove this item from your list of favorites?"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Argentina"
@@ -1829,13 +1810,11 @@ msgstr "Argentīna"
 msgid "Argentina, Colombia, Mexico, Chile, Uruguay, Peru, Israel"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Armenia"
 msgstr "Armēnija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Aruba"
@@ -1917,7 +1896,6 @@ msgctxt "NOMINATIVE"
 msgid "August"
 msgstr "augusts"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Australia"
@@ -1927,13 +1905,13 @@ msgstr "Austrālija"
 msgid "Australia / New Zealand"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Austria"
 msgstr "Austrija"
 
-#: app/Gedcom.php resources/views/lists/sources-table.phtml
+#: app/Gedcom.php resources/views/admin/control-panel.phtml
+#: resources/views/lists/sources-table.phtml
 #: resources/views/modals/source-fields.phtml
 msgid "Author"
 msgstr "Autors"
@@ -1944,6 +1922,8 @@ msgstr "Pēdējo izmaiņu autors"
 
 #. I18N: Automatic suggestions when you type
 #: app/Http/Controllers/ModulesMapAutocomplete.php
+#: app/Module/GeonamesAutocomplete.php
+#: app/Module/OpenRouteServiceAutocomplete.php
 #: resources/views/admin/control-panel.phtml
 msgid "Autocomplete"
 msgstr ""
@@ -2004,25 +1984,21 @@ msgstr "Vidējais bērnu skaits ģimenē"
 msgid "Avoid spaces and punctuation. A family name might be a good choice."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Azerbaijan"
 msgstr "Azerbaidžāna"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bahamas"
 msgstr "Bahamu salas"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bahrain"
 msgstr "Bahreina"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bangladesh"
@@ -2105,7 +2081,6 @@ msgstr ""
 msgid "Bar mitzvah"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Barbados"
@@ -2128,7 +2103,6 @@ msgstr ""
 msgid "Begins with"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Belarus"
@@ -2139,25 +2113,21 @@ msgstr "Baltkrievija"
 msgid "Belgian Chocolate"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Belgium"
 msgstr "Beļģija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Belize"
 msgstr "Beliza"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Benin"
 msgstr "Benina"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bermuda"
@@ -2172,7 +2142,6 @@ msgstr ""
 msgid "Best man"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bhutan"
@@ -2387,13 +2356,11 @@ msgstr ""
 msgid "Boise, Idaho, United States"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bolivia"
 msgstr "Bolīvija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bonaire, Sint Eustatius and Saba"
@@ -2410,7 +2377,6 @@ msgstr ""
 msgid "Born in the covenant"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bosnia and Herzegovina"
@@ -2429,7 +2395,6 @@ msgstr ""
 msgid "Both dead"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Botswana"
@@ -2440,7 +2405,6 @@ msgstr "Botsvāna"
 msgid "Bountiful, Utah, United States"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bouvet Island"
@@ -2458,7 +2422,6 @@ msgstr "Atzari"
 msgid "Branches of the %s family"
 msgstr "Atzari %s ģimenei"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "Brazil"
@@ -2486,13 +2449,11 @@ msgstr ""
 msgid "Brit milah"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "British Indian Ocean Territory"
 msgstr "Indijas okeāna Britu teritorija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "British Virgin Islands"
@@ -2503,7 +2464,6 @@ msgstr "Britu Virdžīnas"
 msgid "Brother"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Brunei Darussalam"
@@ -2514,7 +2474,6 @@ msgstr "Bruneja"
 msgid "Buenos Aires, Argentina"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Bulgaria"
@@ -2618,6 +2577,10 @@ msgid "Burial of a parent"
 msgstr ""
 
 #: app/Services/IndividualFactsService.php
+msgid "Burial of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Burial of a paternal grandfather"
 msgstr ""
 
@@ -2655,13 +2618,11 @@ msgstr ""
 msgid "Burials"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Burkina Faso"
 msgstr "Burkinafaso"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Burundi"
@@ -2714,13 +2675,11 @@ msgstr ""
 msgid "Call number"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Cambodia"
 msgstr "Kambodža"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Cameroon"
@@ -2731,7 +2690,6 @@ msgstr "Kamerūna"
 msgid "Campinas, Brazil"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "Canada"
@@ -2742,7 +2700,6 @@ msgstr "Kanāda"
 msgid "Cannot write to the folder “%s”."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Cape Verde"
@@ -2789,7 +2746,6 @@ msgstr ""
 msgid "Caution! This may take a long time. Be patient."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Cayman Islands"
@@ -2829,7 +2785,6 @@ msgstr ""
 msgid "Census transcript"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Central African Republic"
@@ -2844,7 +2799,6 @@ msgstr ""
 msgid "Certificate"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Chad"
@@ -3025,13 +2979,11 @@ msgstr ""
 msgid "Children's data"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Chile"
 msgstr "Čīle"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "China"
@@ -3128,7 +3080,6 @@ msgstr ""
 msgid "Christening of a son"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Christmas Island"
@@ -3205,7 +3156,6 @@ msgstr ""
 msgid "Cochabamba, Bolivia"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Cocos (Keeling) Islands"
@@ -3221,7 +3171,6 @@ msgstr ""
 msgid "Cold Day"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Colombia"
@@ -3271,7 +3220,6 @@ msgstr ""
 msgid "Communicate directly with other users, using private messages."
 msgstr "Komunicēt pa tiešo ar citiem lietotājiem, izmantojot privātos ziņojumus."
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Comoros"
@@ -3406,7 +3354,6 @@ msgstr ""
 msgid "Convert to"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Cook Islands"
@@ -3427,7 +3374,6 @@ msgstr ""
 
 #: resources/views/edit/icon-fact-copy.phtml
 #: resources/views/individual-page-name.phtml
-#: resources/views/modules/share-url/share.phtml
 msgid "Copy"
 msgstr ""
 
@@ -3462,7 +3408,6 @@ msgstr ""
 msgid "Correspondence"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Costa Rica"
@@ -3481,10 +3426,6 @@ msgstr ""
 #: app/Gedcom.php
 msgid "Country"
 msgstr "Valsts"
-
-#: app/Http/Controllers/ManageMediaData.php
-msgid "Create"
-msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
 #: resources/views/admin/control-panel.phtml
@@ -3666,6 +3607,10 @@ msgid "Cremation of a parent"
 msgstr ""
 
 #: app/Services/IndividualFactsService.php
+msgid "Cremation of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Cremation of a paternal grandfather"
 msgstr ""
 
@@ -3693,19 +3638,16 @@ msgstr ""
 msgid "Cremation of a wife"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Croatia"
 msgstr "Horvātija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Cuba"
 msgstr "Kuba"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Curaçao"
@@ -3732,6 +3674,10 @@ msgstr ""
 msgid "Custom module"
 msgstr ""
 
+#: resources/views/admin/control-panel.phtml
+msgid "Custom modules"
+msgstr ""
+
 #: app/Module/PrivacyPolicy.php
 msgid "Custom statement"
 msgstr ""
@@ -3745,13 +3691,11 @@ msgstr ""
 msgid "Customize this page"
 msgstr "Pielāgot šo lapu"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Cyprus"
 msgstr "Kipra"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Czech Republic"
@@ -3762,7 +3706,6 @@ msgstr "Čehija"
 msgid "Córdoba, Argentina"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Côte d’Ivoire"
@@ -4216,6 +4159,10 @@ msgid "Death of a parent"
 msgstr "Vecāku nāve"
 
 #: app/Services/IndividualFactsService.php
+msgid "Death of a partner"
+msgstr ""
+
+#: app/Services/IndividualFactsService.php
 msgid "Death of a paternal grandfather"
 msgstr "Nomira vectēvs no tēva puses"
 
@@ -4302,8 +4249,7 @@ msgstr ""
 msgid "Degree"
 msgstr ""
 
-#: app/Http/Controllers/ManageMediaData.php app/Module/FixPrimaryTag.php
-#: resources/views/admin/locations.phtml
+#: app/Module/FixPrimaryTag.php resources/views/admin/locations.phtml
 #: resources/views/admin/trees-privacy.phtml resources/views/admin/trees.phtml
 #: resources/views/admin/users-table-options.phtml
 #: resources/views/edit-blocks-block.phtml
@@ -4326,20 +4272,8 @@ msgstr "Dzēst"
 msgid "Delete inactive users"
 msgstr ""
 
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Delete selected messages"
-msgstr "Dzēst izvēlētos ziņojumus"
-
-#: resources/views/admin/modules.phtml
-msgid "Delete the preferences for this module."
-msgstr ""
-
 #: resources/views/individual-page-name.phtml
 msgid "Delete this name"
-msgstr ""
-
-#: resources/views/admin/locations.phtml
-msgid "Delete unused locations"
 msgstr ""
 
 #: resources/views/edit-account-page.phtml
@@ -4354,7 +4288,6 @@ msgstr ""
 msgid "Deleting…"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Democratic Republic of the Congo"
@@ -4364,7 +4297,6 @@ msgstr "Kongo (Kinšasa)"
 msgid "Demographic data"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Denmark"
@@ -4472,6 +4404,10 @@ msgstr ""
 msgid "Direct line ancestors and their families"
 msgstr ""
 
+#: resources/views/admin/control-panel.phtml
+msgid "Disabled"
+msgstr ""
+
 #: resources/views/lists/datatables-attributes.phtml
 #, php-format
 msgid "Display %s"
@@ -4500,7 +4436,6 @@ msgstr ""
 msgid "Divorces by century"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Djibouti"
@@ -4531,20 +4466,17 @@ msgstr "Dokuments"
 msgid "Domain name"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Dominica"
 msgstr "Dominika"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Dominican Republic"
 msgstr "Dominikāna"
 
 #: app/Module/ClippingsCartModule.php
-#: resources/views/modules/share-anniversary/share.phtml
 msgid "Download"
 msgstr "Lejupielādēt"
 
@@ -4610,7 +4542,6 @@ msgstr ""
 msgid "Earliest marriage"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Ecuador"
@@ -4696,13 +4627,11 @@ msgstr ""
 msgid "Education"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Egypt"
 msgstr "Ēģipte"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "El Salvador"
@@ -4812,11 +4741,18 @@ msgstr ""
 msgid "Engagement"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "England"
 msgstr "Anglija"
+
+#: app/Elements/PlaceLatitude.php
+msgid "Enter a latitude between 90° S and 90° N."
+msgstr ""
+
+#: app/Elements/PlaceLongtitude.php
+msgid "Enter a longitude between 180° W and 180° E."
+msgstr ""
 
 #: resources/views/modules/favorites/favorites.phtml
 msgid "Enter an optional note about this favorite"
@@ -4835,13 +4771,11 @@ msgstr ""
 msgid "Entire record"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Equatorial Guinea"
 msgstr "Ekvatoriālā Gvineja"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Eritrea"
@@ -4866,13 +4800,11 @@ msgstr ""
 msgid "Estimated dates for birth and death"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Estonia"
 msgstr "Igaunija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Ethiopia"
@@ -5111,7 +5043,6 @@ msgstr ""
 msgid "Facts for new individuals"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Falkland Islands"
@@ -5312,7 +5243,6 @@ msgstr "Ventilatora diagramma"
 msgid "Fan chart of %s"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Faroe Islands"
@@ -5390,7 +5320,6 @@ msgstr ""
 msgid "Field value"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Fiji"
@@ -5456,11 +5385,6 @@ msgstr "Filtrs"
 msgid "Find a source"
 msgstr ""
 
-#: resources/views/edit/input-addon-keyboard.phtml
-#: resources/views/edit/shared-note.phtml
-msgid "Find a special character"
-msgstr ""
-
 #: app/Module/RelationshipsChartModule.php
 msgid "Find all possible relationships"
 msgstr ""
@@ -5492,7 +5416,6 @@ msgstr ""
 msgid "Find unrelated individuals"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Finland"
@@ -5636,7 +5559,6 @@ msgstr ""
 msgid "Foster mother"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "France"
@@ -5657,19 +5579,16 @@ msgstr ""
 msgid "French"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "French Guiana"
 msgstr "Francijas Gviāna"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "French Polynesia"
 msgstr "Francijas Polinēzija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "French Southern Territories"
@@ -5771,13 +5690,11 @@ msgstr ""
 msgid "GOV identifier type"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Gabon"
 msgstr "Gabona"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Gambia"
@@ -5877,17 +5794,17 @@ msgstr "Ģeogrāfiskie dati"
 
 #. I18N: find latitude/longitude for a place
 #: app/Http/Controllers/ModulesMapGeoLocations.php
+#: app/Module/MapGeoLocationGeonames.php
+#: app/Module/MapGeoLocationOpenRouteService.php
 #: resources/views/admin/control-panel.phtml
 msgid "Geolocation"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Georgia"
 msgstr "Gruzija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Germany"
@@ -5897,13 +5814,11 @@ msgstr "Vācija"
 msgid "Germany / Austria"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Ghana"
 msgstr "Gana"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Gibraltar"
@@ -5984,7 +5899,6 @@ msgstr ""
 msgid "Greatest age between siblings"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Greece"
@@ -6001,7 +5915,6 @@ msgstr "Grieķu"
 msgid "Green Beam"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Greenland"
@@ -6012,7 +5925,6 @@ msgstr "Grenlande"
 msgid "Gregorian"
 msgstr "Gregora"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Grenada"
@@ -6023,13 +5935,11 @@ msgstr "Grenāda"
 msgid "Guadalajara, Mexico"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Guadeloupe"
 msgstr "Gvadelupa"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Guam"
@@ -6049,7 +5959,6 @@ msgctxt "MALE"
 msgid "Guardian"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Guatemala"
@@ -6065,25 +5974,21 @@ msgstr ""
 msgid "Guayaquil, Ecuador"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Guernsey"
 msgstr "Gērnsija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Guinea"
 msgstr "Gvineja"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Guinea-Bissau"
 msgstr "Gvineja-Bisava"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Guyana"
@@ -6098,7 +6003,6 @@ msgstr "HTML"
 msgid "Hair color"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Haiti"
@@ -6156,7 +6060,6 @@ msgstr ""
 msgid "Header"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Heard Island and McDonald Islands"
@@ -6293,14 +6196,12 @@ msgstr ""
 msgid "Home page"
 msgstr "Mājaslapa"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Honduras"
 msgstr "Hondurasa"
 
 #. I18N: Location of an LDS church temple
-#. I18N: Name of a country or state
 #: app/Elements/TempleCode.php app/StatisticsData.php
 #, fuzzy
 msgid "Hong Kong"
@@ -6339,7 +6240,6 @@ msgstr ""
 msgid "How much recursion to use when searching for relationships"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Hungary"
@@ -6364,7 +6264,6 @@ msgstr ""
 msgid "IP address"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Iceland"
@@ -6620,7 +6519,6 @@ msgstr ""
 msgid "Include the individual’s immediate family"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "India"
@@ -6734,7 +6632,6 @@ msgstr "Personas"
 msgid "Individuals with sources"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Indonesia"
@@ -6806,31 +6703,26 @@ msgstr ""
 msgid "Invalid GEDCOM value."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Iran"
 msgstr "Irāna"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Iraq"
 msgstr "Irāka"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Ireland"
 msgstr "Īrija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Isle of Man"
 msgstr "Menas sala"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Israel"
@@ -6844,7 +6736,6 @@ msgstr ""
 msgid "It is not recommended to use custom GEDCOM tags. This data can be lost when you transfer it to other applications."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Italy"
@@ -6855,7 +6746,6 @@ msgstr "Itālija"
 msgid "Jalali"
 msgstr "Persiešu"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Jamaica"
@@ -6867,13 +6757,11 @@ msgctxt "NOMINATIVE"
 msgid "January"
 msgstr "janvāris"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "Japan"
 msgstr "Japāna"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Jersey"
@@ -6895,7 +6783,6 @@ msgstr ""
 msgid "John /DOE/"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Jordan"
@@ -6937,7 +6824,6 @@ msgstr ""
 msgid "Kansas City, Missouri, United States"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Kazakhstan"
@@ -6948,17 +6834,12 @@ msgstr "Kazahstāna"
 msgid "Keep media objects"
 msgstr ""
 
-#: resources/views/modals/on-screen-keyboard.phtml
-msgid "Keep open"
-msgstr ""
-
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 msgid "Keep the existing “last change” information"
 msgstr "Paturēt “pēdējo izmaiņu” informāciju"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Kenya"
@@ -6968,7 +6849,6 @@ msgstr "Kenija"
 msgid "Keyword examples"
 msgstr "Atslēgas vārdu piemēri"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Kiribati"
@@ -6979,13 +6859,11 @@ msgstr "Kiribati"
 msgid "Kona, Hawaii, United States"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Korea"
 msgstr "Dienvidkoreja"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Kuwait"
@@ -6996,7 +6874,6 @@ msgstr "Kuveita"
 msgid "Kyiv, Ukraine"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Kyrgyzstan"
@@ -7082,7 +6959,6 @@ msgstr "Valoda"
 msgid "Languages"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Laos"
@@ -7169,7 +7045,6 @@ msgstr ""
 msgid "Latitude"
 msgstr "Platums"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Latvia"
@@ -7206,7 +7081,6 @@ msgstr ""
 msgid "Leaves"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Lebanon"
@@ -7237,7 +7111,6 @@ msgstr ""
 msgid "Length of marriage"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Lesotho"
@@ -7262,19 +7135,16 @@ msgctxt "paper size"
 msgid "Letter"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Liberia"
 msgstr "Libērija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Libya"
 msgstr "Lībija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Liechtenstein"
@@ -7353,7 +7223,6 @@ msgstr ""
 msgid "Lists"
 msgstr "Saraksti"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Lithuania"
@@ -7453,25 +7322,21 @@ msgstr ""
 msgid "Lubbock, Texas, United States"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Luxembourg"
 msgstr "Luksemburga"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Macau"
 msgstr "ĶTR īpašais administratīvais reģions Makao"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Macedonia"
 msgstr "Ziemeļmaķedonija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Madagascar"
@@ -7492,19 +7357,16 @@ msgstr ""
 msgid "Maidenhead location code"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Malawi"
 msgstr "Malāvija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Malaysia"
 msgstr "Malaizija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Maldives"
@@ -7523,13 +7385,11 @@ msgstr "Vīrietis"
 msgid "Males"
 msgstr "Vīrieši"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Mali"
 msgstr "Mali"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Malta"
@@ -7813,13 +7673,11 @@ msgstr ""
 msgid "Married name"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Marshall Islands"
 msgstr "Māršala salas"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Martinique"
@@ -7845,13 +7703,11 @@ msgstr ""
 msgid "Matomo™ / Piwik™ analytics"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Mauritania"
 msgstr "Mauritānija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Mauritius"
@@ -7873,7 +7729,6 @@ msgctxt "NOMINATIVE"
 msgid "May"
 msgstr "maijs"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Mayotte"
@@ -8042,7 +7897,6 @@ msgstr "Ziņojums"
 msgid "Messages"
 msgstr "Ziņojumi"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Mexico"
@@ -8063,7 +7917,6 @@ msgstr ""
 msgid "Microfilm"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Micronesia"
@@ -8099,7 +7952,9 @@ msgstr ""
 msgid "Moderators"
 msgstr ""
 
-#: resources/views/admin/components.phtml resources/views/admin/modules.phtml
+#: resources/views/admin/components.phtml
+#: resources/views/admin/control-panel.phtml
+#: resources/views/admin/modules.phtml
 msgid "Module"
 msgstr ""
 
@@ -8122,7 +7977,6 @@ msgstr ""
 msgid "Modules"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Moldova"
@@ -8133,19 +7987,16 @@ msgstr "Moldova"
 msgid "Mon"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Monaco"
 msgstr "Monako"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Mongolia"
 msgstr "Mongolija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Montenegro"
@@ -8204,13 +8055,11 @@ msgstr ""
 msgid "Montreal, Quebec, Canada"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Montserrat"
 msgstr "Montserrata"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Morocco"
@@ -8315,7 +8164,6 @@ msgstr ""
 msgid "Move up"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Mozambique"
@@ -8357,7 +8205,6 @@ msgstr "Manas lapas"
 msgid "My pedigree"
 msgstr "Mans ciltsraksts"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Myanmar"
@@ -8416,7 +8263,6 @@ msgstr ""
 msgid "Namesake"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Namibia"
@@ -8443,7 +8289,6 @@ msgstr ""
 msgid "Naturalization"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Nauru"
@@ -8459,13 +8304,11 @@ msgstr ""
 msgid "Nauvoo (original), Illinois, United States"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Nepal"
 msgstr "Nepāla"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Netherlands"
@@ -8480,7 +8323,6 @@ msgstr ""
 msgid "Never married"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "New Caledonia"
@@ -8495,7 +8337,6 @@ msgstr ""
 msgid "New York, New York, United States"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "New Zealand"
@@ -8540,7 +8381,6 @@ msgstr ""
 msgid "Next image"
 msgstr "Nākošā bilde"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Nicaragua"
@@ -8550,19 +8390,16 @@ msgstr "Nikaragva"
 msgid "Nickname"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Niger"
 msgstr "Nigēra"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Nigeria"
 msgstr "Nigērija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Niue"
@@ -8667,6 +8504,7 @@ msgstr ""
 msgid "No privacy policy has been configured for this website."
 msgstr ""
 
+#: app/Module/FixSearchAndReplace.php
 #: resources/views/lists/datatables-attributes.phtml
 msgid "No records to display"
 msgstr "Nav ierakstu, ko parādīt"
@@ -8718,7 +8556,6 @@ msgstr ""
 msgid "None"
 msgstr "Nav"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Norfolk Island"
@@ -8728,7 +8565,6 @@ msgstr "Norfolkas sala"
 msgid "Normally, any changes made to a family tree need to be reviewed by a moderator. This option allows a user to make changes without needing a moderator."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "North Korea"
@@ -8738,19 +8574,16 @@ msgstr "Ziemeļkoreja"
 msgid "Northern America"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Northern Ireland"
 msgstr "Ziemeļīrija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Northern Mariana Islands"
 msgstr "Ziemeļu Marianas salas"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Norway"
@@ -8949,7 +8782,6 @@ msgstr ""
 msgid "Occupations"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Occupied Palestinian Territory"
@@ -9004,7 +8836,6 @@ msgstr ""
 msgid "Olivia"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Oman"
@@ -9184,13 +9015,11 @@ msgstr "Lappušošana"
 msgid "Painting"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Pakistan"
 msgstr "Pakistāna"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Palau"
@@ -9206,7 +9035,6 @@ msgstr ""
 msgid "Palmyra, New York, United States"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Panama"
@@ -9222,13 +9050,11 @@ msgstr ""
 msgid "Papeete, Tahiti"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Papua New Guinea"
 msgstr "Papua-Jaungvineja"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Paraguay"
@@ -9337,13 +9163,11 @@ msgstr ""
 msgid "Perth, Australia"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Peru"
 msgstr "Peru"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Philippines"
@@ -9417,7 +9241,6 @@ msgstr ""
 msgid "Pink Plastic"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Pitcairn"
@@ -9600,7 +9423,6 @@ msgstr ""
 msgid "Please try again."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Poland"
@@ -9638,7 +9460,6 @@ msgstr ""
 msgid "Portrait"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Portugal"
@@ -9705,7 +9526,7 @@ msgstr ""
 msgid "Preston, England"
 msgstr ""
 
-#: app/Http/Controllers/DataFixData.php app/Http/Controllers/DataFixPreview.php
+#: app/Http/Controllers/DataFixPreview.php
 #: resources/views/admin/analytics-edit.phtml
 msgid "Preview"
 msgstr ""
@@ -9722,7 +9543,8 @@ msgstr ""
 msgid "Priority"
 msgstr ""
 
-#: app/Http/Controllers/TreePrivacy.php resources/views/admin/trees.phtml
+#: app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml resources/views/admin/trees.phtml
 msgid "Privacy"
 msgstr ""
 
@@ -9791,7 +9613,6 @@ msgstr ""
 msgid "Publication"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Puerto Rico"
@@ -9801,7 +9622,6 @@ msgstr "Puertoriko"
 msgid "Purpose of processing"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Qatar"
@@ -9988,10 +9808,6 @@ msgstr ""
 msgid "Reject"
 msgstr ""
 
-#: resources/views/pending-changes-page.phtml
-msgid "Reject all changes"
-msgstr ""
-
 #. I18N: Name of a module/report
 #: app/Module/IndividualFamiliesReportModule.php
 #: resources/xml/reports/individual_ext_report.xml
@@ -10129,10 +9945,6 @@ msgstr ""
 msgid "Replacement text"
 msgstr "Aizvietojamais teksts"
 
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Reply"
-msgstr "Atbildēt"
-
 #: resources/views/admin/modules.phtml resources/views/report-select-page.phtml
 msgid "Report"
 msgstr ""
@@ -10176,7 +9988,6 @@ msgstr ""
 msgid "Repository name"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Republic of the Congo"
@@ -10272,7 +10083,6 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Romania"
@@ -10309,19 +10119,16 @@ msgstr ""
 msgid "Russell"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "Russia"
 msgstr "Krievija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Rwanda"
 msgstr "Ruanda"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Réunion"
@@ -10368,43 +10175,36 @@ msgstr ""
 msgid "Sage"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Barthélemy"
 msgstr "Senbartelmī"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Helena"
 msgstr "Sv.Helēnas sala"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Kitts and Nevis"
 msgstr "Sentkitsa un Nevisa"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Lucia"
 msgstr "Sentlūsija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Martin"
 msgstr "Senmartēna"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Pierre and Miquelon"
 msgstr "Senpjēra un Mikelona"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Saint Vincent and the Grenadines"
@@ -10419,7 +10219,6 @@ msgstr ""
 msgid "Same as uploaded file"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Samoa"
@@ -10440,7 +10239,6 @@ msgstr ""
 msgid "San José, Costa Rica"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "San Marino"
@@ -10461,7 +10259,6 @@ msgstr ""
 msgid "Santo Domingo, Dominican Republic"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Sao Tome and Principe"
@@ -10472,7 +10269,6 @@ msgstr "Santome un Prinsipi"
 msgid "Sat"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "Saudi Arabia"
@@ -10486,7 +10282,6 @@ msgstr ""
 msgid "School or college"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Scotland"
@@ -10522,8 +10317,7 @@ msgstr ""
 
 #. I18N: A button label.
 #. I18N: Name of a module
-#: app/Module/SearchMenuModule.php resources/views/admin/data-fix-page.phtml
-#: resources/views/admin/location-edit.phtml
+#: app/Module/SearchMenuModule.php resources/views/admin/location-edit.phtml
 #: resources/views/layouts/default.phtml
 #: resources/views/modules/descendancy/sidebar.phtml
 #: resources/views/modules/fix-place-names/options.phtml
@@ -10672,12 +10466,6 @@ msgctxt "MALE"
 msgid "Seller"
 msgstr ""
 
-#: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
-#: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
-msgid "Send"
-msgstr "Sūtīt"
-
 #: app/Http/Controllers/Contact.php app/Http/Controllers/Message.php
 #: app/StatisticsData.php
 #: resources/views/modules/user-messages/user-messages.phtml
@@ -10730,7 +10518,6 @@ msgstr ""
 msgid "Sending server name"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Senegal"
@@ -10755,7 +10542,6 @@ msgctxt "NOMINATIVE"
 msgid "September"
 msgstr "septembris"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Serbia"
@@ -10832,11 +10618,6 @@ msgstr ""
 msgid "Set the status to “approved”."
 msgstr ""
 
-#. I18N: Help text for the “Allow users to see raw GEDCOM records” configuration setting
-#: resources/views/admin/trees-preferences.phtml
-msgid "Setting this to <b>Yes</b> will place links on individuals, sources, and families to let users bring up another window containing the raw data taken right out of the GEDCOM file."
-msgstr ""
-
 #: resources/views/layouts/setup.phtml
 msgid "Setup wizard for webtrees"
 msgstr ""
@@ -10850,7 +10631,6 @@ msgstr ""
 msgid "Sex"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Seychelles"
@@ -11218,6 +10998,7 @@ msgstr ""
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/modals/restriction-fields.phtml
 msgid "Show to members"
@@ -11225,6 +11006,7 @@ msgstr ""
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/modals/restriction-fields.phtml
 msgid "Show to visitors"
@@ -11265,7 +11047,6 @@ msgstr ""
 msgid "Sidebars"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Sierra Leone"
@@ -11295,13 +11076,11 @@ msgstr ""
 msgid "Simple dates are assumed to be in the gregorian calendar. To specify a date in another calendar, add a keyword before the date. This keyword is optional if the month or year format make the date unambiguous."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "Singapore"
 msgstr "Singapūra"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Sint Maarten"
@@ -11370,13 +11149,11 @@ msgstr "Bilžu prezentācija"
 msgid "Slide show interval"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Slovakia"
 msgstr "Slovākija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Slovenia"
@@ -11395,13 +11172,11 @@ msgstr ""
 msgid "Social security number"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Solomon Islands"
 msgstr "Zālamana salas"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Somalia"
@@ -11546,7 +11321,6 @@ msgstr ""
 msgid "Sources to the events"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "South Africa"
@@ -11556,7 +11330,6 @@ msgstr "Dienvidāfrikas Republika"
 msgid "South America"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "South Georgia and the South Sandwich Islands"
@@ -11566,13 +11339,11 @@ msgstr "Dienviddžordžija un Dienvidsendviču salas"
 msgid "South Korea"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "South Sudan"
 msgstr "Dienvidsudāna"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Spain"
@@ -11613,7 +11384,6 @@ msgstr ""
 msgid "Spouses and children"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Sri Lanka"
@@ -11749,7 +11519,6 @@ msgstr ""
 msgid "Submitters"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Sudan"
@@ -11764,13 +11533,16 @@ msgstr ""
 msgid "Supervisory authority"
 msgstr ""
 
+#: resources/views/admin/control-panel.phtml
+msgid "Support"
+msgstr ""
+
 #. I18N: %s is a URL/link to the project website
 #: resources/views/admin/control-panel.phtml
 #, php-format
 msgid "Support and documentation can be found at %s."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Suriname"
@@ -11827,7 +11599,6 @@ msgstr ""
 msgid "Suva, Fiji"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Svalbard and Jan Mayen"
@@ -11838,19 +11609,16 @@ msgstr "Svalbāra un Jana Majena sala"
 msgid "Swap individuals"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Swaziland"
 msgstr "Svatini"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Sweden"
 msgstr "Zviedrija"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "Switzerland"
@@ -11865,7 +11633,6 @@ msgstr ""
 msgid "Synchronize family trees with GEDCOM files"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Syria"
@@ -11918,13 +11685,11 @@ msgstr ""
 msgid "Taipei, Taiwan"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Taiwan"
 msgstr "Taivāna"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Tajikistan"
@@ -11935,7 +11700,6 @@ msgstr "Tadžikistāna"
 msgid "Tampico, Mexico"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Tanzania"
@@ -11984,7 +11748,6 @@ msgstr ""
 msgid "Text direction"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "Thailand"
@@ -13127,7 +12890,6 @@ msgstr "Laika skala"
 msgid "Timestamp"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Timor-Leste"
@@ -13214,13 +12976,11 @@ msgstr ""
 msgid "To use this service, you need an account."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Togo"
 msgstr "Togo"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Tokelau"
@@ -13236,7 +12996,6 @@ msgstr ""
 msgid "Tombstone"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Tonga"
@@ -13392,7 +13151,6 @@ msgstr ""
 msgid "Tree"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Trinidad and Tobago"
@@ -13408,13 +13166,11 @@ msgstr ""
 msgid "Tue"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Tunisia"
 msgstr "Tunisija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Turkey"
@@ -13424,19 +13180,16 @@ msgstr "Turcija"
 msgid "Turkey, UAE, Indonesia, Malaysia, Vietnam"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Turkmenistan"
 msgstr "Turkmenistāna"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Turks and Caicos Islands"
 msgstr "Tērksas un Kaikosas salas"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Tuvalu"
@@ -13521,25 +13274,21 @@ msgstr ""
 msgid "URL"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "US Minor Outlying Islands"
 msgstr "ASV Mazās Aizjūras salas"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "US Virgin Islands"
 msgstr "ASV Virdžīnas"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Uganda"
 msgstr "Uganda"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Ukraine"
@@ -13565,19 +13314,16 @@ msgstr ""
 msgid "Unique identifiers allow the same record to be found in different family trees and in different systems. They will be added whenever records are created or updated. If you do not want unique identifiers to be displayed, you can hide them using the privacy rules."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "United Arab Emirates"
 msgstr "Apvienotie Arābu Emirāti"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "United Kingdom"
 msgstr "Apvienotā Karaliste"
 
-#. I18N: Name of a country or state
 #: app/Module/PrivacyPolicy.php app/StatisticsData.php
 #, fuzzy
 msgid "United States"
@@ -13635,14 +13381,6 @@ msgstr ""
 msgid "Upcoming events"
 msgstr "Gaidāmie notikumi"
 
-#: app/Http/Controllers/DataFixData.php
-msgid "Update"
-msgstr "Atjaunināt"
-
-#: resources/views/admin/data-fix-page.phtml
-msgid "Update all"
-msgstr "Atjaunot visu"
-
 #. I18N: Name of a module
 #: app/Module/FixPlaceNames.php
 msgid "Update place names"
@@ -13679,7 +13417,6 @@ msgstr ""
 msgid "Upload one or more media files from your local computer. Media files can be pictures, video, audio, or other formats."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Uruguay"
@@ -13827,7 +13564,6 @@ msgstr "Lietotāji"
 msgid "User’s account has been inactive too long: "
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Uzbekistan"
@@ -13838,7 +13574,6 @@ msgstr "Uzbekistāna"
 msgid "Vancouver, British Columbia, Canada"
 msgstr "Vankūvera, Britu Kolumbija, Kanāda"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Vanuatu"
@@ -13849,13 +13584,11 @@ msgstr "Vanuatu"
 msgid "Various statistics charts."
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Vatican City"
 msgstr "Vatikāns"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Venezuela"
@@ -13880,6 +13613,7 @@ msgid "Vernal, Utah, United States"
 msgstr ""
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/database-information.phtml
 msgid "Version"
 msgstr ""
@@ -13889,7 +13623,6 @@ msgstr ""
 msgid "Video"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Vietnam"
@@ -13940,13 +13673,11 @@ msgstr ""
 msgid "Vital records"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Wales"
 msgstr "Velsa"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Wallis and Futuna"
@@ -14032,7 +13763,6 @@ msgstr ""
 msgid "Welcome to this genealogy website"
 msgstr "Sveicināti ģenealoģijas mājaslapā"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Western Sahara"
@@ -14067,6 +13797,11 @@ msgstr ""
 #: resources/views/modules/privacy-policy/page.phtml
 #, php-format
 msgid "Where we operate online services that children may access directly, the minimum age for consent in our jurisdiction is %s years."
+msgstr ""
+
+#. I18N: A configuration setting
+#: resources/views/admin/trees-preferences.phtml
+msgid "Who can edit raw GEDCOM data"
 msgstr ""
 
 #. I18N: A configuration setting
@@ -14157,7 +13892,6 @@ msgstr "Yahrzeiten modulis"
 msgid "Year:"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Yemen"
@@ -14392,13 +14126,11 @@ msgstr ""
 msgid "ZIP"
 msgstr ""
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Zambia"
 msgstr "Zambija"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Zimbabwe"
@@ -14425,6 +14157,7 @@ msgstr ""
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
+#: resources/views/pending-changes-page.phtml
 msgid "accept"
 msgstr ""
 
@@ -14450,6 +14183,7 @@ msgstr ""
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
+#: resources/views/pending-changes-page.phtml
 msgid "accept all"
 msgstr ""
 
@@ -14497,6 +14231,12 @@ msgstr ""
 #: resources/xml/reports/descendancy_report.xml
 msgid "and"
 msgstr ""
+
+#. I18N: A button label. Apply the selected options.
+#: resources/views/components/apply.phtml
+#, fuzzy
+msgid "apply"
+msgstr "lietot"
 
 #: resources/views/admin/trees-import.phtml
 msgid "automatic"
@@ -14602,7 +14342,6 @@ msgstr ""
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
-#: resources/views/modals/on-screen-keyboard.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr ""
@@ -14641,6 +14380,11 @@ msgstr ""
 msgid "continue"
 msgstr ""
 
+#: resources/views/modules/share-url/share.phtml
+#, fuzzy
+msgid "copy"
+msgstr "kopēt"
+
 #: app/Elements/GeneatiqueAct.php
 msgctxt "NOUN"
 msgid "copy"
@@ -14648,6 +14392,7 @@ msgstr ""
 
 #. I18N: A button label.
 #: app/Elements/PafUid.php app/Elements/Uid.php
+#: resources/views/admin/media-create.phtml
 #: resources/views/admin/trees-create.phtml
 msgid "create"
 msgstr ""
@@ -14680,12 +14425,26 @@ msgid "degrees"
 msgstr "grādi"
 
 #. I18N: A button label.
+#: app/Http/Controllers/ManageMediaData.php
 #: resources/views/admin/changes-log.phtml
 #: resources/views/admin/clean-data.phtml resources/views/admin/locations.phtml
-#: resources/views/admin/site-logs.phtml
+#: resources/views/admin/modules.phtml resources/views/admin/site-logs.phtml
 #: resources/views/admin/users-cleanup.phtml
+#: resources/views/edit-account-page.phtml
+#: resources/views/modules/stories/config.phtml
+#: resources/views/modules/user-messages/user-messages.phtml
 msgid "delete"
 msgstr ""
+
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "delete selected messages"
+msgstr "dzēst izvēlētos ziņojumus"
+
+#: resources/views/admin/locations.phtml
+#, fuzzy
+msgid "delete unused locations"
+msgstr "dzēst neizmantotās vietas"
 
 #: resources/xml/reports/descendancy_report.xml
 msgctxt "FEMALE"
@@ -14712,6 +14471,7 @@ msgstr ""
 #: resources/views/admin/site-logs.phtml
 #: resources/views/admin/trees-export.phtml
 #: resources/views/modules/clippings/download.phtml
+#: resources/views/modules/share-anniversary/share.phtml
 #: resources/views/report-setup-page.phtml
 msgid "download"
 msgstr "lejupielādēt"
@@ -14723,7 +14483,9 @@ msgstr ""
 #: resources/views/admin/components.phtml
 #: resources/views/family-page-menu.phtml
 #: resources/views/individual-page-menu.phtml
-#: resources/views/media-page-menu.phtml resources/views/record-page-menu.phtml
+#: resources/views/media-page-menu.phtml
+#: resources/views/modules/stories/config.phtml
+#: resources/views/record-page-menu.phtml
 msgid "edit"
 msgstr "labot"
 
@@ -14781,11 +14543,6 @@ msgstr ""
 #. I18N: Type of location hierarchy
 #: app/Elements/HierarchicalRelationship.php
 msgid "geographic"
-msgstr ""
-
-#. I18N: A button label.
-#: resources/views/edit/new-individual.phtml
-msgid "go to new individual"
 msgstr ""
 
 #. I18N: layout option for the fan chart
@@ -15050,6 +14807,11 @@ msgstr ""
 msgid "political"
 msgstr ""
 
+#: app/Http/Controllers/DataFixData.php
+#, fuzzy
+msgid "preview"
+msgstr "priekšskatījums"
+
 #. I18N: A button label, previous page
 #: resources/js/webtrees/gallery.js
 #: resources/views/individual-page-images.phtml
@@ -15088,6 +14850,11 @@ msgstr ""
 msgid "records"
 msgstr ""
 
+#: resources/views/pending-changes-page.phtml
+#, fuzzy
+msgid "reject"
+msgstr "noraidīt"
+
 #: resources/views/family-page-pending.phtml
 #: resources/views/individual-page-pending.phtml
 #: resources/views/media-page-pending.phtml
@@ -15106,6 +14873,11 @@ msgctxt "You should review the deletion and then accept or reject it."
 msgid "reject"
 msgstr ""
 
+#: resources/views/pending-changes-page.phtml
+#, fuzzy
+msgid "reject all"
+msgstr "noraidīt visas izmaiņas"
+
 #. I18N: the status of an edit accepted/rejected/pending
 #: app/Enums/ChangeStatus.php
 msgid "rejected"
@@ -15121,10 +14893,10 @@ msgstr ""
 msgid "religious name"
 msgstr ""
 
-#. I18N: A button label.
-#: resources/views/search-replace-page.phtml
-msgid "replace"
-msgstr ""
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "reply"
+msgstr "atbildēt"
 
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
@@ -15158,7 +14930,6 @@ msgstr ""
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 #: resources/views/edit/link-child-to-family.phtml
 #: resources/views/edit/link-spouse-to-individual.phtml
-#: resources/views/edit/new-individual.phtml
 #: resources/views/edit/raw-gedcom-fact.phtml
 #: resources/views/edit/raw-gedcom-record.phtml
 #: resources/views/edit/reorder-children.phtml
@@ -15167,7 +14938,6 @@ msgstr ""
 #: resources/views/edit/reorder-media.phtml
 #: resources/views/edit/reorder-names.phtml
 #: resources/views/edit/shared-note.phtml
-#: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-save-cancel.phtml
 #: resources/views/modules/custom-css-js/edit.phtml
 #: resources/views/modules/edit-block-config.phtml
@@ -15186,8 +14956,21 @@ msgstr ""
 msgid "save"
 msgstr "saglabāt"
 
+#. I18N: A button label. Return to the previous page after saving.
+#: resources/views/components/save-and-return.phtml
+#, fuzzy
+msgid "save and return"
+msgstr "saglabāt un atgriezties"
+
+#. I18N: A button label. View the newly created record after saving.
+#: resources/views/components/save-and-return.phtml
+#, fuzzy
+msgid "save and view"
+msgstr "saglabāt un skatīt"
+
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
+#: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/site-logs.phtml
 #: resources/views/modules/media-list/page.phtml
 #: resources/views/search-advanced-page.phtml
@@ -15215,6 +14998,13 @@ msgstr ""
 msgid "select none"
 msgstr ""
 
+#: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
+#: resources/views/contact-page.phtml resources/views/message-page.phtml
+#: resources/views/modules/user-messages/user-messages.phtml
+#, fuzzy
+msgid "send"
+msgstr "sūtīt"
+
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "sex"
 msgstr "dzimums"
@@ -15225,8 +15015,7 @@ msgstr ""
 
 #: resources/views/admin/tags.phtml
 #: resources/views/admin/trees-preferences.phtml
-#: resources/views/edit/password.phtml resources/views/modules/faq/config.phtml
-#: resources/views/modules/stories/config.phtml
+#: resources/views/edit/password.phtml
 msgid "show"
 msgstr "parādīt"
 
@@ -15248,10 +15037,6 @@ msgstr ""
 #: resources/views/modules/user-blog/list.phtml
 #: resources/views/modules/yahrzeit/list.phtml
 msgid "show more"
-msgstr ""
-
-#: resources/views/modules/statistics-chart/custom.phtml
-msgid "show the chart"
 msgstr ""
 
 #. I18N: A button label.
@@ -15390,27 +15175,23 @@ msgstr ""
 msgid "up"
 msgstr ""
 
+#: app/Http/Controllers/DataFixData.php
 #: resources/views/admin/trees-unconnected.phtml
+#, fuzzy
 msgid "update"
-msgstr "Atjaunināt"
+msgstr "atjaunināt"
+
+#: resources/views/admin/data-fix-page.phtml
+#: resources/views/search-replace-page.phtml
+#, fuzzy
+msgid "update all"
+msgstr "atjaunot visu"
 
 #. I18N: A button label.
 #: resources/views/admin/media-upload.phtml
 msgid "upload"
 msgstr "augšupielādēt"
 
-#. I18N: A button label.
-#: resources/views/branches-page.phtml
-#: resources/views/modules/ancestors-chart/page.phtml
-#: resources/views/modules/compact-chart/page.phtml
-#: resources/views/modules/descendancy-chart/page.phtml
-#: resources/views/modules/family-book-chart/page.phtml
-#: resources/views/modules/fanchart/page.phtml
-#: resources/views/modules/hourglass-chart/page.phtml
-#: resources/views/modules/interactive-tree/page.phtml
-#: resources/views/modules/pedigree-chart/page.phtml
-#: resources/views/modules/pedigree-map/page.phtml
-#: resources/views/modules/relationships-chart/page.phtml
 #: resources/views/report-setup-page.phtml
 msgid "view"
 msgstr "skatīt"
@@ -15504,7 +15285,6 @@ msgstr[0] "±%s gads"
 msgstr[1] "±%s gadi"
 msgstr[2] "±%s gadi"
 
-#. I18N: Name of a country or state
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Åland Islands"

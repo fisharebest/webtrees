@@ -23,12 +23,16 @@ use Fisharebest\Webtrees\Elements\NameType;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Webtrees;
+
+use function array_keys;
+use function count;
+use function preg_match;
+use function str_contains;
+use function trim;
 
 /**
- * Children take a patronym instead of a surname.
- *
- * Sons get their father’s given name plus “sson”
- * Daughters get their father’s given name plus “sdottir”
+ * A patronym consists of the father's given name in the genitive and the child's suffix.
  */
 class IcelandicSurnameTradition extends DefaultSurnameTradition
 {
@@ -52,25 +56,37 @@ class IcelandicSurnameTradition extends DefaultSurnameTradition
     }
 
     /**
+     * @return array{M: array<string,string>, F: array<string,string>, patronym_stems: array<string,string>}
+     */
+    private static function givenNames(): array
+    {
+        static $names = null;
+
+        return $names ??= require Webtrees::ROOT_DIR . 'resources/data/icelandic-given-names.php';
+    }
+
+    /**
      * @return list<string>
      */
     public function newChildNames(Individual|null $father, Individual|null $mother, Sex $sex): array
     {
-        if (preg_match(self::REGEX_GIVN, $this->extractName($father), $match) === 1) {
-            switch ($sex) {
-                case Sex::Male:
-                    $givn = $match['GIVN'] . 'sson';
+        $suffix = match ($sex) {
+            Sex::Male   => 'son',
+            Sex::Female => 'dóttir',
+            default     => '',
+        };
 
-                    return [
-                        $this->buildName($givn, ['TYPE' => NameType::VALUE_BIRTH, 'GIVN' => $givn]),
-                    ];
+        if ($suffix !== '' && preg_match(self::REGEX_GIVN, $this->extractName($father), $match) === 1) {
+            $names    = self::givenNames();
+            $given    = $match['GIVN'];
+            $genitive = $names['patronym_stems'][$given] ?? $names['M'][$given] ?? null;
 
-                case Sex::Female:
-                    $givn = $match['GIVN'] . 'sdottir';
+            if ($genitive !== null) {
+                $surname = $genitive . $suffix;
 
-                    return [
-                        $this->buildName($givn, ['TYPE' => NameType::VALUE_BIRTH, 'GIVN' => $givn]),
-                    ];
+                return [
+                    $this->buildName('/' . $surname . '/', ['TYPE' => NameType::VALUE_BIRTH, 'SURN' => $surname]),
+                ];
             }
         }
 
@@ -84,16 +100,29 @@ class IcelandicSurnameTradition extends DefaultSurnameTradition
      */
     public function newParentNames(Individual $child, Sex $sex): array
     {
-        if ($sex === Sex::Male && preg_match('~(?<GIVN>[^ /]+)(:?sson)$~', $this->extractName($child), $match) === 1) {
-            return [
-                $this->buildName($match['GIVN'], ['TYPE' => NameType::VALUE_BIRTH, 'GIVN' => $match['GIVN']]),
-            ];
+        $name = $this->extractName($child);
+
+        // Older records may have an undelimited patronym at the end of NAME.
+        if (str_contains($name, '/')) {
+            preg_match(self::REGEX_SURN, $name, $match);
+            $name = $match['SURN'] ?? '';
         }
 
-        if ($sex === Sex::Female && preg_match('~(?<GIVN>[^ /]+)(:?sdottir)$~', $this->extractName($child), $match) === 1) {
-            return [
-                $this->buildName($match['GIVN'], ['TYPE' => NameType::VALUE_BIRTH, 'GIVN' => $match['GIVN']]),
-            ];
+        if (preg_match('~(?:^| )([^ /]+)(?:son|dóttir|dottir)$~', trim($name), $match) === 1) {
+            $dictionary = self::givenNames();
+            $genitive   = $match[1];
+            $names      = array_keys($dictionary[$sex->value] ?? [], $genitive, true);
+
+            if ($sex === Sex::Male) {
+                $names = [...$names, ...array_keys($dictionary['patronym_stems'], $genitive, true)];
+            }
+
+            // Different given names can share a genitive, e.g. Finn and Finnur.
+            if (count($names) === 1) {
+                return [
+                    $this->buildName($names[0], ['TYPE' => NameType::VALUE_BIRTH, 'GIVN' => $names[0]]),
+                ];
+            }
         }
 
         return [

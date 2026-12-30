@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var int         $count
+ * @var int         $maximum
+ * @var string|null $url
+ */
+
+?>
+
+<div class="d-flex align-items-center gap-2">
+    <span class="w-50" aria-hidden="true">
+        <span class="d-block bg-primary opacity-50" style="height: 0.5rem; width: <?= round(100 * $count / $maximum, 2) ?>%; min-width: 1px;"></span>
+    </span>
+    <?php if ($url !== null) : ?>
+        <a href="<?= e($url) ?>" title="<?= I18N::translate('Show connecting families') ?>"><?= I18N::number($count) ?></a>
+    <?php else : ?>
+        <?= I18N::number($count) ?>
+    <?php endif ?>
+</div>

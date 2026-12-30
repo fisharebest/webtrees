@@ -26,6 +26,7 @@ use function array_map;
 use function explode;
 use function implode;
 use function is_string;
+use function md5;
 use function parse_url;
 use function random_string;
 use function rawurlencode;
@@ -37,9 +38,9 @@ use function session_set_save_handler;
 use function session_start;
 use function session_status;
 use function session_write_close;
+use function substr;
 
 use const PHP_SESSION_ACTIVE;
-use const PHP_URL_HOST;
 use const PHP_URL_PATH;
 use const PHP_URL_SCHEME;
 
@@ -49,8 +50,7 @@ use const PHP_URL_SCHEME;
 class Session
 {
     // Use the secure prefix with HTTPS.
-    private const string SESSION_NAME        = 'WT2_SESSION';
-    private const string SECURE_SESSION_NAME = '__Secure-WT-ID';
+    private const string SESSION_NAME = 'WT2_SESSION';
 
     /**
      * Start a session
@@ -67,7 +67,12 @@ class Session
         // Paths containing UTF-8 characters need special handling.
         $path = implode('/', array_map(static fn (string $x): string => rawurlencode($x), explode('/', $path)));
 
-        session_name($secure ? self::SECURE_SESSION_NAME : self::SESSION_NAME);
+        // Create a session cookie name based on the url, so cookies can distinguish
+        // installations in the root folder from those in a sub-folder.
+        $prefix = $secure ? '__Secure-' : '';
+        $suffix = '-' . substr(md5($url), 0, 16);
+
+        session_name($prefix . self::SESSION_NAME . $suffix);
         session_register_shutdown();
         session_set_cookie_params([
             'lifetime' => 0,

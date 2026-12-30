@@ -7,7 +7,10 @@ use Fisharebest\Webtrees\I18N;
 /**
  * @var array<mixed> $data
  * @var object       $leaflet_config
+ * @var bool|null    $show_sidebar
  */
+
+$show_sidebar ??= true;
 
 ?>
 
@@ -18,11 +21,13 @@ use Fisharebest\Webtrees\I18N;
     data-wt-map-data="<?= e(json_encode($data, JSON_THROW_ON_ERROR)) ?>"
     data-wt-nothing-to-show="<?= e(I18N::translate('Nothing to show')) ?>"
 >
-    <div class="col-sm-9">
+    <div class="<?= $show_sidebar ? 'col-sm-9' : 'col-12' ?>">
         <div id="wt-map" class="wt-map" data-wt-map-canvas dir="ltr"><?= view('icons/spinner') ?></div>
     </div>
-    <div class="col-sm-3">
-        <ul class="wt-map-sidebar list-unstyled mb-0" data-wt-map-sidebar></ul>
-    </div>
+    <?php if ($show_sidebar) : ?>
+        <div class="col-sm-3">
+            <ul class="wt-map-sidebar list-unstyled mb-0" data-wt-map-sidebar></ul>
+        </div>
+    <?php endif ?>
 </div>
 

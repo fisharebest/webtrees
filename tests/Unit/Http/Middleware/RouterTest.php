@@ -37,8 +37,7 @@ class RouterTest extends TestCase
 {
     public function testRouteWithoutTree(): void
     {
-        $request = self::createRequest();
-        $request = $request->withUri($request->getUri()->withPath('/'));
+        $request = self::createRequest(attributes: ['route_path' => '/']);
 
         $controller = self::createStub(RequestHandlerInterface::class);
         $controller->method('handle')->willReturn(Registry::responseFactory()->response('ok'));
@@ -60,8 +59,7 @@ class RouterTest extends TestCase
 
     public function testRouteWithTree(): void
     {
-        $request = self::createRequest();
-        $request = $request->withUri($request->getUri()->withPath('/tree/example'));
+        $request = self::createRequest(attributes: ['route_path' => '/tree/example']);
 
         $controller = self::createStub(RequestHandlerInterface::class);
         $controller->method('handle')->willReturn(Registry::responseFactory()->response('ok'));

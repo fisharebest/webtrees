@@ -90,10 +90,8 @@ use Fisharebest\Collection\Collection;
 
     <!-- EMAIL VERIFIED -->
     <!-- ACCOUNT APPROVED -->
-    <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="verified">
-            <?= I18N::translate('Account approval and email verification') ?>
-        </label>
+    <fieldset class="row mb-3">
+        <?= view('components/legend', ['label' => I18N::translate('Account approval and email verification'), 'class' => 'col-sm-3 col-form-label']) ?>
         <div class="col-sm-9">
             <div class="form-check">
                 <label>
@@ -118,7 +116,7 @@ use Fisharebest\Collection\Collection;
                 </div>
             </div>
         </div>
-    </div>
+    </fieldset>
 
     <!-- LANGUAGE -->
     <div class="row mb-3">
@@ -345,6 +343,7 @@ use Fisharebest\Collection\Collection;
     <div class="row mb-3">
         <div class="offset-sm-3 col-sm-9">
             <button type="submit" class="btn btn-primary">
+                <?= view('icons/save') ?>
                 <?= I18N::translate('save') ?>
             </button>
         </div>

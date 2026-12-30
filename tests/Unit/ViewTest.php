@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit;
 
+use DOMDocument;
+use DOMXPath;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
@@ -38,6 +40,46 @@ class ViewTest extends TestCase
     public function testClass(): void
     {
         self::assertTrue(class_exists(View::class));
+    }
+
+    public function testGedcomRadioGroupsHaveLegends(): void
+    {
+        self::createDatabase();
+        $tree = (new TreeService(new GedcomImportService()))->create('family', 'Family');
+        self::createRequest(attributes: ['tree' => $tree]);
+
+        $html = (new View('edit/edit-gedcom-fields', [
+            'gedcom'    => "1 SEX F\n1 NOTE",
+            'hierarchy' => ['INDI'],
+            'prefix'    => '',
+            'show_all'  => true,
+            'tree'      => $tree,
+        ]))->render();
+
+        $document = new DOMDocument();
+        $document->loadHTML($html);
+        $xpath = new DOMXPath($document);
+
+        self::assertSame('Sex', $xpath->evaluate('normalize-space(//fieldset[.//input[@value="F"]]/legend)'));
+        self::assertSame('Note', $xpath->evaluate('normalize-space(//fieldset[.//input[@value="shared"]]/legend)'));
+        self::assertSame(0.0, $xpath->evaluate('count(//label[@for and not(@for = //@id)])'));
+    }
+
+    public function testGroupedOptionsHaveOneAccessibleCaptionPerQuestion(): void
+    {
+        $html = (new View('modules/todo/config', [
+            'show_future'     => '1',
+            'show_other'      => '0',
+            'show_unassigned' => '1',
+        ]))->render();
+
+        $document = new DOMDocument();
+        $document->loadHTML($html);
+        $xpath = new DOMXPath($document);
+
+        self::assertSame(3.0, $xpath->evaluate('count(//fieldset[*[1][self::legend] and count(.//input[@type="radio"]) = 2])'));
+        self::assertSame(3.0, $xpath->evaluate('count(//fieldset/legend[@class="visually-hidden" and . = ../div[@aria-hidden="true"]])'));
+        self::assertSame(6.0, $xpath->evaluate('count(//label[@for = //input/@id])'));
     }
 
     public function testListCountsAndTreeImportStatus(): void

@@ -75,6 +75,7 @@ use Fisharebest\Collection\Collection;
             <?= I18N::translate('Nothing found to cleanup') ?>
         <?php else : ?>
             <button type="submit" class="btn btn-primary">
+                <?= view('icons/delete') ?>
                 <?= I18N::translate('delete') ?>
             </button>
         <?php endif ?>

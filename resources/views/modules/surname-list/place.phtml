@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var int    $events
+ * @var int    $individuals
+ * @var string $place
+ */
+
+?>
+
+<strong><bdi><?= e($place) ?></bdi></strong>
+<div><?= I18N::plural('%s individual', '%s individuals', $individuals, I18N::number($individuals)) ?></div>
+<div><?= I18N::plural('%s event', '%s events', $events, I18N::number($events)) ?></div>

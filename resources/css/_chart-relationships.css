@@ -18,6 +18,21 @@
  *
  * wt-chart, wt-chart-relationships
  */
+.wt-chart-relationships > table {
+    border-collapse: collapse;
+    margin: 20px 50px;
+}
+
+@media print {
+    .wt-chart-relationships > h3 {
+        text-align: center;
+    }
+
+    .wt-chart-relationships > table {
+        margin-inline: auto;
+    }
+}
+
 .wt-chart-relationships .wt-chart-box {
     width: 15rem;
 }
@@ -67,9 +82,10 @@
 }
 
 .wt-relationship-connector-right .wt-relationship-connector-label {
-    top: 0;
+    bottom: calc(50% + 0.5rem);
     left: 0;
     width: 100%;
+    line-height: 1.2;
 }
 
 .wt-relationship-connector-up,

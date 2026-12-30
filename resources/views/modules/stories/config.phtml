@@ -27,7 +27,7 @@ use Fisharebest\Collection\Collection;
     <div class="col-auto">
         <div class="input-group">
             <?= view('components/select', ['name' => 'tree', 'selected' => $tree->name(), 'options' => $tree_names, 'aria_label' => I18N::translate('Family tree')]) ?>
-            <input type="submit" class="btn btn-primary" value="<?= I18N::translate('show') ?>">
+            <?= view('components/apply') ?>
         </div>
     </div>
 
@@ -81,16 +81,16 @@ use Fisharebest\Collection\Collection;
                     <?= e($story->title) ?>
                 </td>
                 <td>
-                    <a class="btn btn-primary" href="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminEdit', 'tree' => $tree->name(), 'block_id' => $story->block_id])) ?>" aria-label="<?= I18N::translate('Edit') ?>">
+                    <a class="btn btn-primary" href="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminEdit', 'tree' => $tree->name(), 'block_id' => $story->block_id])) ?>">
                         <?= view('icons/edit') ?>
-                        <?= I18N::translate('Edit') ?>
+                        <?= I18N::translate('edit') ?>
                     </a>
                 </td>
                 <td>
                     <form method="post" action="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminDelete', 'tree' => $tree->name(), 'block_id' => $story->block_id])) ?>">
-                        <button type="submit" class="btn btn-danger" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', e($story->title)) ?>" aria-label="<?= I18N::translate('Delete') ?>">
+                        <button type="submit" class="btn btn-danger" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', e($story->title)) ?>">
                             <?= view('icons/delete') ?>
-                            <?= I18N::translate('Delete') ?>
+                            <?= I18N::translate('delete') ?>
                         </button>
 
                         <?= csrf_field() ?>

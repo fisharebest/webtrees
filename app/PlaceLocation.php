@@ -187,6 +187,11 @@ class PlaceLocation
      */
     public function boundingRectangle(): array
     {
+        // Looking up the ID of an unknown place would create it just to display a map.
+        if (!$this->exists()) {
+            return $this->parent()->boundingRectangle();
+        }
+
         $location_id = $this->id();
 
         if ($location_id === null) {

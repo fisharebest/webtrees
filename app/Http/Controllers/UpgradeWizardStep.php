@@ -229,7 +229,7 @@ final class UpgradeWizardStep
 
         $url    = route(ControlPanel::class);
         $alert  = I18N::translate('The upgrade is complete.');
-        $button = '<a href="' . e($url) . '" class="btn btn-primary">' . I18N::translate('continue') . '</a>';
+        $button = '<a href="' . e($url) . '" class="btn btn-primary">' . view('icons/save') . ' ' . I18N::translate('continue') . '</a>';
 
         $response = response(view('components/alert-success', [
             'alert' => $alert . ' ' . $button,

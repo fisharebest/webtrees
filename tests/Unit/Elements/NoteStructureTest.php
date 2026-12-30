@@ -19,9 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Elements;
 
-use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Elements\NoteStructure;
 use Fisharebest\Webtrees\Report\Element;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Tree;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Element::class)]
 #[CoversClass(NoteStructure::class)]
@@ -39,5 +43,46 @@ class NoteStructureTest extends AbstractElementTestCase
         self::assertSame('Foo  bAr  baZ', self::$element->canonical('Foo  bAr  baZ'));
         self::assertSame('  Foo  bAr  baZ  ', self::$element->canonical("\t Foo\t bAr \tbaZ\t "));
         self::assertSame("Foo \n\n bAr \n baZ", self::$element->canonical("\nFoo \n\r bAr \r\n baZ\r"));
+    }
+
+    public function testMarkdownTableRemainsExpandable(): void
+    {
+        $tree = self::createStub(Tree::class);
+        $tree->method('getPreference')->willReturn('markdown');
+
+        $html = self::$element->labelValue("Name | Age\n--- | ---\nJo | 42", $tree);
+
+        self::assertStringContainsString('data-bs-toggle="collapse"', $html);
+        self::assertStringContainsString('<div class="wt-markdown">', $html);
+        self::assertStringContainsString('<table>', $html);
+    }
+
+    public function testSingleLineNotesKeepInlineFormatting(): void
+    {
+        $tree = self::createStub(Tree::class);
+        $tree->method('getPreference')->willReturn('markdown');
+
+        $html = self::$element->labelValue('A **short** note', $tree);
+
+        self::assertStringContainsString('A <strong>short</strong> note', $html);
+        self::assertStringNotContainsString('data-bs-toggle', $html);
+    }
+
+    public function testSingleLineSharedNoteIsJustALink(): void
+    {
+        self::createDatabase();
+        $tree = (new TreeService(new GedcomImportService()))->create('test', 'Test tree');
+        $tree->setPreference('FORMAT_TEXT', 'none');
+        DB::query('other')->insert([
+            'o_file'   => $tree->id(),
+            'o_id'     => 'N1',
+            'o_type'   => 'NOTE',
+            'o_gedcom' => '0 @N1@ NOTE A short note',
+        ]);
+
+        $html = self::$element->labelValue('@N1@', $tree);
+
+        self::assertStringContainsString('>A short note</a>', $html);
+        self::assertStringNotContainsString('data-bs-toggle', $html);
     }
 }

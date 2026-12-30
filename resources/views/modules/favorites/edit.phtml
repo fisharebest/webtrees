@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\I18N;
+
+/**
+ * @var string $action
+ * @var object{url:string|null, title:string|null, note:string|null, record:GedcomRecord|null} $favorite
+ * @var string $id
+ */
+
+?>
+
+<button type="button" class="btn btn-link" data-bs-toggle="modal" data-bs-target="#<?= e($id) ?>" title="<?= I18N::translate('Edit') ?>">
+    <?= view('icons/edit') ?>
+    <span class="visually-hidden"><?= I18N::translate('Edit') ?></span>
+</button>
+
+<div class="modal fade" data-bs-backdrop="static" tabindex="-1" aria-hidden="true" id="<?= e($id) ?>" aria-labelledby="<?= e($id) ?>-label">
+    <div class="modal-dialog modal-xl">
+        <form class="modal-content" method="post" action="<?= e($action) ?>">
+            <div class="modal-header">
+                <h5 class="modal-title" id="<?= e($id) ?>-label">
+                    <?= I18N::translate('Edit') ?>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= I18N::translate('close') ?>"></button>
+            </div>
+            <div class="modal-body">
+                <?php if ($favorite->record !== null) : ?>
+                    <p><?= $favorite->record->fullName() ?></p>
+                <?php else : ?>
+                    <div class="mb-3">
+                        <label for="<?= e($id) ?>-url"><?= I18N::translate('URL') ?></label>
+                        <input class="form-control" id="<?= e($id) ?>-url" name="url" value="<?= e($favorite->url) ?>" maxlength="255" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="<?= e($id) ?>-title"><?= I18N::translate('Title') ?></label>
+                        <input class="form-control" id="<?= e($id) ?>-title" name="title" value="<?= e($favorite->title) ?>" maxlength="255" dir="auto">
+                    </div>
+                <?php endif ?>
+                <label for="<?= e($id) ?>-note"><?= I18N::translate('Note') ?></label>
+                <textarea class="form-control" id="<?= e($id) ?>-note" name="note" rows="3" maxlength="1000" dir="auto"><?= e($favorite->note) ?></textarea>
+            </div>
+            <?= view('modals/footer-save-cancel') ?>
+            <?= csrf_field() ?>
+        </form>
+    </div>
+</div>

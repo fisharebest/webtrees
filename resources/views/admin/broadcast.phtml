@@ -62,7 +62,8 @@ use Fisharebest\Collection\Collection;
         <div class="col-sm-3 col-form-label"></div>
         <div class="col-sm-9">
             <button type="submit" class="btn btn-primary">
-                <?= I18N::translate('Send') ?>
+                <?= view('icons/email') ?>
+                <?= I18N::translate('send') ?>
             </button>
             <a class="btn btn-link" href="<?= e(route(ControlPanel::class)) ?>">
                 <?= I18N::translate('cancel') ?>

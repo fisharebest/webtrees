@@ -126,7 +126,6 @@ class NamePersonal extends AbstractElement
             view('edit/input-addon-edit-name', ['id' => $id]) .
             '<input class="form-control" type="text" id="' . e($id) . '-disabled" name="' . e($name) . '" value="' . e($value) . '" readonly="readonly" disabled="disabled" />' .
             '<input class="form-control d-none" type="text" id="' . e($id) . '" name="' . e($name) . '" value="' . e($value) . '" />' .
-            view('edit/input-addon-keyboard', ['id' => $id]) .
             view('edit/input-addon-help', ['topic' => 'NAME']) .
             '</div>';
     }

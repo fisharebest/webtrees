@@ -27,6 +27,8 @@ use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function redirect;
+
 final class CreateMediaObjectFromFile
 {
     public function __construct(
@@ -54,6 +56,8 @@ final class CreateMediaObjectFromFile
         // Accept the new record.  Rejecting it would leave the filesystem out-of-sync with the genealogy
         $this->pending_changes_service->acceptRecord($record);
 
-        return redirect($record->url());
+        $url = Validator::parsedBody($request)->isLocalUrl()->string('url', $record->url());
+
+        return redirect($url);
     }
 }

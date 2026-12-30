@@ -53,7 +53,8 @@ class BranchesListModuleTest extends TestCase
         $import->importRecord("0 @I1@ INDI\n1 NAME David /Levi/\n1 NAME דוד /לבי/\n1 NAME דוד /לוי/\n1 DEAT Y\n1 FAMS @F1@\n1 FAMS @F2@", $tree, true);
         $import->importRecord("0 @I2@ INDI\n1 NAME Sarah /Cohen/\n1 NAME שרה /כהן/\n1 DEAT Y\n1 FAMS @F1@", $tree, true);
         $import->importRecord("0 @I3@ INDI\n1 NAME Jane /Smith/\n1 DEAT Y\n1 FAMS @F2@", $tree, true);
-        $import->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@", $tree, true);
+        $import->importRecord("0 @I4@ INDI\n1 NAME Sam /Levi/\n1 DEAT Y\n1 FAMC @F1@", $tree, true);
+        $import->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@\n1 CHIL @I4@", $tree, true);
         $import->importRecord("0 @F2@ FAM\n1 HUSB @I1@\n1 WIFE @I3@", $tree, true);
 
         $individual = Registry::individualFactory()->make('I1', $tree);
@@ -61,6 +62,9 @@ class BranchesListModuleTest extends TestCase
         $method = new ReflectionMethod($module, 'getDescendantsHtml');
         $exact = $method->invoke($module, $tree, [], [], 'לוי', true, false, $individual);
         self::assertIsString($exact);
+        self::assertSame(1, substr_count($exact, '<details open>'));
+        self::assertStringContainsString('</summary><ol><li>', $exact);
+        self::assertStringNotContainsString('<ol></ol>', $exact);
         $exact = strip_tags($exact);
         self::assertSame(2, substr_count($exact, 'דוד לוי'));
         self::assertStringContainsString('שרה כהן', $exact);

@@ -35,6 +35,7 @@ use Psr\Http\Message\ServerRequestInterface;
 class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
 {
     use ModuleBlockTrait;
+    use EditFavoriteTrait;
 
     public function title(): string
     {
@@ -120,6 +121,7 @@ class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
             ->from('favorite')
             ->whereEqual('gedcom_id', $tree->id())
             ->whereEqual('user_id', $user->id())
+            ->orderBy(DB::ascending('favorite_id'))
             ->get(in: Collection::class)
             ->map(static function (object $row) use ($tree): object {
                 if ($row->xref !== null) {
@@ -180,6 +182,30 @@ class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
         $url = route(UserPage::class, ['tree' => $tree->name()]);
 
         return redirect($url);
+    }
+
+    public function postEditFavoriteAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree = Validator::attributes($request)->tree();
+        $user = Validator::attributes($request)->user();
+
+        if (Auth::check()) {
+            $this->editFavorite($request, $tree, DB::query(table: 'favorite')->whereEqual('user_id', $user->id()));
+        }
+
+        return redirect(route(UserPage::class, ['tree' => $tree->name()]));
+    }
+
+    public function postMoveFavoriteAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $tree = Validator::attributes($request)->tree();
+        $user = Validator::attributes($request)->user();
+
+        if (Auth::check()) {
+            $this->moveFavorite($request, $tree, DB::query(table: 'favorite')->whereEqual('user_id', $user->id()));
+        }
+
+        return redirect(route(UserPage::class, ['tree' => $tree->name()]));
     }
 
     private function addUrlFavorite(Tree $tree, UserInterface $user, string $url, string $title, string $note): void

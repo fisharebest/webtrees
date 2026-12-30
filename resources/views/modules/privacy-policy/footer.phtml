@@ -29,9 +29,10 @@ use Fisharebest\Collection\Collection;
             </p>
 
             <?php foreach ($needs_consent as $module) : ?>
-                <div class="row align-items-center mb-2">
+                <fieldset class="row align-items-center mb-2">
+                    <?= view('components/legend', ['label' => $module->title()]) ?>
                     <div class="col-12 col-sm mb-1 mb-sm-0">
-                        <?= $module->title() ?>
+                        <span aria-hidden="true"><?= $module->title() ?></span>
                         <?php if ($module instanceof ModuleExternalUrlInterface) : ?>
                             — <a href="<?= e($module->externalUrl()) ?>" target="_blank" rel="noopener"><?= e($module->externalUrl()) ?></a>
                         <?php endif ?>
@@ -60,7 +61,7 @@ use Fisharebest\Collection\Collection;
                             </label>
                         </div>
                     </div>
-                </div>
+                </fieldset>
             <?php endforeach ?>
 
             <?php if ($needs_consent->count() > 1) : ?>

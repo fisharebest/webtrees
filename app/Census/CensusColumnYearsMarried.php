@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Census;
 
-use Fisharebest\Webtrees\Age;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -42,8 +41,8 @@ final readonly class CensusColumnYearsMarried extends AbstractCensusColumn imple
             return '';
         }
 
-        $age = new Age($marriage_date, $this->date());
+        $years = $this->yearsBetween($marriage_date, $this->date());
 
-        return I18N::number($age->ageYears());
+        return $years === null ? '' : I18N::number($years);
     }
 }

@@ -88,6 +88,7 @@ class NotesTabModule extends AbstractModule implements ModuleTabInterface
             'clipboard_facts' => $this->clipboard_service->pastableFactsOfType($individual, $this->supportedFacts()),
             'individual'      => $individual,
             'facts'           => $this->getFactsWithNotes($individual),
+            'url'             => $individual->url() . '#tab-' . $this->name(),
         ]);
     }
 

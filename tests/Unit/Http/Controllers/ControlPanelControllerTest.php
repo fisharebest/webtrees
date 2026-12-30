@@ -19,10 +19,15 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Controllers\ControlPanel;
+use Fisharebest\Webtrees\Module\ModuleCustomInterface;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\AdminService;
 use Fisharebest\Webtrees\Services\EmailService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -39,6 +44,8 @@ use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
+
+use function substr_count;
 
 #[CoversClass(ControlPanel::class)]
 class ControlPanelControllerTest extends TestCase
@@ -61,6 +68,9 @@ class ControlPanelControllerTest extends TestCase
         $gedcom_import_service = new GedcomImportService();
         $tree_service          = new TreeService($gedcom_import_service);
         $tree_service->create('statistics-totals', 'Statistics totals test tree');
+        $private_tree = $tree_service->create('private', 'Members only tree');
+        DB::query(table: 'gedcom')->whereEqual('gedcom_id', $private_tree->id())->update(['private' => 1]);
+
         $upgrade_service       = new UpgradeService(
             self::createStub(ClientInterface::class),
             self::createStub(RequestFactoryInterface::class),
@@ -68,6 +78,21 @@ class ControlPanelControllerTest extends TestCase
             new SystemClock(),
         );
         $user_service          = new UserService(new SystemClock());
+        $user = $user_service->create('admin', 'Administrator', 'admin@example.com', 'password');
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        Auth::login($user);
+
+        $custom = self::createMock(ModuleCustomInterface::class);
+        $custom->method('title')->willReturn('Custom example');
+        $custom->method('isEnabled')->willReturn(false);
+        $custom->method('customModuleVersion')->willReturn('1.2.3');
+        $custom->method('customModuleAuthorName')->willReturn('Example author');
+        $custom->method('customModuleSupportUrl')->willReturn('https://example.org/support');
+        $custom->expects(self::never())->method('customModuleLatestVersion');
+        $modules = $module_service->all(true)->merge(['example' => $custom]);
+        Registry::cache()->array()->forget('all-modules');
+        Registry::cache()->array()->remember('all-modules', static fn () => $modules);
+
         $controller            = new ControlPanel(
             $admin_service,
             $housekeeping_service,
@@ -83,6 +108,10 @@ class ControlPanelControllerTest extends TestCase
         $response              = $controller->get();
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
-        self::assertStringContainsString('Statistics totals test tree', (string) $response->getBody());
+        $html = (string) $response->getBody();
+        self::assertSame(1, substr_count($html, 'Example author'));
+        self::assertMatchesRegularExpression('~Custom modules.*Custom example.*Disabled.*1\.2\.3.*Example author.*href="https://example.org/support"~s', $html);
+        self::assertMatchesRegularExpression('~Statistics totals test tree[^<]*</a>\s*</th>\s*<td[^>]*>\s*<span class="visually-hidden">Show to visitors</span>~', $html);
+        self::assertMatchesRegularExpression('~Members only tree[^<]*</a>\s*</th>\s*<td[^>]*>\s*<span title="Show to members">\s*<span class="wt-icon-lock"~', $html);
     }
 }

@@ -104,20 +104,14 @@ use Fisharebest\Collection\Collection;
 
     <!-- CALENDAR_FORMAT -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Calendar conversion') ?>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Calendar conversion'), 'class' => 'col-form-label col-sm-3']) ?>
+        <div class="col-sm-9">
             <label class="visually-hidden" for="CALENDAR_FORMAT0">
                 <?= /* I18N: A configuration setting */ I18N::translate('Calendar conversion') ?> 1
             </label>
             <label class="visually-hidden" for="CALENDAR_FORMAT1">
                 <?= /* I18N: A configuration setting */ I18N::translate('Calendar conversion') ?> 2
             </label>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Calendar conversion') ?>
-        </div>
-        <div class="col-sm-9">
             <div class="row">
                 <div class="col-sm-6">
                     <?= view('components/select', ['name' => 'CALENDAR_FORMAT0', 'selected' => $calendar_formats[0], 'options' => ['none' => I18N::translate('No calendar conversion')] + Registry::calendarDateFactory()->supportedCalendars()]) ?>
@@ -140,13 +134,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- GENERATE_UIDS -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Add unique identifiers') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Add unique identifiers') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Add unique identifiers'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'GENERATE_UIDS', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $tree->getPreference('GENERATE_UIDS')]) ?>
             <div class="form-text">
@@ -297,13 +285,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- SHOW_HIGHLIGHT_IMAGES -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= I18N::translate('Thumbnail images') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= I18N::translate('Thumbnail images') ?>
-        </div>
+        <?= view('components/legend', ['label' => I18N::translate('Thumbnail images'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'SHOW_HIGHLIGHT_IMAGES', 'options' => [I18N::translate('hide'), I18N::translate('show')], 'selected' => (int) $tree->getPreference('SHOW_HIGHLIGHT_IMAGES')]) ?>
             <div class="form-text">
@@ -314,13 +296,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- USE_SILHOUETTE -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Use silhouettes') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Use silhouettes') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Use silhouettes'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'USE_SILHOUETTE', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $tree->getPreference('USE_SILHOUETTE')]) ?>
             <div class="form-text">
@@ -382,13 +358,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- SHOW_EST_LIST_DATES -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Estimated dates for birth and death') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Estimated dates for birth and death') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Estimated dates for birth and death'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'SHOW_EST_LIST_DATES', 'options' => [I18N::translate('hide'), I18N::translate('show')], 'selected' => (int) $tree->getPreference('SHOW_EST_LIST_DATES')]) ?>
             <div class="form-text">
@@ -399,13 +369,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- SHOW_LAST_CHANGE -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= I18N::translate('The date and time of the last update') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= I18N::translate('The date and time of the last update') ?>
-        </div>
+        <?= view('components/legend', ['label' => I18N::translate('The date and time of the last update'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'SHOW_LAST_CHANGE', 'options' => [I18N::translate('hide'), I18N::translate('show')], 'selected' => (int) $tree->getPreference('SHOW_LAST_CHANGE')]) ?>
             <div class="form-text">
@@ -417,13 +381,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- SHOW_PARENTS_AGE -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Age of parents next to child’s birthdate') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Age of parents next to child’s birthdate') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Age of parents next to child’s birthdate'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'SHOW_PARENTS_AGE', 'options' => [I18N::translate('hide'), I18N::translate('show')], 'selected' => (int) $tree->getPreference('SHOW_PARENTS_AGE')]) ?>
             <div class="form-text">
@@ -448,13 +406,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- SHOW_RELATIVES_EVENTS -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= I18N::translate('Show the events of close relatives on the individual page') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= I18N::translate('Show the events of close relatives on the individual page') ?>
-        </div>
+        <?= view('components/legend', ['label' => I18N::translate('Show the events of close relatives on the individual page'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-3">
             <div class="form-check">
                 <label for="_BIRT_GCHI">
@@ -543,13 +495,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- SHOW_FACT_ICONS -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Fact icons') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Fact icons') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Fact icons'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'SHOW_FACT_ICONS', 'options' => [I18N::translate('hide'), I18N::translate('show')], 'selected' => (int) $tree->getPreference('SHOW_FACT_ICONS')]) ?>
             <div class="form-text">
@@ -560,13 +506,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- EXPAND_NOTES -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Automatically expand notes') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Automatically expand notes') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Automatically expand notes'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'EXPAND_NOTES', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $tree->getPreference('EXPAND_NOTES')]) ?>
             <div class="form-text">
@@ -578,13 +518,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- EXPAND_SOURCES -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Automatically expand sources') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Automatically expand sources') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Automatically expand sources'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'EXPAND_SOURCES', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $tree->getPreference('EXPAND_SOURCES')]) ?>
             <div class="form-text">
@@ -598,9 +532,8 @@ use Fisharebest\Collection\Collection;
 
     <!-- SHOW_PEDIGREE_PLACES -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Abbreviate place names') ?>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Abbreviate place names'), 'class' => 'col-form-label col-sm-3']) ?>
+        <div class="col-sm-9">
             <label class="visually-hidden" for="SHOW_PEDIGREE_PLACES_SUFFIX">
                 <?= /* I18N: A configuration setting */ I18N::translate('Abbreviate place names') ?>
                 <?= I18N::translate('first') ?> / <?= I18N::translate('last') ?>
@@ -608,11 +541,6 @@ use Fisharebest\Collection\Collection;
             <label class="visually-hidden" for="SHOW_PEDIGREE_PLACES">
                 <?= /* I18N: A configuration setting */ I18N::translate('Abbreviate place names') ?>
             </label>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Abbreviate place names') ?>
-        </div>
-        <div class="col-sm-9">
             <?= /* I18N: The placeholders are edit controls. Show the [first/last] [1/2/3/4/5] parts of a place name */ I18N::translate(
                 'Show the %1$s %2$s parts of a place name.',
                 view('components/select', ['name' => 'SHOW_PEDIGREE_PLACES_SUFFIX', 'selected' => $tree->getPreference('SHOW_PEDIGREE_PLACES_SUFFIX'), 'options' => ['0' => I18N::translateContext('Show the [first/last] [N] parts of a place name.', 'first'), '1' => I18N::translateContext('Show the [first/last] [N] parts of a place name.', 'last')]]),
@@ -628,13 +556,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- FORMAT_TEXT -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Format text and notes') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Format text and notes') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Format text and notes'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'FORMAT_TEXT', 'options' => $formats, 'selected' =>  $tree->getPreference('FORMAT_TEXT')]) ?>
             <div class="form-text">
@@ -649,13 +571,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- HIDE_GEDCOM_ERRORS -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('GEDCOM errors') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('GEDCOM errors') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('GEDCOM errors'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'HIDE_GEDCOM_ERRORS', 'options' => [I18N::translate('hide'), I18N::translate('show')], 'selected' => (int) $tree->getPreference('HIDE_GEDCOM_ERRORS')]) ?>
             <div class="form-text">
@@ -666,13 +582,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- SHOW_COUNTER -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Hit counters') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Hit counters') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Hit counters'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'SHOW_COUNTER', 'options' => [I18N::translate('hide'), I18N::translate('show')], 'selected' => (int) $tree->getPreference('SHOW_COUNTER')]) ?>
             <div class="form-text">
@@ -747,13 +657,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- SURNAME_TRADITION -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= I18N::translate('Surname tradition') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= I18N::translate('Surname tradition') ?>
-        </div>
+        <?= view('components/legend', ['label' => I18N::translate('Surname tradition'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios', ['name' => 'SURNAME_TRADITION', 'options' => $all_surname_traditions, 'selected' => $tree->getPreference('SURNAME_TRADITION')]) ?>
             <div class="form-text">
@@ -764,13 +668,7 @@ use Fisharebest\Collection\Collection;
 
     <!-- NO_UPDATE_CHAN -->
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= /* I18N: A configuration setting */ I18N::translate('Keep the existing “last change” information') ?>
-        </legend>
-        <div class="col-form-label col-sm-3" aria-hidden="true">
-            <?= /* I18N: A configuration setting */ I18N::translate('Keep the existing “last change” information') ?>
-        </div>
+        <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Keep the existing “last change” information'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
             <?= view('components/radios-inline', ['name' => 'NO_UPDATE_CHAN', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) $tree->getPreference('NO_UPDATE_CHAN')]) ?>
             <div class="form-text">

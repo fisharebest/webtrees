@@ -2,7 +2,13 @@
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\Enums\Restriction;
 use Fisharebest\Webtrees\I18N;
+
+$options = [];
+foreach (Restriction::cases() as $restriction) {
+    $options[$restriction->value] = $restriction->label();
+}
 
 ?>
 
@@ -11,20 +17,6 @@ use Fisharebest\Webtrees\I18N;
         <?= /* I18N: a restriction on viewing data */ I18N::translate('Restriction') ?>
     </label>
     <div class="col-sm-10">
-        <select class="form-select" id="restriction" name="restriction">
-            <option value="">&nbsp;</option>
-            <option value="NONE">
-                <?= I18N::translate('Show to visitors') ?>
-            </option>
-            <option value="PRIVACY">
-                <?= I18N::translate('Show to members') ?>
-            </option>
-            <option value="CONFIDENTIAL">
-                <?= I18N::translate('Show to managers') ?>
-            </option>
-            <option value="LOCKED">
-                <?= I18N::translate('Only managers can edit') ?>
-            </option>
-        </select>
+        <?= view('components/select', ['name' => 'restriction', 'options' => $options, 'selected' => '']) ?>
     </div>
 </div>

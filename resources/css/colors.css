@@ -16,18 +16,10 @@
 /* The colors theme is based on the clouds theme */
 @import "clouds.css";
 
-:root {
-    --link-color: #333;
-}
-
 /* Override Bootstrap formatting */
 
 .card-header h4 {
     font-size: 1.2rem;
-}
-.btn-link:hover, .btn-link:focus {
-    color: #f00;
-    text-decoration: none;
 }
 
 .pagination, .page-link, .page-link:hover, .page-link:focus {
@@ -87,7 +79,6 @@
 
 ::backdrop, .wt-global {
     background: #fff;
-    color: #333;
 }
 
 .wt-header-wrapper, .btn-primary {
@@ -153,7 +144,6 @@
 
 .wt-page-options-label,
 .wt-facts-table th, .wt-facts-table .dropdown-toggle,
-.descriptionbox, .descriptionbox a,
 .topbottombar, .topbottombar a,
 .list_label, .list_label a {
     background-color: var(--color-3);
@@ -164,7 +154,7 @@
 .wt-block-content,
 .wt-facts-table td,
 .ui-widget-header,
-.optionbox, .ui-state-active a:link,
+.ui-state-active a:link,
 .list_value, .list_value_wrap, .list_value_wrap a {
     background: var(--color-4);
 }
@@ -244,7 +234,8 @@
     content: url(colors/menu/list-fam.png);
 }
 
-.menu-list-indi::before {
+.menu-list-indi::before,
+.menu-list-surnames::before {
     content: url(colors/menu/list-indi.png);
 }
 
@@ -309,10 +300,6 @@
 
 .menu-story .nav-link::before {
     content: url(colors/menu/story.png);
-}
-
-.wt-page-options-value {
-    color: #333;
 }
 
 .wt-footer-cookies {
@@ -401,23 +388,6 @@ table.center {
 .rtl_cal_day {
     color: #00f;
     font-weight: bold;
-}
-
-.descriptionbox {
-    font-size: 1rem;
-    color: #333;
-    border: 1px solid #999;
-}
-
-.optionbox {
-    color: #333;
-    border: 1px solid #999;
-}
-
-.optionbox .list_value {
-    background-color: #fff;
-    border: 1px solid #999;
-    border-radius: 3px;
 }
 
 /* ---Pending edits--- */

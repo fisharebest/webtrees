@@ -21,6 +21,8 @@ namespace Fisharebest\Webtrees\Tests\Unit\Census;
 
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\Census\CensusColumnInterface;
+use Fisharebest\Webtrees\Census\CensusOfEngland1921;
 use Fisharebest\Webtrees\Census\CensusOfWales;
 use Fisharebest\Webtrees\Census\CensusOfWales1841;
 use Fisharebest\Webtrees\Census\CensusOfWales1851;
@@ -30,11 +32,26 @@ use Fisharebest\Webtrees\Census\CensusOfWales1881;
 use Fisharebest\Webtrees\Census\CensusOfWales1891;
 use Fisharebest\Webtrees\Census\CensusOfWales1901;
 use Fisharebest\Webtrees\Census\CensusOfWales1911;
+use Fisharebest\Webtrees\Census\CensusOfWales1921;
 use Fisharebest\Webtrees\Census\RegisterOfWales1939;
 
+use function array_map;
+
 #[CoversClass(CensusOfWales::class)]
+#[CoversClass(CensusOfWales1921::class)]
 class CensusOfWalesTest extends TestCase
 {
+    public function test1921AddsLanguageAfterEnglishColumns(): void
+    {
+        $england = new CensusOfEngland1921();
+        $wales   = new CensusOfWales1921();
+        $heading = static fn (CensusColumnInterface $column): string => $column->abbreviation();
+
+        self::assertSame('Wales', $wales->censusPlace());
+        self::assertSame($england->censusDate(), $wales->censusDate());
+        self::assertSame([...array_map($heading, $england->columns()), 'Lang'], array_map($heading, $wales->columns()));
+    }
+
     public function testPlace(): void
     {
         $census = new CensusOfWales();
@@ -55,7 +72,7 @@ class CensusOfWalesTest extends TestCase
 
         $census_dates = $census->allCensusDates();
 
-        self::assertCount(9, $census_dates);
+        self::assertCount(10, $census_dates);
         self::assertInstanceOf(CensusOfWales1841::class, $census_dates[0]);
         self::assertInstanceOf(CensusOfWales1851::class, $census_dates[1]);
         self::assertInstanceOf(CensusOfWales1861::class, $census_dates[2]);
@@ -64,6 +81,7 @@ class CensusOfWalesTest extends TestCase
         self::assertInstanceOf(CensusOfWales1891::class, $census_dates[5]);
         self::assertInstanceOf(CensusOfWales1901::class, $census_dates[6]);
         self::assertInstanceOf(CensusOfWales1911::class, $census_dates[7]);
-        self::assertInstanceOf(RegisterOfWales1939::class, $census_dates[8]);
+        self::assertInstanceOf(CensusOfWales1921::class, $census_dates[8]);
+        self::assertInstanceOf(RegisterOfWales1939::class, $census_dates[9]);
     }
 }

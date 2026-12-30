@@ -24,7 +24,7 @@ use Fisharebest\Webtrees\Tree;
  */
 ?>
 
-<?php foreach ($favorites as $favorite) : ?>
+<?php foreach ($favorites as $index => $favorite) : ?>
     <div class="pt-2">
         <?php if ($favorite->favorite_type === 'URL') : ?>
             <a href="<?= e($favorite->url) ?>"><b><?= e($favorite->title) ?></b></a>
@@ -40,13 +40,42 @@ use Fisharebest\Webtrees\Tree;
     </div>
 
     <?php if ($can_edit) : ?>
-        <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module_name, 'action' => 'DeleteFavorite', 'tree' => $tree->name(), 'favorite_id' => $favorite->favorite_id])) ?>">
-            <button type="submit" class="btn btn-link" data-wt-confirm="<?= I18N::translate('Are you sure you want to remove this item from your list of favorites?') ?>">
-                <?= I18N::translate('Remove') ?>
-            </button>
+        <div class="d-flex justify-content-end">
+            <?php if ($favorite->favorite_type === 'URL' || $favorite->record !== null) : ?>
+                <?= view('modules/favorites/edit', [
+                    'id'       => 'edit-favorite-' . $block_id . '-' . $favorite->favorite_id,
+                    'favorite' => $favorite,
+                    'action'   => route(ModuleAction::class, ['module' => $module_name, 'action' => 'EditFavorite', 'tree' => $tree->name(), 'favorite_id' => $favorite->favorite_id]),
+                ]) ?>
+            <?php endif ?>
 
-            <?= csrf_field() ?>
-        </form>
+            <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module_name, 'action' => 'DeleteFavorite', 'tree' => $tree->name(), 'favorite_id' => $favorite->favorite_id])) ?>">
+                <button type="submit" class="btn btn-link" title="<?= I18N::translate('Remove') ?>" data-wt-confirm="<?= I18N::translate('Are you sure you want to remove this item from your list of favorites?') ?>">
+                    <?= view('icons/delete') ?>
+                    <span class="visually-hidden"><?= I18N::translate('Remove') ?></span>
+                </button>
+
+                <?= csrf_field() ?>
+            </form>
+
+            <?php if (count($favorites) > 1) : ?>
+                <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module_name, 'action' => 'MoveFavorite', 'tree' => $tree->name(), 'favorite_id' => $favorite->favorite_id])) ?>">
+                    <?php if ($index !== array_key_first($favorites)) : ?>
+                        <button type="submit" class="btn btn-link" name="direction" value="up" title="<?= I18N::translate('Move up') ?>">
+                            <?= view('icons/arrow-up') ?>
+                            <span class="visually-hidden"><?= I18N::translate('Move up') ?></span>
+                        </button>
+                    <?php endif ?>
+                    <?php if ($index !== array_key_last($favorites)) : ?>
+                        <button type="submit" class="btn btn-link" name="direction" value="down" title="<?= I18N::translate('Move down') ?>">
+                            <?= view('icons/arrow-down') ?>
+                            <span class="visually-hidden"><?= I18N::translate('Move down') ?></span>
+                        </button>
+                    <?php endif ?>
+                    <?= csrf_field() ?>
+                </form>
+            <?php endif ?>
+        </div>
     <?php endif ?>
 <?php endforeach ?>
 
@@ -67,100 +96,108 @@ use Fisharebest\Webtrees\Tree;
                         </button>
                     </div>
                     <div class="modal-body">
-                        <div class="row mb-3">
-                            <div class="col-sm-4 col-md-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="type" value="indi" id="fav-indi-<?= e($block_id) ?>" checked>
-                                    <label class="form-check-label" for="fav-indi-<?= e($block_id) ?>">
-                                        <?= I18N::translate('Individual') ?>
-                                    </label>
+                        <fieldset>
+                            <?= view('components/legend', ['label' => I18N::translate('Type')]) ?>
+                            <div class="row mb-3">
+                                <div class="col-sm-4 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="type" value="indi" id="fav-indi-<?= e($block_id) ?>" checked>
+                                        <label class="form-check-label" for="fav-indi-<?= e($block_id) ?>">
+                                            <?= I18N::translate('Individual') ?>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-8 col-md-9">
+                                    <label class="visually-hidden" for="indi-xref-<?= e($block_id) ?>"><?= I18N::translate('Individual') ?></label>
+                                    <?= view('components/select-individual', ['id' => 'indi-xref-' . $block_id, 'name' => 'indi-xref', 'tree' => $tree]) ?>
                                 </div>
                             </div>
-                            <div class="col-sm-8 col-md-9">
-                                <?= view('components/select-individual', ['name' => 'indi-xref', 'tree' => $tree]) ?>
-                            </div>
-                        </div>
 
-                        <div class="row mb-3">
-                            <div class="col-sm-4 col-md-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="type" value="fam" id="fav-fam-<?= e($block_id) ?>">
-                                    <label class="form-check-label" for="fav-fam-<?= e($block_id) ?>">
-                                        <?= I18N::translate('Family') ?>
-                                    </label>
+                            <div class="row mb-3">
+                                <div class="col-sm-4 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="type" value="fam" id="fav-fam-<?= e($block_id) ?>">
+                                        <label class="form-check-label" for="fav-fam-<?= e($block_id) ?>">
+                                            <?= I18N::translate('Family') ?>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-8 col-md-9">
+                                    <label class="visually-hidden" for="fam-xref-<?= e($block_id) ?>"><?= I18N::translate('Family') ?></label>
+                                    <?= view('components/select-family', ['id' => 'fam-xref-' . $block_id, 'name' => 'fam-xref', 'tree' => $tree]) ?>
                                 </div>
                             </div>
-                            <div class="col-sm-8 col-md-9">
-                                <?= view('components/select-family', ['name' => 'fam-xref', 'tree' => $tree]) ?>
-                            </div>
-                        </div>
 
-                        <div class="row mb-3">
-                            <div class="col-sm-4 col-md-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="type" value="obje" id="fav-obje-<?= e($block_id) ?>">
-                                    <label class="form-check-label" for="fav-obje-<?= e($block_id) ?>">
-                                        <?= I18N::translate('Media object') ?>
-                                    </label>
+                            <div class="row mb-3">
+                                <div class="col-sm-4 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="type" value="obje" id="fav-obje-<?= e($block_id) ?>">
+                                        <label class="form-check-label" for="fav-obje-<?= e($block_id) ?>">
+                                            <?= I18N::translate('Media object') ?>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-8 col-md-9">
+                                    <label class="visually-hidden" for="obje-xref-<?= e($block_id) ?>"><?= I18N::translate('Media object') ?></label>
+                                    <?= view('components/select-media', ['id' => 'obje-xref-' . $block_id, 'name' => 'obje-xref', 'tree' => $tree]) ?>
                                 </div>
                             </div>
-                            <div class="col-sm-8 col-md-9">
-                                <?= view('components/select-media', ['name' => 'obje-xref', 'tree' => $tree]) ?>
-                            </div>
-                        </div>
 
-                        <div class="row mb-3">
-                            <div class="col-sm-4 col-md-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="type" value="sour" id="fav-sour-<?= e($block_id) ?>">
-                                    <label class="form-check-label" for="fav-sour-<?= e($block_id) ?>">
-                                        <?= I18N::translate('Source') ?>
-                                    </label>
+                            <div class="row mb-3">
+                                <div class="col-sm-4 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="type" value="sour" id="fav-sour-<?= e($block_id) ?>">
+                                        <label class="form-check-label" for="fav-sour-<?= e($block_id) ?>">
+                                            <?= I18N::translate('Source') ?>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-8 col-md-9">
+                                    <label class="visually-hidden" for="sour-xref-<?= e($block_id) ?>"><?= I18N::translate('Source') ?></label>
+                                    <?= view('components/select-source', ['id' => 'sour-xref-' . $block_id, 'name' => 'sour-xref', 'tree' => $tree]) ?>
                                 </div>
                             </div>
-                            <div class="col-sm-8 col-md-9">
-                                <?= view('components/select-source', ['name' => 'sour-xref', 'tree' => $tree]) ?>
-                            </div>
-                        </div>
 
-                        <div class="row mb-3">
-                            <div class="col-sm-4 col-md-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="type" value="repo" id="fav-repo-<?= e($block_id) ?>">
-                                    <label class="form-check-label" for="fav-repo-<?= e($block_id) ?>">
-                                        <?= I18N::translate('Repository') ?>
-                                    </label>
+                            <div class="row mb-3">
+                                <div class="col-sm-4 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="type" value="repo" id="fav-repo-<?= e($block_id) ?>">
+                                        <label class="form-check-label" for="fav-repo-<?= e($block_id) ?>">
+                                            <?= I18N::translate('Repository') ?>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-8 col-md-9">
+                                    <label class="visually-hidden" for="repo-xref-<?= e($block_id) ?>"><?= I18N::translate('Repository') ?></label>
+                                    <?= view('components/select-repository', ['id' => 'repo-xref-' . $block_id, 'name' => 'repo-xref', 'tree' => $tree]) ?>
                                 </div>
                             </div>
-                            <div class="col-sm-8 col-md-9">
-                                <?= view('components/select-repository', ['name' => 'repo-xref', 'tree' => $tree]) ?>
-                            </div>
-                        </div>
 
-                        <div class="row mb-3">
-                            <div class="col-sm-4 col-md-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="type" value="url" id="fav-url-<?= e($block_id) ?>">
-                                    <label class="form-check-label" for="fav-url-<?= e($block_id) ?>">
-                                        <?= I18N::translate('URL') ?>
+                            <div class="row mb-3">
+                                <div class="col-sm-4 col-md-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="type" value="url" id="fav-url-<?= e($block_id) ?>">
+                                        <label class="form-check-label" for="fav-url-<?= e($block_id) ?>">
+                                            <?= I18N::translate('URL') ?>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-sm-8 col-md-9">
+                                    <label>
+                                        <span class="visually-hidden">
+                                            <?= I18N::translate('URL') ?>
+                                        </span>
+                                        <input type="text" class="form-control" name="url" id="url" value="" placeholder="<?= I18N::translate('URL') ?>">
+                                    </label>
+                                    <label>
+                                        <span class="visually-hidden">
+                                            <?= I18N::translate('Title') ?>
+                                        </span>
+                                        <input type="text" class="form-control" name="title" id="title" value="" placeholder="<?= I18N::translate('Title') ?>">
                                     </label>
                                 </div>
                             </div>
-                            <div class="col-sm-8 col-md-9">
-                                <label>
-                                    <span class="visually-hidden">
-                                        <?= I18N::translate('URL') ?>
-                                    </span>
-                                    <input type="text" class="form-control" name="url" id="url" value="" placeholder="<?= I18N::translate('URL') ?>">
-                                </label>
-                                <label>
-                                    <span class="visually-hidden">
-                                        <?= I18N::translate('Title') ?>
-                                    </span>
-                                    <input type="text" class="form-control" name="title" id="title" value="" placeholder="<?= I18N::translate('Title') ?>">
-                                </label>
-                            </div>
-                        </div>
+                        </fieldset>
 
                         <div class="row mb-3">
                             <div class="col-sm-4 col-md-3">

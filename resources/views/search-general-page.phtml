@@ -49,21 +49,12 @@ use Fisharebest\Collection\Collection;
             <?= I18N::translate('Search for') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <div class="input-group">
-                <input id="query" class="form-control" type="text" name="query" value="<?= e($query) ?>" required="required">
-                <?= view('edit/input-addon-keyboard', ['id' => 'query']) ?>
-            </div>
+            <input id="query" class="form-control" type="text" name="query" value="<?= e($query) ?>" required="required">
         </div>
     </div>
 
     <fieldset class="row">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= I18N::translate('Records') ?>
-        </legend>
-        <div class="col-sm-3 col-form-label wt-page-options-label" aria-hidden="true">
-            <?= I18N::translate('Records') ?>
-        </div>
+        <?= view('components/legend', ['label' => I18N::translate('Records'), 'class' => 'col-sm-3 col-form-label wt-page-options-label']) ?>
         <div class="col-sm-9 wt-page-options-value">
             <div class="form-check form-check-inline">
                 <label class="form-check-label">
@@ -128,8 +119,10 @@ use Fisharebest\Collection\Collection;
     <div class="row">
         <label class="col-sm-3 col-form-label wt-page-options-label"></label>
         <div class="col-sm-9 wt-page-options-value">
-            <input type="submit" class="btn btn-primary" value="<?= /* I18N: A button label. */
-            I18N::translate('search') ?>">
+            <button type="submit" class="btn btn-primary">
+                <?= view('icons/search') ?>
+                <?= /* I18N: A button label. */ I18N::translate('search') ?>
+            </button>
         </div>
     </div>
 
@@ -145,5 +138,3 @@ use Fisharebest\Collection\Collection;
         <?= view('search-results', ['families' => $families, 'individuals' => $individuals, 'locations' => $locations, 'notes' => $notes, 'repositories' => $repositories, 'sources' => $sources, 'search_families' => $search_families, 'search_individuals' => $search_individuals, 'search_locations' => $search_locations, 'search_notes' => $search_notes, 'search_repositories' => $search_repositories, 'search_sources' => $search_sources, 'tree' => $tree]) ?>
     <?php endif ?>
 <?php endif ?>
-
-<?= view('modals/on-screen-keyboard') ?>

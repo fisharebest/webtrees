@@ -71,10 +71,12 @@ use Fisharebest\Webtrees\Tree;
         <div class="col-form-label col-sm-3 wt-page-options-label"></div>
         <div class="col-sm-9 wt-page-options-value">
             <button type="submit" class="btn btn-primary" type="submit">
+                <?= view('icons/add') ?>
                 <?= /* I18N: A button label. */
                 I18N::translate('add') ?>
             </button>
             <a class="btn btn-secondary" href="<?= e($reset_url) ?>">
+                <?= view('icons/cancel') ?>
                 <?= /* I18N: A button label. */
                 I18N::translate('reset') ?>
             </a>

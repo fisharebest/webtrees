@@ -44,13 +44,7 @@ use Fisharebest\Webtrees\Tree;
     </div>
 
     <fieldset class="row mb-3">
-        <!-- For Safari -->
-        <legend class="visually-hidden">
-            <?= I18N::translate('Layout') ?>
-        </legend>
-        <div class="col-form-label col-sm-3 wt-page-options-label" aria-hidden="true">
-            <?= I18N::translate('Layout') ?>
-        </div>
+        <?= view('components/legend', ['label' => I18N::translate('Layout'), 'class' => 'col-form-label col-sm-3 wt-page-options-label']) ?>
         <div class="col-sm-9 wt-page-options-value">
             <?= view('components/radios-inline', ['name' => 'style', 'options' => $styles, 'selected' => $style]) ?>
         </div>
@@ -59,7 +53,7 @@ use Fisharebest\Webtrees\Tree;
     <div class="row mb-3">
         <div class="col-form-label col-sm-3 wt-page-options-label"></div>
         <div class="col-sm-9 wt-page-options-value">
-            <input class="btn btn-primary" type="submit" value="<?= /* I18N: A button label. */ I18N::translate('view') ?>">
+            <?= view('components/apply') ?>
         </div>
     </div>
 

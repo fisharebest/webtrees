@@ -8,10 +8,10 @@ import { buildLeafletJsMap } from './map';
  * @param {object} options
  * @param {string} options.mapElementId
  * @param {object} options.leafletConfig
- * @param {HTMLElement} options.sidebar
+ * @param {HTMLElement|null} options.sidebar
  * @param {object} options.geoJsonData
  * @param {((feature: any, latlng: any) => L.Marker)} options.createMarker
- * @param {(feature: any, layer: L.Layer, context: {map: L.Map, markers: import('leaflet.markercluster').MarkerClusterGroup, sidebar: HTMLElement}) => void} options.onEachFeature
+ * @param {(feature: any, layer: L.Layer, context: {map: L.Map, markers: import('leaflet.markercluster').MarkerClusterGroup, sidebar: HTMLElement|null}) => void} options.onEachFeature
  * @param {string|null} [options.sidebarHtml]
  * @param {string|null} [options.emptySidebarHtml]
  * @param {Array<Array<number>>|null} [options.fitBounds]
@@ -70,14 +70,14 @@ export function initializeFeaturePanelMap(options) {
     }
   });
 
-  if (sidebarHtml !== null) {
+  if (sidebar && sidebarHtml !== null) {
     sidebar.innerHTML = sidebarHtml;
   }
 
   const hasFeatures = Array.isArray(geoJsonData.features) && geoJsonData.features.length > 0;
 
   if (!hasFeatures) {
-    if (emptySidebarHtml !== null) {
+    if (sidebar && emptySidebarHtml !== null) {
       sidebar.innerHTML = emptySidebarHtml;
     }
 
@@ -93,6 +93,10 @@ export function initializeFeaturePanelMap(options) {
   const geoJsonLayer = L.geoJson(geoJsonData, {
     pointToLayer: (feature, latlng) => {
       const marker = createMarker(feature, latlng);
+
+      if (!sidebar) {
+        return marker;
+      }
 
       return marker
         .on('popupopen', (popupEvent) => {

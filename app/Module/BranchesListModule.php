@@ -363,7 +363,7 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
         if ($spouse_families->isNotEmpty()) {
             $fam_html = '';
             foreach ($spouse_families as $family) {
-                $fam_html .= $indi_html; // Repeat the individual details for each spouse.
+                $couple_html = $indi_html; // Repeat the individual details for each spouse.
 
                 $spouse = $family->spouse($individual);
                 if ($spouse instanceof Individual) {
@@ -377,11 +377,11 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
                     }
                     $marriage_year = $family->getMarriageYear();
                     if ($marriage_year !== 0) {
-                        $fam_html .= ' <a href="' . e($family->url()) . '" title="' . $family->getMarriageDate()->display() . '"><i class="icon-rings"></i>' . $marriage_year . '</a>';
+                        $couple_html .= ' <a href="' . e($family->url()) . '" title="' . $family->getMarriageDate()->display() . '"><i class="icon-rings"></i>' . $marriage_year . '</a>';
                     } elseif ($family->facts(['MARR'])->isNotEmpty()) {
-                        $fam_html .= ' <a href="' . e($family->url()) . '" title="' . I18N::translate('Marriage') . '"><i class="icon-rings"></i></a>';
+                        $couple_html .= ' <a href="' . e($family->url()) . '" title="' . I18N::translate('Marriage') . '"><i class="icon-rings"></i></a>';
                     } else {
-                        $fam_html .= ' <a href="' . e($family->url()) . '" title="' . I18N::translate('Not married') . '"><i class="icon-rings"></i></a>';
+                        $couple_html .= ' <a href="' . e($family->url()) . '" title="' . I18N::translate('Not married') . '"><i class="icon-rings"></i></a>';
                     }
 
                     $spouse_name   = $spouse->fullName();
@@ -394,14 +394,19 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
                         }
                     }
 
-                    $fam_html .= ' <small>' . view('icons/sex', ['sex' => $spouse->sex()]) . '</small><a class="' . $sosa_class . '" href="' . e($spouse->url()) . '">' . $spouse_name . '</a> ' . $spouse->lifespan() . ' ' . $sosa_html;
+                    $couple_html .= ' <small>' . view('icons/sex', ['sex' => $spouse->sex()]) . '</small><a class="' . $sosa_class . '" href="' . e($spouse->url()) . '">' . $spouse_name . '</a> ' . $spouse->lifespan() . ' ' . $sosa_html;
                 }
 
-                $fam_html .= '<ol>';
+                $children_html = '';
                 foreach ($family->children() as $child) {
-                    $fam_html .= $this->getDescendantsHtml($tree, $individuals, $ancestors, $surname, $soundex_dm, $soundex_std, $child, $family);
+                    $children_html .= $this->getDescendantsHtml($tree, $individuals, $ancestors, $surname, $soundex_dm, $soundex_std, $child, $family);
                 }
-                $fam_html .= '</ol>';
+
+                if ($children_html === '') {
+                    $fam_html .= '<div>' . $couple_html . '</div>';
+                } else {
+                    $fam_html .= '<details open><summary>' . $couple_html . '</summary><ol>' . $children_html . '</ol></details>';
+                }
             }
 
             return '<li>' . $fam_html . '</li>';

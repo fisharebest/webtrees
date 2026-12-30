@@ -19,15 +19,54 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Http\Controllers\Messages;
+use Fisharebest\Webtrees\Module\UserMessagesModule;
+use Fisharebest\Webtrees\Services\EmailService;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\MessageService;
+use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Fisharebest\Webtrees\Module\UserMessagesModule;
+
+use function e;
+use function route;
 
 #[CoversClass(UserMessagesModule::class)]
 class UserMessagesModuleTest extends TestCase
 {
-    public function testClassExists(): void
+    public function testBlockLinksToFiveMostRecentMessagesWithoutBodies(): void
     {
-        self::assertTrue(class_exists(UserMessagesModule::class));
+        self::createDatabase();
+        $tree         = (new TreeService(new GedcomImportService()))->create('family', 'Family');
+        $user_service = new UserService(new SystemClock());
+        $user         = $user_service->create('recipient', 'Recipient', 'recipient@example.org', 'secret');
+        Auth::login($user);
+
+        for ($number = 1; $number <= 6; ++$number) {
+            DB::query(table: 'message')->insert([
+                'message_id' => $number,
+                'sender'     => 'sender@example.org',
+                'ip_address' => '127.0.0.1',
+                'user_id'    => $user->id(),
+                'subject'    => 'Subject ' . $number,
+                'body'       => 'Private body',
+                'created'    => DB::now(),
+            ]);
+        }
+
+        $module = new UserMessagesModule(new MessageService(new EmailService(), $user_service));
+        $module->setName('user_messages');
+        $html = $module->getBlock($tree, 1, UserMessagesModule::CONTEXT_USER_PAGE);
+
+        self::assertStringContainsString('6 messages', $html);
+        self::assertStringContainsString(e(route(Messages::class, ['tree' => $tree->name(), 'message_id' => 6])) . '#subject6', $html);
+        self::assertStringContainsString('Subject 2', $html);
+        self::assertStringNotContainsString('Subject 1', $html);
+        self::assertStringNotContainsString('Private body', $html);
+        self::assertStringNotContainsString('<form', $html);
     }
 }

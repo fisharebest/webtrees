@@ -37,9 +37,12 @@ use Fisharebest\Collection\Collection;
     <div class="row mb-3">
         <div class="col-form-label col-sm-3 wt-page-options-label"></div>
         <div class="col-sm-9 wt-page-options-value">
-            <input class="btn btn-primary" type="submit" value="<?= /* I18N: A button label. */
-            I18N::translate('add') ?>">
+            <button type="submit" class="btn btn-primary">
+                <?= view('icons/add') ?>
+                <?= /* I18N: A button label. */ I18N::translate('add') ?>
+            </button>
             <a class="btn btn-secondary" href="<?= e($reset_url) ?>">
+                <?= view('icons/cancel') ?>
                 <?= /* I18N: A button label. */
                 I18N::translate('reset') ?>
             </a>

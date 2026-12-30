@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Fisharebest\Webtrees\Http\Controllers\AutoCompletePlace;
+use Fisharebest\Webtrees\Http\Controllers\TomSelectRelatives;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -55,13 +57,19 @@ use Fisharebest\Webtrees\Individual;
                     <?= I18N::translate('Place') ?>
                 </label>
 
-                <input class="form-control" id="census-assistant-place" name="ca_place">
+                <input
+                    class="form-control"
+                    id="census-assistant-place"
+                    name="ca_place"
+                    autocomplete="off"
+                    data-wt-autocomplete-url="<?= e(route(AutoCompletePlace::class, ['tree' => $individual->tree()->name()])) ?>"
+                >
             </div>
         </div>
     </div>
 
     <div class="mb-3">
-        <div class="input-group">
+        <div class="input-group" data-wt-relatives-url="<?= e(route(TomSelectRelatives::class, ['tree' => $individual->tree()->name(), 'xref' => $individual->xref(), 'at' => ''])) ?>">
             <span class="input-group-text">
                 <?= I18N::translate('Individuals') ?>
             </span>

@@ -63,7 +63,7 @@ final class AddChildToIndividual
             'i' => $this->gedcom_edit_service->newIndividualFacts($tree, Sex::Unknown, $names),
         ];
 
-        $title = I18N::translate('Add a child to create a one-parent family');
+        $title = I18N::translate('Add a child');
 
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,

@@ -29,15 +29,18 @@ use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Session;
+use Fisharebest\Webtrees\Surname;
+use Fisharebest\Webtrees\SurnameIndexEntry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function array_column;
 use function array_filter;
-use function array_fill;
 use function array_key_exists;
 use function array_keys;
 use function array_map;
@@ -45,14 +48,11 @@ use function array_merge;
 use function array_sum;
 use function array_values;
 use function assert;
-use function count;
 use function e;
-use function implode;
 use function ob_get_clean;
 use function ob_start;
 use function route;
 use function uksort;
-use function usort;
 use function view;
 
 use const ARRAY_FILTER_USE_KEY;
@@ -63,6 +63,11 @@ use const ARRAY_FILTER_USE_KEY;
 abstract class AbstractIndividualListModule extends AbstractModule implements ModuleListInterface
 {
     use ModuleListTrait;
+
+    public function __construct(
+        private SurnameService $surname_service = new SurnameService(),
+    ) {
+    }
 
     // The individual list and family list use the same code/logic.
     // They just display different lists.
@@ -118,7 +123,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
 
         // All individuals with this surname
         $surname_param = Validator::queryParams($request)->string('surname', '');
-        $surname       = I18N::strtoupper(I18N::language()->normalize($surname_param));
+        $surname       = Surname::indexKey($surname_param);
 
         // All surnames beginning with this letter, where "@" is unknown and "," is none
         $alpha = Validator::queryParams($request)->string('alpha', '');
@@ -167,13 +172,12 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
             $alpha = I18N::language()->initialLetter($surname);
         }
 
-        $surname_data     = $this->surnameData($tree, $show_marnm === 'yes', $this->showFamilies());
-        $all_surns        = $this->allSurns($surname_data);
-        $all_surnames     = $this->allSurnames($surname_data);
-        $surname_initials = $this->surnameInitials($surname_data);
+        $index = $this->surname_service->surnameIndex($tree, $show_marnm === 'yes', $this->showFamilies());
+        uksort($index, I18N::compare(...));
+        $surname_initials = $this->surnameInitials($index);
 
         // We've requested a surname that doesn't currently exist.
-        if ($surname !== '' && !array_key_exists($surname, $all_surns)) {
+        if ($surname !== '' && !array_key_exists($surname, $index)) {
             $message = I18N::translate('There are no individuals with the surname “%s”', e($surname));
             FlashMessages::addMessage($message);
 
@@ -204,11 +208,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
             if ($surname === Individual::NOMEN_NESCIO) {
                 $legend = I18N::translateContext('Unknown surname', '…');
             } else {
-                // The surname parameter is a root/canonical form. Display the actual surnames found.
-                $variants = array_keys($all_surnames[$surname] ?? [$surname => $surname]);
-                usort($variants, I18N::compare(...));
-                $variants = array_map(static fn (string $x): string => $x === '' ? I18N::translate('No surname') : $x, $variants);
-                $legend   = implode('/', $variants);
+                $legend = e($index[$surname]->label());
             }
 
             switch ($falpha) {
@@ -332,10 +332,12 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
                         break;
                 }
 
-                $all_surnames = array_filter($all_surnames, $filter, ARRAY_FILTER_USE_KEY);
+                $index = array_filter($index, $filter, ARRAY_FILTER_USE_KEY);
 
                 if ($show === 'surn') {
-                    // Show the surname list
+                    $all_surnames = array_map(static fn (SurnameIndexEntry $entry): array => [
+                        $entry->baseLabel() => $entry->individuals,
+                    ], $index);
                     switch ($tree->getPreference('SURNAME_LIST_STYLE')) {
                         case 'style1':
                             echo view('lists/surnames-column-list', [
@@ -369,7 +371,8 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
                     }
                 } else {
                     // Show the list
-                    $count = array_sum(array_map(static fn (array $x): int => array_sum($x), $all_surnames));
+                    $count = array_sum(array_column($index, 'individuals'));
+                    $surns_to_show = $show_all === 'yes' ? [] : array_merge(...array_column($index, 'base_names'));
 
                     // Don't sublist short lists.
                     $sublist_threshold = (int) $tree->getPreference('SUBLIST_TRIGGER_I');
@@ -377,9 +380,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
                         $falpha = '';
                     } else {
                         // Break long lists by initial letter of given name
-                        $all_surnames  = array_values(array_map(static fn ($x): array => array_keys($x), $all_surnames));
-                        $all_surnames  = array_merge(...$all_surnames);
-                        $givn_initials = $this->givenNameInitials($tree, $all_surnames, $show_marnm === 'yes', $this->showFamilies());
+                        $givn_initials = $this->givenNameInitials($tree, $surns_to_show, $show_marnm === 'yes', $this->showFamilies());
 
                         if ($surname !== '' || $show_all === 'yes') {
                             echo '<h2 class="wt-page-title">', I18N::translate('Given names'), '</h2>';
@@ -412,25 +413,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
                             echo '</ul>';
                         }
                     }
-                    if ($show === 'indi') {
-                        if ($alpha === '@') {
-                            $surns_to_show = ['@N.N.'];
-                        } elseif ($alpha === ',') {
-                            $surns_to_show = [''];
-                        } elseif ($surname !== '') {
-                            $surns_to_show = $all_surns[$surname];
-                        } elseif ($alpha !== '') {
-                            $tmp = array_filter(
-                                $all_surns,
-                                static fn (string $x): bool => I18N::language()->initialLetter($x) === $alpha,
-                                ARRAY_FILTER_USE_KEY
-                            );
-
-                            $surns_to_show = array_merge(...array_values($tmp));
-                        } else {
-                            $surns_to_show = [];
-                        }
-
+                    if ($show === 'indi' && $index !== []) {
                         if ($this->showFamilies()) {
                             echo view('lists/families-table', [
                                 'families' => $this->families($tree, $surns_to_show, $falpha, $show_marnm === 'yes'),
@@ -532,28 +515,29 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
             $initials[$initial] = 0;
         }
 
-        $subquery = DB::query()
-            ->select(DB::binaryColumn('n_givn', 'n_givn'))
+        $query = DB::query()
+            ->select('n_id', 'n_givn')
             ->from('name')
             ->whereEqual('n_file', $tree->id());
 
-        $subquery = $this->whereFamily($fams, $subquery);
-        $subquery = $this->whereMarriedName($marnm, $subquery);
+        $query = $this->whereFamily($fams, $query);
+        $query = $this->whereMarriedName($marnm, $query);
 
         if ($surns !== []) {
-            $subquery = $subquery->whereIn(DB::binaryColumn('n_surn'), $surns);
+            $query = $query->whereIn('n_surn', $surns);
+        } else {
+            $query = $query->whereNotIn('n_surn', ['', Individual::NOMEN_NESCIO]);
         }
 
-        $query = DB::query()
-            ->select('n_givn', DB::alias(DB::count('*'), 'count'))
-            ->fromSub($subquery, 'names')
-            ->groupBy('n_givn');
-
-        foreach ($query->get() as $row) {
+        $last_xref = [];
+        foreach ($query->orderBy(DB::ascending('n_id'))->cursor() as $row) {
             $initial = I18N::language()->initialLetter(I18N::language()->normalize(I18N::strtoupper($row->n_givn)));
 
-            $initials[$initial] ??= 0;
-            $initials[$initial] += (int) $row->count;
+            if (($last_xref[$initial] ?? null) !== $row->n_id) {
+                $initials[$initial] ??= 0;
+                ++$initials[$initial];
+                $last_xref[$initial] = $row->n_id;
+            }
         }
 
         $count_unknown = $initials['@'] ?? 0;
@@ -567,88 +551,13 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
     }
 
     /**
-     * @return array<object{n_surn:string,n_surname:string,total:int}>
-     */
-    private function surnameData(Tree $tree, bool $marnm, bool $fams): array
-    {
-        $subquery = DB::query()
-            ->select(DB::binaryColumn('n_surn', 'n_surn'), DB::binaryColumn('n_surname', 'n_surname'))
-            ->from('name')
-            ->whereEqual('n_file', $tree->id())
-            ->whereNotNull('n_surn') // Filters old records for sources, repositories, etc.
-            ->whereNotNull('n_surname');
-
-        $subquery = $this->whereFamily($fams, $subquery);
-        $subquery = $this->whereMarriedName($marnm, $subquery);
-
-        $rows = DB::query()
-            ->select('n_surn', 'n_surname', DB::alias(DB::count('*'), 'total'))
-            ->fromSub($subquery, 'names')
-            ->groupBy('n_surn', 'n_surname')
-            ->get();
-
-        return array_map(static fn (object $row): object => (object) [
-            'n_surn' => $row->n_surn,
-            'n_surname' => $row->n_surname,
-            'total' => (int) $row->total,
-        ], $rows);
-    }
-
-    /**
-     * Group n_surn values, based on collation rules for the current language.
-     * We need them to find the individuals with this n_surn.
-     *
-     * @param array<object{n_surn:string,n_surname:string,total:int}> $surname_data
-     *
-     * @return array<array<int,string>>
-     */
-    protected function allSurns(array $surname_data): array
-    {
-        $list = [];
-
-        foreach ($surname_data as $row) {
-            $normalized = I18N::strtoupper(I18N::language()->normalize($row->n_surn));
-            $list[$normalized][] = $row->n_surn;
-        }
-
-        uksort($list, I18N::compare(...));
-
-        return $list;
-    }
-
-    /**
-     * Group n_surname values, based on collation rules for each n_surn.
-     * We need them to show counts of individuals with each surname.
-     *
-     * @param array<object{n_surn:string,n_surname:string,total:int}> $surname_data
-     *
-     * @return array<array<int>>
-     */
-    protected function allSurnames(array $surname_data): array
-    {
-        $list = [];
-
-        foreach ($surname_data as $row) {
-            $n_surn = $row->n_surn === '' ? $row->n_surname : $row->n_surn;
-            $n_surn = I18N::strtoupper(I18N::language()->normalize($n_surn));
-
-            $list[$n_surn][$row->n_surname] ??= 0;
-            $list[$n_surn][$row->n_surname] += $row->total;
-        }
-
-        uksort($list, I18N::compare(...));
-
-        return $list;
-    }
-
-    /**
      * Extract initial letters and counts for all surnames.
      *
-     * @param array<object{n_surn:string,n_surname:string,total:int}> $surname_data
+     * @param array<SurnameIndexEntry> $index
      *
      * @return array<int>
      */
-    protected function surnameInitials(array $surname_data): array
+    protected function surnameInitials(array $index): array
     {
         $initials = [];
 
@@ -657,11 +566,11 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
             $initials[$initial] = 0;
         }
 
-        foreach ($surname_data as $row) {
-            $initial = I18N::language()->initialLetter(I18N::language()->normalize(I18N::strtoupper($row->n_surn)));
+        foreach ($index as $entry) {
+            $initial = I18N::language()->initialLetter($entry->surname);
 
             $initials[$initial] ??= 0;
-            $initials[$initial] += $row->total;
+            $initials[$initial] += $entry->individuals;
         }
 
         // Move specials to the end
@@ -706,14 +615,18 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
         $query = $this->whereMarriedName($marnm, $query);
 
         if ($surns_to_show === []) {
-            $query = $query->whereNotIn('n_surn', ['', '@N.N.']);
+            $query = $query->whereNotIn('n_surn', ['', Individual::NOMEN_NESCIO]);
         } else {
-            $query = $query->whereIn(DB::binaryColumn('n_surn'), $surns_to_show);
+            $query = $query->whereIn('n_surn', $surns_to_show);
         }
 
-        $individuals = new Collection();
+        $individuals = [];
 
         foreach ($query->get() as $row) {
+            if (isset($individuals[$row->xref])) {
+                continue;
+            }
+
             $individual = Registry::individualFactory()->make($row->xref, $tree, $row->gedcom);
             assert($individual instanceof Individual);
 
@@ -721,18 +634,15 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
             foreach ($individual->getAllNames() as $n => $name) {
                 if ($name['givn'] === $row->n_givn && $name['surn'] === $row->n_surn) {
                     if ($galpha === '' || I18N::language()->initialLetter(I18N::language()->normalize(I18N::strtoupper($row->n_givn))) === $galpha) {
-                        $individual->setPrimaryName($n);
-                        // We need to clone $individual, as we may have multiple references to the
-                        // same individual in this list, and the "primary name" would otherwise
-                        // be shared amongst all of them.
-                        $individuals->push(clone $individual);
+                        $individuals[$row->xref] = clone $individual;
+                        $individuals[$row->xref]->setPrimaryName($n);
                         break;
                     }
                 }
             }
         }
 
-        return $individuals;
+        return new Collection(array_values($individuals));
     }
 
     /**
@@ -756,6 +666,6 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
             }
         }
 
-        return $families->unique();
+        return $families->uniqueBy(static fn (Family $family): string => $family->xref());
     }
 }

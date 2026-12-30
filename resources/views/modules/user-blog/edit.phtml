@@ -39,14 +39,14 @@ use Fisharebest\Webtrees\Tree;
         </div>
     </div>
 
-    <div class="row mb-3">
-        <label class="col-sm-3" for="timestamp">
-            <?= I18N::translate('Timestamp') ?>
-        </label>
+    <fieldset class="row mb-3">
+        <?= view('components/legend', ['label' => I18N::translate('Timestamp'), 'class' => 'col-sm-3']) ?>
 
         <div class="col-sm-9">
             <div class="form-check">
                 <input class="form-check-input" type="radio" name="use-current-timestamp" value="0" id="update-timestamp-no" checked="checked"/>
+                <label class="visually-hidden" for="update-timestamp-no"><?= I18N::translate('Use a custom timestamp') ?></label>
+                <label class="visually-hidden" for="timestamp"><?= I18N::translate('Timestamp') ?></label>
                 <input type="datetime-local" id="timestamp" name="timestamp" value="<?= e($updated) ?>">
             </div>
 
@@ -58,17 +58,19 @@ use Fisharebest\Webtrees\Tree;
                 </label>
             </div>
         </div>
-    </div>
+    </fieldset>
 
     <div class="row mb-3">
         <div class="col-sm-3"></div>
 
         <div class="col-sm-9">
             <button class="btn btn-primary" type="submit">
+                <?= view('icons/save') ?>
                 <?= I18N::translate('save') ?>
             </button>
 
             <a class="btn btn-secondary" href="<?= e(route(UserPage::class, ['tree' => $tree->name()])) ?>">
+                <?= view('icons/cancel') ?>
                 <?= I18N::translate('cancel') ?>
             </a>
         </div>

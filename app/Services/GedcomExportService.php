@@ -24,6 +24,7 @@ use Fisharebest\Encoding\UTF16LE;
 use Fisharebest\Encoding\UTF8;
 use Fisharebest\Encoding\Windows1252;
 use Fisharebest\Database\Query\QueryBuilder;
+use Fisharebest\Webtrees\Date\GregorianDate;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Factories\AbstractGedcomRecordFactory;
@@ -31,6 +32,7 @@ use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\GedcomFilters\GedcomEncodingFilter;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Header;
+use Fisharebest\Webtrees\Http\Controllers\TreePage;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Webtrees;
@@ -39,6 +41,7 @@ use League\Flysystem\Filesystem;
 use League\Flysystem\FilesystemOperator;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use RuntimeException;
 use ZipArchive;
@@ -50,6 +53,7 @@ use function fclose;
 use function fopen;
 use function fwrite;
 use function is_string;
+use function parse_ini_file;
 use function pathinfo;
 use function preg_match_all;
 use function rewind;
@@ -303,11 +307,26 @@ class GedcomExportService
 
         $encoding = $gedcom_encodings[$encoding] ?? $encoding;
 
+        // Only individuals and families have indexed change dates.
+        $last_change = DB::query()
+            ->from('dates')
+            ->whereEqual('d_file', $tree->id())
+            ->whereEqual('d_fact', 'CHAN')
+            ->whereGreaterThan('d_day', 0)
+            ->value(DB::max('d_julianday1'));
+
         // Build a new header record
         $gedcom = '0 HEAD';
         $gedcom .= "\n1 SOUR " . Webtrees::NAME;
         $gedcom .= "\n2 NAME " . Webtrees::NAME;
         $gedcom .= "\n2 VERS " . Webtrees::VERSION;
+        $gedcom .= "\n2 DATA " . parse_ini_file(Webtrees::CONFIG_FILE)['base_url'];
+
+        if ($last_change !== null) {
+            $date = new GregorianDate((int) $last_change);
+            $gedcom .= "\n3 DATE " . $date->day() . ' ' . $date->gedcomMonth() . ' ' . $date->year();
+        }
+
         $gedcom .= "\n1 DEST DISKETTE";
         $gedcom .= "\n1 DATE " . strtoupper(date('d M Y'));
         $gedcom .= "\n2 TIME " . date('H:i:s');

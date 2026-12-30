@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Census;
 
+use Fisharebest\Webtrees\Age;
 use Fisharebest\Webtrees\Comparators\FamilyComparator;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Family;
@@ -137,5 +138,12 @@ abstract readonly class AbstractCensusColumn
     protected function place(): string
     {
         return $this->census->censusPlace();
+    }
+
+    protected function yearsBetween(Date $start, Date $end): int|null
+    {
+        $years = (new Age($start, $end))->ageYears();
+
+        return $years < 0 ? null : $years;
     }
 }

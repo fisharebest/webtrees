@@ -48,6 +48,18 @@ class FactAssociationStructureTest extends TestCase
         $import_service->importRecord("0 @I1@ INDI\n1 NAME Jane /Smith/\n1 DEAT Y", $this->tree, false);
     }
 
+    public function testAssociateWithUnknownAgeHasNoAgeLabel(): void
+    {
+        (new GedcomImportService())->importRecord("0 @I3@ INDI\n1 NAME John /Smith/\n1 BIRT\n2 DATE AFT 1800\n1 DEAT Y", $this->tree, false);
+        $individual = new Individual('I2', '0 @I2@ INDI', null, $this->tree);
+        $fact       = new Fact("1 CENS\n2 DATE 1850\n2 _ASSO @I3@", $individual, '');
+
+        $html = view('fact-association-structure', ['fact' => $fact]);
+
+        self::assertStringContainsString('John', $html);
+        self::assertStringNotContainsString('(aged ', $html);
+    }
+
     public function testBirthAssociationHidesPrivateNotesAndCitationDetails(): void
     {
         $import_service = new GedcomImportService();

@@ -15,3 +15,13 @@
 
 @import "_block-charts.css";
 @import "_block-favorites.css";
+
+.wt-statistics-tables {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    column-gap: 1rem;
+}
+
+.wt-statistics-tables td {
+    overflow-wrap: anywhere;
+}

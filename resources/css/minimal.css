@@ -19,10 +19,6 @@
 :root {
     --chart-line-radius: var(--bs-border-radius-xl);
     --chart-line: solid var(--bs-secondary-color) var(--bs-border-width);
-    --link-color-hover: var(--bs-link-hover-color);
-    --link-color: var(--bs-link-color);
-    --link-decoration-hover: var(--bs-link-decoration);
-    --link-decoration: none;
     --sex-f-bg: var(--bs-body-bg);
     --sex-f-fg: var(--bs-pink);
     --sex-m-bg: var(--bs-body-bg);
@@ -367,10 +363,6 @@ table {
     font-weight: normal;
 }
 
-.wt-facts-table > tbody > tr > th {
-    min-width: 20%;
-}
-
 .wt-facts-table td {
 }
 
@@ -559,12 +551,6 @@ div.faq_body {
 /*-- Pedigree ---- */
 .tvertline {
     vertical-align: bottom;
-}
-
-.optionbox, .descriptionbox {
-    border: var(--bs-border-style) var(--bs-border-color) var(--bs-border-width);
-    vertical-align: top;
-    padding: 3px;
 }
 
 #childbox {

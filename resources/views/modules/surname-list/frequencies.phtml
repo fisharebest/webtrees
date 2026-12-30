@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Module\SurnameListModule;
+use Fisharebest\Webtrees\SurnameIndexEntry;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * @var non-empty-array<int|SurnameIndexEntry|array{head:Individual,size:int}> $rows
+ * @var 'given-names'|'forms'|'branches'|'compounds'|'partners' $table
+ * @var string $title
+ * @var SurnameListModule $module
+ * @var string $surname
+ * @var Tree $tree
+ */
+
+$table_id = 'wt-surname-' . $table;
+$counts   = [];
+foreach ($rows as $key => $row) {
+    $counts[$key] = match (true) {
+        $row instanceof SurnameIndexEntry => $row->individuals,
+        is_array($row)                    => $row['size'],
+        default                           => $row,
+    };
+}
+if ($table === 'partners' || $table === 'compounds') {
+    uksort($counts, I18N::compare(...));
+    arsort($counts);
+}
+$maximum  = max($counts);
+$paginate = count($counts) > 10;
+
+?>
+
+<table id="<?= $table_id ?>" class="table table-sm <?= $paginate ? 'wt-datatables d-none' : '' ?>"
+    <?php if ($paginate) : ?>
+        <?= view('lists/datatables-attributes', ['state_save' => false]) ?>
+        data-order='[[1,"desc"],[0,"asc"]]'
+    <?php endif ?>>
+    <caption class="visually-hidden"><?= $title ?></caption>
+    <thead>
+        <tr>
+            <th scope="col"><?= $title ?></th>
+            <th scope="col" class="dt-head-left text-start w-50"><?= $table === 'partners' ? I18N::translate('Partners') : I18N::translate('Individuals') ?></th>
+        </tr>
+    </thead>
+    <tbody>
+        <?php foreach ($counts as $key => $count) : ?>
+            <?php $row = $rows[$key] ?>
+            <tr>
+                <?php if ($row instanceof SurnameIndexEntry) : ?>
+                    <?php $label = $row->label() ?>
+                    <td class="text-start" data-order="<?= e($row->surname) ?>" data-search="<?= e($row->surname . ' ' . $label) ?>">
+                        <a class="ut" href="<?= e($module->listUrl($tree, ['surname' => $row->surname])) ?>"><?= e($label) ?></a>
+                    </td>
+                <?php elseif (is_array($row)) : ?>
+                    <td><a href="<?= e($row['head']->url()) ?>"><?= $row['head']->fullName() ?></a> <?= $row['head']->lifespan() ?></td>
+                <?php else : ?>
+                    <td><bdi class="ut"><?= e(str_replace(Individual::NOMEN_NESCIO, I18N::translateContext('Unknown surname', '…'), (string) $key)) ?></bdi></td>
+                <?php endif ?>
+                <td data-order="<?= $count ?>">
+                    <?= view('modules/surname-list/frequency-bar', [
+                        'count'   => $count,
+                        'maximum' => $maximum,
+                        'url'     => $table === 'partners' ? $module->listUrl($tree, ['surname' => $surname, 'partner' => (string) $key]) : null,
+                    ]) ?>
+                </td>
+            </tr>
+        <?php endforeach ?>
+    </tbody>
+</table>
+<?php if ($paginate) : ?>
+    <?= view('modules/surname-list/show-more', ['table_id' => $table_id]) ?>
+<?php endif ?>

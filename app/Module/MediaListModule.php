@@ -176,7 +176,7 @@ class MediaListModule extends AbstractModule implements ModuleListInterface
             ->whereLike('multimedia_file_refn', '%/%')
             ->pluck('multimedia_file_refn', 'multimedia_file_refn', in: Collection::class)
             ->map(static fn (string $path): string => dirname($path))
-            ->unique()
+            ->uniqueBy(static fn (string $folder): string => $folder)
             ->sort()
             ->array();
 
@@ -249,7 +249,7 @@ class MediaListModule extends AbstractModule implements ModuleListInterface
         return $query
             ->get(in: Collection::class)
             ->map(Registry::mediaFactory()->mapper($tree))
-            ->unique()
+            ->uniqueBy(static fn (Media $media): string => $media->xref())
             ->filter(GedcomRecord::accessFilter());
     }
 
