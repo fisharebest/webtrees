@@ -138,6 +138,16 @@ class IndividualTest extends TestCase
         self::assertStringNotContainsString('crop=', $html);
     }
 
+    public function testFindHighlightedMediaFileFindsTheLinkedPhoto(): void
+    {
+        $individual = $this->individualWithPhoto("\n2 CROP\n3 TOP 10\n3 LEFT 20\n3 HEIGHT 30\n3 WIDTH 40");
+
+        $media_file = $individual->findHighlightedMediaFile();
+
+        self::assertInstanceOf(MediaFile::class, $media_file);
+        self::assertSame('photo.jpg', $media_file->filename());
+    }
+
     private function individualWithPhoto(string $crop): Individual
     {
         self::createDatabase();
