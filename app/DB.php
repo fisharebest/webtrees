@@ -114,7 +114,7 @@ final class DB extends BaseDB
             Driver::SqlServer  =>
                 'SET language us_english;', // For timestamp columns
             Driver::Firebird   =>
-                '', // SET NAMES is an isql command, not SQL. The DSN already sets charset=UTF8.
+                '',
         };
 
         if ($sql !== '') {
