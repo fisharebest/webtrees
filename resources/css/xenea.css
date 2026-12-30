@@ -339,7 +339,7 @@ table {
 }
 
 .menu-faq .nav-link::before {
-    content: var(--faq-bg);
+    content: url(xenea/menu/faq.png);
 }
 
 .menu-clippings .nav-link::before {
@@ -803,8 +803,8 @@ div.fact_SHARED_NOTE {
 /* ==== FAQ table styles ===== */
 table.faq {
     background-color: var(--faq-bg);
-    margin: var(--faq-bg);
-    width: var(--faq-bg);
+    margin: 5px 0 50px 5px;
+    width: 98%;
 }
 
 table.faq tr:nth-child(odd) td {
@@ -813,19 +813,19 @@ table.faq tr:nth-child(odd) td {
 
 div.faq_title {
     background-color: var(--faq-bg);
-    margin: var(--faq-bg);
-    padding: var(--faq-bg);
-    font-weight: var(--faq-bg);
-    width: var(--faq-bg);
+    margin: 1em 0;
+    padding: .25em;
+    font-weight: bold;
+    width: 98%;
 }
 
 div.faq_body {
-    clear: var(--faq-bg);
-    padding: var(--faq-bg);
+    clear: both;
+    padding: 0 1em;
 }
 
 .faq_top {
-    float: var(--faq-bg);
+    float: right;
 }
 
 #indi_note {

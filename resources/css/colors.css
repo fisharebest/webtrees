@@ -310,7 +310,7 @@
 }
 
 .menu-faq .nav-link::before {
-    content: var(--faq-bg);
+    content: url(colors/menu/faq.png);
 }
 
 .menu-clippings .nav-link::before {
