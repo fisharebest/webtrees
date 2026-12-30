@@ -74,17 +74,40 @@ export function autocomplete(selector, root) {
       return;
     }
 
-    new autoComplete({
+    let dismissed = true;
+
+    function dismiss() {
+      dismissed = true;
+      suggestions.close();
+    }
+
+    element.addEventListener('input', () => {
+      dismissed = false;
+    });
+
+    // Handle Escape before autoComplete.js clears the field.
+    element.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        dismiss();
+      }
+    });
+
+    const suggestions = new autoComplete({
       selector: () => element,
       data: {
         src: async (query) => {
           const url = buildUrl(element, query);
           const response = await fetch(url);
-          return await response.json();
+          const results = await response.json();
+
+          // The field may have been dismissed while the request was in flight.
+          return dismissed || element.value !== query ? [] : results;
         },
         keys: ['value'],
       },
-      threshold: 2,
+      trigger: (query) => !dismissed && query.length >= 2,
       debounce: 200,
       resultsList: {
         class: 'autoComplete_list',
@@ -93,11 +116,18 @@ export function autocomplete(selector, root) {
       },
       resultItem: {
         class: 'autoComplete_result',
+        selected: 'autoComplete_selected',
         highlight: true,
       },
       events: {
         input: {
+          blur: dismiss,
+          close: () => {
+            // Enter must not select a previously highlighted, now hidden result.
+            suggestions.cursor = -1;
+          },
           selection: (event) => {
+            dismissed = true;
             element.value = event.detail.selection.value.value;
           },
         },
