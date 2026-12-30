@@ -1,3 +1,9 @@
+# Normalize text files to LF in the Git index
+* text=auto
+
+# Preserve exact line endings in test fixtures
+/tests/data/** -text
+
 # Exclude the following files when we build webtrees
 
 .gitattributes        export-ignore
