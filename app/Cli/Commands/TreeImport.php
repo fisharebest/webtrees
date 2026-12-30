@@ -23,6 +23,8 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\GedcomFilters\GedcomEncodingFilter;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Services\UserService;
+use Fisharebest\Webtrees\Session;
 use Symfony\Component\Console\Completion\CompletionInput;
 use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\InputArgument;
@@ -43,6 +45,7 @@ final class TreeImport extends AbstractCommand
     public function __construct(
         private readonly GedcomImportService $gedcom_import_service,
         private readonly TreeService $tree_service,
+        private readonly UserService $user_service,
     ) {
         parent::__construct();
     }
@@ -93,6 +96,19 @@ final class TreeImport extends AbstractCommand
 
             return self::FAILURE;
         }
+
+        // The name index is built with the privacy rules of the current user.  A command-line import has
+        // no user, so every living person would be indexed with the placeholder name "Private" (the web import runs as
+        // the signed-in administrator and indexes the real names).  Run the import as an administrator.
+        $administrator = $this->user_service->administrators()->first();
+
+        if ($administrator === null) {
+            $io->error(message: 'There is no administrator account to run the import as.');
+
+            return self::FAILURE;
+        }
+
+        Session::put('wt_user', $administrator->id());
 
         try {
             DB::transaction(function () use ($tree, $encoding, $keep_media, $gedcom_file, $gedcom_media_path, $io, $output) {
