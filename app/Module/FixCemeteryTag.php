@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
@@ -81,7 +82,9 @@ class FixCemeteryTag extends AbstractModule implements ModuleDataFixInterface
     protected function individualsToFix(Tree $tree, array $params): Collection|null
     {
         return $this->individualsToFixQuery($tree, $params)
-            ->whereRaw('(i_gedcom LIKE ? OR i_gedcom LIKE ?)', ["%\n2 CEME%", "%\n3 CEME%"])
+            ->whereNested(static fn (QueryBuilder $query): QueryBuilder => $query
+                ->whereLike('i_gedcom', "%\n2 CEME%")
+                ->orWhereLike('i_gedcom', "%\n3 CEME%"))
             ->pluck('i_id', in: Collection::class);
     }
 

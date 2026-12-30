@@ -63,7 +63,7 @@ class FixMissingDeaths extends AbstractModule implements ModuleDataFixInterface
         $query = $this->individualsToFixQuery($tree, $params);
 
         foreach (Gedcom::DEATH_EVENTS as $event) {
-            $query = $query->whereRaw('i_gedcom NOT LIKE ?', ["%\n1 " . $event . '%']);
+            $query = $query->whereNotLike('i_gedcom', "%\n1 " . $event . '%');
         }
 
         return $query->pluck('i_id', in: Collection::class);

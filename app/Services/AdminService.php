@@ -133,9 +133,9 @@ class AdminService
             ->from('sources')
             ->whereEqual('s_file', $tree->id())
             ->groupBy('s_name')
-            ->havingRaw('COUNT(s_id) > ?', [1])
+            ->havingGreaterThan(DB::count('s_id'), 1)
             ->orderBy(DB::ascending('xrefs'))
-            ->pluck(DB::groupConcat('s_id'), in: Collection::class)
+            ->pluck(DB::alias(DB::groupConcat('s_id'), 'xrefs'), in: Collection::class)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Source => Registry::sourceFactory()->make($xref, $tree), explode(',', $xrefs)))
             ->array();
 
@@ -153,9 +153,9 @@ class AdminService
             ->whereEqual('d_file', $tree->id())
             ->whereIn('d_fact', ['BIRT', 'CHR', 'BAPM', 'DEAT', 'BURI'])
             ->groupBy('d_year', 'd_month', 'd_day', 'd_type', 'd_fact', 'n_type', 'n_full')
-            ->havingRaw('COUNT(DISTINCT d_gid) > ?', [1])
+            ->havingGreaterThan(DB::countDistinct('d_gid'), 1)
             ->orderBy(DB::ascending('xrefs'))
-            ->pluck(DB::groupConcat('d_gid'), in: Collection::class)
+            ->pluck(DB::alias(DB::groupConcat('d_gid'), 'xrefs'), in: Collection::class)
             ->map($distinct_order_by)
             ->uniqueBy(static fn (string $xrefs): string => $xrefs)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Individual => Registry::individualFactory()->make($xref, $tree), explode(',', $xrefs)))
@@ -171,9 +171,9 @@ class AdminService
                 DB::least(DB::column('f_husb'), DB::column('f_wife')),
                 DB::greatest(DB::column('f_husb'), DB::column('f_wife')),
             )
-            ->havingRaw('COUNT(f_id) > ?', [1])
+            ->havingGreaterThan(DB::count('f_id'), 1)
             ->orderBy(DB::ascending('xrefs'))
-            ->pluck(DB::groupConcat('f_id'), in: Collection::class)
+            ->pluck(DB::alias(DB::groupConcat('f_id'), 'xrefs'), in: Collection::class)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Family => Registry::familyFactory()->make($xref, $tree), explode(',', $xrefs)))
             ->array();
 
@@ -182,9 +182,9 @@ class AdminService
             ->whereEqual('m_file', $tree->id())
             ->whereNotEqual('descriptive_title', '')
             ->groupBy('descriptive_title')
-            ->havingRaw('COUNT(DISTINCT m_id) > ?', [1])
+            ->havingGreaterThan(DB::countDistinct('m_id'), 1)
             ->orderBy(DB::ascending('xrefs'))
-            ->pluck(DB::groupConcat('m_id'), in: Collection::class)
+            ->pluck(DB::alias(DB::groupConcat('m_id'), 'xrefs'), in: Collection::class)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Media => Registry::mediaFactory()->make($xref, $tree), explode(',', $xrefs)))
             ->array();
 

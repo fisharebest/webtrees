@@ -65,7 +65,7 @@ class FixPrimaryTag extends AbstractModule implements ModuleDataFixInterface
     {
         return $this->mediaToFixQuery($tree, $params)
             ->whereEqual('m_file', $tree->id())
-            ->whereRaw('m_gedcom LIKE ?', ["%\n1 _PRIM %"])
+            ->whereLike('m_gedcom', "%\n1 _PRIM %")
             ->pluck('m_id', in: Collection::class);
     }
 
