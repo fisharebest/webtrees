@@ -19,10 +19,23 @@
 @import "_mime-type-icons.css";
 
 :root {
+    --paper-color: transparent;
+    --paper-blend: normal;
+    --insert-bg: #eea;
+    --php-info-label-bg: #ccf;
+    --php-info-heading-bg: #99c;
     --link-color-hover: #0a58ca;
     --link-color: #0d6efd;
     --link-decoration-hover: underline;
     --link-decoration: none;
+}
+
+:root[data-bs-theme="dark"] {
+    --paper-color: var(--bs-body-bg);
+    --paper-blend: multiply;
+    --insert-bg: var(--bs-warning-bg-subtle);
+    --php-info-label-bg: var(--panel-bg);
+    --php-info-heading-bg: var(--label-bg);
 }
 
 /* Heading sizes */
@@ -40,7 +53,8 @@ h4 {
 }
 
 ::backdrop, .wt-global {
-    background: url(administration/paper_fibers.png); /* http://www.subtlepatterns.com */
+    background: var(--paper-color) url(administration/paper_fibers.png); /* http://www.subtlepatterns.com */
+    background-blend-mode: var(--paper-blend);
 }
 
 /* Raw GEDCOM data */
@@ -50,7 +64,7 @@ h4 {
 
 .gedcom-data ins {
     text-decoration: none;
-    background-color: #eea;
+    background-color: var(--insert-bg);
 }
 
 #wt-datatables-admin-media-unused .dropdown-menu {
@@ -78,14 +92,14 @@ h4 {
     padding: 4px 5px;
 }
 .php-info .e {
-    background-color: #ccf;
+    background-color: var(--php-info-label-bg);
     width: 300px;
 }
 .php-info .h {
-    background-color: #99c;
+    background-color: var(--php-info-heading-bg);
 }
 .php-info .v {
-    background-color: #fff;
+    background-color: var(--bs-body-bg);
     max-width: 300px;
     overflow-x: auto;
     word-break: break-all;

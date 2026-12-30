@@ -17,6 +17,15 @@
 @import "_base.css";
 
 :root {
+    --theme-accent: var(--bs-gray-500);
+    --panel-bg: #eee;
+    --label-bg: #ccc;
+    --label-color: #555;
+    --value-bg: #ddd;
+    --message-bg: #bce;
+    --faq-bg: var(--value-bg);
+    --faq-stripe-bg: var(--panel-bg);
+    --title-color: #888;
     --chart-line-radius: 1rem;
     --chart-line: solid gray thin;
     --sex-f-bg: #ffdddd;
@@ -29,9 +38,11 @@
     --sex-x-fg: #ffab57;
 }
 
-/* Override Bootstrap format    --sex-u-bg: #ddffdd;
-    --sex-u-fg: #88ff88;
-ting */
+:root[data-bs-theme="dark"] {
+    --title-color: var(--bs-secondary-color);
+}
+
+/* Override Bootstrap formatting */
 .btn-link {
     padding-left: 0.25rem;
     padding-right: 0.25rem;
@@ -83,7 +94,7 @@ table {
 }
 
 .wt-header-container {
-    background-color: #eee;
+    background-color: var(--panel-bg);
 }
 
 .wt-header-content {
@@ -101,7 +112,7 @@ table {
     flex: 1 1 auto;
     width: auto;
     font-size: 1.5rem;
-    color: #888;
+    color: var(--title-color);
 }
 
 .wt-header-search {
@@ -145,7 +156,7 @@ table {
 .wt-primary-navigation {
     order: 4;
     flex: 0 0 100%;
-    background-color: #eee;
+    background-color: var(--panel-bg);
 }
 
 .wt-genealogy-menu {
@@ -183,17 +194,17 @@ table {
 }
 
 .wt-page-options-label {
-    background-color: #ccc;
+    background-color: var(--label-bg);
     border-left: 2px solid transparent;
     border-right: 2px solid transparent;
-    Color: #555;
+    color: var(--label-color);
     font-weight: bold;
 }
 
 .wt-page-options-value {
-    background-color: #ddd;
-    border: 1px solid #fff;
-    border-top: 1px solid #ddd;
+    background-color: var(--value-bg);
+    border: 1px solid var(--bs-body-bg);
+    border-top: 1px solid var(--value-bg);
 
     padding: 0.25rem 0.75rem;
 }
@@ -212,7 +223,7 @@ table {
 }
 
 .wt-footer-cookies {
-    background: #aaa;
+    background: var(--cookies-bg);
     color: #fff;
     transition: height 0.5s;
 }
@@ -249,13 +260,13 @@ table {
  */
 
 .wt-block {
-    background-color: #eee;
+    background-color: var(--panel-bg);
     padding: 3px;
     vertical-align: top;
 }
 
 .wt-block-header {
-    background-color: #eee;
+    background-color: var(--panel-bg);
     border-bottom: 0;
     font-weight: bold;
 }
@@ -265,7 +276,7 @@ table {
 
 .wt-block-content .list_table {
     border-spacing: 1px;
-    border: solid #000 1px;
+    border: solid var(--bs-emphasis-color) 1px;
     border-right: 0;
 }
 
@@ -387,7 +398,7 @@ dt {
 
 .news_box:target,
 #gedcom_stats:target {
-    background-color: #ffc;
+    background-color: var(--target-bg);
 }
 
 /* families tab person box */
@@ -402,14 +413,14 @@ table.center {
 
 .list_label,
 .list_label_wrap {
-    background-color: #ccc;
+    background-color: var(--label-bg);
     font-weight: bold;
     text-align: center;
 }
 
 .list_value,
 .list_value_wrap {
-    background-color: #ddd;
+    background-color: var(--value-bg);
     vertical-align: top;
 }
 
@@ -433,7 +444,7 @@ div.fact_SHARED_NOTE {
 }
 
 .wt-facts-table th {
-    background-color: #ccc;
+    background-color: var(--label-bg);
     border-radius: 4px;
     text-align: center;
     font-weight: normal;
@@ -441,7 +452,7 @@ div.fact_SHARED_NOTE {
 
 .wt-facts-table td {
     border-radius: 4px;
-    background-color: #ddd;
+    background-color: var(--value-bg);
 }
 
 .wt-facts-table .wt-sex-m > td {
@@ -469,7 +480,7 @@ div.fact_SHARED_NOTE {
 }
 
 .error {
-    color: #f00;
+    color: var(--alert-color);
     font-weight: bold;
 }
 
@@ -488,7 +499,7 @@ div.fact_SHARED_NOTE {
 }
 
 .news_box {
-    background-color: #ccc;
+    background-color: var(--label-bg);
     border-top: none;
     padding: 0.25rem;
 }
@@ -507,7 +518,7 @@ div.fact_SHARED_NOTE {
 }
 
 .rtl_cal_day {
-    color: #00f;
+    color: var(--calendar-day-color);
     font-weight: bold;
 }
 
@@ -539,11 +550,11 @@ div.fact_SHARED_NOTE {
 }
 
 .search_hit {
-    background-color: #ff0;
+    background-color: var(--search-hit-bg);
 }
 
 .red {
-    color: #f00;
+    color: var(--alert-color);
 }
 
 .wt-associate-fact,
@@ -553,7 +564,7 @@ div.fact_SHARED_NOTE {
 }
 
 .messagebox {
-    background-color: #bce;
+    background-color: var(--message-bg);
 }
 
 /* ---Pending edits--- */
@@ -618,30 +629,30 @@ div.fact_SHARED_NOTE {
 
 /* ==== FAQ table styles ===== */
 table.faq {
-    background-color: #ddd;
-    margin: 5px 0 50px 5px;
-    width: 98%;
+    background-color: var(--faq-bg);
+    margin: var(--faq-bg);
+    width: var(--faq-bg);
 }
 
 table.faq tr:nth-child(odd) td {
-    background-color: #eee;
+    background-color: var(--faq-stripe-bg);
 }
 
 div.faq_title {
-    background-color: #ddd;
-    margin: 1em 0;
-    padding: .25em;
-    font-weight: bold;
-    width: 98%;
+    background-color: var(--faq-bg);
+    margin: var(--faq-bg);
+    padding: var(--faq-bg);
+    font-weight: var(--faq-bg);
+    width: var(--faq-bg);
 }
 
 div.faq_body {
-    clear: both;
-    padding: 0 1em;
+    clear: var(--faq-bg);
+    padding: var(--faq-bg);
 }
 
 .faq_top {
-    float: right;
+    float: var(--faq-bg);
 }
 
 #indi_note {
@@ -684,7 +695,7 @@ div.faq_body {
 
 /* Sidebar - Family navigator */
 .wt-family-navigator-dropdown {
-    background: #eee;
+    background: var(--panel-bg);
 }
 
 .wt-family-navigator-dropdown-heading {
@@ -749,7 +760,7 @@ div.faq_body {
 
 /*-- Fan chart ---- */
 .fan_chart_menu {
-    background: #fff;
+    background: var(--bs-body-bg);
     position: absolute;
     display: none;
     z-index: 100;
@@ -780,7 +791,7 @@ div.faq_body {
 }
 
 .wt-lifespans-individuals {
-    background: #fafafa;
+    background: var(--lifespans-bg);
 }
 
 .wt-lifespans-individual {
@@ -788,8 +799,8 @@ div.faq_body {
 }
 
 .wt-lifespans-summary {
-    background: #ffffff;
-    border: thin solid #000;
+    background: var(--bs-body-bg);
+    border: thin solid var(--bs-emphasis-color);
     z-index: 1;
 }
 

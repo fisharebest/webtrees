@@ -61,5 +61,10 @@ interface ModuleThemeInterface extends ModuleInterface
      */
     public function stylesheets(): array;
 
+    /**
+     * Use 'auto' to follow the system preference or force a single color scheme.
+     *
+     * @return 'auto'|'light'|'dark'
+     */
     public function bootstrapColorScheme(): string;
 }

@@ -58,6 +58,11 @@ trait ModuleThemeTrait
 {
     abstract public function title(): string;
 
+    public function bootstrapColorScheme(): string
+    {
+        return 'auto';
+    }
+
     public function description(): string
     {
         return I18N::translate('Theme') . ' — ' . $this->title();
@@ -456,10 +461,5 @@ trait ModuleThemeTrait
     public function stylesheets(): array
     {
         return [];
-    }
-
-    public function bootstrapColorScheme(): string
-    {
-        return 'light';
     }
 }

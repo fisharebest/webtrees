@@ -17,6 +17,11 @@
 @import "_base.css";
 
 :root {
+    --theme-accent: #81a9cb;
+    --panel-bg: #edf7fd;
+    --panel-border: var(--theme-accent);
+    --label-bg: var(--theme-accent);
+    --value-bg: #edf7f9;
     --chart-line-radius: 1rem;
     --chart-line: solid gray thin;
     --sex-f-bg: #e9daf1;
@@ -157,8 +162,8 @@ table {
     /* Recalculate margins for content */
     margin: 0 calc(50% - 50vw);
     padding: 0 calc(50vw - 50%);
-    border-bottom: 2px solid #81a9cb;
-    border-top: 2px solid #81a9cb;
+    border-bottom: 2px solid var(--panel-border);
+    border-top: 2px solid var(--panel-border);
 }
 
 .wt-genealogy-menu {
@@ -320,7 +325,7 @@ table {
 }
 
 .menu-faq .nav-link::before {
-    content: url(webtrees/menu/faq.png);
+    content: var(--faq-bg);
 }
 
 .menu-clippings .nav-link::before {
@@ -373,15 +378,15 @@ table {
 
 .wt-page-options-label {
     color: #fff;
-    background-color: #81a9cb;
+    background-color: var(--label-bg);
     font-weight: bold;
     border-left: 2px solid transparent;
     border-right: 2px solid transparent;
 }
 
 .wt-page-options-value {
-    background-color: #edf7f9;
-    border: solid #81a9cb 1px;
+    background-color: var(--value-bg);
+    border: solid var(--panel-border) 1px;
     padding: 0.25rem 0.75rem;
 }
 
@@ -399,7 +404,7 @@ table {
 }
 
 .wt-footer-cookies {
-    background: #aaa;
+    background: var(--cookies-bg);
     color: #fff;
     transition: height 0.5s;
 }
@@ -436,12 +441,12 @@ table {
  */
 
 .wt-block {
-    background-color: #edf7fd;
-    border: solid #81a9cb 1px;
+    background-color: var(--panel-bg);
+    border: solid var(--panel-border) 1px;
 }
 
 .wt-block-header {
-    background-color: #edf7fd;
+    background-color: var(--panel-bg);
     border-bottom: none;
     font-weight: bold;
 }
@@ -451,15 +456,15 @@ table {
 
 .wt-block-content .list_table {
     border-spacing: 1px;
-    border: solid #81a9cb 1px;
+    border: solid var(--panel-border) 1px;
     border-right: 0;
 }
 
 .wt-block-content .list_value,
 .wt-block-content .list_value_wrap {
     border: 0;
-    border-top: solid #81a9cb 1px;
-    border-right: solid #81a9cb 1px;
+    border-top: solid var(--panel-border) 1px;
+    border-right: solid var(--panel-border) 1px;
 }
 
 /*
@@ -561,7 +566,7 @@ img.block {
 
 .news_box:target,
 #gedcom_stats:target {
-    background-color: #ffc;
+    background-color: var(--target-bg);
 }
 
 /* families tab person box */
@@ -577,15 +582,15 @@ table.center {
 .list_label,
 .list_label_wrap {
     color: #fff;
-    background-color: #81a9cb;
+    background-color: var(--label-bg);
     font-weight: bold;
     text-align: center;
 }
 
 .list_value,
 .list_value_wrap {
-    background-color: #edf7f9;
-    border: solid #81a9cb 1px;
+    background-color: var(--value-bg);
+    border: solid var(--panel-border) 1px;
     vertical-align: top;
     padding: 4px;
 }
@@ -610,20 +615,20 @@ div.fact_SHARED_NOTE {
 }
 
 .wt-facts-table th {
-    background-color: #81a9cb;
-    border: solid #81a9cb 1px;
+    background-color: var(--label-bg);
+    border: solid var(--panel-border) 1px;
     text-align: center;
     font-weight: normal;
 }
 
 .wt-facts-table td {
-    background-color: #edf7fd;
-    border: 1px solid #81a9cb;
+    background-color: var(--panel-bg);
+    border: 1px solid var(--panel-border);
 }
 
 .wt-facts-table .wt-sex-f > td {
     background-color: var(--sex-f-bg);
-    border: solid #81a9cb thin;
+    border: solid var(--panel-border) thin;
 }
 
 .wt-facts-table .wt-sex-m > td {
@@ -650,7 +655,7 @@ div.fact_SHARED_NOTE {
 }
 
 .error {
-    color: #d00;
+    color: var(--error-color);
     font-weight: bold;
 }
 
@@ -670,8 +675,8 @@ div.fact_SHARED_NOTE {
 }
 
 .news_box {
-    background-color: #edf7fd;
-    border-top: solid #81a9cb 1px;
+    background-color: var(--panel-bg);
+    border-top: solid var(--panel-border) 1px;
 }
 
 .news_title {
@@ -687,7 +692,7 @@ div.fact_SHARED_NOTE {
 }
 
 .rtl_cal_day {
-    color: #00f;
+    color: var(--calendar-day-color);
     font-weight: bold;
 }
 
@@ -719,11 +724,11 @@ div.fact_SHARED_NOTE {
 }
 
 .search_hit {
-    background-color: #ff0;
+    background-color: var(--search-hit-bg);
 }
 
 .red {
-    color: #f00;
+    color: var(--alert-color);
 }
 
 .wt-associate-fact,
@@ -733,8 +738,8 @@ div.fact_SHARED_NOTE {
 }
 
 .messagebox {
-    background-color: #c2ceef;
-    border: solid #81a9cb 1px;
+    background-color: var(--message-bg);
+    border: solid var(--panel-border) 1px;
 }
 
 /* ---Pending edits--- */
@@ -759,7 +764,7 @@ div.fact_SHARED_NOTE {
 }
 
 .gchart {
-    border: solid #81a9cb 1px;
+    border: solid var(--panel-border) 1px;
 }
 
 #facts_content dd {
@@ -787,30 +792,30 @@ div.fact_SHARED_NOTE {
 
 /* ==== FAQ table styles ===== */
 table.faq {
-    background-color: #e0e0e0;
-    margin: 5px 0 50px 5px;
-    width: 98%;
+    background-color: var(--faq-bg);
+    margin: var(--faq-bg);
+    width: var(--faq-bg);
 }
 
 table.faq tr:nth-child(odd) td {
-    background-color: #e7eef3;
+    background-color: var(--faq-stripe-bg);
 }
 
 div.faq_title {
-    background-color: #e0e0e0;
-    margin: 1em 0;
-    padding: .25em;
-    font-weight: bold;
-    width: 98%;
+    background-color: var(--faq-bg);
+    margin: var(--faq-bg);
+    padding: var(--faq-bg);
+    font-weight: var(--faq-bg);
+    width: var(--faq-bg);
 }
 
 div.faq_body {
-    clear: both;
-    padding: 0 1em;
+    clear: var(--faq-bg);
+    padding: var(--faq-bg);
 }
 
 .faq_top {
-    float: right;
+    float: var(--faq-bg);
 }
 
 #indi_note {
@@ -853,7 +858,7 @@ div.faq_body {
 
 /* Sidebar - Family navigator */
 .wt-family-navigator-dropdown {
-    background: #edf7fd;
+    background: var(--panel-bg);
 }
 
 .wt-family-navigator-dropdown-heading {
@@ -918,7 +923,7 @@ div.faq_body {
 
 /*-- Fan chart ---- */
 .fan_chart_menu {
-    background: #fff;
+    background: var(--bs-body-bg);
     position: absolute;
     display: none;
     z-index: 100;
@@ -949,15 +954,15 @@ div.faq_body {
 }
 
 .wt-lifespans-individuals {
-    background: #fafafa;
+    background: var(--lifespans-bg);
 }
 
 .wt-lifespans-individual {
 }
 
 .wt-lifespans-summary {
-    background: #ffffff;
-    border: thin solid #000;
+    background: var(--bs-body-bg);
+    border: thin solid var(--bs-emphasis-color);
     z-index: 1;
 }
 

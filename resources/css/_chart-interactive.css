@@ -181,7 +181,6 @@
 
 .tv_tree_root .tv_box .tvM,
 .tv_tree_root .tv_box .tvF {
-    background: none;
     color: var(--bs-body-color);
     clear: both;
     border: 0;
@@ -297,11 +296,27 @@
 }
 
 .tvM {
-    background-color: var(--bs-primary-bg-subtle) !important;
+    background-color: var(--bs-primary-bg-subtle);
 }
 
 .tvF {
-    background-color: var(--bs-danger-bg-subtle) !important;
+    background-color: var(--bs-danger-bg-subtle);
+}
+
+[data-bs-theme="dark"] .tvM {
+    background-color: var(--sex-m-bg);
+}
+
+[data-bs-theme="dark"] .tvF {
+    background-color: var(--sex-f-bg);
+}
+
+[data-bs-theme="dark"] .tvU {
+    background-color: var(--sex-u-bg);
+}
+
+[data-bs-theme="dark"] .tvX {
+    background-color: var(--sex-x-bg);
 }
 
 .dashed {

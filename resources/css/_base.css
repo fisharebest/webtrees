@@ -94,14 +94,59 @@ textarea.form-control {
     display: none;
 }
 
-/* Link styling */
+/* Shared theme colors */
 :root {
+    --theme-accent: var(--bs-primary);
+    --panel-bg: var(--bs-tertiary-bg);
+    --panel-border: var(--bs-border-color);
+    --label-bg: var(--bs-secondary-bg);
+    --label-color: var(--bs-body-color);
+    --value-bg: var(--panel-bg);
+    --message-bg: #c2ceef;
+    --target-bg: #ffc;
+    --search-hit-bg: #ff0;
+    --faq-bg: #e0e0e0;
+    --faq-stripe-bg: #e7eef3;
+    --lifespans-bg: #fafafa;
+    --cookies-bg: #aaa;
+    --calendar-day-color: #00f;
+    --error-color: #d00;
+    --alert-color: #f00;
     --link-color: color-mix(in srgb, var(--bs-link-color) 65%, var(--bs-gray-600));
     --link-color-hover: var(--bs-link-hover-color);
     --link-decoration: none;
     --link-decoration-hover: underline;
 }
 
+:root[data-bs-theme="dark"] {
+    --panel-bg: color-mix(in srgb, var(--theme-accent) 10%, var(--bs-body-bg));
+    --panel-border: color-mix(in srgb, var(--theme-accent) 35%, var(--bs-border-color));
+    --label-bg: color-mix(in srgb, var(--theme-accent) 24%, var(--bs-body-bg));
+    --label-color: var(--bs-emphasis-color);
+    --value-bg: var(--panel-bg);
+    --message-bg: var(--bs-info-bg-subtle);
+    --target-bg: var(--bs-warning-bg-subtle);
+    --search-hit-bg: var(--bs-warning-bg-subtle);
+    --faq-bg: var(--label-bg);
+    --faq-stripe-bg: var(--panel-bg);
+    --lifespans-bg: var(--bs-tertiary-bg);
+    --cookies-bg: var(--bs-secondary-bg);
+    --calendar-day-color: var(--bs-link-color);
+    --error-color: var(--bs-danger-text-emphasis);
+    --alert-color: var(--bs-danger-text-emphasis);
+    --link-color: color-mix(in srgb, var(--bs-link-color) 75%, var(--bs-emphasis-color));
+    --link-color-hover: color-mix(in srgb, var(--bs-link-hover-color) 60%, var(--bs-emphasis-color));
+    --sex-f-bg: #742047;
+    --sex-f-fg: #ff99c2;
+    --sex-m-bg: #103e76;
+    --sex-m-fg: #8ac5ff;
+    --sex-u-bg: #104831;
+    --sex-u-fg: #8ad9b0;
+    --sex-x-bg: #593a08;
+    --sex-x-fg: #ffd084;
+}
+
+/* Link styling */
 a:where(:not(.btn)), .btn-link, .nav-link {
     color: var(--link-color);
     text-decoration: var(--link-decoration);

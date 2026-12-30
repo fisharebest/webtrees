@@ -45,9 +45,4 @@ class MinimalTheme extends AbstractModule implements ModuleThemeInterface
                 asset('css/minimal.min.css'),
         ];
     }
-
-    public function bootstrapColorScheme(): string
-    {
-        return 'auto';
-    }
 }

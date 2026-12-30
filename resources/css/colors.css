@@ -16,6 +16,33 @@
 /* The colors theme is based on the clouds theme */
 @import "clouds.css";
 
+:root {
+    --theme-accent: var(--color-3);
+    --header-bg: var(--color-1);
+    --header-color: var(--color-5);
+    --navigation-bg: var(--color-2);
+    --label-bg: var(--color-3);
+    --label-color: var(--color-6);
+    --value-bg: var(--color-4);
+    --list-label-bg: #81a9cb;
+    --chart-name-color: #555;
+    --pagination-bg: #e6e6e6;
+    --pagination-color: #555;
+    --cookies-bg: #aaa;
+    --faq-bg: #e0e0e0;
+    --faq-stripe-bg: #e7eef3;
+}
+
+:root[data-bs-theme="dark"] {
+    --header-bg: color-mix(in srgb, var(--color-1) 32%, var(--bs-body-bg));
+    --header-color: var(--bs-emphasis-color);
+    --navigation-bg: color-mix(in srgb, var(--color-2) 24%, var(--bs-body-bg));
+    --list-label-bg: var(--label-bg);
+    --chart-name-color: var(--bs-body-color);
+    --pagination-bg: var(--label-bg);
+    --pagination-color: var(--bs-body-color);
+}
+
 /* Override Bootstrap formatting */
 
 .card-header h4 {
@@ -23,13 +50,13 @@
 }
 
 .pagination, .page-link, .page-link:hover, .page-link:focus {
-    border-color: #e6e6e6;
-    color: #555;
+    border-color: var(--pagination-bg);
+    color: var(--pagination-color);
 }
 
 .page-item.active .page-link {
-    background-color: #e6e6e6;
-    color: #555;
+    background-color: var(--pagination-bg);
+    color: var(--pagination-color);
     border-color: #ccc;
 }
 
@@ -78,22 +105,22 @@
  */
 
 ::backdrop, .wt-global {
-    background: #fff;
+    background: var(--bs-body-bg);
 }
 
 .wt-header-wrapper, .btn-primary {
-    background: var(--color-1);
+    background: var(--header-bg);
     border: 0;
-    color: var(--color-5);
+    color: var(--header-color);
 }
 
 .btn-primary,
 .btn-primary:focus {
-    background: var(--color-1);
+    background: var(--header-bg);
 }
 
 .btn-primary:hover {
-    background: var(--color-2);
+    background: var(--navigation-bg);
 }
 
 .wt-site-title {
@@ -118,7 +145,7 @@
 }
 
 .wt-genealogy-menu {
-    background: var(--color-2);
+    background: var(--navigation-bg);
     /* Extend to full page width */
     flex: 0 1 100vw;
     /* Recalculate margins for content */
@@ -146,8 +173,8 @@
 .wt-facts-table th, .wt-facts-table .dropdown-toggle,
 .topbottombar, .topbottombar a,
 .list_label, .list_label a {
-    background-color: var(--color-3);
-    color: var(--color-6);
+    background-color: var(--label-bg);
+    color: var(--label-color);
 }
 
 .wt-page-options-value,
@@ -156,7 +183,7 @@
 .ui-widget-header,
 .ui-state-active a:link,
 .list_value, .list_value_wrap, .list_value_wrap a {
-    background: var(--color-4);
+    background: var(--value-bg);
 }
 .menu-tree .nav-link::before {
     content: url(colors/menu/tree.png);
@@ -283,7 +310,7 @@
 }
 
 .menu-faq .nav-link::before {
-    content: url(colors/menu/faq.png);
+    content: var(--faq-bg);
 }
 
 .menu-clippings .nav-link::before {
@@ -303,7 +330,7 @@
 }
 
 .wt-footer-cookies {
-    background: #aaa;
+    background: var(--cookies-bg);
 }
 
 .wt-footer-powered-by-webtrees {
@@ -360,7 +387,7 @@
  */
 
 .wt-chart-box-name {
-    color: #555555;
+    color: var(--chart-name-color);
 }
 table.center {
     margin-left: auto;
@@ -369,7 +396,7 @@ table.center {
 
 .list_label,
 .list_label_wrap {
-    background-color: #81a9cb;
+    background-color: var(--list-label-bg);
     border: 1px solid #ddd;
 }
 
@@ -386,7 +413,7 @@ table.center {
 }
 
 .rtl_cal_day {
-    color: #00f;
+    color: var(--calendar-day-color);
     font-weight: bold;
 }
 
@@ -394,15 +421,15 @@ table.center {
 
 /* ==== FAQ table styles ===== */
 table.faq {
-    background-color: #e0e0e0;
+    background-color: var(--faq-bg);
 }
 
 table.faq tr:nth-child(odd) td {
-    background-color: #e7eef3;
+    background-color: var(--faq-stripe-bg);
 }
 
 div.faq_title {
-    background-color: #e0e0e0;
+    background-color: var(--faq-bg);
 }
 
 /* Sidebar - Descendants */
