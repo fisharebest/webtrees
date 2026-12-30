@@ -37,6 +37,7 @@ use function assert;
 use function count;
 use function gethostbyaddr;
 use function gethostbyname;
+use function in_array;
 use function preg_match_all;
 use function random_int;
 use function response;
@@ -1522,15 +1523,21 @@ class BadBotBlocker implements MiddlewareInterface
         'twitter'  => ['AS13414'],
     ];
 
+    private const array ALLOWED_PATHS = [
+        '/ping',
+        '/robots.txt',
+    ];
+
     public function __construct(private readonly NetworkService $network_service)
     {
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        // Health monitors may run on networks blocked for normal traffic.
         $path = Validator::attributes($request)->string('route_path');
-        if ($path === '/ping') {
+
+        // Some pages are designed for robots. Let them through.
+        if (in_array($path, self::ALLOWED_PATHS, true)) {
             return $handler->handle($request);
         }
 
