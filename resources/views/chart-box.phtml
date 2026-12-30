@@ -102,7 +102,9 @@ $id = Registry::idFactory()->id();
     <?php if ($individual->canShow()) : ?>
         <div class="wt-chart-box-extra d-print-none float-end ms-1">
             <div class="dropdown position-static wt-chart-box-zoom">
-                <a class="wt-chart-box-icon" href="#" role="button" id="chart-box-zoom-<?= $id ?>" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="<?= I18N::translate('Zoom in') ?>">
+                <a class="wt-chart-box-icon" href="#" role="button" id="chart-box-zoom-<?= $id ?>" data-bs-toggle="dropdown"
+                   data-bs-popper-config='{"strategy":"fixed","modifiers":[{"name":"preventOverflow","options":{"altAxis":true}}]}'
+                   aria-haspopup="true" aria-expanded="false" title="<?= I18N::translate('Zoom in') ?>">
                     <div><?= view('icons/zoom-in') ?></div>
                     <div class="d-none"><?= view('icons/zoom-out') ?></div>
                 </a>
@@ -115,7 +117,9 @@ $id = Registry::idFactory()->id();
             </div>
 
             <div class="dropdown position-static wt-chart-box-links">
-                <a class="wt-chart-box-icon" href="#" role="button" id="chart-box-menu-<?= $id ?>" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="<?= I18N::translate('Links') ?>">
+                <a class="wt-chart-box-icon" href="#" role="button" id="chart-box-menu-<?= $id ?>" data-bs-toggle="dropdown"
+                   data-bs-popper-config='{"strategy":"fixed","modifiers":[{"name":"preventOverflow","options":{"altAxis":true}}]}'
+                   aria-haspopup="true" aria-expanded="false" title="<?= I18N::translate('Links') ?>">
                     <span class="icon-pedigree">
                         <?= view('icons/menu') ?>
                     </span>

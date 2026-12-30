@@ -14,7 +14,9 @@ use Fisharebest\Webtrees\I18N;
 ?>
 
 <div class="dropdown px-2">
-    <a href="#" role="button" id="pedigree-previous-link" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+    <a href="#" role="button" id="pedigree-previous-link" data-bs-toggle="dropdown"
+       data-bs-popper-config='{"strategy":"fixed","modifiers":[{"name":"preventOverflow","options":{"altAxis":true}}]}'
+       aria-haspopup="true" aria-expanded="false">
         <?= $icon ?>
     </a>
     <div class="dropdown-menu" aria-labelledby="pedigree-previous-link">
