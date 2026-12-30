@@ -59,9 +59,9 @@ export function createRecordModalSubmit(event) {
   httpPost(form.action, new FormData(form))
     .then(response => response.json())
     .then(json => {
-      if (select && json.value !== '') {
+      if (select && json.option) {
         // This modal was activated by the "create new" button in a select edit control.
-        resetTomSelect(select.tomselect, json.value, json.text);
+        resetTomSelect(select.tomselect, json.option.value, json.option.text, json.option.wtHtml);
 
         bootstrap.Modal.getInstance(modal).hide();
       } else {

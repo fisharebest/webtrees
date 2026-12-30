@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Elements\AddressLine;
 use Fisharebest\Webtrees\Elements\AddressWebPage;
 use Fisharebest\Webtrees\Elements\NameOfRepository;
@@ -77,12 +78,9 @@ final class CreateRepository
 
         $record = $tree->createRecord($gedcom);
 
-        // value and text are for autocomplete
-        // html is for interactive modals
         return response([
-            'value' => '@' . $record->xref() . '@',
-            'text'  => view('selects/repository', ['repository' => $record]),
-            'html'  => view('modals/record-created', [
+            'option' => Html::tomSelectOption('@' . $record->xref() . '@', view('selects/repository', ['repository' => $record])),
+            'html'   => view('modals/record-created', [
                 'title' => I18N::translate('The repository has been created'),
                 'name'  => $record->fullName(),
                 'url'   => $record->url(),

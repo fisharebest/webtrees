@@ -19,10 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Place;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
+
+use function view;
 
 final class TomSelectPlace extends AbstractTomSelectHandler
 {
@@ -34,15 +37,15 @@ final class TomSelectPlace extends AbstractTomSelectHandler
     /**
      * Perform the search
      *
-     * @return Collection<array{text:string,value:string}>
+     * @return Collection<array{value:string,text:string,wtHtml:string}>
      */
     protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection
     {
         return $this->search_service
             ->searchPlaces($tree, $query, $offset, $limit)
-            ->map(static fn (Place $place): array => [
-                'text'  => $place->gedcomName(),
-                'value' => (string) $place->id(),
-            ]);
+            ->map(static fn (Place $place): array => Html::tomSelectOption(
+                (string) $place->id(),
+                view('selects/place', ['place' => $place]),
+            ));
     }
 }

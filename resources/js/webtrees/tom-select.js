@@ -74,13 +74,12 @@ export function initializeTomSelect(element) {
       plugins: ['dropdown_input', 'virtual_scroll'],
       clearAfterSelect: element.multiple,
       maxOptions: false,
-      dataAttr: 'ts-option', // Read rich HTML from data-data attribute on pre-populated options.
       searchField: [], // We filter on the server, so don't filter on the client.
       render: {
-        item: (data, escape) => '<div>' + data.text + '</div>',
+        item: (data, escape) => '<div>' + (data.wtHtml ?? escape(data.text)) + '</div>',
         option: (data, escape) => {
           const label = data.relationship ? ' — <em class="text-body-secondary">' + escape(data.relationship) + '</em>' : '';
-          return '<div>' + data.text + label + '</div>';
+          return '<div>' + (data.wtHtml ?? escape(data.text)) + label + '</div>';
         },
         no_results: (data, escape) => '<div class="no-results">' + i18n.gettext('No results found') + '</div>',
       },
@@ -146,11 +145,12 @@ export function initializeTomSelect(element) {
  * @param {TomSelect} tomSelect
  * @param {string} value
  * @param {string} text
+ * @param {string} [wtHtml]
  */
-export function resetTomSelect(tomSelect, value, text) {
+export function resetTomSelect(tomSelect, value, text, wtHtml) {
   tomSelect.clear(true);
   tomSelect.clearOptions();
-  tomSelect.addOption({ value: value, text: text });
+  tomSelect.addOption({ value, text, wtHtml });
   tomSelect.refreshOptions();
   tomSelect.addItem(value, true);
   tomSelect.refreshItems();

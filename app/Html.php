@@ -20,11 +20,14 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees;
 
 use function e;
+use function html_entity_decode;
 use function http_build_query;
 use function implode;
 use function is_int;
 use function is_string;
+use function strip_tags;
 use function strtr;
+use function trim;
 
 use const PHP_QUERY_RFC3986;
 
@@ -76,5 +79,19 @@ class Html
     public static function filename(string $filename): string
     {
         return '<samp class="filename" dir="ltr">' . e($filename) . '</samp>';
+    }
+
+    /**
+     * Keep the native option label separate from the formatted Tom Select view.
+     *
+     * @return array{value:string,text:string,wtHtml:string}
+     */
+    public static function tomSelectOption(string $value, string $html): array
+    {
+        return [
+            'value'  => $value,
+            'text'   => trim(html_entity_decode(strip_tags($html))),
+            'wtHtml' => $html,
+        ];
     }
 }
