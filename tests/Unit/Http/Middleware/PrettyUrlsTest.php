@@ -20,11 +20,11 @@ use Psr\Http\Server\RequestHandlerInterface;
 #[CoversClass(PrettyUrls::class)]
 class PrettyUrlsTest extends TestCase
 {
-    #[TestWith(['https://example.com', '/ping', '/ping'])]
-    #[TestWith(['https://example.com', '/index.php?route=%2Fping', '/ping'])]
-    #[TestWith(['https://example.com/foo', '/foo/ping', '/foo/ping'])]
-    #[TestWith(['https://example.com/foo', '/foo/index.php?route=%2Ffoo%2Fping', '/foo/ping'])]
-    public function testRoutePathExcludesInstallationDirectory(string $base_url, string $url, string $public_path): void
+    #[TestWith(['https://example.com', '/ping'])]
+    #[TestWith(['https://example.com', '/index.php?route=%2Fping'])]
+    #[TestWith(['https://example.com/foo', '/foo/ping'])]
+    #[TestWith(['https://example.com/foo', '/foo/index.php?route=%2Ffoo%2Fping&language=en'])]
+    public function testRoutePathExcludesInstallationDirectoryButPreservesPublicUri(string $base_url, string $url): void
     {
         $uri_factory     = Registry::container()->get(UriFactoryInterface::class);
         $uri             = $uri_factory->createUri('https://example.com' . $url);
@@ -35,8 +35,8 @@ class PrettyUrlsTest extends TestCase
             ->expects($this->once())
             ->method('handle')
             ->with(
-                self::callback(static function (ServerRequestInterface $request) use ($public_path): bool {
-                    self::assertSame($public_path, $request->getUri()->getPath());
+                self::callback(static function (ServerRequestInterface $request) use ($uri): bool {
+                    self::assertSame((string) $uri, (string) $request->getUri());
                     self::assertSame('/ping', $request->getAttribute('route_path'));
 
                     return true;

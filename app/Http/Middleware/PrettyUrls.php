@@ -56,17 +56,15 @@ final readonly class PrettyUrls implements MiddlewareInterface
                 throw new HttpBadRequestException();
             }
 
-            // Convert the ugly URL into a pretty URL.
-            unset($query['route']);
-            $uri = $uri
-                ->withQuery(http_build_query($query))
-                ->withPath($route);
+            // Preserve the public URI for redirects and links. Use the route path for internal routing.
+            $pretty_url = $uri->withPath($route);
+            $path       = $pretty_url->getPath();
 
-            // Are we generating pretty URLs?
-            $rewrite_urls = (bool) $request->getAttribute('rewrite_urls', false);
-
-            if ($rewrite_urls) {
+            if ((bool) $request->getAttribute('rewrite_urls', false)) {
                 // We are creating pretty URLs, but received an ugly one. Probably an old bookmark. Redirect it.
+                unset($query['route']);
+                $uri = $pretty_url->withQuery(http_build_query($query));
+
                 return Registry::responseFactory()
                     ->redirectUrl($uri, HttpStatusCode::PermanentRedirect)
                     ->withHeader('Link', '<' . $uri . '>; rel="canonical"');
@@ -88,7 +86,6 @@ final readonly class PrettyUrls implements MiddlewareInterface
         }
 
         // Keep the installation directory in the public URI, but not in the route path.
-        $path      = $uri->getPath();
         $base_url  = Validator::attributes($request)->string('base_url');
         $base_path = parse_url($base_url, PHP_URL_PATH);
 
