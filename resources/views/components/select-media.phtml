@@ -31,8 +31,12 @@ $at = $at ?? '';
     <?= ($required ?? false) ? 'required="required"' : '' ?>
 >
     <?php if (($media ?? null) instanceof Media) : ?>
-        <option value="<?= e($at . $media->xref() . $at) ?>">
-            <?= view('selects/media', ['media' => $media]) ?>
+        <?php $option_html = view('selects/media', ['media' => $media]); ?>
+        <option
+            value="<?= e($at . $media->xref() . $at) ?>"
+            data-wt-html="<?= e($option_html) ?>"
+        >
+            <?= strip_tags($option_html) ?>
         </option>
     <?php else : ?>
         <option value="">&nbsp;</option>

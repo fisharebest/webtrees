@@ -31,8 +31,12 @@ $at = $at ?? '';
     <?= ($required ?? false) ? 'required="required"' : '' ?>
 >
     <?php if (($note ?? null) instanceof Note) : ?>
-        <option value="<?= e($at . $note->xref() . $at) ?>">
-            <?= view('selects/note', ['note' => $note]) ?>
+        <?php $option_html = view('selects/note', ['note' => $note]); ?>
+        <option
+            value="<?= e($at . $note->xref() . $at) ?>"
+            data-wt-html="<?= e($option_html) ?>"
+        >
+            <?= strip_tags($option_html) ?>
         </option>
     <?php else : ?>
         <option value="">&nbsp;</option>

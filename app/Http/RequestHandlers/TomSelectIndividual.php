@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SearchService;
@@ -45,7 +46,7 @@ final class TomSelectIndividual extends AbstractTomSelectHandler
      * @param int    $limit
      * @param string $at
      *
-     * @return Collection<int,array{text:string,value:string}>
+     * @return Collection<int,array{value:string,text:string,wtHtml:string}>
      */
     protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection
     {
@@ -59,9 +60,9 @@ final class TomSelectIndividual extends AbstractTomSelectHandler
             $results = $this->search_service->searchIndividualNames([$tree], $search, $offset, $limit);
         }
 
-        return $results->map(static fn (Individual $individual): array => [
-            'text'  => view('selects/individual', ['individual' => $individual]),
-            'value' => $at . $individual->xref() . $at,
-        ]);
+        return $results->map(static fn (Individual $individual): array => Html::tomSelectOption(
+            $at . $individual->xref() . $at,
+            view('selects/individual', ['individual' => $individual]),
+        ));
     }
 }

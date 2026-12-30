@@ -72,7 +72,7 @@ abstract class AbstractTomSelectHandler implements RequestHandlerInterface
      * @param int    $limit
      * @param string $at    "@" or ""
      *
-     * @return Collection<int,array{text:string,value:string}>
+     * @return Collection<int,array{value:string,text:string,wtHtml:string}>
      */
     abstract protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection;
 }

@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
+use Fisharebest\Webtrees\Html;
 use Fig\Http\Message\StatusCodeInterface;
 use Fisharebest\Webtrees\Exceptions\FileUploadException;
 use Fisharebest\Webtrees\I18N;
@@ -58,9 +59,7 @@ final class CreateMediaObjectAction implements RequestHandlerInterface
             $file = $this->media_file_service->uploadFile($request);
         } catch (FileUploadException $exception) {
             return response([
-                'value' => '',
-                'text'  => '',
-                'html'  => view('components/alert-danger', [
+                'html' => view('components/alert-danger', [
                     'alert' => $exception->getMessage(),
                 ]),
             ]);
@@ -81,12 +80,9 @@ final class CreateMediaObjectAction implements RequestHandlerInterface
         // Accept the new record to keep the filesystem synchronized with the genealogy.
         $this->pending_changes_service->acceptRecord($record);
 
-        // value and text are for autocomplete
-        // html is for interactive modals
         return response([
-            'value' => '@' . $record->xref() . '@',
-            'text'  => view('selects/media', ['media' => $record]),
-            'html'  => view('modals/record-created', [
+            'option' => Html::tomSelectOption('@' . $record->xref() . '@', view('selects/media', ['media' => $record])),
+            'html'   => view('modals/record-created', [
                 'title' => I18N::translate('The media object has been created'),
                 'name'  => $record->fullName(),
                 'url'   => $record->url(),

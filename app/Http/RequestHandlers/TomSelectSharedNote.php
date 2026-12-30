@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\SharedNote;
@@ -51,7 +52,7 @@ final class TomSelectSharedNote extends AbstractTomSelectHandler
      * @param int    $limit
      * @param string $at
      *
-     * @return Collection<int,array{text:string,value:string}>
+     * @return Collection<int,array{value:string,text:string,wtHtml:string}>
      */
     protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection
     {
@@ -65,9 +66,9 @@ final class TomSelectSharedNote extends AbstractTomSelectHandler
             $results = $this->search_service->searchSharedNotes([$tree], $search, $offset, $limit);
         }
 
-        return $results->map(static fn (SharedNote $note): array => [
-            'text'  => view('selects/shared-note', ['note' => $note]),
-            'value' => $at . $note->xref() . $at,
-        ]);
+        return $results->map(static fn (SharedNote $note): array => Html::tomSelectOption(
+            $at . $note->xref() . $at,
+            view('selects/shared-note', ['note' => $note]),
+        ));
     }
 }

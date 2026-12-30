@@ -31,8 +31,12 @@ $at = $at ?? '';
     <?= ($required ?? false) ? 'required="required"' : '' ?>
 >
     <?php if (($family ?? null) instanceof Family) : ?>
-        <option value="<?= e($at . $family->xref() . $at) ?>">
-            <?= view('selects/family', ['family' => $family]) ?>
+        <?php $option_html = view('selects/family', ['family' => $family]); ?>
+        <option
+            value="<?= e($at . $family->xref() . $at) ?>"
+            data-wt-html="<?= e($option_html) ?>"
+        >
+            <?= strip_tags($option_html) ?>
         </option>
     <?php else : ?>
         <option value="">&nbsp;</option>
