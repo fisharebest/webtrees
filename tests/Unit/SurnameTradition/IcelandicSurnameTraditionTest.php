@@ -19,134 +19,128 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\SurnameTradition;
 
+use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Individual;
-use Fisharebest\Webtrees\Tests\TestCase;
-use Fisharebest\Collection\Collection;
-use PHPUnit\Framework\Attributes\CoversClass;
 use Fisharebest\Webtrees\SurnameTradition\IcelandicSurnameTradition;
 use Fisharebest\Webtrees\SurnameTradition\SurnameTraditionInterface;
+use Fisharebest\Webtrees\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(IcelandicSurnameTradition::class)]
 class IcelandicSurnameTraditionTest extends TestCase
 {
     private SurnameTraditionInterface $surname_tradition;
 
-    public function testSurnames(): void
+    protected function setUp(): void
     {
-        self::assertSame('', $this->surname_tradition->defaultName());
+        parent::setUp();
+
+        $this->surname_tradition = new IcelandicSurnameTradition();
     }
 
-    public function testNewSonNames(): void
-    {
-        $father_fact = self::createStub(Fact::class);
-        $father_fact->method('value')->willReturn('Jon Einarsson');
-
-        $father = self::createStub(Individual::class);
-        $father->method('facts')->willReturn(new Collection([$father_fact]));
-
-        $mother_fact = self::createStub(Fact::class);
-        $mother_fact->method('value')->willReturn('Eva Stefansdottir');
-
-        $mother = self::createStub(Individual::class);
-        $mother->method('facts')->willReturn(new Collection([$mother_fact]));
-
-        self::assertSame(
-            ["1 NAME Jonsson\n2 TYPE BIRTH\n2 GIVN Jonsson"],
-            $this->surname_tradition->newChildNames($father, $mother, Sex::Male)
-        );
-    }
-
-    public function testNewDaughterNames(): void
-    {
-        $father_fact = self::createStub(Fact::class);
-        $father_fact->method('value')->willReturn('Jon Einarsson');
-
-        $father = self::createStub(Individual::class);
-        $father->method('facts')->willReturn(new Collection([$father_fact]));
-
-        $mother_fact = self::createStub(Fact::class);
-        $mother_fact->method('value')->willReturn('Eva Stefansdottir');
-
-        $mother = self::createStub(Individual::class);
-        $mother->method('facts')->willReturn(new Collection([$mother_fact]));
-
-        self::assertSame(
-            ["1 NAME Jonsdottir\n2 TYPE BIRTH\n2 GIVN Jonsdottir"],
-            $this->surname_tradition->newChildNames($father, $mother, Sex::Female)
-        );
-    }
-
-    public function testNewChildNames(): void
-    {
-        $father_fact = self::createStub(Fact::class);
-        $father_fact->method('value')->willReturn('Jon Einarsson');
-
-        $father = self::createStub(Individual::class);
-        $father->method('facts')->willReturn(new Collection([$father_fact]));
-
-        $mother_fact = self::createStub(Fact::class);
-        $mother_fact->method('value')->willReturn('Eva Stefansdottir');
-
-        $mother = self::createStub(Individual::class);
-        $mother->method('facts')->willReturn(new Collection([$mother_fact]));
-
-        self::assertSame(
-            ["1 NAME\n2 TYPE BIRTH"],
-            $this->surname_tradition->newChildNames($father, $mother, Sex::Unknown)
-        );
-    }
-
-    public function testNewFatherNames(): void
+    private function individual(string $name): Individual
     {
         $fact = self::createStub(Fact::class);
-        $fact->method('value')->willReturn('Jon Einarsson');
+        $fact->method('value')->willReturn($name);
 
         $individual = self::createStub(Individual::class);
         $individual->method('facts')->willReturn(new Collection([$fact]));
 
+        return $individual;
+    }
+
+    /** @return list<array{string, string, string}> */
+    public static function patronyms(): array
+    {
+        return [
+            ['Jón Einar /Pálsson/', 'Jónsson', 'Jónsdóttir'],
+            ['Ragnar', 'Ragnarsson', 'Ragnarsdóttir'],
+            ['Sturla', 'Sturluson', 'Sturludóttir'],
+            ['Helgi', 'Helgason', 'Helgadóttir'],
+            ['Páll', 'Pálsson', 'Pálsdóttir'],
+            ['Sveinn', 'Sveinsson', 'Sveinsdóttir'],
+            ['Gils', 'Gilsson', 'Gilsdóttir'],
+            ['Finnur', 'Finnsson', 'Finnsdóttir'],
+            ['Sigurður', 'Sigurðsson', 'Sigurðsdóttir'],
+            ['Þórður', 'Þórðarson', 'Þórðardóttir'],
+        ];
+    }
+
+    public function testNewChildNames(): void
+    {
+        $blank  = ["1 NAME\n2 TYPE BIRTH"];
+        $mother = $this->individual('Anna /Eiríksdóttir/');
+
+        self::assertSame($blank, $this->surname_tradition->newChildNames(null, $mother, Sex::Male));
+        self::assertSame($blank, $this->surname_tradition->newChildNames($this->individual('Unknown'), $mother, Sex::Female));
+        self::assertSame($blank, $this->surname_tradition->newChildNames($this->individual('Jón'), $mother, Sex::Unknown));
+    }
+
+    public function testNewFatherNames(): void
+    {
+        foreach (['Jón /Sveinsson/', 'Anna /Sveinsdóttir/', 'Anna Sveinsdottir'] as $name) {
+            self::assertSame(
+                ["1 NAME Sveinn\n2 TYPE BIRTH\n2 GIVN Sveinn"],
+                $this->surname_tradition->newParentNames($this->individual($name), Sex::Male)
+            );
+        }
+    }
+
+    public function testNewFatherNamesWithAlternativePatronymStem(): void
+    {
         self::assertSame(
-            ["1 NAME Einar\n2 TYPE BIRTH\n2 GIVN Einar"],
-            $this->surname_tradition->newParentNames($individual, Sex::Male)
+            ["1 NAME Sigurður\n2 TYPE BIRTH\n2 GIVN Sigurður"],
+            $this->surname_tradition->newParentNames($this->individual('Anna /Sigurðsdóttir/'), Sex::Male)
+        );
+
+        // Both Sigurð and Sigurður have the genitive Sigurðar.
+        self::assertSame(
+            ["1 NAME\n2 TYPE BIRTH"],
+            $this->surname_tradition->newParentNames($this->individual('Anna /Sigurðardóttir/'), Sex::Male)
         );
     }
 
     public function testNewMotherNames(): void
     {
-        $fact = self::createStub(Fact::class);
-        $fact->method('value')->willReturn('Jon Evasdottir');
-
-        $individual = self::createStub(Individual::class);
-        $individual->method('facts')->willReturn(new Collection([$fact]));
-
-        self::assertSame(
-            ["1 NAME Eva\n2 TYPE BIRTH\n2 GIVN Eva"],
-            $this->surname_tradition->newParentNames($individual, Sex::Female)
-        );
+        foreach (['Jón /Önnuson/', 'Eva /Önnudóttir/'] as $name) {
+            self::assertSame(
+                ["1 NAME Anna\n2 TYPE BIRTH\n2 GIVN Anna"],
+                $this->surname_tradition->newParentNames($this->individual($name), Sex::Female)
+            );
+        }
     }
 
     public function testNewParentNames(): void
     {
-        $fact = self::createStub(Fact::class);
-        $fact->method('value')->willReturn('Jon Einarsson');
+        $blank = ["1 NAME\n2 TYPE BIRTH"];
 
-        $individual = self::createStub(Individual::class);
-        $individual->method('facts')->willReturn(new Collection([$fact]));
+        self::assertSame($blank, $this->surname_tradition->newParentNames($this->individual('Anna /Jónsdóttir/'), Sex::Female));
+        self::assertSame($blank, $this->surname_tradition->newParentNames($this->individual('Jón Einarsson'), Sex::Unknown));
+        self::assertSame($blank, $this->surname_tradition->newParentNames($this->individual('Jón /Finnsson/'), Sex::Male));
+        self::assertSame($blank, $this->surname_tradition->newParentNames($this->individual('Jón /Unknownson/'), Sex::Male));
+    }
+
+    #[DataProvider('patronyms')]
+    public function testNewSonAndDaughterNames(string $father_name, string $son, string $daughter): void
+    {
+        $father = $this->individual($father_name);
 
         self::assertSame(
-            ["1 NAME\n2 TYPE BIRTH"],
-            $this->surname_tradition->newParentNames($individual, Sex::Unknown)
+            ["1 NAME /$son/\n2 TYPE BIRTH\n2 SURN $son"],
+            $this->surname_tradition->newChildNames($father, null, Sex::Male)
+        );
+        self::assertSame(
+            ["1 NAME /$daughter/\n2 TYPE BIRTH\n2 SURN $daughter"],
+            $this->surname_tradition->newChildNames($father, null, Sex::Female)
         );
     }
 
     public function testNewSpouseNames(): void
     {
-        $fact = self::createStub(Fact::class);
-        $fact->method('value')->willReturn('Jon Einarsson');
-
-        $individual = self::createStub(Individual::class);
-        $individual->method('facts')->willReturn(new Collection([$fact]));
+        $individual = $this->individual('Jon Einarsson');
 
         self::assertSame(
             ["1 NAME\n2 TYPE BIRTH"],
@@ -164,10 +158,8 @@ class IcelandicSurnameTraditionTest extends TestCase
         );
     }
 
-    protected function setUp(): void
+    public function testSurnames(): void
     {
-        parent::setUp();
-
-        $this->surname_tradition = new IcelandicSurnameTradition();
+        self::assertSame('', $this->surname_tradition->defaultName());
     }
 }
