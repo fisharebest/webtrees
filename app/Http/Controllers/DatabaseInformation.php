@@ -61,9 +61,10 @@ final class DatabaseInformation
             $table_total_bytes[$table_name] = DB::information()->tableTotalBytes($table_name);
         }
 
-        $all_index_bytes = DB::information()->allIndexBytes() ?? array_sum($table_index_bytes);
-        $all_data_bytes  = DB::information()->allDataBytes() ?? array_sum($table_data_bytes);
-        $all_total_bytes = DB::information()->allTotalBytes() ?? array_sum($table_total_bytes);
+        // Some drivers (e.g. Firebird) cannot report per-table sizes, so only add up what was reported.
+        $all_index_bytes = DB::information()->allIndexBytes() ?? $this->sumOrNull($table_index_bytes);
+        $all_data_bytes  = DB::information()->allDataBytes() ?? $this->sumOrNull($table_data_bytes);
+        $all_total_bytes = DB::information()->allTotalBytes() ?? $this->sumOrNull($table_total_bytes) ?? DB::information()->totalBytes();
 
         return $this->viewResponse('admin/database-information', [
             'title'             => I18N::translate('Database information'),
@@ -82,8 +83,20 @@ final class DatabaseInformation
         ]);
     }
 
-    private function formatter(int $bytes): string
+    /**
+     * @param array<array-key,int|null> $values
+     */
+    private function sumOrNull(array $values): int|null
     {
+        return in_array(null, $values, true) ? null : array_sum($values);
+    }
+
+    private function formatter(int|null $bytes): string
+    {
+        if ($bytes === null) {
+            return '';
+        }
+
         if ($bytes < 1024) {
             return I18N::number($bytes) . '&nbsp;B';
         }
