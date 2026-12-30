@@ -31,8 +31,12 @@ $at = $at ?? '';
     <?= ($required ?? false) ? 'required="required"' : '' ?>
 >
     <?php if (($source ?? null) instanceof Source) : ?>
-        <option value="<?= e($at . $source->xref() . $at) ?>">
-            <?= view('selects/source', ['source' => $source]) ?>
+        <?php $option_html = view('selects/source', ['source' => $source]); ?>
+        <option
+            value="<?= e($at . $source->xref() . $at) ?>"
+            data-wt-html="<?= e($option_html) ?>"
+        >
+            <?= strip_tags($option_html) ?>
         </option>
     <?php else : ?>
         <option value="">&nbsp;</option>

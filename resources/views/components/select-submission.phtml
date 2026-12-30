@@ -31,8 +31,12 @@ $at = $at ?? '';
     <?= ($required ?? false) ? 'required="required"' : '' ?>
 >
     <?php if (($submission ?? null) instanceof Submission) : ?>
-        <option value="<?= e($at . $submission->xref() . $at) ?>">
-            <?= view('selects/submission', ['submission' => $submission]) ?>
+        <?php $option_html = view('selects/submission', ['submission' => $submission]); ?>
+        <option
+            value="<?= e($at . $submission->xref() . $at) ?>"
+            data-wt-html="<?= e($option_html) ?>"
+        >
+            <?= strip_tags($option_html) ?>
         </option>
     <?php else : ?>
         <option value="">&nbsp;</option>

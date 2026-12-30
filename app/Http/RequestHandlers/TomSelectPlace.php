@@ -19,10 +19,12 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
-use Fisharebest\Webtrees\Place;
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Tree;
 use Illuminate\Support\Collection;
+
+use function view;
 
 /**
  * Autocomplete for places.
@@ -48,17 +50,18 @@ class TomSelectPlace extends AbstractTomSelectHandler
      * @param int    $limit
      * @param string $at
      *
-     * @return Collection<int,array{text:string,value:string}>
+     * @return Collection<int,array{value:string,text:string,wtHtml:string}>
      */
     protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection
     {
-        return $this->search_service
-            ->searchPlaces($tree, $query, $offset, $limit)
-            ->map(static function (Place $place): array {
-                return [
-                    'text'  => $place->gedcomName(),
-                    'value' => (string) $place->id(),
-                ];
-            });
+        $options = [];
+        foreach ($this->search_service->searchPlaces($tree, $query, $offset, $limit) as $place) {
+            $options[] = Html::tomSelectOption(
+                (string) $place->id(),
+                view('selects/place', ['place' => $place]),
+            );
+        }
+
+        return new Collection($options);
     }
 }

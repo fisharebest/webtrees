@@ -19,15 +19,50 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\SearchService;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\TestCase;
+
+use function e;
+use function json_decode;
+use function view;
 
 /**
  * @covers \Fisharebest\Webtrees\Http\RequestHandlers\TomSelectIndividual
  */
 class TomSelectIndividualTest extends TestCase
 {
+    protected static bool $uses_database = true;
+
     public function testClass(): void
     {
         self::assertTrue(class_exists(TomSelectIndividual::class));
+    }
+
+    public function testPreselectedAndSearchLabelsKeepFormattingSeparateFromText(): void
+    {
+        $import_service = new GedcomImportService();
+        $tree_service   = new TreeService($import_service);
+        $tree           = $tree_service->create('test', 'Test tree');
+        $import_service->importRecord("0 @I1@ INDI\n1 NAME Jo <Lee> & Sam /Smith/\n1 DEAT Y", $tree, true);
+
+        $handler  = new TomSelectIndividual(new SearchService($tree_service));
+        $request  = self::createRequest()->withAttribute('tree', $tree)->withQueryParams(['at' => '', 'query' => 'I1']);
+        $response = $handler->handle($request);
+
+        /** @var array{data:list<array{text:string,wtHtml:string}>} $result */
+        $result = json_decode((string) $response->getBody(), true);
+        $option = $result['data'][0];
+        $select = view('components/select-individual', [
+            'individual' => Registry::individualFactory()->make('I1', $tree),
+            'name'       => 'xref',
+            'tree'       => $tree,
+        ]);
+
+        self::assertStringContainsString('<Lee> & Sam', $option['text']);
+        self::assertStringContainsString('&lt;Lee&gt; &amp; Sam', $option['wtHtml']);
+        self::assertStringContainsString('data-wt-html="' . e($option['wtHtml']) . '"', $select);
     }
 }

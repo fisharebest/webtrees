@@ -3535,12 +3535,6 @@ parameters:
 			path: app/Http/RequestHandlers/SynchronizeTrees.php
 
 		-
-			rawMessage: 'Method Fisharebest\Webtrees\Http\RequestHandlers\TomSelectPlace::search() should return Illuminate\Support\Collection&iterable<int, array{text: string, value: string}> but returns Illuminate\Support\Collection&iterable<int, Fisharebest\Webtrees\Place>.'
-			identifier: return.type
-			count: 1
-			path: app/Http/RequestHandlers/TomSelectPlace.php
-
-		-
 			rawMessage: Cannot cast mixed to int.
 			identifier: cast.int
 			count: 1

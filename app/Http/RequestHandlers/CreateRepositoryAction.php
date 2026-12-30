@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Validator;
@@ -68,12 +69,12 @@ class CreateRepositoryAction implements RequestHandlerInterface
 
         $record = $tree->createRecord($gedcom);
 
-        // value and text are for autocomplete
-        // html is for interactive modals
         return response([
-            'value' => '@' . $record->xref() . '@',
-            'text'  => view('selects/repository', ['repository' => $record]),
-            'html'  => view('modals/record-created', [
+            'option' => Html::tomSelectOption(
+                '@' . $record->xref() . '@',
+                view('selects/repository', ['repository' => $record]),
+            ),
+            'html'   => view('modals/record-created', [
                 'title' => I18N::translate('The repository has been created'),
                 'name'  => $record->fullName(),
                 'url'   => $record->url(),

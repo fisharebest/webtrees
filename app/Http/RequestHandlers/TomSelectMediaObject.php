@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\RequestHandlers;
 
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SearchService;
@@ -54,7 +55,7 @@ class TomSelectMediaObject extends AbstractTomSelectHandler
      * @param int    $limit
      * @param string $at
      *
-     * @return Collection<int,array{text:string,value:string}>
+     * @return Collection<int,array{value:string,text:string,wtHtml:string}>
      */
     protected function search(Tree $tree, string $query, int $offset, int $limit, string $at): Collection
     {
@@ -69,10 +70,10 @@ class TomSelectMediaObject extends AbstractTomSelectHandler
         }
 
         return $results->map(static function (Media $media) use ($at): array {
-            return [
-                'text'  => view('selects/media', ['media' => $media]),
-                'value' => $at . $media->xref() . $at,
-            ];
+            return Html::tomSelectOption(
+                $at . $media->xref() . $at,
+                view('selects/media', ['media' => $media]),
+            );
         });
     }
 }

@@ -772,8 +772,8 @@
         maxOptions: false,
         searchField: [], // We filter on the server, so don't filter on the client.
         render: {
-          item: (data, escape) => '<div>' + data.text + '</div>',
-          option: (data, escape) => '<div>' + data.text + '</div>',
+          item: (data, escape) => '<div>' + (data.wtHtml ?? escape(data.text)) + '</div>',
+          option: (data, escape) => '<div>' + (data.wtHtml ?? escape(data.text)) + '</div>',
           no_results: (data, escape) => '<div class="no-results">' + element.dataset.wtI18nNoResults + '</div>',
         },
         firstUrl: query => element.dataset.wtUrl + '&query=' + encodeURIComponent(query),
@@ -813,11 +813,12 @@
    * @param {TomSelect} tomSelect
    * @param {string} value
    * @param {string} text
+   * @param {string} [wtHtml]
    */
-  webtrees.resetTomSelect = function (tomSelect, value, text) {
+  webtrees.resetTomSelect = function (tomSelect, value, text, wtHtml) {
     tomSelect.clear(true);
     tomSelect.clearOptions();
-    tomSelect.addOption({ value: value, text: text });
+    tomSelect.addOption({ value, text, wtHtml });
     tomSelect.refreshOptions();
     tomSelect.addItem(value, true);
     tomSelect.refreshItems();
@@ -866,9 +867,9 @@
     webtrees.httpPost(form.action, new FormData(form))
       .then(response => response.json())
       .then(json => {
-        if (select && json.value !== '') {
+        if (select && json.option) {
           // This modal was activated by the "create new" button in a select edit control.
-          webtrees.resetTomSelect(select.tomselect, json.value, json.text);
+          webtrees.resetTomSelect(select.tomselect, json.option.value, json.option.text, json.option.wtHtml);
 
           bootstrap.Modal.getInstance(modal).hide();
         } else {
