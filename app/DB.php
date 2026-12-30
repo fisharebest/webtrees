@@ -114,10 +114,12 @@ final class DB extends BaseDB
             Driver::SqlServer  =>
                 'SET language us_english;', // For timestamp columns
             Driver::Firebird   =>
-                'SET NAMES UTF8;',
+                '',
         };
 
-        $pdo->exec($sql);
+        if ($sql !== '') {
+            $pdo->exec($sql);
+        }
 
         parent::attach(pdo: $pdo, prefix: $prefix);
     }
