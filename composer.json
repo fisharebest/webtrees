@@ -123,7 +123,7 @@
             "@composer install --no-dev --no-interaction",
             "@composer dump-autoload --classmap-authoritative --strict-psr --strict-ambiguous --no-interaction",
             "cp -r vendor/ webtrees/vendor/",
-            "php webtrees/index.php build:compile-po-files",
+            "php index.php build:compile-po-files --destination=webtrees/resources/lang --js-destination=webtrees/public/js/i18n",
             "zip --quiet --recurse-paths --move -9 webtrees-`git describe`.zip webtrees"
         ],
         "png": [

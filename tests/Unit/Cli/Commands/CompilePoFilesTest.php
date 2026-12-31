@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Cli\Commands;
 use Fisharebest\Webtrees\Cli\Commands\CompilePoFiles;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Console\Tester\CommandTester;
 
 use function file_get_contents;
@@ -37,12 +38,18 @@ use function unlink;
 #[CoversClass(CompilePoFiles::class)]
 class CompilePoFilesTest extends TestCase
 {
-    public function testCompilesPhpAndJavaScriptWithoutChangingPoFiles(): void
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testCompilesPhpAndJavaScriptWithoutChangingPoFiles(bool $release): void
     {
         $directory = sys_get_temp_dir() . '/webtrees-compile-' . uniqid('', true);
         $language_directory = $directory . '/lang/fr';
         $javascript_directory = $directory . '/js';
         mkdir($language_directory, 0777, true);
+        $destination = $release ? $directory . '/release' : $directory . '/lang';
+        if ($release) {
+            mkdir($destination . '/fr', 0777, true);
+        }
 
         $po_content = <<<'PO'
 msgid ""
@@ -72,13 +79,17 @@ POT;
 
         try {
             $tester = new CommandTester(new CompilePoFiles());
-            self::assertSame(0, $tester->execute([
+            $options = [
                 '--source' => $directory . '/lang',
                 '--js-destination' => $javascript_directory,
-            ]));
+            ];
+            if ($release) {
+                $options['--destination'] = $destination;
+            }
+            self::assertSame(0, $tester->execute($options));
 
             self::assertSame($po_content, file_get_contents($language_directory . '/messages.po'));
-            self::assertSame(['next' => 'suivant', 'unused' => 'inutilisé'], require $language_directory . '/messages.php');
+            self::assertSame(['next' => 'suivant', 'unused' => 'inutilisé'], require $destination . '/fr/messages.php');
             self::assertStringContainsString('window.webtrees = window.webtrees || {};', file_get_contents($javascript_directory . '/fr.js'));
             self::assertStringContainsString('{"next":"suivant","missing":"missing"}', file_get_contents($javascript_directory . '/fr.js'));
         } finally {
@@ -87,8 +98,12 @@ POT;
                 rmdir($javascript_directory);
             }
 
-            if (is_file($language_directory . '/messages.php')) {
-                unlink($language_directory . '/messages.php');
+            if (is_file($destination . '/fr/messages.php')) {
+                unlink($destination . '/fr/messages.php');
+            }
+            if ($release) {
+                rmdir($destination . '/fr');
+                rmdir($destination);
             }
 
             unlink($language_directory . '/messages.po');

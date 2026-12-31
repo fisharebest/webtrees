@@ -27,6 +27,7 @@ use Fisharebest\Webtrees\Webtrees;
 use Symfony\Component\Console\Application;
 use Throwable;
 
+use function file_exists;
 use function parse_ini_file;
 
 final class Console extends Application
@@ -71,6 +72,11 @@ final class Console extends Application
     public function bootstrap(): self
     {
         I18N::init('en-US');
+
+        // Build commands can run before a site is configured.
+        if (!file_exists(Webtrees::CONFIG_FILE)) {
+            return $this;
+        }
 
         try {
             $config = parse_ini_file(filename: Webtrees::CONFIG_FILE);
