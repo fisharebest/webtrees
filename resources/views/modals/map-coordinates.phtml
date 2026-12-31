@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-use Fisharebest\Webtrees\Http\Controllers\MapDataCoordinates;
+use Fisharebest\Webtrees\I18N;
 
 /**
+ * @var string|null         $action
  * @var float|null          $latitude
  * @var object              $leaflet_config
  * @var float|null          $longitude
@@ -15,11 +16,11 @@ use Fisharebest\Webtrees\Http\Controllers\MapDataCoordinates;
 
 ?>
 
-<?= view('modals/header', ['title' => '<bdi>' . e($place) . '</bdi>']) ?>
+<?= view('modals/header', ['title' => $place === '' ? I18N::translate('Coordinates') : '<bdi>' . e($place) . '</bdi>']) ?>
 
 <div class="modal-body">
     <?= view('components/location-editor', [
-        'action'          => route(MapDataCoordinates::class),
+        'action'          => $action,
         'latitude'        => $latitude,
         'leaflet_config'  => $leaflet_config,
         'longitude'       => $longitude,

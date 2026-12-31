@@ -5,7 +5,7 @@ declare(strict_types=1);
 use Fisharebest\Webtrees\I18N;
 
 /**
- * @var string               $action
+ * @var string|null          $action
  * @var float|string|null    $latitude
  * @var object               $leaflet_config
  * @var float|string|null    $longitude
@@ -36,11 +36,15 @@ $modal = $url === null;
         <div id="wt-location-editor-map" class="col-sm-8 col-lg-9 wt-map" dir="ltr"></div>
 
         <div class="col-sm-4 col-lg-3 wt-map-sidebar">
-            <form method="post" action="<?= e($action) ?>" data-wt-save-error="<?= e(I18N::translate('The co-ordinates could not be saved.')) ?>">
-                <?php if ($modal) : ?>
+            <?php if ($action === null) : ?>
+                <form method="dialog">
+            <?php else : ?>
+                <form method="post" action="<?= e($action) ?>" data-wt-save-error="<?= e(I18N::translate('The co-ordinates could not be saved.')) ?>">
+            <?php endif ?>
+                <?php if ($modal && $action !== null) : ?>
                     <div class="alert alert-danger" role="alert" hidden></div>
                     <input type="hidden" name="place" value="<?= e($place) ?>">
-                <?php else : ?>
+                <?php elseif (!$modal) : ?>
                     <input type="hidden" name="parent_id" value="<?= $parent_id ?>">
                     <input type="hidden" name="place_id" value="<?= $place_id ?>">
                     <input type="hidden" name="url" value="<?= e($url) ?>">
@@ -66,7 +70,9 @@ $modal = $url === null;
                     <?php endif ?>
                 </div>
 
-                <?= csrf_field() ?>
+                <?php if ($action !== null) : ?>
+                    <?= csrf_field() ?>
+                <?php endif ?>
             </form>
         </div>
     </div>

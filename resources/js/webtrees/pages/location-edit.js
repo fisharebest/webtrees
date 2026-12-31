@@ -1,6 +1,7 @@
 'use strict';
 
 import { requireDatasetValue, requireElement } from '../dom';
+import { decimalCoordinate } from '../forms/lat-long';
 import { httpPost } from '../http';
 import { buildLeafletJsMap } from '../map';
 import { parseJsonDataset } from '../map-sidebar';
@@ -38,11 +39,11 @@ export function initializeLocationEditor(root) {
   }
 
   const leafletConfig = parseJsonDataset(requireDatasetValue(page, 'wtLeafletConfig', 'leaflet config'), 'leaflet config');
-  const markerPosition = parseJsonDataset(requireDatasetValue(page, 'wtMarkerPosition', 'marker position'), 'marker position');
-  const mapBounds = parseJsonDataset(requireDatasetValue(page, 'wtMapBounds', 'map bounds'), 'map bounds');
+  let markerPosition = parseJsonDataset(requireDatasetValue(page, 'wtMarkerPosition', 'marker position'), 'marker position');
+  let mapBounds = parseJsonDataset(requireDatasetValue(page, 'wtMapBounds', 'map bounds'), 'map bounds');
   const searchLabel = requireDatasetValue(page, 'wtSearchLabel', 'search label');
   const nothingFound = requireDatasetValue(page, 'wtNothingFound', 'nothing found message');
-  const locationName = page.dataset.wtLocationName;
+  let locationName = page.dataset.wtLocationName;
   const iconImagePath = requireDatasetValue(page, 'wtIconImagePath', 'leaflet icon image path');
   const addPlace = requireDatasetValue(page, 'wtAddPlace', 'add place mode') === '1';
 
@@ -50,6 +51,29 @@ export function initializeLocationEditor(root) {
   const latitudeField = requireElement(page, '#new_place_lati', HTMLInputElement, 'latitude field');
   const longitudeField = requireElement(page, '#new_place_long', HTMLInputElement, 'longitude field');
   const placeNameField = page.querySelector('#new_place_name');
+
+  if (form.method === 'dialog') {
+    const trigger = document.getElementById(page.closest('.modal-content').dataset.wtTriggerId);
+    const latitude = document.getElementById(trigger.dataset.wtLatitudeId);
+    const longitude = document.getElementById(trigger.dataset.wtLongitudeId);
+    locationName = trigger.dataset.wtPlaceId ? document.getElementById(trigger.dataset.wtPlaceId).value : '';
+    latitudeField.defaultValue = decimalCoordinate(latitude);
+    longitudeField.defaultValue = decimalCoordinate(longitude);
+
+    if (latitudeField.value && longitudeField.value) {
+      markerPosition = [latitudeField.valueAsNumber, longitudeField.valueAsNumber];
+      mapBounds = L.latLng(markerPosition).toBounds(2000);
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      latitude.value = latitudeField.value;
+      longitude.value = longitudeField.value;
+      latitude.dispatchEvent(new Event('change', { bubbles: true }));
+      longitude.dispatchEvent(new Event('change', { bubbles: true }));
+      bootstrap.Modal.getInstance(modal).hide();
+    });
+  }
 
   // postcss_image_inliner breaks Leaflet autodetection of image paths.
   L.Icon.Default.imagePath = iconImagePath;
@@ -84,7 +108,9 @@ export function initializeLocationEditor(root) {
 
   if (modal) {
     modal.addEventListener('hidden.bs.modal', () => map.remove(), { once: true });
+  }
 
+  if (modal && form.method === 'post') {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const save = form.querySelector('[type="submit"]');

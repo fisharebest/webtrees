@@ -42,6 +42,33 @@ class ViewTest extends TestCase
         self::assertTrue(class_exists(View::class));
     }
 
+    public function testGedcomCoordinateButtonsTargetTheirOwnFields(): void
+    {
+        self::createDatabase();
+        $tree = (new TreeService(new GedcomImportService()))->create('family', 'Family');
+        self::createRequest(attributes: ['tree' => $tree]);
+
+        $html = (new View('edit/edit-gedcom-fields', [
+            'gedcom'    => "1 BIRT\n2 PLAC Here\n3 MAP\n4 LONG W1\n4 LATI S2\n1 DEAT\n2 PLAC There\n3 MAP\n4 LATI\n4 LONG",
+            'hierarchy' => ['INDI'],
+            'prefix'    => 'person_',
+            'show_all'  => false,
+            'tree'      => $tree,
+        ]))->render();
+
+        $document = new DOMDocument();
+        $document->loadHTML($html);
+        $xpath = new DOMXPath($document);
+
+        self::assertSame(2.0, $xpath->evaluate('count(//button[@data-wt-latitude-id])'));
+        self::assertSame(2.0, $xpath->evaluate('count(//input[@name="person_tags[]" and @value="MAP"]/following-sibling::input[1][@name="person_values[]" and @value=""])'));
+        foreach (['Here' => ['S2', 'W1'], 'There' => ['', '']] as $place => [$latitude, $longitude]) {
+            $button = '//button[@data-wt-place-id=//input[@value="' . $place . '"]/@id]';
+            self::assertSame(1.0, $xpath->evaluate('count(//input[@data-wt-reformat-latitude and @id=' . $button . '/@data-wt-latitude-id and @value="' . $latitude . '"])'));
+            self::assertSame(1.0, $xpath->evaluate('count(//input[@data-wt-reformat-longitude and @id=' . $button . '/@data-wt-longitude-id and @value="' . $longitude . '"])'));
+        }
+    }
+
     public function testGedcomRadioGroupsHaveLegends(): void
     {
         self::createDatabase();

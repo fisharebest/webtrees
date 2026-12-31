@@ -67,6 +67,7 @@ use Fisharebest\Webtrees\Http\Controllers\DeletePath;
 use Fisharebest\Webtrees\Http\Controllers\DeleteRecord;
 use Fisharebest\Webtrees\Http\Controllers\DeleteTreeAction;
 use Fisharebest\Webtrees\Http\Controllers\DeleteUser;
+use Fisharebest\Webtrees\Http\Controllers\EditCoordinates;
 use Fisharebest\Webtrees\Http\Controllers\EditFact;
 use Fisharebest\Webtrees\Http\Controllers\EditMediaFile;
 use Fisharebest\Webtrees\Http\Controllers\EditNote;
@@ -386,6 +387,7 @@ class WebRoutes
             $routes->add('/create-submission', CreateSubmission::class);
             $routes->add('/delete/{xref}', DeleteRecord::class);
             $routes->add('/delete/{xref}/{fact_id}', DeleteFact::class);
+            $routes->add('/edit-coordinates', EditCoordinates::class);
             $routes->add('/edit-fact/{xref}/{fact_id}', EditFact::class);
             $routes->add('/edit-media-file/{xref}/{fact_id}', EditMediaFile::class);
             $routes->add('/edit-note-object/{xref}', EditNote::class);

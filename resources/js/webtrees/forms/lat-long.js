@@ -73,6 +73,18 @@ function parseLatLong(value, positivePrefix, negativePrefix, limit) {
   return hemisphere + Number(total.toFixed(6));
 }
 
+export function decimalCoordinate(field) {
+  const coordinate = field.hasAttribute('data-wt-reformat-latitude')
+    ? parseLatLong(field.value, 'N', 'S', 90)
+    : parseLatLong(field.value, 'E', 'W', 180);
+
+  if (!coordinate) {
+    return '';
+  }
+
+  return coordinate.replace(/^[NE]/, '').replace(/^[SW]/, '-');
+}
+
 function reformatLatLong(field, positivePrefix, negativePrefix, limit) {
   const coordinate = parseLatLong(field.value, positivePrefix, negativePrefix, limit);
   if (coordinate === null) {

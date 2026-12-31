@@ -30,6 +30,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use function abs;
 use function response;
 use function round;
+use function route;
 use function view;
 
 final class MapDataCoordinates
@@ -48,6 +49,7 @@ final class MapDataCoordinates
         $longitude = $exists ? $location->longitude() : null;
 
         return response(view('modals/map-coordinates', [
+            'action'          => route(self::class),
             'place'           => $place,
             'latitude'        => $latitude,
             'longitude'       => $longitude,
