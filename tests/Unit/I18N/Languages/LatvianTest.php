@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\I18N\Languages;
 
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Webtrees\Contracts\LanguageInterface;
 use Fisharebest\Webtrees\Enums\Script;
 use Fisharebest\Webtrees\Enums\TextDirection;
@@ -85,6 +86,8 @@ class LatvianTest extends AbstractLanguageTestCase
     }
     public function testNumber(): void
     {
+        self::assertSame('1234', self::language()->number(1234));
+        self::assertSame('12' . UTF8::NARROW_NO_BREAK_SPACE . '345', self::language()->number(12345));
         self::assertSame('-123 456,0789', self::language()->number(-123456.0789));
     }
 

@@ -93,8 +93,9 @@ class EstonianTest extends AbstractLanguageTestCase
     {
         $separator = UTF8::NARROW_NO_BREAK_SPACE;
 
-        // Numbers with fewer than three digits before the first separator are not grouped.
-        self::assertSame('12345', self::language()->number(12345));
+        // Grouping starts at five digits.
+        self::assertSame('1234', self::language()->number(1234));
+        self::assertSame('12' . $separator . '345', self::language()->number(12345));
         self::assertSame('123' . $separator . '456', self::language()->number(123456));
         // When a number is grouped, every group is separated.
         self::assertSame('1' . $separator . '234' . $separator . '567', self::language()->number(1234567));

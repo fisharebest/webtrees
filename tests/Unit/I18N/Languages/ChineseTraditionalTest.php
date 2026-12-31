@@ -85,6 +85,7 @@ class ChineseTraditionalTest extends AbstractLanguageTestCase
     }
     public function testNumber(): void
     {
+        self::assertSame('1,234', self::language()->number(1234));
         self::assertSame('-123,456.0789', self::language()->number(-123456.0789));
     }
 

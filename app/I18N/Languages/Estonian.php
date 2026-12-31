@@ -34,7 +34,7 @@ final readonly class Estonian extends AbstractLanguage
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'et';
     protected const string    LOCALE_CODE        = 'et_EE@collation=phonebook';
-    protected const int       MINIMUM_GROUPING_DIGITS = 3;
+    protected const int       MINIMUM_GROUPING_DIGITS = 2;
     protected const string    DIGITS_SEPARATOR   = UTF8::NARROW_NO_BREAK_SPACE;
     protected const string    NEGATIVE_SYMBOL    = UTF8::MINUS_SIGN;
     protected const string    DECIMAL_SYMBOL     = ',';

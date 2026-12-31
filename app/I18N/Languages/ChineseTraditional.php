@@ -30,7 +30,6 @@ final readonly class ChineseTraditional extends AbstractLanguage
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'zh-Hant';
     protected const string    LOCALE_CODE        = 'zh_CN@collation=phonebook';
-    protected const int       MINIMUM_GROUPING_DIGITS = 3;
     protected const Script    SCRIPT             = Script::Hant;
     protected const bool      SURNAME_FIRST      = true;
     protected const string    DATE_ABOUT         = '關于 %s';
