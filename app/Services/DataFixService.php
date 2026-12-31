@@ -19,7 +19,8 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
-use Fisharebest\Algorithm\MyersDiff;
+use Fisharebest\Diff\Action;
+use Fisharebest\Diff\MyersDiff;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\GedcomRecord;
@@ -86,18 +87,12 @@ class DataFixService
         $differences = $algorithm->calculate($old_lines, $new_lines);
         $diff_lines  = [];
 
-        foreach ($differences as $difference) {
-            switch ($difference[1]) {
-                case MyersDiff::DELETE:
-                    $diff_lines[] = '<del>' . e($difference[0]) . '</del><br>';
-                    break;
-                case MyersDiff::INSERT:
-                    $diff_lines[] = '<ins>' . e($difference[0]) . '</ins><br>';
-                    break;
-                case MyersDiff::KEEP:
-                    $diff_lines[] = e($difference[0]) . '<br>';
-                    break;
-            }
+        foreach ($differences as [$line, $action]) {
+            $diff_lines[] = match ($action) {
+                Action::Delete => '<del>' . e($line) . '</del>',
+                Action::Insert => '<ins>' . e($line) . '</ins>',
+                Action::Keep   => e($line),
+            } . '<br>';
         }
 
         $html = implode('', $diff_lines);

@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Algorithm\ConnectedComponent;
+use Fisharebest\Graph\ConnectedComponent;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
@@ -81,8 +81,7 @@ final class Unconnected
             $graph[$row->l_to][$row->l_from] = 1;
         }
 
-        $algorithm  = new ConnectedComponent($graph);
-        $components = $algorithm->findConnectedComponents();
+        $components = (new ConnectedComponent())->findConnectedComponents($graph);
         $root       = $tree->significantIndividual($this->user);
         $xref       = $root->xref();
 

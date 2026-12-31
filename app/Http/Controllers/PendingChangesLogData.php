@@ -21,7 +21,8 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Fisharebest\Algorithm\MyersDiff;
+use Fisharebest\Diff\Action;
+use Fisharebest\Diff\MyersDiff;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\GedcomRecord;
@@ -71,17 +72,12 @@ final class PendingChangesLogData
             $differences = $this->myers_diff->calculate($old_lines, $new_lines);
             $diff_lines  = [];
 
-            foreach ($differences as $difference) {
-                switch ($difference[1]) {
-                    case MyersDiff::DELETE:
-                        $diff_lines[] = '<del>' . e($difference[0]) . '</del>';
-                        break;
-                    case MyersDiff::INSERT:
-                        $diff_lines[] = '<ins>' . e($difference[0]) . '</ins>';
-                        break;
-                    default:
-                        $diff_lines[] = e($difference[0]);
-                }
+            foreach ($differences as [$line, $action]) {
+                $diff_lines[] = match ($action) {
+                    Action::Delete => '<del>' . e($line) . '</del>',
+                    Action::Insert => '<ins>' . e($line) . '</ins>',
+                    Action::Keep   => e($line),
+                };
             }
 
             // Only convert valid xrefs to links
