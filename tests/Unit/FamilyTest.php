@@ -19,9 +19,12 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit;
 
-use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Family::class)]
 class FamilyTest extends TestCase
@@ -29,5 +32,20 @@ class FamilyTest extends TestCase
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(Family::class));
+    }
+
+    public function testFamilyNamesRespectTheRequestedAccessLevel(): void
+    {
+        self::createDatabase();
+        $service = new GedcomImportService();
+        $tree    = (new TreeService($service))->create('first', 'First');
+        $tree->setPreference('SHOW_LIVING_NAMES', (string) AccessLevel::Manager->value);
+        $service->importRecord("0 @I1@ INDI\n1 NAME Alex /Jones/\n1 RESN confidential", $tree, false);
+        $service->importRecord("0 @I2@ INDI\n1 NAME Sam /Smith/\n1 RESN privacy", $tree, false);
+        $family = new Family('F1', "0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@", null, $tree);
+
+        self::assertSame('Jones,Alex + Smith,Sam', $family->getAllNames(AccessLevel::Hidden)[0]['sort']);
+        self::assertSame(',Private + Smith,Sam', $family->getAllNames(AccessLevel::Member)[0]['sort']);
+        self::assertSame(',Private + ,Private', $family->getAllNames()[0]['sort']);
     }
 }

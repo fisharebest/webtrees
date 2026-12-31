@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Services;
 
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Exceptions\GedcomErrorException;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;
@@ -417,7 +418,7 @@ class GedcomImportService
                     'm_gedcom' => $gedrec,
                 ]);
 
-                foreach ($record->mediaFiles() as $media_file) {
+                foreach ($record->mediaFiles(AccessLevel::Hidden) as $media_file) {
                     DB::query(table: 'media_file')->insert(values: [
                         'm_id'                 => $xref,
                         'm_file'               => $tree_id,
@@ -631,7 +632,7 @@ class GedcomImportService
         // Insert all new rows together
         $rows = [];
 
-        foreach ($record->getAllNames() as $n => $name) {
+        foreach ($record->getAllNames(AccessLevel::Hidden) as $n => $name) {
             if ($name['givn'] === Individual::PRAENOMEN_NESCIO) {
                 $soundex_givn_std = null;
                 $soundex_givn_dm  = null;

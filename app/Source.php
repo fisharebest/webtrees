@@ -52,9 +52,10 @@ class Source extends GedcomRecord
     /**
      * Extract names from the GEDCOM record.
      */
-    public function extractNames(): void
+    public function extractNames(AccessLevel|null $access_level = null): void
     {
-        $this->extractNamesFromFacts(1, 'TITL', $this->facts(['TITL']));
+        $access_level ??= Auth::accessLevel($this->tree);
+        $this->extractNamesFromFacts(1, 'TITL', $this->facts(['TITL'], false, $access_level), $access_level);
     }
 
     /**

@@ -23,6 +23,8 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Enums\AccessLevel;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
@@ -35,6 +37,38 @@ class GedcomImportServiceTest extends TestCase
     public function testClass(): void
     {
         self::assertTrue(class_exists(GedcomImportService::class));
+    }
+
+    public function testImportIndexesPrivateNamesAndLinkedMediaWithoutAUser(): void
+    {
+        self::createDatabase();
+
+        $service = new GedcomImportService();
+        $tree    = (new TreeService($service))->create('first', 'First');
+        $service->importRecord("0 @I1@ INDI\n1 NAME Jane /Smith/\n1 BIRT\n2 DATE 1 JAN 2020\n1 OBJE @M1@", $tree, false);
+        $service->importRecord("0 @M1@ OBJE\n1 FILE portrait.jpg\n2 FORM jpg", $tree, false);
+
+        self::assertSame(['Jane Smith'], DB::query()
+            ->from('name')
+            ->whereEqual('n_file', $tree->id())
+            ->whereEqual('n_id', 'I1')
+            ->pluck('n_full'));
+        self::assertSame(['portrait.jpg'], DB::query()
+            ->from('media_file')
+            ->whereEqual('m_file', $tree->id())
+            ->whereEqual('m_id', 'M1')
+            ->pluck('multimedia_file_refn'));
+
+        $individual = Registry::individualFactory()->make('I1', $tree);
+        $media      = Registry::mediaFactory()->make('M1', $tree);
+        self::assertNotNull($individual);
+        self::assertNotNull($media);
+        self::assertSame('Private', $individual->getAllNames()[0]['fullNN']);
+        self::assertSame('Jane Smith', $individual->getAllNames(AccessLevel::Hidden)[0]['fullNN']);
+        self::assertSame('Private', $individual->getAllNames()[0]['fullNN']);
+        self::assertSame('portrait.jpg', $media->getAllNames(AccessLevel::Hidden)[0]['fullNN']);
+        self::assertSame('Private', $media->getAllNames()[0]['fullNN']);
+        self::assertTrue($media->mediaFiles()->isEmpty());
     }
 
     public function testUpdateRecordRemovesOrphanedPlacesButKeepsLinkedPlaces(): void

@@ -64,9 +64,9 @@ class Media extends GedcomRecord
      *
      * @return Collection<MediaFile>
      */
-    public function mediaFiles(): Collection
+    public function mediaFiles(AccessLevel|null $access_level = null): Collection
     {
-        return $this->facts(['FILE'])
+        return $this->facts(['FILE'], false, $access_level)
             ->map(fn (Fact $fact): MediaFile => new MediaFile($fact->gedcom(), $this));
     }
 
@@ -103,10 +103,12 @@ class Media extends GedcomRecord
     /**
      * Extract names from the GEDCOM record.
      */
-    public function extractNames(): void
+    public function extractNames(AccessLevel|null $access_level = null): void
     {
+        $access_level ??= Auth::accessLevel($this->tree);
+        $files = $this->mediaFiles($access_level);
         $names = [];
-        foreach ($this->mediaFiles() as $media_file) {
+        foreach ($files as $media_file) {
             $names[] = $media_file->title();
         }
 
@@ -114,7 +116,7 @@ class Media extends GedcomRecord
         $names = array_filter($names, static fn (string $value): bool => $value !== '');
 
         if ($names === []) {
-            foreach ($this->mediaFiles() as $media_file) {
+            foreach ($files as $media_file) {
                 $names[] = $media_file->filename();
             }
         }
@@ -128,7 +130,7 @@ class Media extends GedcomRecord
         }
 
         foreach ($names as $name) {
-            $this->addName(static::RECORD_TYPE, $name, '');
+            $this->addName(static::RECORD_TYPE, $name, '', $access_level);
         }
     }
 
