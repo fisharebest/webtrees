@@ -617,7 +617,8 @@ abstract readonly class AbstractLanguage implements LanguageInterface
             $todo   = substr($digits, 0, -static::DIGITS_FIRST_GROUP);
             $digits = static::DIGITS_SEPARATOR . substr($digits, -static::DIGITS_FIRST_GROUP);
 
-            while (strlen($todo) >= static::DIGITS_GROUP + static::MINIMUM_GROUPING_DIGITS) {
+            // The minimum grouping digits decide whether to group at all, not the size of later groups.
+            while (strlen($todo) > static::DIGITS_GROUP) {
                 $digits = static::DIGITS_SEPARATOR . substr($todo, -static::DIGITS_GROUP) . $digits;
                 $todo   = substr($todo, 0, -static::DIGITS_GROUP);
             }
