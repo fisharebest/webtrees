@@ -136,7 +136,7 @@ class Webtrees
     public const string STABILITY = '';
 
     // Version number.
-    public const string VERSION = '2.2.8' . self::STABILITY;
+    public const string VERSION = '2.2.9' . self::STABILITY;
 
     // Project website.
     public const string URL = 'https://webtrees.net/';
