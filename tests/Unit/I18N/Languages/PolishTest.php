@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\I18N\Languages;
 
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Webtrees\Contracts\LanguageInterface;
 use Fisharebest\Webtrees\Enums\Script;
 use Fisharebest\Webtrees\Enums\TextDirection;
@@ -86,6 +87,19 @@ class PolishTest extends AbstractLanguageTestCase
     public function testNumber(): void
     {
         self::assertSame('-123 456,0789', self::language()->number(-123456.0789));
+    }
+
+    public function testNumberSeparatesEveryGroupOfDigits(): void
+    {
+        $separator = UTF8::NARROW_NO_BREAK_SPACE;
+
+        // Numbers with fewer than two digits before the first separator are not grouped.
+        self::assertSame('1234', self::language()->number(1234));
+        self::assertSame('12' . $separator . '345', self::language()->number(12345));
+        // When a number is grouped, every group is separated.
+        self::assertSame('1' . $separator . '234' . $separator . '567', self::language()->number(1234567));
+        self::assertSame('12' . $separator . '345' . $separator . '678', self::language()->number(12345678));
+        self::assertSame('1' . $separator . '234' . $separator . '567' . $separator . '890', self::language()->number(1234567890));
     }
 
     public function testPercentage(): void
