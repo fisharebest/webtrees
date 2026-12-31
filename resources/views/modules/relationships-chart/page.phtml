@@ -13,9 +13,6 @@ use Fisharebest\Webtrees\Tree;
  * @var bool                 $ancestors_only
  * @var Individual|null      $individual1
  * @var Individual|null      $individual2
- * @var int                  $max_recursion
- * @var int                  $recursion
- * @var array<string,string> $recursion_options
  * @var string               $title
  * @var Tree                 $tree
  */
@@ -54,19 +51,6 @@ use Fisharebest\Webtrees\Tree;
                 <?= I18N::translate('Find relationships via ancestors') ?>
             <?php else : ?>
                 <?= view('components/radios', ['name' => 'ancestors', 'options' => $ancestors_options, 'selected' => $ancestors]) ?>
-            <?php endif ?>
-        </div>
-    </fieldset>
-
-    <fieldset class="row mb-3">
-        <?= view('components/legend', ['label' => I18N::translate('Find the closest relationships')]) ?>
-        <div class="col-form-label col-sm-3 wt-page-options-label" aria-hidden="true"></div>
-        <div class="col-sm-9 wt-page-options-value">
-            <?php if ($max_recursion === 0) : ?>
-                <?= I18N::translate('Find the closest relationships') ?>
-                <input type="hidden" name="recursion" value="0">
-            <?php else : ?>
-                <?= view('components/radios', ['name' => 'recursion', 'options' => $recursion_options, 'selected' => $recursion]) ?>
             <?php endif ?>
         </div>
     </fieldset>

@@ -13,6 +13,7 @@ export { initializePedigreeMapPage } from './pedigree-map';
 export { initializePlaceHierarchyMapPage } from './place-hierarchy-map';
 export { initializePlacesTabMapPage } from './places-tab-map';
 export { initializeRandomMediaSlideshow } from './random-media-slideshow';
+export { initializeRelationshipsChart } from './relationships-chart';
 export { initializeSearchResultsPage } from './search-results';
 export { initializeStatisticsChartCustomPage } from './statistics-chart-custom-page';
 export { initializeStatisticsChartPage } from './statistics-chart-page';

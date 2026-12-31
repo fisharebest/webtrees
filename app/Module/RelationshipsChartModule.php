@@ -19,8 +19,9 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
-use Closure;
-use Fisharebest\Graph\Dijkstra;
+use Fisharebest\Collection\Collection;
+use Fisharebest\Graph\Graph;
+use Fisharebest\Graph\Yen;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
@@ -36,44 +37,39 @@ use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
-use Fisharebest\Collection\Collection;
+use Generator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-use function array_map;
+use function array_fill_keys;
 use function count;
-use function current;
-use function implode;
-use function in_array;
+use function ksort;
 use function max;
 use function min;
-use function next;
 use function ob_get_clean;
 use function ob_start;
 use function redirect;
 use function response;
 use function route;
-use function sort;
 use function view;
+
+use const SORT_STRING;
 
 class RelationshipsChartModule extends AbstractModule implements ModuleChartInterface, ModuleConfigInterface
 {
     use ModuleChartTrait;
     use ModuleConfigTrait;
 
+    private const int PAGE_SIZE = 10;
+
+    // Keep the recursion placeholder so bookmarked chart URLs still work.
     protected const string ROUTE_URL = '/tree/{tree}/relationships-{ancestors}-{recursion}/{xref}{/xref2}';
-
-    /** It would be more correct to use PHP_INT_MAX, but this isn't friendly in URLs */
-    public const int UNLIMITED_RECURSION = 99;
-
-    /** By default, new trees allow unlimited recursion */
-    public const string DEFAULT_RECURSION = '99';
 
     /** By default, new trees search for all relationships (not via ancestors) */
     public const string DEFAULT_ANCESTORS  = '0';
     public const array  DEFAULT_PARAMETERS = [
         'ancestors' => self::DEFAULT_ANCESTORS,
-        'recursion' => self::DEFAULT_RECURSION,
+        'recursion' => '99',
     ];
 
     private TreeService $tree_service;
@@ -161,7 +157,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
 
         $default_parameters = [
             'ancestors' => (int) $tree->getPreference('RELATIONSHIP_ANCESTORS', static::DEFAULT_ANCESTORS),
-            'recursion' => (int) $tree->getPreference('RELATIONSHIP_RECURSION', static::DEFAULT_RECURSION),
+            'recursion' => self::DEFAULT_PARAMETERS['recursion'],
         ];
 
         return route(static::class, [
@@ -177,17 +173,13 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
         $xref2     = Validator::attributes($request)->isXref()->string('xref2', '');
         $ajax      = Validator::queryParams($request)->boolean('ajax', false);
         $ancestors = Validator::attributes($request)->integer('ancestors');
-        $recursion = Validator::attributes($request)->integer('recursion');
         $user      = Validator::attributes($request)->user();
-
 
         $individual1 = Registry::individualFactory()->make($xref, $tree);
         $individual2 = Registry::individualFactory()->make($xref2, $tree);
 
         $ancestors_only = (int) $tree->getPreference('RELATIONSHIP_ANCESTORS', static::DEFAULT_ANCESTORS);
-        $max_recursion  = (int) $tree->getPreference('RELATIONSHIP_RECURSION', static::DEFAULT_RECURSION);
-
-        $recursion = min($recursion, $max_recursion);
+        $ancestors      = max($ancestors, $ancestors_only);
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
@@ -201,7 +193,9 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
 
         if ($individual1 instanceof Individual && $individual2 instanceof Individual) {
             if ($ajax) {
-                return $this->chart($individual1, $individual2, $recursion, $ancestors);
+                $page = max(1, Validator::queryParams($request)->integer('page', 1));
+
+                return $this->chart($individual1, $individual2, $ancestors, $page);
             }
 
             /* I18N: %s are individual’s names */
@@ -209,7 +203,6 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
             $ajax_url = $this->chartUrl($individual1, [
                 'ajax'      => true,
                 'ancestors' => $ancestors,
-                'recursion' => $recursion,
                 'xref2'     => $individual2->xref(),
             ]);
         } else {
@@ -224,30 +217,40 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
             'ancestors_options' => $this->ancestorsOptions(),
             'individual1'       => $individual1,
             'individual2'       => $individual2,
-            'max_recursion'     => $max_recursion,
             'module'            => $this->name(),
-            'recursion'         => $recursion,
-            'recursion_options' => $this->recursionOptions($max_recursion),
             'title'             => $title,
             'tree'              => $tree,
         ]);
     }
 
-    public function chart(Individual $individual1, Individual $individual2, int $recursion, int $ancestors): ResponseInterface
+    public function chart(Individual $individual1, Individual $individual2, int $ancestors, int $page = 1): ResponseInterface
     {
-        $tree = $individual1->tree();
-
-        $max_recursion = (int) $tree->getPreference('RELATIONSHIP_RECURSION', static::DEFAULT_RECURSION);
-
-        $recursion = min($recursion, $max_recursion);
-
-        $paths = $this->calculateRelationships($individual1, $individual2, $recursion, (bool) $ancestors);
+        $tree   = $individual1->tree();
+        $paths  = $this->calculateRelationships($individual1, $individual2, (bool) $ancestors);
+        $offset = ($page - 1) * self::PAGE_SIZE;
 
         ob_start();
         $num_paths = 0;
-        foreach ($paths as $path) {
+        foreach ($paths as $index => $path) {
+            if ($index < $offset) {
+                continue;
+            }
+
+            if ($num_paths === self::PAGE_SIZE) {
+                echo view('modules/relationships-chart/more', [
+                    'url' => $this->chartUrl($individual1, [
+                        'ajax'      => true,
+                        'ancestors' => $ancestors,
+                        'xref2'     => $individual2->xref(),
+                        'page'      => $page + 1,
+                    ]),
+                ]);
+                break;
+            }
+
             $nodes = (new Collection($path))
-                ->map(static function (string $xref, int $key) use ($tree): GedcomRecord {
+                ->map(static function (int|string $xref, int $key) use ($tree): GedcomRecord {
+                    $xref = (string) $xref;
                     if ($key % 2 === 0) {
                         return Registry::individualFactory()->make($xref, $tree);
                     }
@@ -346,7 +349,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
             echo '</div>';
         }
 
-        if ($num_paths === 0) {
+        if ($num_paths === 0 && $page === 1) {
             echo '<p>', I18N::translate('No link between the two individuals could be found.'), '</p>';
         }
 
@@ -363,8 +366,6 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
             'all_trees'         => $this->tree_service->all(),
             'ancestors_options' => $this->ancestorsOptions(),
             'default_ancestors' => self::DEFAULT_ANCESTORS,
-            'default_recursion' => self::DEFAULT_RECURSION,
-            'recursion_options' => $this->recursionConfigOptions(),
             'title'             => I18N::translate('Chart preferences') . ' — ' . $this->title(),
         ]);
     }
@@ -372,10 +373,8 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     public function postAdminAction(ServerRequestInterface $request): ResponseInterface
     {
         foreach ($this->tree_service->all() as $tree) {
-            $recursion = Validator::parsedBody($request)->integer('relationship-recursion-' . $tree->id());
             $ancestors = Validator::parsedBody($request)->string('relationship-ancestors-' . $tree->id());
 
-            $tree->setPreference('RELATIONSHIP_RECURSION', (string) $recursion);
             $tree->setPreference('RELATIONSHIP_ANCESTORS', $ancestors);
         }
 
@@ -397,34 +396,13 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     }
 
     /**
-     * Possible options for the recursion option
-     * @return array<int,string>
-     */
-    private function recursionConfigOptions(): array
-    {
-        return [
-            0                         => I18N::translate('none'),
-            1                         => I18N::number(1),
-            2                         => I18N::number(2),
-            3                         => I18N::number(3),
-            self::UNLIMITED_RECURSION => I18N::translate('unlimited'),
-        ];
-    }
-
-    /**
-     * Calculate the shortest paths - or all paths - between two individuals.
-     *
-     * @param int  $recursion How many levels of recursion to use
-     * @param bool $ancestor  Restrict to relationships via a common ancestor
-     *
-     * @return array<array<string>>
+     * @return Generator<int, list<int|string>>
      */
     private function calculateRelationships(
         Individual $individual1,
         Individual $individual2,
-        int $recursion,
-        bool $ancestor = false,
-    ): array {
+        bool $ancestor,
+    ): Generator {
         $tree = $individual1->tree();
 
         $rows = DB::query()
@@ -437,7 +415,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
         // Optionally restrict the graph to the ancestors of the individuals.
         if ($ancestor) {
             $ancestors = $this->allAncestors($individual1->xref(), $individual2->xref(), $tree->id());
-            $exclude   = $this->excludeFamilies($individual1->xref(), $individual2->xref(), $tree->id());
+            $exclude   = array_fill_keys($this->excludeFamilies($individual1->xref(), $individual2->xref(), $tree->id()), true);
         } else {
             $ancestors = [];
             $exclude   = [];
@@ -446,91 +424,32 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
         $graph = [];
 
         foreach ($rows as $row) {
-            if ($ancestors === [] || in_array($row->l_from, $ancestors, true) && !in_array($row->l_to, $exclude, true)) {
+            if (!$ancestor || isset($ancestors[$row->l_from]) && !isset($exclude[$row->l_to])) {
                 $graph[$row->l_from][$row->l_to] = 1;
                 $graph[$row->l_to][$row->l_from] = 1;
             }
         }
 
-        $xref1    = $individual1->xref();
-        $xref2    = $individual2->xref();
-        $dijkstra = new Dijkstra($graph);
-        $paths    = $dijkstra->shortestPaths($xref1, $xref2);
-
-        // Only process each exclusion list once;
-        $excluded = [];
-
-        $queue = [];
-        foreach ($paths as $path) {
-            // Insert the paths into the queue, with an exclusion list.
-            $queue[] = [
-                'path'    => $path,
-                'exclude' => [],
-            ];
-            // While there are unextended paths
-            for ($next = current($queue); $next !== false; $next = next($queue)) {
-                // For each family on the path
-                for ($n = count($next['path']) - 2; $n >= 1; $n -= 2) {
-                    $exclude = $next['exclude'];
-                    if (count($exclude) >= $recursion) {
-                        continue;
-                    }
-                    $exclude[] = $next['path'][$n];
-                    sort($exclude);
-                    $tmp = implode('-', $exclude);
-                    if (in_array($tmp, $excluded, true)) {
-                        continue;
-                    }
-
-                    $excluded[] = $tmp;
-                    // Add any new path to the queue
-                    foreach ($dijkstra->shortestPaths($xref1, $xref2, $exclude) as $new_path) {
-                        $queue[] = [
-                            'path'    => $new_path,
-                            'exclude' => $exclude,
-                        ];
-                    }
-                }
-            }
+        // Break ties consistently when each page repeats the search.
+        foreach ($graph as &$neighbours) {
+            ksort($neighbours, SORT_STRING);
         }
-        // Extract the paths from the queue.
-        $paths = [];
-        foreach ($queue as $next) {
-            // The Dijkstra library does not use strict types, and converts
-            // numeric array keys (XREFs) from strings to integers;
-            $path = array_map($this->stringMapper(), $next['path']);
+        unset($neighbours);
 
-            // Remove duplicates
-            $paths[implode('-', $next['path'])] = $path;
-        }
-
-        return $paths;
-    }
-
-    /**
-     * Convert numeric values to strings
-     * @return Closure(int|string):string
-     */
-    private function stringMapper(): Closure
-    {
-        return static fn($xref) => (string) $xref;
+        return (new Yen())->paths(Graph::fromArray($graph), $individual1->xref(), $individual2->xref());
     }
 
     /**
      * Find all ancestors of a list of individuals
-     * @return array<string>
+     * @return array<true>
      */
     private function allAncestors(string $xref1, string $xref2, int $tree_id): array
     {
-        $ancestors = [
-            $xref1,
-            $xref2,
-        ];
-
         $queue = [
             $xref1,
             $xref2,
         ];
+        $ancestors = array_fill_keys($queue, true);
         while ($queue !== []) {
             $parents = DB::query()
                 ->from('link AS l1')
@@ -543,9 +462,9 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
 
             $queue = [];
             foreach ($parents as $parent) {
-                if (!in_array($parent, $ancestors, true)) {
-                    $ancestors[] = $parent;
-                    $queue[]     = $parent;
+                if (!isset($ancestors[$parent])) {
+                    $ancestors[$parent] = true;
+                    $queue[]            = $parent;
                 }
             }
         }
@@ -573,35 +492,16 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
             ->pluck('l1.l_to');
     }
 
-    /**
-     * Possible options for the recursion option
-     * @return array<string>
-     */
-    private function recursionOptions(int $max_recursion): array
-    {
-        if ($max_recursion === static::UNLIMITED_RECURSION) {
-            $text = I18N::translate('Find all possible relationships');
-        } else {
-            $text = I18N::translate('Find other relationships');
-        }
-
-        return [
-            '0'            => I18N::translate('Find the closest relationships'),
-            $max_recursion => $text,
-        ];
-    }
-
     public function post(
         Tree $tree,
         int $ancestors,
-        int $recursion,
         Individual $xref,
         Individual $xref2,
     ): ResponseInterface {
         return redirect(route(static::class, [
             'tree'      => $tree->name(),
             'ancestors' => $ancestors,
-            'recursion' => $recursion,
+            'recursion' => self::DEFAULT_PARAMETERS['recursion'],
             'xref'      => $xref->xref(),
             'xref2'     => $xref2->xref(),
         ]));

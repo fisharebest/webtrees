@@ -67,6 +67,7 @@ import {
   initializePlaceHierarchyMapPage,
   initializePlacesTabMapPage,
   initializeRandomMediaSlideshow,
+  initializeRelationshipsChart,
   initializeSearchResultsPage,
   initializeStatisticsChartCustomPage,
   initializeStatisticsChartPage,
@@ -135,6 +136,7 @@ export function initializeWebtreesPage() {
     initializePlaceHierarchyMapPage(root);
     initializePlacesTabMapPage(root);
     initializeRandomMediaSlideshow(root);
+    initializeRelationshipsChart(root);
     initializeReorderButtons(root);
     initializeRequiredSelectForms(root);
     initializeSearchResultsPage(root);

@@ -19,7 +19,9 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Graph\ConnectedComponent;
+use Fisharebest\Collection\Collection;
+use Fisharebest\Graph\ConnectedComponents;
+use Fisharebest\Graph\Graph;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
@@ -28,10 +30,10 @@ use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
-use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function array_map;
 use function count;
 use function in_array;
 use function strtolower;
@@ -69,19 +71,21 @@ final class Unconnected
             ->whereIn('l_type', $links)
             ->get();
 
-        $graph = DB::query()
+        $graph = new Graph();
+        $xrefs = DB::query()
             ->from('individuals')
             ->whereEqual('i_file', $tree->id())
-            ->pluck('i_id', in: Collection::class)
-            ->mapWithKeys(static fn (string $xref): array => [$xref => []])
-            ->array();
+            ->pluck('i_id', in: Collection::class);
 
-        foreach ($rows as $row) {
-            $graph[$row->l_from][$row->l_to] = 1;
-            $graph[$row->l_to][$row->l_from] = 1;
+        foreach ($xrefs as $xref) {
+            $graph->addNode($xref);
         }
 
-        $components = (new ConnectedComponent())->findConnectedComponents($graph);
+        foreach ($rows as $row) {
+            $graph->addEdge($row->l_from, $row->l_to);
+        }
+
+        $components = (new ConnectedComponents())->find($graph);
         $root       = $tree->significantIndividual($this->user);
         $xref       = $root->xref();
 

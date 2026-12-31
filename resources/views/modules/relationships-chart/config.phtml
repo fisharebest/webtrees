@@ -12,8 +12,6 @@ use Fisharebest\Collection\Collection;
  * @var Collection<Tree> $all_trees
  * @var array<int,string>    $ancestors_options
  * @var string               $default_ancestors
- * @var string               $default_recursion
- * @var array<int,string>    $recursion_options
  * @var string               $title
  */
 
@@ -22,9 +20,6 @@ use Fisharebest\Collection\Collection;
 <?= view('components/breadcrumbs', ['links' => [route(ControlPanel::class) => I18N::translate('Control panel'), route(ModulesAll::class) => I18N::translate('Modules'), $title]]) ?>
 
 <h1><?= $title ?></h1>
-<p>
-    <?= I18N::translate('Searching for all possible relationships can take a lot of time in complex trees.') ?>
-</p>
 
 <form method="post">
     <?php foreach ($all_trees as $tree) : ?>
@@ -38,13 +33,6 @@ use Fisharebest\Collection\Collection;
                 <?= view('components/select', ['name' => 'relationship-ancestors-' . $tree->id(), 'selected' => $tree->getPreference('RELATIONSHIP_ANCESTORS', $default_ancestors), 'options' => $ancestors_options]) ?>
             </div>
         </div>
-
-        <fieldset class="row mb-3">
-            <?= view('components/legend', ['label' => /* I18N: Configuration option */ I18N::translate('How much recursion to use when searching for relationships'), 'class' => 'col-form-label col-sm-3']) ?>
-            <div class="col-sm-9">
-                <?= view('components/radios-inline', ['name' => 'relationship-recursion-' . $tree->id(), 'options' => $recursion_options, 'selected' => (int) $tree->getPreference('RELATIONSHIP_RECURSION', $default_recursion)]) ?>
-            </div>
-        </fieldset>
     <?php endforeach ?>
 
     <div class="row mb-3">

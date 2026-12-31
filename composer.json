@@ -7,24 +7,6 @@
         "genealogy"
     ],
     "license": "GPL-3.0-or-later",
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../diff",
-            "options": {
-                "symlink": true,
-                "reference": "config"
-            }
-        },
-        {
-            "type": "path",
-            "url": "../graph",
-            "options": {
-                "symlink": true,
-                "reference": "config"
-            }
-        }
-    ],
     "autoload": {
         "psr-4": {
             "Fisharebest\\Webtrees\\": "app/"
@@ -63,10 +45,10 @@
         "ext-xml": "*",
         "fisharebest/collection": "1.0.1",
         "fisharebest/database": "0.9.5",
-        "fisharebest/diff": "dev-main",
+        "fisharebest/diff": "1.0.0",
         "fisharebest/encoding": "1.0.0",
         "fisharebest/ext-calendar": "2.6.1",
-        "fisharebest/graph": "dev-main",
+        "fisharebest/graph": "1.0.0",
         "league/commonmark": "2.11.4",
         "league/flysystem": "3.36.0",
         "league/flysystem-path-prefixing": "3.31.0",

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0f3f7840589df8e51d29b63788e8b824",
+    "content-hash": "c84d6211283ba05b0db87ab1341173d9",
     "packages": [
         {
             "name": "brick/math",
@@ -496,19 +496,29 @@
         },
         {
             "name": "fisharebest/diff",
-            "version": "dev-main",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://codeberg.org/fisharebest/diff.git",
+                "reference": "a8db29bf49d2ec5bf54bc8948f8ceb6bd39fc39c"
+            },
             "dist": {
-                "type": "path",
-                "url": "../diff",
-                "reference": "bb68aadd449925b0f42beda7276f87316ba27681"
+                "type": "zip",
+                "url": "https://codeberg.org/api/v1/repos/fisharebest/diff/archive/a8db29bf49d2ec5bf54bc8948f8ceb6bd39fc39c.zip",
+                "reference": "a8db29bf49d2ec5bf54bc8948f8ceb6bd39fc39c",
+                "shasum": ""
             },
             "require": {
                 "php": "^8.3"
             },
             "require-dev": {
+                "fisharebest/badge": "^1.0",
+                "fisharebest/figlet": "^1.0",
+                "infection/infection": "^0.35",
                 "phpstan/phpstan": "2.4.1",
                 "phpunit/phpunit": "12.5.51",
-                "squizlabs/php_codesniffer": "4.0.4"
+                "squizlabs/php_codesniffer": "4.0.4",
+                "vimeo/psalm": "^7.11"
             },
             "type": "library",
             "autoload": {
@@ -516,26 +526,30 @@
                     "Fisharebest\\Diff\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Fisharebest\\Diff\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "ci": [
-                    "phpcs --standard=PSR12 --exclude=Generic.Files.LineLength src tests",
-                    "phpunit --do-not-cache-result tests",
-                    "phpstan analyse --level=6 src tests"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "GPL-3.0-or-later"
             ],
+            "authors": [
+                {
+                    "name": "Greg Roach",
+                    "email": "greg@subaqua.co.uk",
+                    "role": "Developer"
+                }
+            ],
             "description": "Compare sequences using the Myers diff algorithm.",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
+            "homepage": "https://codeberg.org/fisharebest/diff",
+            "keywords": [
+                "diff",
+                "myers",
+                "sequence"
+            ],
+            "support": {
+                "issues": "https://codeberg.org/fisharebest/diff/issues",
+                "source": "https://codeberg.org/fisharebest/diff/tag/1.0.0"
+            },
+            "time": "2026-12-31T12:00:42+00:00",
+            "published-time": "2026-12-31T12:13:06+00:00"
         },
         {
             "name": "fisharebest/encoding",
@@ -672,19 +686,29 @@
         },
         {
             "name": "fisharebest/graph",
-            "version": "dev-main",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://codeberg.org/fisharebest/graph.git",
+                "reference": "f65f4716528ecfc74650a3b1a6668660568b9b96"
+            },
             "dist": {
-                "type": "path",
-                "url": "../graph",
-                "reference": "3bfb2f364bd1e15f953c35a09c75fa833447b6c0"
+                "type": "zip",
+                "url": "https://codeberg.org/api/v1/repos/fisharebest/graph/archive/f65f4716528ecfc74650a3b1a6668660568b9b96.zip",
+                "reference": "f65f4716528ecfc74650a3b1a6668660568b9b96",
+                "shasum": ""
             },
             "require": {
                 "php": "^8.3"
             },
             "require-dev": {
+                "fisharebest/badge": "^1.0",
+                "fisharebest/figlet": "^1.0",
+                "infection/infection": "^0.35",
                 "phpstan/phpstan": "2.4.1",
                 "phpunit/phpunit": "12.5.51",
-                "squizlabs/php_codesniffer": "4.0.4"
+                "squizlabs/php_codesniffer": "4.0.4",
+                "vimeo/psalm": "^7.11"
             },
             "type": "library",
             "autoload": {
@@ -692,26 +716,32 @@
                     "Fisharebest\\Graph\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Fisharebest\\Graph\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "ci": [
-                    "phpcs --standard=PSR12 --exclude=Generic.Files.LineLength src tests",
-                    "phpunit --do-not-cache-result tests",
-                    "phpstan analyse --level=6 src tests"
-                ]
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "GPL-3.0-or-later"
             ],
+            "authors": [
+                {
+                    "name": "Greg Roach",
+                    "email": "greg@subaqua.co.uk",
+                    "role": "Developer"
+                }
+            ],
             "description": "Shortest paths and connected components in graphs.",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
+            "homepage": "https://codeberg.org/fisharebest/graph",
+            "keywords": [
+                "connected components",
+                "dijkstra",
+                "graph",
+                "shortest paths",
+                "yen"
+            ],
+            "support": {
+                "issues": "https://codeberg.org/fisharebest/graph/issues",
+                "source": "https://codeberg.org/fisharebest/graph/tag/1.0.0"
+            },
+            "time": "2026-12-31T12:15:05+00:00",
+            "published-time": "2026-12-31T12:17:21+00:00"
         },
         {
             "name": "league/commonmark",
@@ -8961,10 +8991,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "fisharebest/diff": 20,
-        "fisharebest/graph": 20
-    },
+    "stability-flags": {},
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {

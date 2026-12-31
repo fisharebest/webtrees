@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\I18N;
+
+/** @var string $url */
+
+?>
+
+<button type="button" class="btn btn-sm btn-secondary mt-3 d-print-none" data-wt-more-relationships="<?= e($url) ?>">
+    <?= view('icons/add') ?>
+    <?= /* I18N: button label */ I18N::translate('show more') ?>
+</button>
