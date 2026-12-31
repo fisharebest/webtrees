@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 16:13+0000\n"
+"POT-Creation-Date: 2026-12-31 16:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -183,6 +183,20 @@ msgstr[1] "%s kunlar"
 msgid "%s does not exist."
 msgstr "%s mavjud emas."
 
+#: resources/views/modules/surname-list/place.phtml
+#, php-format
+msgid "%s event"
+msgid_plural "%s events"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/views/modules/surname-list/families.phtml
+#, php-format
+msgid "%s family"
+msgid_plural "%s families"
+msgstr[0] ""
+msgstr[1] ""
+
 #: app/Http/Controllers/SearchReplace.php
 #, fuzzy, php-format
 msgid "%s family has been updated."
@@ -207,6 +221,7 @@ msgstr[1] "%s nabiralar"
 
 #: app/Module/LifespansChartModule.php
 #: resources/views/admin/trees-unconnected.phtml
+#: resources/views/modules/surname-list/place.phtml
 #, fuzzy, php-format
 msgid "%s individual"
 msgid_plural "%s individuals"
@@ -219,6 +234,13 @@ msgid "%s individual has been updated."
 msgid_plural "%s individuals have been updated."
 msgstr[0] "%s shaxs yangilandi."
 msgstr[1] "%s shaxslar yangilandi."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "%s individual has no surname."
+msgid_plural "%s individuals have no surname."
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/Module/UserMessagesModule.php
 #, fuzzy, php-format
@@ -352,9 +374,8 @@ msgstr[0] "%s–%s yil"
 msgstr[1] "%s–%s yillar"
 
 #: resources/views/admin/data-fix-select.phtml
-#: resources/views/edit/add-fact-row.phtml
+#: resources/views/edit/add-fact-row.phtml resources/views/messages-page.phtml
 #: resources/views/modules/privacy-policy/admin.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #, fuzzy
 msgid "&lt;select&gt;"
 msgstr "&lt;tanlang&gt;"
@@ -1065,17 +1086,13 @@ msgid "Add a brother"
 msgstr "Aka/uka qo'shish"
 
 #: app/Http/Controllers/AddChildToFamily.php
+#: app/Http/Controllers/AddChildToIndividual.php
 #: resources/views/family-page-menu.phtml
 #: resources/views/modules/relatives/family.phtml
+#: resources/views/modules/relatives/tab.phtml
 #, fuzzy
 msgid "Add a child"
 msgstr "Farzand qo'shish"
-
-#: app/Http/Controllers/AddChildToIndividual.php
-#: resources/views/modules/relatives/tab.phtml
-#, fuzzy
-msgid "Add a child to create a one-parent family"
-msgstr "Bitta ota-onali oila yaratish uchun farzand qo'shish"
 
 #: app/Http/Controllers/AddChildToFamily.php
 #: resources/views/family-page-children.phtml
@@ -1093,6 +1110,7 @@ msgstr "Fakt qo'shish"
 
 #: app/Http/Controllers/AddParentToIndividual.php
 #: resources/views/family-page-grandparents.phtml
+#: resources/views/modules/relatives/family.phtml
 #: resources/views/modules/relatives/tab.phtml
 #, fuzzy
 msgid "Add a father"
@@ -1139,6 +1157,7 @@ msgstr "Media obyekt qo'shish"
 
 #: app/Http/Controllers/AddParentToIndividual.php
 #: resources/views/family-page-grandparents.phtml
+#: resources/views/modules/relatives/family.phtml
 #: resources/views/modules/relatives/tab.phtml
 #, fuzzy
 msgid "Add a mother"
@@ -1631,6 +1650,10 @@ msgstr "Taxallus"
 msgid "Alive"
 msgstr "Tirik"
 
+#: resources/views/lists/individuals-table.phtml
+msgid "Alive in year"
+msgstr ""
+
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 msgid "Alive or dead"
@@ -1641,7 +1664,6 @@ msgstr ""
 #: resources/views/lists/datatables-attributes.phtml
 #: resources/views/modules/faq/config.phtml
 #: resources/views/modules/random-media/config.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/xml/reports/ahnentafel_report.xml
 #: resources/xml/reports/descendancy_report.xml
 #: resources/xml/reports/individual_ext_report.xml
@@ -1826,8 +1848,6 @@ msgid "Anguilla"
 msgstr "Angilya"
 
 #: resources/views/lists/anniversaries-table.phtml
-#: resources/views/lists/families-table.phtml
-#: resources/views/lists/individuals-table.phtml
 #: resources/views/modules/share-anniversary/share.phtml
 #: resources/views/modules/yahrzeit/table.phtml
 #, fuzzy
@@ -1927,7 +1947,7 @@ msgstr "Haqiqatan ham “%s” ga havolani o'chirmoqchimisiz?"
 msgid "Are you sure you want to delete this fact?"
 msgstr "Haqiqatan ham ushbu faktni o'chirmoqchimisiz?"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 #, fuzzy
 msgid "Are you sure you want to delete this message? It cannot be retrieved later."
 msgstr "Haqiqatan ham ushbu xabarni o'chirmoqchimisiz? Keyinchalik uni qaytarib bo'lmaydi."
@@ -2531,7 +2551,7 @@ msgid "Birthplace contains"
 msgstr "Tug'ilgan joyni o'z ichiga oladi"
 
 #. I18N: Name of a module/report
-#: app/Module/BirthReportModule.php
+#: app/Module/BirthReportModule.php app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/birth_report.xml
 #, fuzzy
@@ -2543,6 +2563,10 @@ msgstr "Tug'ilishlar"
 #, fuzzy
 msgid "Births by century"
 msgstr "Asrlar bo'yicha tug'ilishlar"
+
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Births, marriages and deaths by decade"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -3593,11 +3617,6 @@ msgstr "Odat huquqiga asoslangan nikoh"
 msgid "Common-law marriage"
 msgstr "Odat huquqiga asoslangan nikoh"
 
-#. I18N: Description of the “Messages” module
-#: app/Module/UserMessagesModule.php
-msgid "Communicate directly with other users, using private messages."
-msgstr "Shaxsiy xabarlar yordamida boshqa foydalanuvchilar bilan bevosita muloqot qiling."
-
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Comoros"
@@ -3651,6 +3670,10 @@ msgstr "Ma'lumotlar bazasi serveriga ulanish"
 #, fuzzy
 msgid "Connection type"
 msgstr "Ulanish turi"
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Connections"
+msgstr ""
 
 #. I18N: Name of a module
 #: app/Module/ContactsFooterModule.php
@@ -3845,6 +3868,10 @@ msgstr "Joy yaratish"
 #, fuzzy
 msgid "Create a media object"
 msgstr "Media obyekt yaratish"
+
+#: resources/views/modules/relatives/tab.phtml
+msgid "Create a new family"
+msgstr ""
 
 #: app/Elements/XrefRepository.php
 #: resources/views/modals/create-repository.phtml
@@ -4503,7 +4530,7 @@ msgstr "Sana oraliqlari tug'ilish kabi voqeaning mumkin bo'lgan oraliqdagi noma'
 msgid "Date registered"
 msgstr "Ro'yxatga olingan sana"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 #, fuzzy
 msgid "Date sent"
 msgstr "Yuborilgan sana"
@@ -4748,7 +4775,7 @@ msgid "Death places"
 msgstr "Vafot joylari"
 
 #. I18N: Name of a module/report
-#: app/Module/DeathReportModule.php
+#: app/Module/DeathReportModule.php app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/death_report.xml
 #, fuzzy
@@ -4813,7 +4840,6 @@ msgstr "Daraja"
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/stories/config.phtml
 #: resources/views/modules/user-blog/list.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/views/record-page-menu.phtml
 #, fuzzy
 msgid "Delete"
@@ -4993,6 +5019,10 @@ msgstr "Oila shajarasining sevimli sahifalarini ko'rsatish va boshqarish."
 msgid "Display and manage a user’s favorite pages."
 msgstr "Foydalanuvchilarning sevimli sahifalarini ko'rsatish va boshqarish."
 
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Distribution"
+msgstr ""
+
 #: app/Gedcom.php resources/views/lists/families-table.phtml
 #, fuzzy
 msgid "Divorce"
@@ -5131,10 +5161,14 @@ msgstr "Ekvador"
 
 #: app/Http/Controllers/MapDataEdit.php resources/views/admin/locations.phtml
 #: resources/views/admin/users-table-options.phtml
-#: resources/views/admin/users.phtml resources/views/edit/icon-fact-edit.phtml
+#: resources/views/admin/users.phtml
+#: resources/views/components/edit-coordinates.phtml
+#: resources/views/edit/icon-fact-edit.phtml
 #: resources/views/media-page-details.phtml
 #: resources/views/media-page-menu.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/faq/show.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/stories/config.phtml
 #: resources/views/modules/user-blog/list.phtml
@@ -5199,11 +5233,6 @@ msgstr "Foydalanuvchini tahrirlash"
 msgid "Edit this individual and replace their details with your own."
 msgstr "Bu shaxsni tahrirlang va uning maʼlumotlarini oʻzingizniki bilan almashtiring."
 
-#: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
-#, fuzzy
-msgid "Edit with all GEDCOM tags"
-msgstr "Barcha GEDCOM teglari bilan tahrirlash"
-
 #: app/Enums/Role.php resources/views/admin/users-edit.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
 #: resources/views/pending-changes-page.phtml
@@ -5252,7 +5281,6 @@ msgstr "Elektron pochta"
 #: resources/views/emails/register-notify-html.phtml
 #: resources/views/emails/register-notify-text.phtml
 #: resources/views/modules/privacy-policy/admin.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/views/register-page.phtml
 #: resources/views/setup/step-5-administrator.phtml
 #, fuzzy
@@ -5450,6 +5478,7 @@ msgstr "Voqea sodir bo'lmagan"
 #: app/Gedcom.php resources/views/modules/gedcom-stats/statistics.phtml
 #: resources/views/modules/html/template-statistics.phtml
 #: resources/views/modules/statistics-chart/individual-events.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/modules/todays-events/config.phtml
 #: resources/views/modules/upcoming-events/config.phtml
 msgid "Events"
@@ -5512,6 +5541,10 @@ msgstr "To'liq ekrandan chiqish"
 #, fuzzy
 msgid "Explain why you are requesting an account."
 msgstr "Nima uchun hisob so'rayotganingizni tushuntiring."
+
+#: app/Module/SurnameListModule.php
+msgid "Explore surnames and their recorded forms."
+msgstr ""
 
 #: resources/views/admin/trees.phtml
 #, fuzzy
@@ -5719,11 +5752,17 @@ msgstr "Folklend orollari"
 #: resources/views/modules/html/template-statistics.phtml
 #: resources/views/modules/place-hierarchy/events.phtml
 #: resources/views/modules/place-hierarchy/sidebar.phtml
+#: resources/views/modules/surname-list/surname.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml resources/xml/reports/fact_sources.xml
 msgid "Families"
 msgstr "Oilalar"
+
+#: app/Module/SurnameListModule.php
+#, php-format
+msgid "Families connecting %1$s and %2$s"
+msgstr ""
 
 #: app/Statistics.php
 #: resources/views/modules/statistics-chart/chart-sources.phtml
@@ -5767,6 +5806,10 @@ msgstr "Oilaviy kitob"
 #, php-format
 msgid "Family book of %s"
 msgstr "%s oilaviy kitob"
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Family branches"
+msgstr ""
 
 #: app/Gedcom.php
 #, fuzzy
@@ -6074,11 +6117,6 @@ msgstr "Manba topish"
 
 #: app/Module/RelationshipsChartModule.php
 #, fuzzy
-msgid "Find all possible relationships"
-msgstr "Barcha mumkin bo'lgan rishtalarni topish"
-
-#: app/Module/RelationshipsChartModule.php
-#, fuzzy
 msgid "Find any relationship"
 msgstr "Har qanday rishtani topish"
 
@@ -6089,20 +6127,9 @@ msgid "Find duplicates"
 msgstr "Takrorlanganlarni topish"
 
 #: app/Module/RelationshipsChartModule.php
-#, fuzzy
-msgid "Find other relationships"
-msgstr "Boshqa rishtalarni topish"
-
-#: app/Module/RelationshipsChartModule.php
 #: resources/views/modules/relationships-chart/page.phtml
 msgid "Find relationships via ancestors"
 msgstr "Ajdodlar orqali rishtalarni toping"
-
-#: app/Module/RelationshipsChartModule.php
-#: resources/views/modules/relationships-chart/page.phtml
-#, fuzzy
-msgid "Find the closest relationships"
-msgstr "Eng yaqin rishtalarni topish"
 
 #: app/Http/Controllers/Unconnected.php resources/views/admin/trees.phtml
 msgid "Find unrelated individuals"
@@ -6343,7 +6370,7 @@ msgid "Friend"
 msgstr "Do'st"
 
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
-#: resources/views/message-page.phtml
+#: resources/views/message-page.phtml resources/views/messages-page.phtml
 #, fuzzy
 msgctxt "Email sender"
 msgid "From"
@@ -6587,6 +6614,7 @@ msgstr "Ism"
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/given-names-table.phtml
 #: resources/views/lists/individuals-table.phtml
+#: resources/views/modules/surname-list/surname.phtml
 msgid "Given names"
 msgstr "Ism va Sharif"
 
@@ -7034,12 +7062,6 @@ msgstr "Xo'jalik"
 msgid "Houston, Texas, United States"
 msgstr "Xyuston, Texas, AQSh"
 
-#. I18N: Configuration option
-#: resources/views/modules/relationships-chart/config.phtml
-#, fuzzy
-msgid "How much recursion to use when searching for relationships"
-msgstr "Rishtalarni qidirishda qancha rekursiyadan foydalanish"
-
 #: app/StatisticsData.php
 #, fuzzy
 msgid "Hungary"
@@ -7326,6 +7348,11 @@ msgstr "Bog'liq shaxslarni qo'shish"
 msgid "Include individuals with “%s” as a married name"
 msgstr "Nikohda %s boʻlgan shaxslarni qoʻshing"
 
+#: resources/views/lists/individuals-table.phtml
+#: resources/views/modules/surname-list/page.phtml
+msgid "Include married names"
+msgstr ""
+
 #. I18N: Label for check-box
 #: resources/views/admin/media.phtml
 #: resources/views/modules/media-list/page.phtml
@@ -7457,6 +7484,10 @@ msgstr "Eng uzoq umr ko'rgan shaxs"
 #: resources/views/modules/place-hierarchy/sidebar.phtml
 #: resources/views/modules/random-media/config.phtml
 #: resources/views/modules/statistics-chart/custom.phtml
+#: resources/views/modules/surname-list/frequencies.phtml
+#: resources/views/modules/surname-list/geography.phtml
+#: resources/views/modules/surname-list/surname.phtml
+#: resources/views/modules/surname-list/table.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml resources/xml/reports/fact_sources.xml
@@ -7575,6 +7606,13 @@ msgstr "Men oroli"
 #, fuzzy
 msgid "Israel"
 msgstr "Isroil"
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "It appears in %s form."
+msgid_plural "It appears in %s different forms."
+msgstr[0] ""
+msgstr[1] ""
 
 #: resources/views/admin/upgrade/steps.phtml
 msgid "It can take several minutes to download and install the upgrade. Be patient."
@@ -7913,8 +7951,8 @@ msgid "Latest marriage"
 msgstr "Eng so'nggi nikoh"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit/input-addon-coordinates.phtml
 #: resources/views/fact-place.phtml
 #: resources/views/modules/place-hierarchy/popup.phtml
@@ -8074,9 +8112,8 @@ msgstr "Foydalanuvchi hisobini shaxsga bog'lang."
 
 #: app/Http/Controllers/LinkChildToFamily.php
 #: resources/views/modules/relatives/tab.phtml
-#, fuzzy
-msgid "Link this individual to an existing family as a child"
-msgstr "Ushbu shaxsni mavjud oilaga farzand sifatida bog'lash"
+msgid "Link this individual to an existing family as a child, or change their pedigree"
+msgstr ""
 
 #: resources/views/media-page-menu.phtml
 #: resources/views/modals/link-media-to-family.phtml
@@ -8160,6 +8197,7 @@ msgstr "Joylashuv"
 #: resources/views/admin/merge-records-step-1.phtml
 #: resources/views/lists/locations-table.phtml
 #: resources/views/modules/place-hierarchy/sidebar.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml
@@ -8207,8 +8245,8 @@ msgid "Longest marriage"
 msgstr "Eng uzoq nikoh"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit/input-addon-coordinates.phtml
 #: resources/views/fact-place.phtml
 #: resources/views/modules/place-hierarchy/popup.phtml
@@ -8422,6 +8460,10 @@ msgstr ""
 msgid "Mapbox"
 msgstr "Mapbox"
 
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Maps"
+msgstr ""
+
 #: app/Module/StatisticsChartModule.php
 #: resources/views/edit/initialize-calendar-popup.phtml
 msgctxt "NOMINATIVE"
@@ -8621,6 +8663,7 @@ msgstr "Nikoh bitimi"
 
 #. I18N: Name of a module/report
 #: app/Module/MarriageReportModule.php
+#: app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/marriage_report.xml
 #, fuzzy
@@ -8891,6 +8934,7 @@ msgstr "Xabar"
 
 #. I18N: A configuration setting
 #. I18N: Name of a module
+#: app/Http/Controllers/Messages.php app/Module/ModuleThemeTrait.php
 #: app/Module/UserMessagesModule.php resources/views/admin/site-mail.phtml
 #, fuzzy
 msgid "Messages"
@@ -8943,12 +8987,36 @@ msgstr "Harbiy xizmat"
 msgid "Minimum age for consent"
 msgstr ""
 
+#: app/ResearchTasks.php
+msgid "Missing birth date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing birthplace"
+msgstr ""
+
 #. I18N: Name of a module/report
 #: app/Module/MissingFactsReportModule.php
 #: resources/xml/reports/missing_facts_report.xml
 #, fuzzy
 msgid "Missing data"
 msgstr "Yetishmayotgan ma'lumotlar"
+
+#: app/ResearchTasks.php
+msgid "Missing death date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing marriage date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing place of death"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing place of marriage"
+msgstr ""
 
 #: app/Enums/Role.php resources/views/admin/users-edit.phtml
 #, fuzzy
@@ -9184,6 +9252,7 @@ msgstr "Mount Timpanogos, Yuta, AQSh"
 
 #: resources/views/admin/components.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/favorites/favorites.phtml
 #, fuzzy
 msgid "Move down"
 msgstr "Pastga siljitish"
@@ -9195,6 +9264,7 @@ msgstr "Media obyektni ko'chirasizmi?"
 
 #: resources/views/admin/components.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/favorites/favorites.phtml
 #, fuzzy
 msgid "Move up"
 msgstr "Yuqoriga siljitish"
@@ -9298,6 +9368,7 @@ msgstr "Ism suffiksi"
 
 #: resources/views/admin/tags.phtml
 #: resources/views/modules/statistics-chart/names.phtml
+#: resources/views/modules/surname-list/surname.phtml
 #: resources/views/search-replace-page.phtml
 #: resources/xml/reports/cemetery_report.xml
 #: resources/xml/reports/death_report.xml
@@ -9601,7 +9672,11 @@ msgstr "Natijalar topilmadi."
 msgid "No signed-in and no anonymous users"
 msgstr "Hisobga kirgan va anonim foydalanuvchilar yo'q"
 
-#: app/Module/AbstractIndividualListModule.php
+#: app/ResearchTasks.php
+msgid "No source citations"
+msgstr ""
+
+#: app/Module/AbstractIndividualListModule.php app/SurnameIndexEntry.php
 #, fuzzy
 msgid "No surname"
 msgstr "Familiya yo'q"
@@ -9708,6 +9783,7 @@ msgstr "Foydalanuvchi tomonidan tasdiqlanmagan"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/media-object-fields.phtml
 #: resources/views/modals/note-object-fields.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/notes/tab.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
@@ -9789,7 +9865,7 @@ msgstr "Qaydlar"
 msgid "Nothing found to cleanup"
 msgstr "Tozalash uchun hech narsa topilmadi"
 
-#: resources/views/admin/location-edit.phtml
+#: resources/views/components/location-editor.phtml
 #, fuzzy
 msgid "Nothing found."
 msgstr "Hech narsa topilmadi."
@@ -9977,7 +10053,6 @@ msgid "Only add new records"
 msgstr "Faqat yangi yozuvlarni qo'shish"
 
 #: app/Elements/RestrictionNotice.php app/Enums/Restriction.php
-#: resources/views/modals/restriction-fields.phtml
 #, fuzzy
 msgid "Only managers can edit"
 msgstr "Faqat menejerlar tahrirlashi mumkin"
@@ -10069,8 +10144,16 @@ msgstr "Grafiklarda ko'rsatiladigan boshqa faktlar"
 msgid "Other preferences"
 msgstr "Boshqa sozlamalar"
 
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Other surnames of partners"
+msgstr ""
+
 #: app/Module/PrivacyPolicy.php
 msgid "Our data protection officer can be contacted at:"
+msgstr ""
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Overview"
 msgstr ""
 
 #: app/Elements/RelationIsDescriptor.php
@@ -10235,6 +10318,10 @@ msgstr "Ota-ona va aka-uka/opa-singillar"
 msgid "Parent’s age"
 msgstr "Ota-onaning yoshi"
 
+#: resources/views/modules/surname-list/frequencies.phtml
+msgid "Partners"
+msgstr ""
+
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
 #: resources/views/admin/users-create.phtml
@@ -10254,6 +10341,10 @@ msgstr "Parol"
 #: resources/views/register-page.phtml
 msgid "Passwords must be at least 8 characters long and are case-sensitive, so that “secret” is different from “SECRET”."
 msgstr "Parollar kamida 8 ta belgidan iborat bo'lishi va katta-kichik harflarga sezgir bo'lishi kerak, shuning uchun sir SECRETdan farq qiladi."
+
+#: resources/views/modules/surname-list/distribution.phtml
+msgid "Pause"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -10419,12 +10510,13 @@ msgstr "Pitkern"
 #: app/CustomTags/Ancestry.php app/CustomTags/FamilyTreeBuilder.php
 #: app/CustomTags/GedcomL.php app/CustomTags/Legacy.php app/Gedcom.php
 #: app/Http/Controllers/HelpText.php app/Module/FixCemeteryTag.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 #: resources/views/modules/census-assistant.phtml
 #: resources/views/modules/lifespans-chart/page.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/search-phonetic-page.phtml
 #: resources/xml/reports/bdm_report.xml resources/xml/reports/birth_report.xml
 #: resources/xml/reports/death_report.xml
@@ -10614,12 +10706,17 @@ msgstr "Yashash joyi"
 msgid "Places"
 msgstr "Joylar"
 
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Places not shown on the map"
+msgstr ""
+
 #: resources/views/modules/random-media/slide-show.phtml
+#: resources/views/modules/surname-list/distribution.phtml
 #, fuzzy
 msgid "Play"
 msgstr "Ijro etish"
 
-#: app/Http/Controllers/Contact.php
+#: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 #, fuzzy
 msgid "Please enter a valid email address."
 msgstr "Iltimos, haqiqiy elektron pochta manzilini kiriting."
@@ -10640,6 +10737,10 @@ msgstr "Polsha"
 msgctxt "Surname tradition"
 msgid "Polish"
 msgstr "Polyakcha"
+
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Population"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
@@ -10888,7 +10989,7 @@ msgid "Quick individual facts"
 msgstr "Tezkor shaxs faktlari"
 
 #. I18N: When replying to an email, the subject becomes “RE: subject”
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 #, fuzzy
 msgid "RE: "
 msgstr "RE: "
@@ -10941,7 +11042,6 @@ msgstr "Farzandlarni qayta tartiblash"
 
 #: app/Http/Controllers/ReorderFamilies.php
 #: resources/views/individual-page-menu.phtml
-#: resources/views/modules/relatives/tab.phtml
 msgid "Re-order families"
 msgstr "Oilalarni qayta buyurtma qiling"
 
@@ -11004,6 +11104,10 @@ msgstr "Yozuv ID raqami"
 #, fuzzy
 msgid "Record file number"
 msgstr "Yozuv fayl raqami"
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Recorded forms"
+msgstr ""
 
 #: resources/views/modules/fix-search-and-replace/options.phtml
 #: resources/views/modules/statistics-chart/other-records.phtml
@@ -11308,7 +11412,7 @@ msgid "Research task"
 msgstr "Tadqiqot vazifasi"
 
 #. I18N: Name of a module. Tasks that need further research.
-#: app/Module/ResearchTaskModule.php
+#: app/Module/ResearchTaskModule.php resources/views/lists/research-tasks.phtml
 msgid "Research tasks"
 msgstr "Tadqiqot vazifalari"
 
@@ -11646,7 +11750,8 @@ msgstr "Muhrlash bekor qilindi (ajralish)"
 
 #. I18N: A button label.
 #. I18N: Name of a module
-#: app/Module/SearchMenuModule.php resources/views/admin/location-edit.phtml
+#: app/Module/SearchMenuModule.php
+#: resources/views/components/location-editor.phtml
 #: resources/views/layouts/default.phtml
 #: resources/views/modules/descendancy/sidebar.phtml
 #: resources/views/modules/fix-place-names/options.phtml
@@ -11705,11 +11810,6 @@ msgstr "Qidiruv usuli"
 msgid "Search text/pattern"
 msgstr "Matn/naqshni qidirish"
 
-#: resources/views/modules/relationships-chart/config.phtml
-#, fuzzy
-msgid "Searching for all possible relationships can take a lot of time in complex trees."
-msgstr "Murakkab shajaralarda barcha mumkin bo'lgan rishtalarni qidirish ko'p vaqt talab qilishi mumkin."
-
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 #, fuzzy
@@ -11765,11 +11865,6 @@ msgstr "Joy yoki sana bo'yicha shaxslarni tanlang"
 msgid "Select records from your family tree and save them as a GEDCOM file."
 msgstr "Oila shajarangizdan yozuvlarni tanlang va ularni GEDCOM fayli sifatida saqlang."
 
-#: resources/views/modules/statistics-chart/custom.phtml
-#, fuzzy
-msgid "Select the desired age interval"
-msgstr "Kerakli yosh oralig'ini tanlang"
-
 #: resources/views/admin/merge-records-step-2.phtml
 #, fuzzy
 msgid "Select the facts and events to keep from both records."
@@ -11815,8 +11910,7 @@ msgid "Seller"
 msgstr "Sotuvchi"
 
 #: app/Http/Controllers/Contact.php app/Http/Controllers/Message.php
-#: app/StatisticsData.php
-#: resources/views/modules/user-messages/user-messages.phtml
+#: app/StatisticsData.php resources/views/messages-page.phtml
 #: resources/views/pending-changes-page.phtml
 msgid "Send a message"
 msgstr "Xabar yuboring"
@@ -12144,6 +12238,10 @@ msgstr "Yosh kursorini ko'rsatish"
 msgid "Show children of ancestors"
 msgstr "Ajdodlar farzandlarini ko'rsating"
 
+#: resources/views/modules/surname-list/frequency-bar.phtml
+msgid "Show connecting families"
+msgstr ""
+
 #: resources/views/lists/families-table.phtml
 #, fuzzy
 msgid "Show couples where either partner married more than once."
@@ -12158,14 +12256,6 @@ msgstr "Faqat ayol hamkor vafot etgan juftliklarni ko'rsatish."
 #, fuzzy
 msgid "Show couples where only the male partner is dead."
 msgstr "Faqat erkak hamkor vafot etgan juftliklarni ko'rsatish."
-
-#: resources/views/lists/families-table.phtml
-msgid "Show couples who married more than 100 years ago."
-msgstr "100 yildan ko'proq vaqt oldin turmush qurgan juftliklarni ko'rsating."
-
-#: resources/views/lists/families-table.phtml
-msgid "Show couples who married within the last 100 years."
-msgstr "So'nggi 100 yil ichida turmush qurgan juftliklarni ko'rsating."
 
 #: resources/views/lists/families-table.phtml
 #, fuzzy
@@ -12188,14 +12278,6 @@ msgstr "Vafot etganlarni ko'rsating"
 msgid "Show divorced couples."
 msgstr "Ajrashgan juftliklarni ko'rsatish."
 
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals born more than 100 years ago."
-msgstr "100 yildan ko'proq vaqt oldin tug'ilgan shaxslarni ko'rsating."
-
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals born within the last 100 years."
-msgstr "So'nggi 100 yil ichida tug'ilgan shaxslarni ko'rsating."
-
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 msgid "Show individuals who are alive or couples where both partners are alive."
@@ -12206,13 +12288,9 @@ msgstr "Tirik bo'lgan shaxslarni yoki ikkalasi ham tirik bo'lgan juftlarni ko'rs
 msgid "Show individuals who are dead or couples where both partners are dead."
 msgstr "O'lgan shaxslarni yoki ikkala hamkor o'lgan juftlarni ko'rsating."
 
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals who died more than 100 years ago."
-msgstr "100 yil oldin vafot etgan shaxslarni ko'rsating."
-
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals who died within the last 100 years."
-msgstr "So'nggi 100 yil ichida vafot etgan shaxslarni ko'rsating."
+#: resources/views/modules/surname-list/show-more.phtml
+msgid "Show less"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-preferences.phtml
@@ -12224,6 +12302,10 @@ msgstr "Oila shajaralari ro'yxatini ko'rsatish"
 #: resources/views/admin/trees-privacy.phtml
 msgid "Show living individuals"
 msgstr "Tirik shaxslarni ko'rsating"
+
+#: resources/views/modules/surname-list/show-more.phtml
+msgid "Show more"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-privacy.phtml
@@ -12404,7 +12486,6 @@ msgstr "Chizmalarda va oilaviy guruhlarda eskiz rasmlarini ko'rsatish."
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
-#: resources/views/modals/restriction-fields.phtml
 msgid "Show to managers"
 msgstr "Menejerlarga ko'rsatish"
 
@@ -12412,7 +12493,6 @@ msgstr "Menejerlarga ko'rsatish"
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
 #: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
-#: resources/views/modals/restriction-fields.phtml
 #, fuzzy
 msgid "Show to members"
 msgstr "A'zolarga ko'rsatish"
@@ -12421,10 +12501,14 @@ msgstr "A'zolarga ko'rsatish"
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
 #: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
-#: resources/views/modals/restriction-fields.phtml
 #, fuzzy
 msgid "Show to visitors"
 msgstr "Tashrif buyuruvchilarga ko'rsatish"
+
+#. I18N: Description of the “Messages” module
+#: app/Module/UserMessagesModule.php
+msgid "Show your most recent private messages."
+msgstr ""
 
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
@@ -12805,6 +12889,10 @@ msgctxt "Surname tradition"
 msgid "Spanish"
 msgstr "Ispancha"
 
+#: resources/views/modals/media-file-fields.phtml
+msgid "Specify a filename"
+msgstr ""
+
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 #, fuzzy
@@ -12944,9 +13032,13 @@ msgstr "Tarih"
 msgid "Story title"
 msgstr "Tarih sarlavhasi"
 
+#: resources/views/admin/media.phtml
+msgid "Subfolders"
+msgstr ""
+
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 #, fuzzy
 msgid "Subject"
 msgstr "Mavzu"
@@ -13025,6 +13117,7 @@ msgstr "Surinam"
 #: resources/views/lists/individuals-table.phtml
 #: resources/views/lists/surnames-table.phtml
 #: resources/views/modules/statistics-chart/custom.phtml
+#: resources/views/modules/surname-list/table.phtml
 #: resources/views/search-phonetic-page.phtml
 #, fuzzy
 msgid "Surname"
@@ -13034,6 +13127,10 @@ msgstr "Familiya"
 #, fuzzy
 msgid "Surname distribution chart"
 msgstr "Familiya taqsimoti jadvali"
+
+#: app/Module/SurnameListModule.php
+msgid "Surname explorer"
+msgstr ""
 
 #: resources/views/admin/trees-preferences.phtml
 #, fuzzy
@@ -13070,6 +13167,10 @@ msgstr "Familiyalar shaxsning jinsi va oilaviy holatini ko'rsatish uchun qo'yila
 #: app/SurnameTradition/PolishSurnameTradition.php
 msgid "Surnames are inflected to indicate an individual’s sex."
 msgstr "Familiyalar shaxsning jinsini ko'rsatish uchun qo'yiladi."
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Surnames recorded together"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -13337,6 +13438,10 @@ msgstr "Diagrammalar menyusi."
 msgid "The clippings cart allows you to take extracts from this family tree and download them as a GEDCOM file."
 msgstr "Qirqimlar aravachasi ushbu oila shajarasidan parchalar olib, ularni GEDCOM fayli sifatida yuklab olish imkonini beradi."
 
+#: resources/views/components/location-editor.phtml
+msgid "The co-ordinates could not be saved."
+msgstr ""
+
 #: resources/views/admin/trees-preferences.phtml
 #, fuzzy
 msgid "The date and time of the last update"
@@ -13346,6 +13451,16 @@ msgstr "Oxirgi yangilanish sana va vaqti"
 #, fuzzy, php-format
 msgid "The details for “%s” have been updated."
 msgstr "“%s” tafsilotlari yangilandi."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The earliest recorded birth was that of %1$s (%2$s)."
+msgstr ""
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The earliest recorded place was %1$s (%2$s)."
+msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
@@ -13504,6 +13619,10 @@ msgstr "Shakl ma'lumotlari to'liq emas. Ehtimol, serveringizda max_input_vars qi
 msgid "The help text has not been written for this item."
 msgstr "Ushbu band uchun yordam matni yozilmagan."
 
+#: resources/views/modules/surname-list/table.phtml
+msgid "The individual did not have a surname."
+msgstr ""
+
 #. I18N: Help text for the “Technical help contact” configuration setting
 #: resources/views/admin/trees-preferences.phtml
 #, fuzzy
@@ -13515,6 +13634,10 @@ msgstr "Veb-saytingizda uchraydigan texnik savollar yoki xatolar bo'yicha bog'la
 #, fuzzy
 msgid "The individual to contact about the genealogy data on this website."
 msgstr "Ushbu veb-saytdagi nasl-nasab ma'lumotlari bo'yicha bog'lanish uchun shaxs."
+
+#: resources/views/modules/surname-list/table.phtml
+msgid "The individual’s surname is not known."
+msgstr ""
 
 #. I18N: %s are names of records, such as sources, repositories or individuals
 #: app/Http/Controllers/DeleteRecord.php
@@ -13691,6 +13814,13 @@ msgstr "%s moduli uchun sozlamalar yangilandi."
 msgid "The prefix is optional, but recommended. By giving the table names a unique prefix you can let several different applications share the same database."
 msgstr "Prefiks ixtiyoriy, ammo tavsiya etiladi. Jadval nomlariga noyob prefiks berish orqali bir nechta turli ilovalarga bir xil ma'lumotlar bazasini baham ko'rishga ruxsat berishingiz mumkin."
 
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The records show %s family branch."
+msgid_plural "The records show %s family branches."
+msgstr[0] ""
+msgstr[1] ""
+
 #: app/Http/Controllers/MergeFacts.php
 #, fuzzy, php-format
 msgid "The records “%1$s” and “%2$s” have been merged."
@@ -13770,6 +13900,13 @@ msgstr "Topshiruvchi yaratildi"
 #, fuzzy, php-format
 msgid "The surname is enclosed by slashes: <%s>John Paul /Smith/<%s>"
 msgstr "Familiya qiyshiq chiziqlar ichiga olinadi: <%s>John Paul /Smith/<%s>"
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The surname of %s individual is unknown."
+msgid_plural "The surnames of %s individuals are unknown."
+msgstr[0] ""
+msgstr[1] ""
 
 #: resources/views/admin/site-preferences.phtml
 #: resources/views/admin/users-edit.phtml
@@ -13917,6 +14054,13 @@ msgid "There have been no changes within the last %s day."
 msgid_plural "There have been no changes within the last %s days."
 msgstr[0] "Oxirgi %s kun ichida hech qanday o'zgarish bo'lmadi."
 msgstr[1] "Oxirgi %s kunlar ichida hech qanday o'zgarish bo'lmadi."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "There was %1$s family, with an average of %2$s children."
+msgid_plural "There were %1$s families, with an average of %2$s children."
+msgstr[0] ""
+msgstr[1] ""
 
 #: resources/views/admin/control-panel.phtml
 #, fuzzy
@@ -14115,6 +14259,10 @@ msgstr "Bu webtrees-ning eng so'nggi versiyasi. Yangilanish mavjud emas."
 #, fuzzy
 msgid "This is the name of the SMTP server. “localhost” means that the mail service is running on the same computer as your web server."
 msgstr "Bu SMTP serverining nomi. “localhost” pochta xizmati veb-serveringiz bilan bir xil kompyuterda ishlayotganini bildiradi."
+
+#: resources/views/modules/user-welcome/welcome.phtml
+msgid "This is your personal home page. Only you can see it. Choose which blocks appear here for quick access to whatever you are working on."
+msgstr ""
 
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
@@ -14351,6 +14499,13 @@ msgstr ""
 msgid "This source is private."
 msgstr ""
 
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "This surname is recorded for %s individual."
+msgid_plural "This surname is recorded for %s individuals."
+msgstr[0] ""
+msgstr[1] ""
+
 #. I18N: Help text for the “Add to TITLE header tag” configuration setting
 #: resources/views/admin/trees-preferences.phtml
 #, fuzzy
@@ -14506,6 +14661,7 @@ msgstr ""
 #: resources/views/modals/media-file-fields.phtml
 #: resources/views/modals/source-fields.phtml
 #: resources/views/modules/census-assistant.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/gedcom-news/edit.phtml
 #: resources/views/modules/html/config.phtml
@@ -14837,6 +14993,7 @@ msgstr "Tvin-Fols, Aydaho, AQSh"
 #: app/CustomTags/Heredis.php app/CustomTags/Legacy.php
 #: app/CustomTags/PhpGedView.php app/Gedcom.php
 #: resources/views/admin/site-logs.phtml
+#: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/media-list/page.phtml
 #: resources/views/modules/random-media/config.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
@@ -14908,6 +15065,7 @@ msgstr "Tadqiqot vazifasi turi"
 #: resources/views/admin/trees-create.phtml
 #: resources/views/admin/trees-preferences.phtml
 #: resources/views/modals/media-file-fields.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/matomo-analytics/form.phtml
 #: resources/views/modules/share-url/share.phtml
@@ -15004,6 +15162,10 @@ msgctxt "unknown sex"
 msgid "Unknown"
 msgstr "Noma'lum"
 
+#: app/SurnameIndexEntry.php
+msgid "Unknown surname"
+msgstr ""
+
 #: resources/views/edit/icon-fact-delete.phtml
 #, fuzzy
 msgid "Unlink"
@@ -15079,6 +15241,11 @@ msgstr "Urugvay"
 #, fuzzy
 msgid "Use SMTP to send messages"
 msgstr "Xabarlarni yuborish uchun SMTP dan foydalanish"
+
+#: resources/views/modules/gedcom-news/edit.phtml
+#: resources/views/modules/user-blog/edit.phtml
+msgid "Use a custom timestamp"
+msgstr ""
 
 #: app/Module/FixSearchAndReplace.php
 #, fuzzy
@@ -15233,6 +15400,10 @@ msgstr "Foydalanuvchilar"
 msgid "User’s account has been inactive too long: "
 msgstr "Foydalanuvchining hisobi juda uzoq vaqt faol emas: "
 
+#: resources/views/lists/individuals-table.phtml
+msgid "Uses recorded or estimated birth and death dates."
+msgstr ""
+
 #: app/StatisticsData.php
 msgid "Uzbekistan"
 msgstr "O'zbekiston"
@@ -15301,6 +15472,10 @@ msgstr "Video"
 #, fuzzy
 msgid "Vietnam"
 msgstr "Vyetnam"
+
+#: resources/views/modules/user-messages/user-messages.phtml
+msgid "View all messages"
+msgstr ""
 
 #: resources/views/modules/place-hierarchy/page.phtml
 #, php-format
@@ -15592,9 +15767,21 @@ msgstr "Yahrzeit"
 msgid "Yahrzeiten"
 msgstr "Yahrzeiten"
 
+#: resources/views/modules/surname-list/distribution.phtml
+msgid "Year"
+msgstr ""
+
 #: resources/views/modules/timeline-chart/chart.phtml
 msgid "Year:"
 msgstr "Yil:"
+
+#: resources/views/admin/trees-privacy.phtml
+msgid "Years since birth"
+msgstr ""
+
+#: resources/views/admin/trees-privacy.phtml
+msgid "Years since death"
+msgstr ""
 
 #: app/StatisticsData.php
 #, fuzzy
@@ -15777,13 +15964,8 @@ msgstr "Siz webtrees foydalanuvchisiga quyidagi xabarni yubordingiz:"
 msgid "You should accept or reject all pending changes before upgrading."
 msgstr "Yangilashdan oldin barcha kutilayotgan o'zgarishlarni qabul qilishingiz yoki rad etishingiz kerak."
 
-#: app/Http/Controllers/Register.php
-#, php-format
-msgid "You should delete the \"%1$s\" from \"%2$s\" and try again."
-msgstr ""
-
 #. I18N: e.g. ‘You should delete the “https://” from “https://www.example.com” and try again.’
-#: app/Http/Controllers/Contact.php
+#: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 #, fuzzy, php-format
 msgid "You should delete the “%1$s” from “%2$s” and try again."
 msgstr "“%2$s” dan “%1$s” ni o'chirib, qayta urining."
@@ -15936,6 +16118,7 @@ msgstr "qabul qilingan"
 #: resources/views/modules/census-assistant.phtml
 #: resources/views/modules/lifespans-chart/page.phtml
 #: resources/views/modules/timeline-chart/page.phtml
+#: resources/views/search-advanced-page.phtml
 #, fuzzy
 msgid "add"
 msgstr "qo'shish"
@@ -16020,15 +16203,15 @@ msgstr "belgili ro'yxat"
 #: resources/js/webtrees/confirm.js resources/views/admin/analytics-edit.phtml
 #: resources/views/admin/broadcast.phtml resources/views/admin/components.phtml
 #: resources/views/admin/email-page.phtml
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/map-import-form.phtml
 #: resources/views/admin/site-mail.phtml
 #: resources/views/admin/site-preferences.phtml
 #: resources/views/admin/site-registration.phtml
 #: resources/views/admin/tags.phtml
 #: resources/views/admin/trees-preferences.phtml
-#: resources/views/admin/trees-privacy.phtml resources/views/contact-page.phtml
-#: resources/views/edit-blocks-page.phtml
+#: resources/views/admin/trees-privacy.phtml
+#: resources/views/components/location-editor.phtml
+#: resources/views/contact-page.phtml resources/views/edit-blocks-page.phtml
 #: resources/views/edit/change-family-members.phtml
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 #: resources/views/edit/link-child-to-family.phtml
@@ -16097,6 +16280,7 @@ msgstr "fuqaro"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #, fuzzy
 msgid "close"
@@ -16185,7 +16369,7 @@ msgstr ""
 msgid "decline all"
 msgstr ""
 
-#: resources/views/admin/location-edit.phtml
+#: resources/views/components/location-editor.phtml
 #, fuzzy
 msgid "degrees"
 msgstr "darajalar"
@@ -16197,16 +16381,11 @@ msgstr "darajalar"
 #: resources/views/admin/modules.phtml resources/views/admin/site-logs.phtml
 #: resources/views/admin/users-cleanup.phtml
 #: resources/views/edit-account-page.phtml
+#: resources/views/message-subject.phtml
 #: resources/views/modules/stories/config.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #, fuzzy
 msgid "delete"
 msgstr "o'chirish"
-
-#: resources/views/modules/user-messages/user-messages.phtml
-#, fuzzy
-msgid "delete selected messages"
-msgstr "tanlangan xabarlarni o'chirish"
 
 #: resources/views/admin/locations.phtml
 #, fuzzy
@@ -16543,8 +16722,7 @@ msgstr "keyingi"
 msgid "no"
 msgstr "yo'q"
 
-#: app/Http/Controllers/TreePreferences.php
-#: app/Module/RelationshipsChartModule.php app/Services/EmailService.php
+#: app/Http/Controllers/TreePreferences.php app/Services/EmailService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #, fuzzy
 msgid "none"
@@ -16718,7 +16896,7 @@ msgstr "diniy"
 msgid "religious name"
 msgstr "diniy ism"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 #, fuzzy
 msgid "reply"
 msgstr "javob berish"
@@ -16741,7 +16919,6 @@ msgstr "o'ng"
 #. I18N: A button label.
 #: resources/views/admin/analytics-edit.phtml
 #: resources/views/admin/components.phtml
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/merge-records-step-2.phtml
 #: resources/views/admin/modules.phtml resources/views/admin/site-mail.phtml
 #: resources/views/admin/site-preferences.phtml
@@ -16751,6 +16928,7 @@ msgstr "o'ng"
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit-account-page.phtml
 #: resources/views/edit-blocks-page.phtml
 #: resources/views/edit/change-family-members.phtml
@@ -16830,7 +17008,7 @@ msgstr "hech birini tanlamaslik"
 
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 #, fuzzy
 msgid "send"
 msgstr "yuborish"
@@ -16868,6 +17046,7 @@ msgstr "nasl-nasab ma'lumotlarida qayd etilgan o'zgarishlarni ko'rsatish"
 #: resources/views/lists/anniversaries-list.phtml
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/recent-changes/changes-list.phtml
+#: resources/views/modules/relationships-chart/more.phtml
 #: resources/views/modules/user-blog/list.phtml
 #: resources/views/modules/yahrzeit/list.phtml
 #, fuzzy
@@ -17011,7 +17190,6 @@ msgctxt "unknown family"
 msgid "unknown"
 msgstr "noma'lum"
 
-#: app/Module/RelationshipsChartModule.php
 #: resources/views/setup/step-2-server-checks.phtml
 msgid "unlimited"
 msgstr "cheksiz"
@@ -17173,11 +17351,12 @@ msgstr "…"
 
 #: app/Census/CensusColumnSurnameGivenNames.php app/Family.php
 #: app/Individual.php app/Module/AbstractIndividualListModule.php
-#: resources/views/lists/surnames-bullet-list.phtml
+#: app/SurnameIndexEntry.php resources/views/lists/surnames-bullet-list.phtml
 #: resources/views/lists/surnames-column-list.phtml
 #: resources/views/lists/surnames-compact-list.phtml
 #: resources/views/lists/surnames-table.phtml
 #: resources/views/lists/surnames-tag-cloud.phtml
+#: resources/views/modules/surname-list/frequencies.phtml
 msgctxt "Unknown surname"
 msgid "…"
 msgstr "…"

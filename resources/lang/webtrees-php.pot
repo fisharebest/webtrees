@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 16:13+0000\n"
+"POT-Creation-Date: 2026-12-31 16:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -135,6 +135,7 @@ msgstr ""
 
 #: app/Census/CensusColumnSurnameGivenNames.php app/Family.php
 #: app/Individual.php app/Module/AbstractIndividualListModule.php
+#: app/SurnameIndexEntry.php
 msgctxt "Unknown surname"
 msgid "…"
 msgstr ""
@@ -3575,11 +3576,8 @@ msgid "Add a daughter"
 msgstr ""
 
 #: app/Http/Controllers/AddChildToFamily.php
-msgid "Add a child"
-msgstr ""
-
 #: app/Http/Controllers/AddChildToIndividual.php
-msgid "Add a child to create a one-parent family"
+msgid "Add a child"
 msgstr ""
 
 #: app/Http/Controllers/AddMediaFile.php
@@ -3736,7 +3734,7 @@ msgstr ""
 msgid "Please try again."
 msgstr ""
 
-#: app/Http/Controllers/Contact.php
+#: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 msgid "Please enter a valid email address."
 msgstr ""
 
@@ -3745,7 +3743,7 @@ msgid "You are not allowed to send messages that contain external links."
 msgstr ""
 
 #. I18N: e.g. ‘You should delete the “https://” from “https://www.example.com” and try again.’
-#: app/Http/Controllers/Contact.php
+#: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 #, php-format
 msgid "You should delete the “%1$s” from “%2$s” and try again."
 msgstr ""
@@ -4038,7 +4036,7 @@ msgid "Spouse"
 msgstr ""
 
 #: app/Http/Controllers/LinkChildToFamily.php
-msgid "Link this individual to an existing family as a child"
+msgid "Link this individual to an existing family as a child, or change their pedigree"
 msgstr ""
 
 #: app/Http/Controllers/LinkSpouseToIndividual.php
@@ -4188,6 +4186,12 @@ msgstr ""
 
 #: app/Http/Controllers/MergeTrees.php
 msgid "The family trees have been merged successfully."
+msgstr ""
+
+#. I18N: Name of a module
+#: app/Http/Controllers/Messages.php app/Module/ModuleThemeTrait.php
+#: app/Module/UserMessagesModule.php
+msgid "Messages"
 msgstr ""
 
 #: app/Http/Controllers/ModuleDeleteSettings.php
@@ -4369,11 +4373,6 @@ msgstr ""
 
 #: app/Http/Controllers/Register.php
 msgid "All fields must be completed."
-msgstr ""
-
-#: app/Http/Controllers/Register.php
-#, php-format
-msgid "You should delete the \"%1$s\" from \"%2$s\" and try again."
 msgstr ""
 
 #. I18N: Renumber the records in a family tree
@@ -4600,8 +4599,7 @@ msgstr ""
 msgid "markdown"
 msgstr ""
 
-#: app/Http/Controllers/TreePreferences.php
-#: app/Module/RelationshipsChartModule.php app/Services/EmailService.php
+#: app/Http/Controllers/TreePreferences.php app/Services/EmailService.php
 msgid "none"
 msgstr ""
 
@@ -4890,7 +4888,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: app/Module/AbstractIndividualListModule.php
+#: app/Module/AbstractIndividualListModule.php app/SurnameIndexEntry.php
 msgid "No surname"
 msgstr ""
 
@@ -4976,7 +4974,7 @@ msgid "A report of vital records for a given date or place."
 msgstr ""
 
 #. I18N: Name of a module/report
-#: app/Module/BirthReportModule.php
+#: app/Module/BirthReportModule.php app/Services/SurnameStatisticsService.php
 msgid "Births"
 msgstr ""
 
@@ -5354,7 +5352,7 @@ msgid "The preferences for the module “%s” have been updated."
 msgstr ""
 
 #. I18N: Name of a module/report
-#: app/Module/DeathReportModule.php
+#: app/Module/DeathReportModule.php app/Services/SurnameStatisticsService.php
 msgid "Deaths"
 msgstr ""
 
@@ -5878,6 +5876,7 @@ msgstr ""
 
 #. I18N: Name of a module/report
 #: app/Module/MarriageReportModule.php
+#: app/Services/SurnameStatisticsService.php
 msgid "Marriages"
 msgstr ""
 
@@ -6461,22 +6460,6 @@ msgstr ""
 msgid "Find relationships via ancestors"
 msgstr ""
 
-#: app/Module/RelationshipsChartModule.php
-msgid "unlimited"
-msgstr ""
-
-#: app/Module/RelationshipsChartModule.php
-msgid "Find all possible relationships"
-msgstr ""
-
-#: app/Module/RelationshipsChartModule.php
-msgid "Find other relationships"
-msgstr ""
-
-#: app/Module/RelationshipsChartModule.php
-msgid "Find the closest relationships"
-msgstr ""
-
 #. I18N: Description of the “Families” module
 #: app/Module/RelativesTabModule.php
 msgid "A tab showing the close relatives of an individual."
@@ -6724,6 +6707,19 @@ msgstr ""
 msgid "A list of submitters."
 msgstr ""
 
+#: app/Module/SurnameListModule.php
+msgid "Explore surnames and their recorded forms."
+msgstr ""
+
+#: app/Module/SurnameListModule.php
+#, php-format
+msgid "Families connecting %1$s and %2$s"
+msgstr ""
+
+#: app/Module/SurnameListModule.php
+msgid "Surname explorer"
+msgstr ""
+
 #. I18N: Name of a module
 #: app/Module/ThemeSelectModule.php
 msgid "Theme change"
@@ -6882,14 +6878,9 @@ msgstr ""
 msgid "Journal"
 msgstr ""
 
-#. I18N: Name of a module
-#: app/Module/UserMessagesModule.php
-msgid "Messages"
-msgstr ""
-
 #. I18N: Description of the “Messages” module
 #: app/Module/UserMessagesModule.php
-msgid "Communicate directly with other users, using private messages."
+msgid "Show your most recent private messages."
 msgstr ""
 
 #: app/Module/UserMessagesModule.php
@@ -6950,6 +6941,34 @@ msgstr ""
 #: app/Report/ParserGenerate.php
 #, php-format
 msgid "Generated by %s"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing marriage date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing place of marriage"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "No source citations"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing birth date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing birthplace"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing death date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing place of death"
 msgstr ""
 
 #. I18N: Use SMTP over SSL/TLS, or Implicit TLS - a secure communications protocol
@@ -9061,6 +9080,10 @@ msgstr ""
 
 #: app/StatisticsData.php
 msgid "Zambia"
+msgstr ""
+
+#: app/SurnameIndexEntry.php
+msgid "Unknown surname"
 msgstr ""
 
 #: app/SurnameTradition/DefaultSurnameTradition.php

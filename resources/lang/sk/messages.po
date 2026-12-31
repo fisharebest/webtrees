@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 16:13+0000\n"
+"POT-Creation-Date: 2026-12-31 16:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -194,6 +194,22 @@ msgstr[2] "%s dní"
 msgid "%s does not exist."
 msgstr "%s neexistuje."
 
+#: resources/views/modules/surname-list/place.phtml
+#, php-format
+msgid "%s event"
+msgid_plural "%s events"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: resources/views/modules/surname-list/families.phtml
+#, php-format
+msgid "%s family"
+msgid_plural "%s families"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
 #: app/Http/Controllers/SearchReplace.php
 #, php-format
 msgid "%s family has been updated."
@@ -221,6 +237,7 @@ msgstr[2] "%s vnúčat"
 
 #: app/Module/LifespansChartModule.php
 #: resources/views/admin/trees-unconnected.phtml
+#: resources/views/modules/surname-list/place.phtml
 #, php-format
 msgid "%s individual"
 msgid_plural "%s individuals"
@@ -235,6 +252,14 @@ msgid_plural "%s individuals have been updated."
 msgstr[0] "%s osoba bola zmenená."
 msgstr[1] "%s osoby boli zmenené."
 msgstr[2] "%s osôb bolo zmenených."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "%s individual has no surname."
+msgid_plural "%s individuals have no surname."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #: app/Module/UserMessagesModule.php
 #, php-format
@@ -377,9 +402,8 @@ msgstr[1] "%s–%s roky"
 msgstr[2] "%s–%s rokov"
 
 #: resources/views/admin/data-fix-select.phtml
-#: resources/views/edit/add-fact-row.phtml
+#: resources/views/edit/add-fact-row.phtml resources/views/messages-page.phtml
 #: resources/views/modules/privacy-policy/admin.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 msgid "&lt;select&gt;"
 msgstr "&lt;vyberte&gt;"
 
@@ -1032,15 +1056,12 @@ msgid "Add a brother"
 msgstr "Pridať brata"
 
 #: app/Http/Controllers/AddChildToFamily.php
+#: app/Http/Controllers/AddChildToIndividual.php
 #: resources/views/family-page-menu.phtml
 #: resources/views/modules/relatives/family.phtml
+#: resources/views/modules/relatives/tab.phtml
 msgid "Add a child"
 msgstr "Pridať nové dieťa"
-
-#: app/Http/Controllers/AddChildToIndividual.php
-#: resources/views/modules/relatives/tab.phtml
-msgid "Add a child to create a one-parent family"
-msgstr "Pridať dieťa a vytvoriť rodinu s jedným rodičom"
 
 #: app/Http/Controllers/AddChildToFamily.php
 #: resources/views/family-page-children.phtml
@@ -1056,6 +1077,7 @@ msgstr "Pridať fakt"
 
 #: app/Http/Controllers/AddParentToIndividual.php
 #: resources/views/family-page-grandparents.phtml
+#: resources/views/modules/relatives/family.phtml
 #: resources/views/modules/relatives/tab.phtml
 msgid "Add a father"
 msgstr "Pridať nového otca"
@@ -1095,6 +1117,7 @@ msgstr "Pridať objekt média"
 
 #: app/Http/Controllers/AddParentToIndividual.php
 #: resources/views/family-page-grandparents.phtml
+#: resources/views/modules/relatives/family.phtml
 #: resources/views/modules/relatives/tab.phtml
 msgid "Add a mother"
 msgstr "Pridať novú matku"
@@ -1515,6 +1538,10 @@ msgstr "Prezývka"
 msgid "Alive"
 msgstr "Živí"
 
+#: resources/views/lists/individuals-table.phtml
+msgid "Alive in year"
+msgstr ""
+
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 #, fuzzy
@@ -1526,7 +1553,6 @@ msgstr "Živý alebo mŕtvy"
 #: resources/views/lists/datatables-attributes.phtml
 #: resources/views/modules/faq/config.phtml
 #: resources/views/modules/random-media/config.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/xml/reports/ahnentafel_report.xml
 #: resources/xml/reports/descendancy_report.xml
 #: resources/xml/reports/individual_ext_report.xml
@@ -1692,8 +1718,6 @@ msgid "Anguilla"
 msgstr "Anguilla"
 
 #: resources/views/lists/anniversaries-table.phtml
-#: resources/views/lists/families-table.phtml
-#: resources/views/lists/individuals-table.phtml
 #: resources/views/modules/share-anniversary/share.phtml
 #: resources/views/modules/yahrzeit/table.phtml
 msgid "Anniversary"
@@ -1777,7 +1801,7 @@ msgstr "Ste si istý, že chcete zmazať prepojenie k „%s“?"
 msgid "Are you sure you want to delete this fact?"
 msgstr "Ste si istý, že chcete zmazať tento fakt?"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 msgid "Are you sure you want to delete this message? It cannot be retrieved later."
 msgstr "Ste si istý, že chcete zmazať túto správu? Neskôr ju nebude možné získať späť."
 
@@ -2290,7 +2314,7 @@ msgid "Birthplace contains"
 msgstr "Miesto narodenia obsahuje"
 
 #. I18N: Name of a module/report
-#: app/Module/BirthReportModule.php
+#: app/Module/BirthReportModule.php app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/birth_report.xml
 msgid "Births"
@@ -2300,6 +2324,10 @@ msgstr "Narodenia"
 #: resources/views/modules/statistics-chart/individual-events.phtml
 msgid "Births by century"
 msgstr "Narodených v storočí"
+
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Births, marriages and deaths by decade"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -3182,11 +3210,6 @@ msgstr "Faktické manželstvo"
 msgid "Common-law marriage"
 msgstr "Common-law manželstvo"
 
-#. I18N: Description of the “Messages” module
-#: app/Module/UserMessagesModule.php
-msgid "Communicate directly with other users, using private messages."
-msgstr "Komunikujte priamo s ďalšími užívateľmi pomocou súkromných správ."
-
 #: app/StatisticsData.php
 msgid "Comoros"
 msgstr "Komory"
@@ -3232,6 +3255,10 @@ msgstr "Pripojenie k databázovému serveru"
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "Connection type"
 msgstr "Typ pripojenia"
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Connections"
+msgstr ""
 
 #. I18N: Name of a module
 #: app/Module/ContactsFooterModule.php
@@ -3406,6 +3433,10 @@ msgstr "Vytvoriť lokalitu"
 #: resources/views/modals/create-media-object.phtml
 msgid "Create a media object"
 msgstr "Vytvoriť objekt média"
+
+#: resources/views/modules/relatives/tab.phtml
+msgid "Create a new family"
+msgstr ""
 
 #: app/Elements/XrefRepository.php
 #: resources/views/modals/create-repository.phtml
@@ -3963,7 +3994,7 @@ msgstr "Časové rozmedzie sa používá, ak presne nepoznáme dátum udalosti, 
 msgid "Date registered"
 msgstr "Dátum registrácie"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 msgid "Date sent"
 msgstr "Dátum poslania"
 
@@ -4170,7 +4201,7 @@ msgid "Death places"
 msgstr "Miesta úmrtia"
 
 #. I18N: Name of a module/report
-#: app/Module/DeathReportModule.php
+#: app/Module/DeathReportModule.php app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/death_report.xml
 msgid "Deaths"
@@ -4227,7 +4258,6 @@ msgstr "Hodnosť"
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/stories/config.phtml
 #: resources/views/modules/user-blog/list.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/views/record-page-menu.phtml
 msgid "Delete"
 msgstr "Zmazať"
@@ -4386,6 +4416,10 @@ msgstr "Zobraziť a spravovať obľúbené stránky rodokmeňa."
 msgid "Display and manage a user’s favorite pages."
 msgstr "Zobraziť a spravovať užívateľove obľúbené stránky."
 
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Distribution"
+msgstr ""
+
 #: app/Gedcom.php resources/views/lists/families-table.phtml
 msgid "Divorce"
 msgstr "Rozvod"
@@ -4509,10 +4543,14 @@ msgstr "Ekvádor"
 
 #: app/Http/Controllers/MapDataEdit.php resources/views/admin/locations.phtml
 #: resources/views/admin/users-table-options.phtml
-#: resources/views/admin/users.phtml resources/views/edit/icon-fact-edit.phtml
+#: resources/views/admin/users.phtml
+#: resources/views/components/edit-coordinates.phtml
+#: resources/views/edit/icon-fact-edit.phtml
 #: resources/views/media-page-details.phtml
 #: resources/views/media-page-menu.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/faq/show.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/stories/config.phtml
 #: resources/views/modules/user-blog/list.phtml
@@ -4568,10 +4606,6 @@ msgstr "Upraviť užívateľa"
 msgid "Edit this individual and replace their details with your own."
 msgstr "Upraviť túto osobu a nahradiť jej údaje vašimi vlastnými."
 
-#: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
-msgid "Edit with all GEDCOM tags"
-msgstr "Editovať so všetkými GEDCOM tagmi"
-
 #: app/Enums/Role.php resources/views/admin/users-edit.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
 #: resources/views/pending-changes-page.phtml
@@ -4614,7 +4648,6 @@ msgstr "E-mail"
 #: resources/views/emails/register-notify-html.phtml
 #: resources/views/emails/register-notify-text.phtml
 #: resources/views/modules/privacy-policy/admin.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/views/register-page.phtml
 #: resources/views/setup/step-5-administrator.phtml
 msgid "Email address"
@@ -4786,6 +4819,7 @@ msgstr "Udalosť sa nestala"
 #: app/Gedcom.php resources/views/modules/gedcom-stats/statistics.phtml
 #: resources/views/modules/html/template-statistics.phtml
 #: resources/views/modules/statistics-chart/individual-events.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/modules/todays-events/config.phtml
 #: resources/views/modules/upcoming-events/config.phtml
 msgid "Events"
@@ -4842,6 +4876,10 @@ msgstr "Ukončiť zobrazenia na celú obrazovku"
 #: resources/views/register-page.phtml
 msgid "Explain why you are requesting an account."
 msgstr "V&svetlinte, prečo žiadate o vytvorenie účtu."
+
+#: app/Module/SurnameListModule.php
+msgid "Explore surnames and their recorded forms."
+msgstr ""
 
 #: resources/views/admin/trees.phtml
 msgid "Export"
@@ -5020,11 +5058,17 @@ msgstr "Falklandy"
 #: resources/views/modules/html/template-statistics.phtml
 #: resources/views/modules/place-hierarchy/events.phtml
 #: resources/views/modules/place-hierarchy/sidebar.phtml
+#: resources/views/modules/surname-list/surname.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml resources/xml/reports/fact_sources.xml
 msgid "Families"
 msgstr "Rodiny"
+
+#: app/Module/SurnameListModule.php
+#, php-format
+msgid "Families connecting %1$s and %2$s"
+msgstr ""
 
 #: app/Statistics.php
 #: resources/views/modules/statistics-chart/chart-sources.phtml
@@ -5064,6 +5108,10 @@ msgstr "Rodinná kniha"
 #, php-format
 msgid "Family book of %s"
 msgstr "Rodinná kniha %s"
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Family branches"
+msgstr ""
 
 #: app/Gedcom.php
 msgid "Family census"
@@ -5338,10 +5386,6 @@ msgid "Find a source"
 msgstr "Nájsť zdroj"
 
 #: app/Module/RelationshipsChartModule.php
-msgid "Find all possible relationships"
-msgstr "Nájsť všetky možné vzťahy"
-
-#: app/Module/RelationshipsChartModule.php
 msgid "Find any relationship"
 msgstr "Nájsť akýkoľvek vzťah"
 
@@ -5351,18 +5395,9 @@ msgid "Find duplicates"
 msgstr "Nájsť duplikáty"
 
 #: app/Module/RelationshipsChartModule.php
-msgid "Find other relationships"
-msgstr "Nájsť iné vzťahy"
-
-#: app/Module/RelationshipsChartModule.php
 #: resources/views/modules/relationships-chart/page.phtml
 msgid "Find relationships via ancestors"
 msgstr "Nájsť vzťahy cez predkov"
-
-#: app/Module/RelationshipsChartModule.php
-#: resources/views/modules/relationships-chart/page.phtml
-msgid "Find the closest relationships"
-msgstr "Nájsť najbližšie vzťahy"
 
 #: app/Http/Controllers/Unconnected.php resources/views/admin/trees.phtml
 msgid "Find unrelated individuals"
@@ -5572,7 +5607,7 @@ msgid "Friend"
 msgstr "Priateľ"
 
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
-#: resources/views/message-page.phtml
+#: resources/views/message-page.phtml resources/views/messages-page.phtml
 msgctxt "Email sender"
 msgid "From"
 msgstr "Od"
@@ -5785,6 +5820,7 @@ msgstr "Krstné meno"
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/given-names-table.phtml
 #: resources/views/lists/individuals-table.phtml
+#: resources/views/modules/surname-list/surname.phtml
 msgid "Given names"
 msgstr "Krstné mená"
 
@@ -6166,11 +6202,6 @@ msgstr "Domácnosť"
 msgid "Houston, Texas, United States"
 msgstr "Houston, Texas, USA"
 
-#. I18N: Configuration option
-#: resources/views/modules/relationships-chart/config.phtml
-msgid "How much recursion to use when searching for relationships"
-msgstr "Koľko rekurzie sa má použiť pri vyhľadávaní vzťahu medzi osobami"
-
 #: app/StatisticsData.php
 msgid "Hungary"
 msgstr "Maďarsko"
@@ -6430,6 +6461,11 @@ msgstr "Včítane pripojených osôb"
 msgid "Include individuals with “%s” as a married name"
 msgstr "Zahrnúť osoby, ktoré priezvisko „%s“ získali uzavretím manželstva"
 
+#: resources/views/lists/individuals-table.phtml
+#: resources/views/modules/surname-list/page.phtml
+msgid "Include married names"
+msgstr ""
+
 #. I18N: Label for check-box
 #: resources/views/admin/media.phtml
 #: resources/views/modules/media-list/page.phtml
@@ -6550,6 +6586,10 @@ msgstr "Najdlhšie žijúca osoba"
 #: resources/views/modules/place-hierarchy/sidebar.phtml
 #: resources/views/modules/random-media/config.phtml
 #: resources/views/modules/statistics-chart/custom.phtml
+#: resources/views/modules/surname-list/frequencies.phtml
+#: resources/views/modules/surname-list/geography.phtml
+#: resources/views/modules/surname-list/surname.phtml
+#: resources/views/modules/surname-list/table.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml resources/xml/reports/fact_sources.xml
@@ -6651,6 +6691,14 @@ msgstr "Wyspa Man"
 #: app/StatisticsData.php
 msgid "Israel"
 msgstr "Izrael"
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "It appears in %s form."
+msgid_plural "It appears in %s different forms."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #: resources/views/admin/upgrade/steps.phtml
 msgid "It can take several minutes to download and install the upgrade. Be patient."
@@ -6951,8 +6999,8 @@ msgid "Latest marriage"
 msgstr "Posledný sobáš"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit/input-addon-coordinates.phtml
 #: resources/views/fact-place.phtml
 #: resources/views/modules/place-hierarchy/popup.phtml
@@ -7094,8 +7142,8 @@ msgstr "Prepojte užívateľský účet s osobou v rodokmeni."
 
 #: app/Http/Controllers/LinkChildToFamily.php
 #: resources/views/modules/relatives/tab.phtml
-msgid "Link this individual to an existing family as a child"
-msgstr "Pridať túto osobu k existujúcej rodine ako dieťa"
+msgid "Link this individual to an existing family as a child, or change their pedigree"
+msgstr ""
 
 #: resources/views/media-page-menu.phtml
 #: resources/views/modals/link-media-to-family.phtml
@@ -7166,6 +7214,7 @@ msgstr "Lokalita"
 #: resources/views/admin/merge-records-step-1.phtml
 #: resources/views/lists/locations-table.phtml
 #: resources/views/modules/place-hierarchy/sidebar.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml
@@ -7206,8 +7255,8 @@ msgid "Longest marriage"
 msgstr "Najdlhšie manželstvo"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit/input-addon-coordinates.phtml
 #: resources/views/fact-place.phtml
 #: resources/views/modules/place-hierarchy/popup.phtml
@@ -7389,6 +7438,10 @@ msgstr "Mapové dlaždice"
 msgid "Mapbox"
 msgstr "Mapbox"
 
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Maps"
+msgstr ""
+
 #: app/Module/StatisticsChartModule.php
 #: resources/views/edit/initialize-calendar-popup.phtml
 msgctxt "NOMINATIVE"
@@ -7554,6 +7607,7 @@ msgstr "Manželská dohoda"
 
 #. I18N: Name of a module/report
 #: app/Module/MarriageReportModule.php
+#: app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/marriage_report.xml
 msgid "Marriages"
@@ -7788,6 +7842,7 @@ msgstr "Správa"
 
 #. I18N: A configuration setting
 #. I18N: Name of a module
+#: app/Http/Controllers/Messages.php app/Module/ModuleThemeTrait.php
 #: app/Module/UserMessagesModule.php resources/views/admin/site-mail.phtml
 msgid "Messages"
 msgstr "Správy"
@@ -7832,11 +7887,35 @@ msgstr "Vojenská služba"
 msgid "Minimum age for consent"
 msgstr "Minimálny vek na udelenie súhlasu"
 
+#: app/ResearchTasks.php
+msgid "Missing birth date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing birthplace"
+msgstr ""
+
 #. I18N: Name of a module/report
 #: app/Module/MissingFactsReportModule.php
 #: resources/xml/reports/missing_facts_report.xml
 msgid "Missing data"
 msgstr "Chýbajúce údaje"
+
+#: app/ResearchTasks.php
+msgid "Missing death date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing marriage date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing place of death"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing place of marriage"
+msgstr ""
 
 #: app/Enums/Role.php resources/views/admin/users-edit.phtml
 msgid "Moderator"
@@ -8040,6 +8119,7 @@ msgstr "Mount Timpanogos, Utah, USA"
 
 #: resources/views/admin/components.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/favorites/favorites.phtml
 msgid "Move down"
 msgstr "Posunúť nadol"
 
@@ -8049,6 +8129,7 @@ msgstr "Presunúť mediálny objekt?"
 
 #: resources/views/admin/components.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/favorites/favorites.phtml
 msgid "Move up"
 msgstr "Posunúť hore"
 
@@ -8139,6 +8220,7 @@ msgstr "Prípona mena"
 
 #: resources/views/admin/tags.phtml
 #: resources/views/modules/statistics-chart/names.phtml
+#: resources/views/modules/surname-list/surname.phtml
 #: resources/views/search-replace-page.phtml
 #: resources/xml/reports/cemetery_report.xml
 #: resources/xml/reports/death_report.xml
@@ -8402,7 +8484,11 @@ msgstr "Zodpovedajúci záznam nebol nájdený."
 msgid "No signed-in and no anonymous users"
 msgstr "Žiadni prihlásení ani anonymní užívatelia"
 
-#: app/Module/AbstractIndividualListModule.php
+#: app/ResearchTasks.php
+msgid "No source citations"
+msgstr ""
+
+#: app/Module/AbstractIndividualListModule.php app/SurnameIndexEntry.php
 msgid "No surname"
 msgstr "Žiadne priezvisko"
 
@@ -8492,6 +8578,7 @@ msgstr "Neoverené užívateľom"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/media-object-fields.phtml
 #: resources/views/modals/note-object-fields.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/notes/tab.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
@@ -8560,7 +8647,7 @@ msgstr "Poznámky"
 msgid "Nothing found to cleanup"
 msgstr "Nenájdené nič pre vyčistenie"
 
-#: resources/views/admin/location-edit.phtml
+#: resources/views/components/location-editor.phtml
 msgid "Nothing found."
 msgstr "Nič nenájdené."
 
@@ -8723,7 +8810,6 @@ msgid "Only add new records"
 msgstr "Iba pridať nové záznamy"
 
 #: app/Elements/RestrictionNotice.php app/Enums/Restriction.php
-#: resources/views/modals/restriction-fields.phtml
 msgid "Only managers can edit"
 msgstr "Upravovať môžu iba manažéri"
 
@@ -8802,8 +8888,16 @@ msgstr "Ďalšie fakty, ktoré sa majú zobraziť v schémach"
 msgid "Other preferences"
 msgstr "Iné nastavenia"
 
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Other surnames of partners"
+msgstr ""
+
 #: app/Module/PrivacyPolicy.php
 msgid "Our data protection officer can be contacted at:"
+msgstr ""
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Overview"
 msgstr ""
 
 #: app/Elements/RelationIsDescriptor.php
@@ -8950,6 +9044,10 @@ msgstr "Rodičia a súrodenci"
 msgid "Parent’s age"
 msgstr "Vek rodičov"
 
+#: resources/views/modules/surname-list/frequencies.phtml
+msgid "Partners"
+msgstr ""
+
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
 #: resources/views/admin/users-create.phtml
@@ -8969,6 +9067,10 @@ msgstr "Heslo"
 #: resources/views/register-page.phtml
 msgid "Passwords must be at least 8 characters long and are case-sensitive, so that “secret” is different from “SECRET”."
 msgstr "Heslo musí mať dĺžku aspoň 8 znakov, malé a veľké písmená sú považované za rôzne, takže napríklad heslo „tajomstvo“ je odlišné od hesla „TAJOMSTVO“."
+
+#: resources/views/modules/surname-list/distribution.phtml
+msgid "Pause"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -9114,12 +9216,13 @@ msgstr "Pitkairnove ostrovy"
 #: app/CustomTags/Ancestry.php app/CustomTags/FamilyTreeBuilder.php
 #: app/CustomTags/GedcomL.php app/CustomTags/Legacy.php app/Gedcom.php
 #: app/Http/Controllers/HelpText.php app/Module/FixCemeteryTag.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 #: resources/views/modules/census-assistant.phtml
 #: resources/views/modules/lifespans-chart/page.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/search-phonetic-page.phtml
 #: resources/xml/reports/bdm_report.xml resources/xml/reports/birth_report.xml
 #: resources/xml/reports/death_report.xml
@@ -9275,11 +9378,16 @@ msgstr "Miesto sídla"
 msgid "Places"
 msgstr "Miesta"
 
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Places not shown on the map"
+msgstr ""
+
 #: resources/views/modules/random-media/slide-show.phtml
+#: resources/views/modules/surname-list/distribution.phtml
 msgid "Play"
 msgstr "Prehrať"
 
-#: app/Http/Controllers/Contact.php
+#: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 msgid "Please enter a valid email address."
 msgstr "Zadajte, prosím, platnú e-mailovú adresu."
 
@@ -9296,6 +9404,10 @@ msgstr "Poľsko"
 msgctxt "Surname tradition"
 msgid "Polish"
 msgstr "Poľská"
+
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Population"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
@@ -9512,7 +9624,7 @@ msgid "Quick individual facts"
 msgstr "Časté fakty osôb"
 
 #. I18N: When replying to an email, the subject becomes “RE: subject”
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 msgid "RE: "
 msgstr "RE: "
 
@@ -9557,7 +9669,6 @@ msgstr "Zoradiť deti"
 
 #: app/Http/Controllers/ReorderFamilies.php
 #: resources/views/individual-page-menu.phtml
-#: resources/views/modules/relatives/tab.phtml
 msgid "Re-order families"
 msgstr "Zoradiť rodiny"
 
@@ -9612,6 +9723,10 @@ msgstr "ID číslo záznamu"
 #: app/Gedcom.php
 msgid "Record file number"
 msgstr "Číslo záznamového spisu"
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Recorded forms"
+msgstr ""
 
 #: resources/views/modules/fix-search-and-replace/options.phtml
 #: resources/views/modules/statistics-chart/other-records.phtml
@@ -9875,7 +9990,7 @@ msgid "Research task"
 msgstr "Úloha na výskum"
 
 #. I18N: Name of a module. Tasks that need further research.
-#: app/Module/ResearchTaskModule.php
+#: app/Module/ResearchTaskModule.php resources/views/lists/research-tasks.phtml
 msgid "Research tasks"
 msgstr "Úlohy na výskum"
 
@@ -10170,7 +10285,8 @@ msgstr "Manželstvo zrušené (rozvod)"
 
 #. I18N: A button label.
 #. I18N: Name of a module
-#: app/Module/SearchMenuModule.php resources/views/admin/location-edit.phtml
+#: app/Module/SearchMenuModule.php
+#: resources/views/components/location-editor.phtml
 #: resources/views/layouts/default.phtml
 #: resources/views/modules/descendancy/sidebar.phtml
 #: resources/views/modules/fix-place-names/options.phtml
@@ -10225,10 +10341,6 @@ msgstr "Vyhľadávacia metóda"
 msgid "Search text/pattern"
 msgstr "Vyhľadať text/výraz"
 
-#: resources/views/modules/relationships-chart/config.phtml
-msgid "Searching for all possible relationships can take a lot of time in complex trees."
-msgstr "Vyhľadanie všetkých možných rodinných vzťahov v komplexných rodokmeňoch môže trvať veľmi dlho."
-
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Seattle, Washington, United States"
@@ -10277,10 +10389,6 @@ msgstr "Vybrať osoby podľa miesta alebo dátumu"
 msgid "Select records from your family tree and save them as a GEDCOM file."
 msgstr "Vyberte záznamy z vášho rodokmeňa a uložte ich ako GEDCOM súbor."
 
-#: resources/views/modules/statistics-chart/custom.phtml
-msgid "Select the desired age interval"
-msgstr "Vyberte požadovaný interval veku"
-
 #: resources/views/admin/merge-records-step-2.phtml
 msgid "Select the facts and events to keep from both records."
 msgstr "Vyberte fakty a udalosti, ktoré chcete zachovať z oboch záznamov."
@@ -10321,8 +10429,7 @@ msgid "Seller"
 msgstr "Predávajúci"
 
 #: app/Http/Controllers/Contact.php app/Http/Controllers/Message.php
-#: app/StatisticsData.php
-#: resources/views/modules/user-messages/user-messages.phtml
+#: app/StatisticsData.php resources/views/messages-page.phtml
 #: resources/views/pending-changes-page.phtml
 msgid "Send a message"
 msgstr "Poslať správu"
@@ -10608,6 +10715,10 @@ msgstr "Zobraziť kurzor veku"
 msgid "Show children of ancestors"
 msgstr "Zobraziť deti predkov"
 
+#: resources/views/modules/surname-list/frequency-bar.phtml
+msgid "Show connecting families"
+msgstr ""
+
 #: resources/views/lists/families-table.phtml
 msgid "Show couples where either partner married more than once."
 msgstr "Ukázať páry, kde aspoň jeden partner mal viac ako jedno manželstvo."
@@ -10619,14 +10730,6 @@ msgstr "Zobraziť páry, kde zomrela len žena."
 #: resources/views/lists/families-table.phtml
 msgid "Show couples where only the male partner is dead."
 msgstr "Zobraziť páry, kde zomrel iba manžel."
-
-#: resources/views/lists/families-table.phtml
-msgid "Show couples who married more than 100 years ago."
-msgstr "Zobraziť páry zosobášené pred viac ako 100 rokmi."
-
-#: resources/views/lists/families-table.phtml
-msgid "Show couples who married within the last 100 years."
-msgstr "Zobraziť páry zosobášené v priebehu posledných 100 rokov."
 
 #: resources/views/lists/families-table.phtml
 msgid "Show couples with an unknown marriage date."
@@ -10646,14 +10749,6 @@ msgstr "Zobraziť zomrelé osoby"
 msgid "Show divorced couples."
 msgstr "Zobraziť rozvedené páry."
 
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals born more than 100 years ago."
-msgstr "Zobraziť osoby narodené pred viac ako 100 rokmi."
-
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals born within the last 100 years."
-msgstr "Zobraziť osoby narodené v priebehu posledných 100 rokov."
-
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 msgid "Show individuals who are alive or couples where both partners are alive."
@@ -10664,13 +10759,9 @@ msgstr "Zobraziť osoby ktoré žijú, alebo páry kde obaja partneri žijú."
 msgid "Show individuals who are dead or couples where both partners are dead."
 msgstr "Zobraziť mŕtve osoby, alebo páry kde zomreli obaja partneri."
 
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals who died more than 100 years ago."
-msgstr "Zobraziť osoby, ktoré zomreli pred viac ako 100 rokmi."
-
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals who died within the last 100 years."
-msgstr "Zobraziť osoby ktoré zomreli v priebehu posledných 100 rokov."
+#: resources/views/modules/surname-list/show-more.phtml
+msgid "Show less"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-preferences.phtml
@@ -10681,6 +10772,10 @@ msgstr "Zobraziť zoznam rodokmeňov"
 #: resources/views/admin/trees-privacy.phtml
 msgid "Show living individuals"
 msgstr "Zobraziť žijúce osoby"
+
+#: resources/views/modules/surname-list/show-more.phtml
+msgid "Show more"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-privacy.phtml
@@ -10845,7 +10940,6 @@ msgstr "Zobraziť náhľady obrázkov v schémach a rodinných skupinách."
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
-#: resources/views/modals/restriction-fields.phtml
 msgid "Show to managers"
 msgstr "Zobraziť administrátorom"
 
@@ -10853,7 +10947,6 @@ msgstr "Zobraziť administrátorom"
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
 #: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
-#: resources/views/modals/restriction-fields.phtml
 msgid "Show to members"
 msgstr "Zobraziť členom"
 
@@ -10861,9 +10954,13 @@ msgstr "Zobraziť členom"
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
 #: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
-#: resources/views/modals/restriction-fields.phtml
 msgid "Show to visitors"
 msgstr "Zobraziť návštevníkom"
+
+#. I18N: Description of the “Messages” module
+#: app/Module/UserMessagesModule.php
+msgid "Show your most recent private messages."
+msgstr ""
 
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
@@ -11199,6 +11296,10 @@ msgctxt "Surname tradition"
 msgid "Spanish"
 msgstr "Španielska"
 
+#: resources/views/modals/media-file-fields.phtml
+msgid "Specify a filename"
+msgstr ""
+
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Spokane, Washington, United States"
@@ -11323,9 +11424,13 @@ msgstr "Príbeh"
 msgid "Story title"
 msgstr "Názov príbehu"
 
+#: resources/views/admin/media.phtml
+msgid "Subfolders"
+msgstr ""
+
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 msgid "Subject"
 msgstr "Predmet"
 
@@ -11396,6 +11501,7 @@ msgstr "Surinam"
 #: resources/views/lists/individuals-table.phtml
 #: resources/views/lists/surnames-table.phtml
 #: resources/views/modules/statistics-chart/custom.phtml
+#: resources/views/modules/surname-list/table.phtml
 #: resources/views/search-phonetic-page.phtml
 msgid "Surname"
 msgstr "Priezvisko"
@@ -11403,6 +11509,10 @@ msgstr "Priezvisko"
 #: app/StatisticsData.php
 msgid "Surname distribution chart"
 msgstr "Graf rozmiestnenia podľa priezvísk"
+
+#: app/Module/SurnameListModule.php
+msgid "Surname explorer"
+msgstr ""
 
 #: resources/views/admin/trees-preferences.phtml
 msgid "Surname list style"
@@ -11435,6 +11545,10 @@ msgstr "Priezviská majú iný tvar podľa pohlavia osoby a manželského stavu.
 #: app/SurnameTradition/PolishSurnameTradition.php
 msgid "Surnames are inflected to indicate an individual’s sex."
 msgstr "Priezviská majú iný tvar podľa pohlavia osoby."
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Surnames recorded together"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -11673,6 +11787,10 @@ msgstr "Menu Schémy."
 msgid "The clippings cart allows you to take extracts from this family tree and download them as a GEDCOM file."
 msgstr "Schránka výstrižkov vám umožňuje vyberať úrivky z rodokmeňa a stiahnuť v súbore typu GEDCOM."
 
+#: resources/views/components/location-editor.phtml
+msgid "The co-ordinates could not be saved."
+msgstr ""
+
 #: resources/views/admin/trees-preferences.phtml
 msgid "The date and time of the last update"
 msgstr "Dátum a čas poslednej aktualizácie"
@@ -11681,6 +11799,16 @@ msgstr "Dátum a čas poslednej aktualizácie"
 #, php-format
 msgid "The details for “%s” have been updated."
 msgstr "Detaily miesta „%s“ boli aktualizované."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The earliest recorded birth was that of %1$s (%2$s)."
+msgstr ""
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The earliest recorded place was %1$s (%2$s)."
+msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
@@ -11831,6 +11959,10 @@ msgstr "Formulárové údaje nie sú kompletné. Nie je potrebné zmeniť max_in
 msgid "The help text has not been written for this item."
 msgstr "Pre túto položku zatiaľ nie je nápoveda."
 
+#: resources/views/modules/surname-list/table.phtml
+msgid "The individual did not have a surname."
+msgstr ""
+
 #. I18N: Help text for the “Technical help contact” configuration setting
 #: resources/views/admin/trees-preferences.phtml
 msgid "The individual to be contacted about technical questions or errors encountered on your website."
@@ -11840,6 +11972,10 @@ msgstr "Užívateľ, ktorého by návštevníci mali kontaktovať v prípade, ž
 #: resources/views/admin/trees-preferences.phtml
 msgid "The individual to contact about the genealogy data on this website."
 msgstr "Užívateľ, ktorého môžu návštevníci kontaktovať v súvislosti s genealogickými údajmi."
+
+#: resources/views/modules/surname-list/table.phtml
+msgid "The individual’s surname is not known."
+msgstr ""
 
 #. I18N: %s are names of records, such as sources, repositories or individuals
 #: app/Http/Controllers/DeleteRecord.php
@@ -11998,6 +12134,14 @@ msgstr "Nastavenia modulu „%s“ boli aktualizované."
 msgid "The prefix is optional, but recommended. By giving the table names a unique prefix you can let several different applications share the same database."
 msgstr "Prefix je voliteľný, ale odporúčaný. Keď priradíte každej aplikácii jedinečný prefix, tak môžu rôzne aplikácie zdieľať tú istú databázu."
 
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The records show %s family branch."
+msgid_plural "The records show %s family branches."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
 #: app/Http/Controllers/MergeFacts.php
 #, php-format
 msgid "The records “%1$s” and “%2$s” have been merged."
@@ -12068,6 +12212,14 @@ msgstr "Zasielateľ bol vytvorený"
 #, php-format
 msgid "The surname is enclosed by slashes: <%s>John Paul /Smith/<%s>"
 msgstr "Priezvisko je uzatvorené medzi lomkami: <%s>Ján Pavol /Kováč/<%s>"
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The surname of %s individual is unknown."
+msgid_plural "The surnames of %s individuals are unknown."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #: resources/views/admin/site-preferences.phtml
 #: resources/views/admin/users-edit.phtml
@@ -12203,6 +12355,14 @@ msgid_plural "There have been no changes within the last %s days."
 msgstr[0] "V priebehu posledného %s dňa neboli žiadne zmeny."
 msgstr[1] "V priebehu posledných %s dní neboli žiadne zmeny."
 msgstr[2] "V priebehu posledných %s dní neboli žiadne zmeny."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "There was %1$s family, with an average of %2$s children."
+msgid_plural "There were %1$s families, with an average of %2$s children."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #: resources/views/admin/control-panel.phtml
 msgid "There was an error checking for a new version."
@@ -12388,6 +12548,10 @@ msgstr "Toto je aktuálna verzia webtrees. Nie je dostupná žiadna aktualizáci
 #: resources/views/admin/site-mail.phtml
 msgid "This is the name of the SMTP server. “localhost” means that the mail service is running on the same computer as your web server."
 msgstr "Toto je meno SMTP servera. „localhost“ znamená, že mailová služba beží na rovnakom počítači ako webový server."
+
+#: resources/views/modules/user-welcome/welcome.phtml
+msgid "This is your personal home page. Only you can see it. Choose which blocks appear here for quick access to whatever you are working on."
+msgstr ""
 
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
@@ -12609,6 +12773,14 @@ msgstr ""
 msgid "This source is private."
 msgstr ""
 
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "This surname is recorded for %s individual."
+msgid_plural "This surname is recorded for %s individuals."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
 #. I18N: Help text for the “Add to TITLE header tag” configuration setting
 #: resources/views/admin/trees-preferences.phtml
 msgid "This text will be appended to each page title. It will be shown in the browser’s title bar, bookmarks, etc."
@@ -12747,6 +12919,7 @@ msgstr "TinyMCE™"
 #: resources/views/modals/media-file-fields.phtml
 #: resources/views/modals/source-fields.phtml
 #: resources/views/modules/census-assistant.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/gedcom-news/edit.phtml
 #: resources/views/modules/html/config.phtml
@@ -13039,6 +13212,7 @@ msgstr "Twin Falls, Idaho, USA"
 #: app/CustomTags/Heredis.php app/CustomTags/Legacy.php
 #: app/CustomTags/PhpGedView.php app/Gedcom.php
 #: resources/views/admin/site-logs.phtml
+#: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/media-list/page.phtml
 #: resources/views/modules/random-media/config.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
@@ -13098,6 +13272,7 @@ msgstr "Druh úlohy na výskum"
 #: resources/views/admin/trees-create.phtml
 #: resources/views/admin/trees-preferences.phtml
 #: resources/views/modals/media-file-fields.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/matomo-analytics/form.phtml
 #: resources/views/modules/share-url/share.phtml
@@ -13182,6 +13357,10 @@ msgctxt "unknown sex"
 msgid "Unknown"
 msgstr "Neznáme"
 
+#: app/SurnameIndexEntry.php
+msgid "Unknown surname"
+msgstr ""
+
 #: resources/views/edit/icon-fact-delete.phtml
 msgid "Unlink"
 msgstr "Odpojiť"
@@ -13247,6 +13426,11 @@ msgstr "Uruguaj"
 #: app/Services/EmailService.php
 msgid "Use SMTP to send messages"
 msgstr "Použiť SMTP na posielanie správ"
+
+#: resources/views/modules/gedcom-news/edit.phtml
+#: resources/views/modules/user-blog/edit.phtml
+msgid "Use a custom timestamp"
+msgstr ""
 
 #: app/Module/FixSearchAndReplace.php
 msgid "Use a “?” to match a single character, use “*” to match zero or more characters."
@@ -13387,6 +13571,10 @@ msgstr "Užívatelia"
 msgid "User’s account has been inactive too long: "
 msgstr "Užívateľský účet bol neaktívny príliš dlho: "
 
+#: resources/views/lists/individuals-table.phtml
+msgid "Uses recorded or estimated birth and death dates."
+msgstr ""
+
 #: app/StatisticsData.php
 msgid "Uzbekistan"
 msgstr "Uzbekistan"
@@ -13446,6 +13634,10 @@ msgstr "Video"
 #: app/StatisticsData.php
 msgid "Vietnam"
 msgstr "Vietnam"
+
+#: resources/views/modules/user-messages/user-messages.phtml
+msgid "View all messages"
+msgstr ""
 
 #: resources/views/modules/place-hierarchy/page.phtml
 #, php-format
@@ -13705,9 +13897,21 @@ msgstr "Židovský dátum narodenia Yartzeit"
 msgid "Yahrzeiten"
 msgstr "Yahrzeiten"
 
+#: resources/views/modules/surname-list/distribution.phtml
+msgid "Year"
+msgstr ""
+
 #: resources/views/modules/timeline-chart/chart.phtml
 msgid "Year:"
 msgstr "Rok:"
+
+#: resources/views/admin/trees-privacy.phtml
+msgid "Years since birth"
+msgstr ""
+
+#: resources/views/admin/trees-privacy.phtml
+msgid "Years since death"
+msgstr ""
 
 #: app/StatisticsData.php
 msgid "Yemen"
@@ -13871,13 +14075,8 @@ msgstr "Poslali ste nasledovnú správu jednému z užívateľov webtrees:"
 msgid "You should accept or reject all pending changes before upgrading."
 msgstr "Pred aktualizáciou je potrebné prijať, alebo zamietnuť všetky čakajúce zmeny."
 
-#: app/Http/Controllers/Register.php
-#, php-format
-msgid "You should delete the \"%1$s\" from \"%2$s\" and try again."
-msgstr ""
-
 #. I18N: e.g. ‘You should delete the “https://” from “https://www.example.com” and try again.’
-#: app/Http/Controllers/Contact.php
+#: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 #, php-format
 msgid "You should delete the “%1$s” from “%2$s” and try again."
 msgstr "Môžete zmazať „%1$s“ z „%2$s“ a skúsiť znovu."
@@ -14015,6 +14214,7 @@ msgstr "prijaté"
 #: resources/views/modules/census-assistant.phtml
 #: resources/views/modules/lifespans-chart/page.phtml
 #: resources/views/modules/timeline-chart/page.phtml
+#: resources/views/search-advanced-page.phtml
 msgid "add"
 msgstr "pridať"
 
@@ -14087,15 +14287,15 @@ msgstr "odrážky"
 #: resources/js/webtrees/confirm.js resources/views/admin/analytics-edit.phtml
 #: resources/views/admin/broadcast.phtml resources/views/admin/components.phtml
 #: resources/views/admin/email-page.phtml
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/map-import-form.phtml
 #: resources/views/admin/site-mail.phtml
 #: resources/views/admin/site-preferences.phtml
 #: resources/views/admin/site-registration.phtml
 #: resources/views/admin/tags.phtml
 #: resources/views/admin/trees-preferences.phtml
-#: resources/views/admin/trees-privacy.phtml resources/views/contact-page.phtml
-#: resources/views/edit-blocks-page.phtml
+#: resources/views/admin/trees-privacy.phtml
+#: resources/views/components/location-editor.phtml
+#: resources/views/contact-page.phtml resources/views/edit-blocks-page.phtml
 #: resources/views/edit/change-family-members.phtml
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 #: resources/views/edit/link-child-to-family.phtml
@@ -14159,6 +14359,7 @@ msgstr "občan"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "zatvoriť"
@@ -14239,7 +14440,7 @@ msgstr "odmietnuť"
 msgid "decline all"
 msgstr "odmietnuť všetko"
 
-#: resources/views/admin/location-edit.phtml
+#: resources/views/components/location-editor.phtml
 msgid "degrees"
 msgstr "stupne"
 
@@ -14250,15 +14451,10 @@ msgstr "stupne"
 #: resources/views/admin/modules.phtml resources/views/admin/site-logs.phtml
 #: resources/views/admin/users-cleanup.phtml
 #: resources/views/edit-account-page.phtml
+#: resources/views/message-subject.phtml
 #: resources/views/modules/stories/config.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 msgid "delete"
 msgstr "zmazať"
-
-#: resources/views/modules/user-messages/user-messages.phtml
-#, fuzzy
-msgid "delete selected messages"
-msgstr "zmazať vybrané správy"
 
 #: resources/views/admin/locations.phtml
 #, fuzzy
@@ -14555,8 +14751,7 @@ msgstr "nasledujúci"
 msgid "no"
 msgstr "nie"
 
-#: app/Http/Controllers/TreePreferences.php
-#: app/Module/RelationshipsChartModule.php app/Services/EmailService.php
+#: app/Http/Controllers/TreePreferences.php app/Services/EmailService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "none"
 msgstr "žiadne"
@@ -14710,7 +14905,7 @@ msgstr "náboženský"
 msgid "religious name"
 msgstr "cirkevné meno"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 #, fuzzy
 msgid "reply"
 msgstr "odpovedať"
@@ -14731,7 +14926,6 @@ msgstr "vpravo"
 #. I18N: A button label.
 #: resources/views/admin/analytics-edit.phtml
 #: resources/views/admin/components.phtml
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/merge-records-step-2.phtml
 #: resources/views/admin/modules.phtml resources/views/admin/site-mail.phtml
 #: resources/views/admin/site-preferences.phtml
@@ -14741,6 +14935,7 @@ msgstr "vpravo"
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit-account-page.phtml
 #: resources/views/edit-blocks-page.phtml
 #: resources/views/edit/change-family-members.phtml
@@ -14818,7 +15013,7 @@ msgstr "nevybrať nič"
 
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 #, fuzzy
 msgid "send"
 msgstr "odoslať"
@@ -14852,6 +15047,7 @@ msgstr "ukázať zmeny zaznamenané v genealogických údajoch"
 #: resources/views/lists/anniversaries-list.phtml
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/recent-changes/changes-list.phtml
+#: resources/views/modules/relationships-chart/more.phtml
 #: resources/views/modules/user-blog/list.phtml
 #: resources/views/modules/yahrzeit/list.phtml
 msgid "show more"
@@ -14978,7 +15174,6 @@ msgctxt "unknown family"
 msgid "unknown"
 msgstr "neznáma"
 
-#: app/Module/RelationshipsChartModule.php
 #: resources/views/setup/step-2-server-checks.phtml
 msgid "unlimited"
 msgstr "bez obmedzení"
@@ -15141,11 +15336,12 @@ msgstr "…"
 
 #: app/Census/CensusColumnSurnameGivenNames.php app/Family.php
 #: app/Individual.php app/Module/AbstractIndividualListModule.php
-#: resources/views/lists/surnames-bullet-list.phtml
+#: app/SurnameIndexEntry.php resources/views/lists/surnames-bullet-list.phtml
 #: resources/views/lists/surnames-column-list.phtml
 #: resources/views/lists/surnames-compact-list.phtml
 #: resources/views/lists/surnames-table.phtml
 #: resources/views/lists/surnames-tag-cloud.phtml
+#: resources/views/modules/surname-list/frequencies.phtml
 msgctxt "Unknown surname"
 msgid "…"
 msgstr "…"

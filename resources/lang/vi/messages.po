@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 16:13+0000\n"
+"POT-Creation-Date: 2026-12-31 16:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -180,6 +180,18 @@ msgstr[0] "%s ngày"
 msgid "%s does not exist."
 msgstr "%s không Chấp nhận."
 
+#: resources/views/modules/surname-list/place.phtml
+#, php-format
+msgid "%s event"
+msgid_plural "%s events"
+msgstr[0] ""
+
+#: resources/views/modules/surname-list/families.phtml
+#, php-format
+msgid "%s family"
+msgid_plural "%s families"
+msgstr[0] ""
+
 #: app/Http/Controllers/SearchReplace.php
 #, php-format
 msgid "%s family has been updated."
@@ -201,6 +213,7 @@ msgstr[0] "%s cháu"
 
 #: app/Module/LifespansChartModule.php
 #: resources/views/admin/trees-unconnected.phtml
+#: resources/views/modules/surname-list/place.phtml
 #, php-format
 msgid "%s individual"
 msgid_plural "%s individuals"
@@ -211,6 +224,12 @@ msgstr[0] "%s người"
 msgid "%s individual has been updated."
 msgid_plural "%s individuals have been updated."
 msgstr[0] "%s cá nhân đã được cập nhật."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "%s individual has no surname."
+msgid_plural "%s individuals have no surname."
+msgstr[0] ""
 
 #: app/Module/UserMessagesModule.php
 #, php-format
@@ -335,9 +354,8 @@ msgid_plural "%s–%s years"
 msgstr[0] "%s–%s năm"
 
 #: resources/views/admin/data-fix-select.phtml
-#: resources/views/edit/add-fact-row.phtml
+#: resources/views/edit/add-fact-row.phtml resources/views/messages-page.phtml
 #: resources/views/modules/privacy-policy/admin.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 msgid "&lt;select&gt;"
 msgstr "&lt;chọn&gt;"
 
@@ -990,15 +1008,12 @@ msgid "Add a brother"
 msgstr "Thêm một anh em trai"
 
 #: app/Http/Controllers/AddChildToFamily.php
+#: app/Http/Controllers/AddChildToIndividual.php
 #: resources/views/family-page-menu.phtml
 #: resources/views/modules/relatives/family.phtml
+#: resources/views/modules/relatives/tab.phtml
 msgid "Add a child"
 msgstr "Thêm con trai"
-
-#: app/Http/Controllers/AddChildToIndividual.php
-#: resources/views/modules/relatives/tab.phtml
-msgid "Add a child to create a one-parent family"
-msgstr "Thêm con trai để tạo thành gia đình một cha"
 
 #: app/Http/Controllers/AddChildToFamily.php
 #: resources/views/family-page-children.phtml
@@ -1014,6 +1029,7 @@ msgstr "Thêm một sự kiện"
 
 #: app/Http/Controllers/AddParentToIndividual.php
 #: resources/views/family-page-grandparents.phtml
+#: resources/views/modules/relatives/family.phtml
 #: resources/views/modules/relatives/tab.phtml
 msgid "Add a father"
 msgstr "Thêm bố mới"
@@ -1053,6 +1069,7 @@ msgstr "Thêm đối tượng đa phương tiện mới"
 
 #: app/Http/Controllers/AddParentToIndividual.php
 #: resources/views/family-page-grandparents.phtml
+#: resources/views/modules/relatives/family.phtml
 #: resources/views/modules/relatives/tab.phtml
 msgid "Add a mother"
 msgstr "Thêm mẹ mới"
@@ -1473,6 +1490,10 @@ msgstr "Còn gọi là"
 msgid "Alive"
 msgstr "Còn sống"
 
+#: resources/views/lists/individuals-table.phtml
+msgid "Alive in year"
+msgstr ""
+
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 #, fuzzy
@@ -1484,7 +1505,6 @@ msgstr "Còn sống hoặc đã mất"
 #: resources/views/lists/datatables-attributes.phtml
 #: resources/views/modules/faq/config.phtml
 #: resources/views/modules/random-media/config.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/xml/reports/ahnentafel_report.xml
 #: resources/xml/reports/descendancy_report.xml
 #: resources/xml/reports/individual_ext_report.xml
@@ -1650,8 +1670,6 @@ msgid "Anguilla"
 msgstr "Anguilla"
 
 #: resources/views/lists/anniversaries-table.phtml
-#: resources/views/lists/families-table.phtml
-#: resources/views/lists/individuals-table.phtml
 #: resources/views/modules/share-anniversary/share.phtml
 #: resources/views/modules/yahrzeit/table.phtml
 msgid "Anniversary"
@@ -1735,7 +1753,7 @@ msgstr ""
 msgid "Are you sure you want to delete this fact?"
 msgstr "Bạn có chắc là muốn xoá bỏ sự kiện GEDCOM này?"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 msgid "Are you sure you want to delete this message? It cannot be retrieved later."
 msgstr "Có chắc là muốn xóa thư này? Sẽ không tìm lại được sau này."
 
@@ -2248,7 +2266,7 @@ msgid "Birthplace contains"
 msgstr "Nơi sinh chứa"
 
 #. I18N: Name of a module/report
-#: app/Module/BirthReportModule.php
+#: app/Module/BirthReportModule.php app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/birth_report.xml
 msgid "Births"
@@ -2258,6 +2276,10 @@ msgstr "Sinh"
 #: resources/views/modules/statistics-chart/individual-events.phtml
 msgid "Births by century"
 msgstr "Số sinh theo thế kỷ"
+
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Births, marriages and deaths by decade"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -3138,11 +3160,6 @@ msgstr "Kết hôn theo luật chung"
 msgid "Common-law marriage"
 msgstr ""
 
-#. I18N: Description of the “Messages” module
-#: app/Module/UserMessagesModule.php
-msgid "Communicate directly with other users, using private messages."
-msgstr "Trao đổi trực tiếp với các người dùng khác, sử dụng gửi tin riêng."
-
 #: app/StatisticsData.php
 msgid "Comoros"
 msgstr "Komor Adaları"
@@ -3187,6 +3204,10 @@ msgstr "Kết nối đến máy chủ CSDL"
 
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "Connection type"
+msgstr ""
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Connections"
 msgstr ""
 
 #. I18N: Name of a module
@@ -3361,6 +3382,10 @@ msgstr ""
 #: resources/views/modals/create-media-object.phtml
 msgid "Create a media object"
 msgstr "Tạo đối tượng đa phương tiện mới"
+
+#: resources/views/modules/relatives/tab.phtml
+msgid "Create a new family"
+msgstr ""
 
 #: app/Elements/XrefRepository.php
 #: resources/views/modals/create-repository.phtml
@@ -3918,7 +3943,7 @@ msgstr "Khoảng ngày tháng dùng để chỉ là một sự kiện, như sinh
 msgid "Date registered"
 msgstr "Ngày đăng ký"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 msgid "Date sent"
 msgstr "Ngày gửi"
 
@@ -4125,7 +4150,7 @@ msgid "Death places"
 msgstr "Nơi mất"
 
 #. I18N: Name of a module/report
-#: app/Module/DeathReportModule.php
+#: app/Module/DeathReportModule.php app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/death_report.xml
 msgid "Deaths"
@@ -4182,7 +4207,6 @@ msgstr "Bằng Cấp"
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/stories/config.phtml
 #: resources/views/modules/user-blog/list.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/views/record-page-menu.phtml
 msgid "Delete"
 msgstr "Xoá"
@@ -4341,6 +4365,10 @@ msgstr "Hiển thị và quản lý các trang ưa thích của cây gia đình.
 msgid "Display and manage a user’s favorite pages."
 msgstr "Hiển thị và quản lý trang ưa thích của một người dùng."
 
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Distribution"
+msgstr ""
+
 #: app/Gedcom.php resources/views/lists/families-table.phtml
 msgid "Divorce"
 msgstr "Ly Dị"
@@ -4464,10 +4492,14 @@ msgstr "Ecuador"
 
 #: app/Http/Controllers/MapDataEdit.php resources/views/admin/locations.phtml
 #: resources/views/admin/users-table-options.phtml
-#: resources/views/admin/users.phtml resources/views/edit/icon-fact-edit.phtml
+#: resources/views/admin/users.phtml
+#: resources/views/components/edit-coordinates.phtml
+#: resources/views/edit/icon-fact-edit.phtml
 #: resources/views/media-page-details.phtml
 #: resources/views/media-page-menu.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/faq/show.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/stories/config.phtml
 #: resources/views/modules/user-blog/list.phtml
@@ -4523,10 +4555,6 @@ msgstr "Chỉnh sửa người dùng"
 msgid "Edit this individual and replace their details with your own."
 msgstr "Sửa người này và thay thế chi tiết của họ bằng chi tiết của bạn."
 
-#: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
-msgid "Edit with all GEDCOM tags"
-msgstr ""
-
 #: app/Enums/Role.php resources/views/admin/users-edit.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
 #: resources/views/pending-changes-page.phtml
@@ -4569,7 +4597,6 @@ msgstr "Email"
 #: resources/views/emails/register-notify-html.phtml
 #: resources/views/emails/register-notify-text.phtml
 #: resources/views/modules/privacy-policy/admin.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/views/register-page.phtml
 #: resources/views/setup/step-5-administrator.phtml
 msgid "Email address"
@@ -4741,6 +4768,7 @@ msgstr ""
 #: app/Gedcom.php resources/views/modules/gedcom-stats/statistics.phtml
 #: resources/views/modules/html/template-statistics.phtml
 #: resources/views/modules/statistics-chart/individual-events.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/modules/todays-events/config.phtml
 #: resources/views/modules/upcoming-events/config.phtml
 msgid "Events"
@@ -4797,6 +4825,10 @@ msgstr ""
 #: resources/views/register-page.phtml
 msgid "Explain why you are requesting an account."
 msgstr "Giải thích tại sao bạn yêu cầu một tài khoản."
+
+#: app/Module/SurnameListModule.php
+msgid "Explore surnames and their recorded forms."
+msgstr ""
 
 #: resources/views/admin/trees.phtml
 msgid "Export"
@@ -4975,11 +5007,17 @@ msgstr "Falkland Islands"
 #: resources/views/modules/html/template-statistics.phtml
 #: resources/views/modules/place-hierarchy/events.phtml
 #: resources/views/modules/place-hierarchy/sidebar.phtml
+#: resources/views/modules/surname-list/surname.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml resources/xml/reports/fact_sources.xml
 msgid "Families"
 msgstr "Gia đình"
+
+#: app/Module/SurnameListModule.php
+#, php-format
+msgid "Families connecting %1$s and %2$s"
+msgstr ""
 
 #: app/Statistics.php
 #: resources/views/modules/statistics-chart/chart-sources.phtml
@@ -5019,6 +5057,10 @@ msgstr "Gia phả"
 #, php-format
 msgid "Family book of %s"
 msgstr "Gia phả của %s"
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Family branches"
+msgstr ""
 
 #: app/Gedcom.php
 msgid "Family census"
@@ -5293,10 +5335,6 @@ msgid "Find a source"
 msgstr "Tìm một nguồn"
 
 #: app/Module/RelationshipsChartModule.php
-msgid "Find all possible relationships"
-msgstr "Tìm tất cả các quan hệ có thể có"
-
-#: app/Module/RelationshipsChartModule.php
 msgid "Find any relationship"
 msgstr "Tìm kiếm một mối quan hệ"
 
@@ -5306,18 +5344,9 @@ msgid "Find duplicates"
 msgstr "Tìm bản trùng lắp"
 
 #: app/Module/RelationshipsChartModule.php
-msgid "Find other relationships"
-msgstr "Tìm kiếm mối quan hệ khác"
-
-#: app/Module/RelationshipsChartModule.php
 #: resources/views/modules/relationships-chart/page.phtml
 msgid "Find relationships via ancestors"
 msgstr "Tìm mối quan hệ qua tổ tiên"
-
-#: app/Module/RelationshipsChartModule.php
-#: resources/views/modules/relationships-chart/page.phtml
-msgid "Find the closest relationships"
-msgstr "Tìm quan hệ gần nhất"
 
 #: app/Http/Controllers/Unconnected.php resources/views/admin/trees.phtml
 msgid "Find unrelated individuals"
@@ -5527,7 +5556,7 @@ msgid "Friend"
 msgstr "Bạn"
 
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
-#: resources/views/message-page.phtml
+#: resources/views/message-page.phtml resources/views/messages-page.phtml
 msgctxt "Email sender"
 msgid "From"
 msgstr "Từ"
@@ -5740,6 +5769,7 @@ msgstr "Tên"
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/given-names-table.phtml
 #: resources/views/lists/individuals-table.phtml
+#: resources/views/modules/surname-list/surname.phtml
 msgid "Given names"
 msgstr "Tên"
 
@@ -6120,11 +6150,6 @@ msgstr "Nội trợ"
 msgid "Houston, Texas, United States"
 msgstr "Houston, Texas, United States"
 
-#. I18N: Configuration option
-#: resources/views/modules/relationships-chart/config.phtml
-msgid "How much recursion to use when searching for relationships"
-msgstr "Bao nhiêu lần để sử dụng khi tìm kiếm các mối quan hệ"
-
 #: app/StatisticsData.php
 msgid "Hungary"
 msgstr "Hungary"
@@ -6385,6 +6410,11 @@ msgstr "Gồm cả các cộng sự"
 msgid "Include individuals with “%s” as a married name"
 msgstr "Gồm những cá nhân với “%s” là tên kết hôn"
 
+#: resources/views/lists/individuals-table.phtml
+#: resources/views/modules/surname-list/page.phtml
+msgid "Include married names"
+msgstr ""
+
 #. I18N: Label for check-box
 #: resources/views/admin/media.phtml
 #: resources/views/modules/media-list/page.phtml
@@ -6505,6 +6535,10 @@ msgstr "Người sống lâu nhất"
 #: resources/views/modules/place-hierarchy/sidebar.phtml
 #: resources/views/modules/random-media/config.phtml
 #: resources/views/modules/statistics-chart/custom.phtml
+#: resources/views/modules/surname-list/frequencies.phtml
+#: resources/views/modules/surname-list/geography.phtml
+#: resources/views/modules/surname-list/surname.phtml
+#: resources/views/modules/surname-list/table.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml resources/xml/reports/fact_sources.xml
@@ -6606,6 +6640,12 @@ msgstr "Isle of Man"
 #: app/StatisticsData.php
 msgid "Israel"
 msgstr "Israel"
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "It appears in %s form."
+msgid_plural "It appears in %s different forms."
+msgstr[0] ""
 
 #: resources/views/admin/upgrade/steps.phtml
 msgid "It can take several minutes to download and install the upgrade. Be patient."
@@ -6906,8 +6946,8 @@ msgid "Latest marriage"
 msgstr "Kết hôn gần đây nhất"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit/input-addon-coordinates.phtml
 #: resources/views/fact-place.phtml
 #: resources/views/modules/place-hierarchy/popup.phtml
@@ -7049,8 +7089,8 @@ msgstr "Liên kết tài khoản người dùng với một cá nhân."
 
 #: app/Http/Controllers/LinkChildToFamily.php
 #: resources/views/modules/relatives/tab.phtml
-msgid "Link this individual to an existing family as a child"
-msgstr "Kèm người này vào một gia đình hiện tại như là con"
+msgid "Link this individual to an existing family as a child, or change their pedigree"
+msgstr ""
 
 #: resources/views/media-page-menu.phtml
 #: resources/views/modals/link-media-to-family.phtml
@@ -7122,6 +7162,7 @@ msgstr "Địa điểm"
 #: resources/views/admin/merge-records-step-1.phtml
 #: resources/views/lists/locations-table.phtml
 #: resources/views/modules/place-hierarchy/sidebar.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml
@@ -7162,8 +7203,8 @@ msgid "Longest marriage"
 msgstr "Hôn nhân dài nhất"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit/input-addon-coordinates.phtml
 #: resources/views/fact-place.phtml
 #: resources/views/modules/place-hierarchy/popup.phtml
@@ -7345,6 +7386,10 @@ msgstr "Ô bản đồ"
 msgid "Mapbox"
 msgstr ""
 
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Maps"
+msgstr ""
+
 #: app/Module/StatisticsChartModule.php
 #: resources/views/edit/initialize-calendar-popup.phtml
 msgctxt "NOMINATIVE"
@@ -7510,6 +7555,7 @@ msgstr "Thoả thuận kết hôn"
 
 #. I18N: Name of a module/report
 #: app/Module/MarriageReportModule.php
+#: app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/marriage_report.xml
 msgid "Marriages"
@@ -7744,6 +7790,7 @@ msgstr "Thư"
 
 #. I18N: A configuration setting
 #. I18N: Name of a module
+#: app/Http/Controllers/Messages.php app/Module/ModuleThemeTrait.php
 #: app/Module/UserMessagesModule.php resources/views/admin/site-mail.phtml
 msgid "Messages"
 msgstr "Nội dung mail"
@@ -7787,11 +7834,35 @@ msgstr "Nghỉa Vụ Quân-Đội"
 msgid "Minimum age for consent"
 msgstr ""
 
+#: app/ResearchTasks.php
+msgid "Missing birth date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing birthplace"
+msgstr ""
+
 #. I18N: Name of a module/report
 #: app/Module/MissingFactsReportModule.php
 #: resources/xml/reports/missing_facts_report.xml
 msgid "Missing data"
 msgstr "Dữ liệu còn thiếu"
+
+#: app/ResearchTasks.php
+msgid "Missing death date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing marriage date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing place of death"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing place of marriage"
+msgstr ""
 
 #: app/Enums/Role.php resources/views/admin/users-edit.phtml
 msgid "Moderator"
@@ -7995,6 +8066,7 @@ msgstr "Mount Timpanogos, Utah, United States"
 
 #: resources/views/admin/components.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/favorites/favorites.phtml
 msgid "Move down"
 msgstr "Chuyển xuống"
 
@@ -8004,6 +8076,7 @@ msgstr "Chuyển đối tượng ĐPT đi?"
 
 #: resources/views/admin/components.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/favorites/favorites.phtml
 msgid "Move up"
 msgstr "Chuyển lên"
 
@@ -8094,6 +8167,7 @@ msgstr "Hậu tố tên"
 
 #: resources/views/admin/tags.phtml
 #: resources/views/modules/statistics-chart/names.phtml
+#: resources/views/modules/surname-list/surname.phtml
 #: resources/views/search-replace-page.phtml
 #: resources/xml/reports/cemetery_report.xml
 #: resources/xml/reports/death_report.xml
@@ -8351,7 +8425,11 @@ msgstr "Không thấy kết quả nào."
 msgid "No signed-in and no anonymous users"
 msgstr "Không ai trực tuyến và không có thành viên vô danh"
 
-#: app/Module/AbstractIndividualListModule.php
+#: app/ResearchTasks.php
+msgid "No source citations"
+msgstr ""
+
+#: app/Module/AbstractIndividualListModule.php app/SurnameIndexEntry.php
 msgid "No surname"
 msgstr ""
 
@@ -8441,6 +8519,7 @@ msgstr "Không xác minh bởi người dùng"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/media-object-fields.phtml
 #: resources/views/modals/note-object-fields.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/notes/tab.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
@@ -8509,7 +8588,7 @@ msgstr "Ghi chú"
 msgid "Nothing found to cleanup"
 msgstr "Không phát hiện gì để làm gọn"
 
-#: resources/views/admin/location-edit.phtml
+#: resources/views/components/location-editor.phtml
 msgid "Nothing found."
 msgstr "Không thấy gì cả."
 
@@ -8672,7 +8751,6 @@ msgid "Only add new records"
 msgstr "Chỉ thêm những bản ghi mới"
 
 #: app/Elements/RestrictionNotice.php app/Enums/Restriction.php
-#: resources/views/modals/restriction-fields.phtml
 msgid "Only managers can edit"
 msgstr "Chỉ người quản lý có thể sửa"
 
@@ -8751,8 +8829,16 @@ msgstr "Các sự kiện khác hiện trên biểu đồ"
 msgid "Other preferences"
 msgstr "Các lựa chọn tùy thích khác"
 
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Other surnames of partners"
+msgstr ""
+
 #: app/Module/PrivacyPolicy.php
 msgid "Our data protection officer can be contacted at:"
+msgstr ""
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Overview"
 msgstr ""
 
 #: app/Elements/RelationIsDescriptor.php
@@ -8899,6 +8985,10 @@ msgstr "Cha mẹ và anh em"
 msgid "Parent’s age"
 msgstr "Tuổi cha mẹ"
 
+#: resources/views/modules/surname-list/frequencies.phtml
+msgid "Partners"
+msgstr ""
+
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
 #: resources/views/admin/users-create.phtml
@@ -8918,6 +9008,10 @@ msgstr "Mật khẩu"
 #: resources/views/register-page.phtml
 msgid "Passwords must be at least 8 characters long and are case-sensitive, so that “secret” is different from “SECRET”."
 msgstr "Mật khẩu phải dài ít nhất 8 ký tự và phân biệt chữ hoa chữ thường, cho nên “bí mật” khác với “BÍ MẬT”."
+
+#: resources/views/modules/surname-list/distribution.phtml
+msgid "Pause"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -9063,12 +9157,13 @@ msgstr "Pitcairn"
 #: app/CustomTags/Ancestry.php app/CustomTags/FamilyTreeBuilder.php
 #: app/CustomTags/GedcomL.php app/CustomTags/Legacy.php app/Gedcom.php
 #: app/Http/Controllers/HelpText.php app/Module/FixCemeteryTag.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 #: resources/views/modules/census-assistant.phtml
 #: resources/views/modules/lifespans-chart/page.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/search-phonetic-page.phtml
 #: resources/xml/reports/bdm_report.xml resources/xml/reports/birth_report.xml
 #: resources/xml/reports/death_report.xml
@@ -9224,11 +9319,16 @@ msgstr "Địa điểm cư trú"
 msgid "Places"
 msgstr "Nơi"
 
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Places not shown on the map"
+msgstr ""
+
 #: resources/views/modules/random-media/slide-show.phtml
+#: resources/views/modules/surname-list/distribution.phtml
 msgid "Play"
 msgstr "Mở"
 
-#: app/Http/Controllers/Contact.php
+#: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 msgid "Please enter a valid email address."
 msgstr "Xin cho vào một địa chỉ thư điện tử hợp lệ."
 
@@ -9245,6 +9345,10 @@ msgstr "Ba Lan"
 msgctxt "Surname tradition"
 msgid "Polish"
 msgstr "Ba Lan"
+
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Population"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
@@ -9462,7 +9566,7 @@ msgid "Quick individual facts"
 msgstr "Sự kiện cá nhân nhanh"
 
 #. I18N: When replying to an email, the subject becomes “RE: subject”
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 msgid "RE: "
 msgstr "VỀ: "
 
@@ -9507,7 +9611,6 @@ msgstr "Sắp xếp con cái theo thứ tự"
 
 #: app/Http/Controllers/ReorderFamilies.php
 #: resources/views/individual-page-menu.phtml
-#: resources/views/modules/relatives/tab.phtml
 msgid "Re-order families"
 msgstr "Sắp xếp lại gia đình"
 
@@ -9562,6 +9665,10 @@ msgstr "Số hồ sơ"
 #: app/Gedcom.php
 msgid "Record file number"
 msgstr "Hồ-sơ số"
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Recorded forms"
+msgstr ""
 
 #: resources/views/modules/fix-search-and-replace/options.phtml
 #: resources/views/modules/statistics-chart/other-records.phtml
@@ -9827,7 +9934,7 @@ msgid "Research task"
 msgstr "Công tác nghiên cứu"
 
 #. I18N: Name of a module. Tasks that need further research.
-#: app/Module/ResearchTaskModule.php
+#: app/Module/ResearchTaskModule.php resources/views/lists/research-tasks.phtml
 msgid "Research tasks"
 msgstr "Việc nghiên cứu"
 
@@ -10125,7 +10232,8 @@ msgstr "Sealing canceled (divorce)"
 
 #. I18N: A button label.
 #. I18N: Name of a module
-#: app/Module/SearchMenuModule.php resources/views/admin/location-edit.phtml
+#: app/Module/SearchMenuModule.php
+#: resources/views/components/location-editor.phtml
 #: resources/views/layouts/default.phtml
 #: resources/views/modules/descendancy/sidebar.phtml
 #: resources/views/modules/fix-place-names/options.phtml
@@ -10181,10 +10289,6 @@ msgstr "Phương pháp tìm"
 msgid "Search text/pattern"
 msgstr "Văn bản, mẫu tìm"
 
-#: resources/views/modules/relationships-chart/config.phtml
-msgid "Searching for all possible relationships can take a lot of time in complex trees."
-msgstr "Tìm kiếm tất cả các mối quan hệ có thể mất nhiều thời gian trong các cây phức tạp."
-
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Seattle, Washington, United States"
@@ -10233,10 +10337,6 @@ msgstr "Chọn các cá nhân bằng tiêu chí địa điểm hay ngày tháng"
 msgid "Select records from your family tree and save them as a GEDCOM file."
 msgstr "Chọn file từ cây gia đình và lưu chúng thành file GEDCOM."
 
-#: resources/views/modules/statistics-chart/custom.phtml
-msgid "Select the desired age interval"
-msgstr "Chọn khỏang cách tuôi bạn muốn"
-
 #: resources/views/admin/merge-records-step-2.phtml
 msgid "Select the facts and events to keep from both records."
 msgstr "Chọn các dữ liệu và sự kiện để giữ tử cả các bản ghi."
@@ -10276,8 +10376,7 @@ msgid "Seller"
 msgstr "Người bán"
 
 #: app/Http/Controllers/Contact.php app/Http/Controllers/Message.php
-#: app/StatisticsData.php
-#: resources/views/modules/user-messages/user-messages.phtml
+#: app/StatisticsData.php resources/views/messages-page.phtml
 #: resources/views/pending-changes-page.phtml
 msgid "Send a message"
 msgstr "Gửi Bức điện"
@@ -10563,6 +10662,10 @@ msgstr "Có hiển thị dấu trỏ tuổi không"
 msgid "Show children of ancestors"
 msgstr "Hiện con cháu của tổ tiên"
 
+#: resources/views/modules/surname-list/frequency-bar.phtml
+msgid "Show connecting families"
+msgstr ""
+
 #: resources/views/lists/families-table.phtml
 msgid "Show couples where either partner married more than once."
 msgstr "Hiện cặp vợ chồng trong đó có một người kết hôn nhiều hơn 1 lần."
@@ -10574,14 +10677,6 @@ msgstr "Hiển thị cặp vợ chồng chỉ bên gái còn sống."
 #: resources/views/lists/families-table.phtml
 msgid "Show couples where only the male partner is dead."
 msgstr "Hiện cặp vợ chồng chỉ bên nam còn sống."
-
-#: resources/views/lists/families-table.phtml
-msgid "Show couples who married more than 100 years ago."
-msgstr "Hiện các cặp vợ chồng cưới nhau hơn 100 năm."
-
-#: resources/views/lists/families-table.phtml
-msgid "Show couples who married within the last 100 years."
-msgstr "Hiện các cặp vợ chồng cưới nhau trong 100 năm qua."
 
 #: resources/views/lists/families-table.phtml
 msgid "Show couples with an unknown marriage date."
@@ -10601,14 +10696,6 @@ msgstr "Hiện người đã mất"
 msgid "Show divorced couples."
 msgstr "Hiệc các cặp vợ chồng đã li dị."
 
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals born more than 100 years ago."
-msgstr "Hiện những người sinh hơn 100 năm."
-
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals born within the last 100 years."
-msgstr "Hiện những người sinh trong 100 năm qua."
-
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 msgid "Show individuals who are alive or couples where both partners are alive."
@@ -10619,13 +10706,9 @@ msgstr "Hiện người sống hay cặp vợ chồng khi cả hai còn sống."
 msgid "Show individuals who are dead or couples where both partners are dead."
 msgstr "Hiện người mất hay cặp vợ chồng khi cả hai đều mất."
 
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals who died more than 100 years ago."
-msgstr "Hiện những người mất hơn 100 năm."
-
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals who died within the last 100 years."
-msgstr "Hiện những người mất trong 100 năm."
+#: resources/views/modules/surname-list/show-more.phtml
+msgid "Show less"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-preferences.phtml
@@ -10636,6 +10719,10 @@ msgstr "Hiện danh sách cây gia đình"
 #: resources/views/admin/trees-privacy.phtml
 msgid "Show living individuals"
 msgstr "Hiển thị người đang sống"
+
+#: resources/views/modules/surname-list/show-more.phtml
+msgid "Show more"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-privacy.phtml
@@ -10800,7 +10887,6 @@ msgstr "Hiện hình chiếu nổi trong hộp người."
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
-#: resources/views/modals/restriction-fields.phtml
 msgid "Show to managers"
 msgstr "Hiển thị cho Quản trị xem"
 
@@ -10808,7 +10894,6 @@ msgstr "Hiển thị cho Quản trị xem"
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
 #: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
-#: resources/views/modals/restriction-fields.phtml
 msgid "Show to members"
 msgstr "Hiển thị mọi thành viên xem"
 
@@ -10816,9 +10901,13 @@ msgstr "Hiển thị mọi thành viên xem"
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
 #: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
-#: resources/views/modals/restriction-fields.phtml
 msgid "Show to visitors"
 msgstr "Hiển thị cho mọi khách xem"
+
+#. I18N: Description of the “Messages” module
+#: app/Module/UserMessagesModule.php
+msgid "Show your most recent private messages."
+msgstr ""
 
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
@@ -11156,6 +11245,10 @@ msgctxt "Surname tradition"
 msgid "Spanish"
 msgstr "Tây Ban Nha"
 
+#: resources/views/modals/media-file-fields.phtml
+msgid "Specify a filename"
+msgstr ""
+
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Spokane, Washington, United States"
@@ -11281,9 +11374,13 @@ msgstr "Chuyện"
 msgid "Story title"
 msgstr "Tiêu đề chuyện"
 
+#: resources/views/admin/media.phtml
+msgid "Subfolders"
+msgstr ""
+
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 msgid "Subject"
 msgstr "Chủ đề"
 
@@ -11354,6 +11451,7 @@ msgstr "Surinam"
 #: resources/views/lists/individuals-table.phtml
 #: resources/views/lists/surnames-table.phtml
 #: resources/views/modules/statistics-chart/custom.phtml
+#: resources/views/modules/surname-list/table.phtml
 #: resources/views/search-phonetic-page.phtml
 msgid "Surname"
 msgstr "Tên Họ"
@@ -11361,6 +11459,10 @@ msgstr "Tên Họ"
 #: app/StatisticsData.php
 msgid "Surname distribution chart"
 msgstr "Biểu đồ phân bố họ"
+
+#: app/Module/SurnameListModule.php
+msgid "Surname explorer"
+msgstr ""
 
 #: resources/views/admin/trees-preferences.phtml
 msgid "Surname list style"
@@ -11393,6 +11495,10 @@ msgstr "Họ thay đổi để chỉ giới tính và tình trạng gia đình c
 #: app/SurnameTradition/PolishSurnameTradition.php
 msgid "Surnames are inflected to indicate an individual’s sex."
 msgstr "Họ thay đổi để chỉ giới tính của người."
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Surnames recorded together"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -11630,6 +11736,10 @@ msgstr ""
 msgid "The clippings cart allows you to take extracts from this family tree and download them as a GEDCOM file."
 msgstr "Xe chứa đoạn chép cho phép bạn rút ra (“các đoạn chép”) từ cây gia đình này và kết hợp chúng lại thành một file để tải về cũng như nhập chúng vào chương trình gia phả của bạn. File tải về được ở dạng fiel GEDCOM."
 
+#: resources/views/components/location-editor.phtml
+msgid "The co-ordinates could not be saved."
+msgstr ""
+
 #: resources/views/admin/trees-preferences.phtml
 msgid "The date and time of the last update"
 msgstr "Ngày tháng và t hời gian của lần cập nhật sau cùng"
@@ -11637,6 +11747,16 @@ msgstr "Ngày tháng và t hời gian của lần cập nhật sau cùng"
 #: app/Http/Controllers/Account.php app/Http/Controllers/MapDataSave.php
 #, php-format
 msgid "The details for “%s” have been updated."
+msgstr ""
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The earliest recorded birth was that of %1$s (%2$s)."
+msgstr ""
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The earliest recorded place was %1$s (%2$s)."
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
@@ -11788,6 +11908,10 @@ msgstr ""
 msgid "The help text has not been written for this item."
 msgstr "Văn bản hỗ trợ đã không được soạn cho mục này."
 
+#: resources/views/modules/surname-list/table.phtml
+msgid "The individual did not have a surname."
+msgstr ""
+
 #. I18N: Help text for the “Technical help contact” configuration setting
 #: resources/views/admin/trees-preferences.phtml
 msgid "The individual to be contacted about technical questions or errors encountered on your website."
@@ -11797,6 +11921,10 @@ msgstr "Người liên hệ để hỏi các vấn đề kỹ thuật hay sai l�
 #: resources/views/admin/trees-preferences.phtml
 msgid "The individual to contact about the genealogy data on this website."
 msgstr "Người liên hệ về các số liệu gia phả của site này."
+
+#: resources/views/modules/surname-list/table.phtml
+msgid "The individual’s surname is not known."
+msgstr ""
 
 #. I18N: %s are names of records, such as sources, repositories or individuals
 #: app/Http/Controllers/DeleteRecord.php
@@ -11955,6 +12083,12 @@ msgstr "Các tùy chọn cho mô đun “%s” đã được cập nhật."
 msgid "The prefix is optional, but recommended. By giving the table names a unique prefix you can let several different applications share the same database."
 msgstr "Tiền tố là tùy chọn, nhưng được khuyến nghị. Bằng cách đặt tên bảng một tiền tố duy nhất, bạn có thể cho phép một số ứng dụng khác nhau chia sẻ cùng một cơ sở dữ liệu."
 
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The records show %s family branch."
+msgid_plural "The records show %s family branches."
+msgstr[0] ""
+
 #: app/Http/Controllers/MergeFacts.php
 #, php-format
 msgid "The records “%1$s” and “%2$s” have been merged."
@@ -12025,6 +12159,12 @@ msgstr "Người gửi đã được tạo"
 #, php-format
 msgid "The surname is enclosed by slashes: <%s>John Paul /Smith/<%s>"
 msgstr "Họ được bao quanh bằng dấu gạch nghiêng: <%s>John Paul /Smith]<%s>"
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The surname of %s individual is unknown."
+msgid_plural "The surnames of %s individuals are unknown."
+msgstr[0] ""
 
 #: resources/views/admin/site-preferences.phtml
 #: resources/views/admin/users-edit.phtml
@@ -12156,6 +12296,12 @@ msgstr "Đang có các thay đổi để bạn xem chỉnh."
 msgid "There have been no changes within the last %s day."
 msgid_plural "There have been no changes within the last %s days."
 msgstr[0] "Không có thay đổi nay trong vòng %s ngày qua."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "There was %1$s family, with an average of %2$s children."
+msgid_plural "There were %1$s families, with an average of %2$s children."
+msgstr[0] ""
 
 #: resources/views/admin/control-panel.phtml
 msgid "There was an error checking for a new version."
@@ -12340,6 +12486,10 @@ msgstr "Đây là phiên bản webtrees mới nhất. Chưa có bản nâng cấ
 #: resources/views/admin/site-mail.phtml
 msgid "This is the name of the SMTP server. “localhost” means that the mail service is running on the same computer as your web server."
 msgstr "Đây là tên của máy chủ SMTP. 'localhost' có nghĩa là dịch vụ mail chạy trên cùng máy phục vụ web."
+
+#: resources/views/modules/user-welcome/welcome.phtml
+msgid "This is your personal home page. Only you can see it. Choose which blocks appear here for quick access to whatever you are working on."
+msgstr ""
 
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
@@ -12563,6 +12713,12 @@ msgstr ""
 msgid "This source is private."
 msgstr ""
 
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "This surname is recorded for %s individual."
+msgid_plural "This surname is recorded for %s individuals."
+msgstr[0] ""
+
 #. I18N: Help text for the “Add to TITLE header tag” configuration setting
 #: resources/views/admin/trees-preferences.phtml
 msgid "This text will be appended to each page title. It will be shown in the browser’s title bar, bookmarks, etc."
@@ -12702,6 +12858,7 @@ msgstr "TinyMCE™"
 #: resources/views/modals/media-file-fields.phtml
 #: resources/views/modals/source-fields.phtml
 #: resources/views/modules/census-assistant.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/gedcom-news/edit.phtml
 #: resources/views/modules/html/config.phtml
@@ -12991,6 +13148,7 @@ msgstr "Twin Falls, Idaho, United States"
 #: app/CustomTags/Heredis.php app/CustomTags/Legacy.php
 #: app/CustomTags/PhpGedView.php app/Gedcom.php
 #: resources/views/admin/site-logs.phtml
+#: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/media-list/page.phtml
 #: resources/views/modules/random-media/config.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
@@ -13050,6 +13208,7 @@ msgstr ""
 #: resources/views/admin/trees-create.phtml
 #: resources/views/admin/trees-preferences.phtml
 #: resources/views/modals/media-file-fields.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/matomo-analytics/form.phtml
 #: resources/views/modules/share-url/share.phtml
@@ -13136,6 +13295,10 @@ msgctxt "unknown sex"
 msgid "Unknown"
 msgstr "Không biết"
 
+#: app/SurnameIndexEntry.php
+msgid "Unknown surname"
+msgstr ""
+
 #: resources/views/edit/icon-fact-delete.phtml
 msgid "Unlink"
 msgstr ""
@@ -13201,6 +13364,11 @@ msgstr "Uruguay"
 #: app/Services/EmailService.php
 msgid "Use SMTP to send messages"
 msgstr "Dùng SMTP để gửi email"
+
+#: resources/views/modules/gedcom-news/edit.phtml
+#: resources/views/modules/user-blog/edit.phtml
+msgid "Use a custom timestamp"
+msgstr ""
 
 #: app/Module/FixSearchAndReplace.php
 msgid "Use a “?” to match a single character, use “*” to match zero or more characters."
@@ -13339,6 +13507,10 @@ msgstr "Người dùng"
 msgid "User’s account has been inactive too long: "
 msgstr "Tài khoản người dùng đã không hoạt động quá lâu: "
 
+#: resources/views/lists/individuals-table.phtml
+msgid "Uses recorded or estimated birth and death dates."
+msgstr ""
+
 #: app/StatisticsData.php
 msgid "Uzbekistan"
 msgstr "Uzbekistan"
@@ -13399,6 +13571,10 @@ msgstr "Phim"
 #: app/StatisticsData.php
 msgid "Vietnam"
 msgstr "Việt Nam"
+
+#: resources/views/modules/user-messages/user-messages.phtml
+msgid "View all messages"
+msgstr ""
 
 #: resources/views/modules/place-hierarchy/page.phtml
 #, php-format
@@ -13660,9 +13836,21 @@ msgstr "Yartzeit"
 msgid "Yahrzeiten"
 msgstr "Yahrzeiten"
 
+#: resources/views/modules/surname-list/distribution.phtml
+msgid "Year"
+msgstr ""
+
 #: resources/views/modules/timeline-chart/chart.phtml
 msgid "Year:"
 msgstr "Năm:"
+
+#: resources/views/admin/trees-privacy.phtml
+msgid "Years since birth"
+msgstr ""
+
+#: resources/views/admin/trees-privacy.phtml
+msgid "Years since death"
+msgstr ""
 
 #: app/StatisticsData.php
 msgid "Yemen"
@@ -13827,13 +14015,8 @@ msgstr "Bạn đã gửi thư sau đây cho một người dùng webtrees:"
 msgid "You should accept or reject all pending changes before upgrading."
 msgstr "Bạn phải chấp nhận hay từ chối các thay đổi chờ duyệt trước khi nâng cấp."
 
-#: app/Http/Controllers/Register.php
-#, php-format
-msgid "You should delete the \"%1$s\" from \"%2$s\" and try again."
-msgstr ""
-
 #. I18N: e.g. ‘You should delete the “https://” from “https://www.example.com” and try again.’
-#: app/Http/Controllers/Contact.php
+#: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 #, php-format
 msgid "You should delete the “%1$s” from “%2$s” and try again."
 msgstr "Bạn phải xóa “%1$s” khỏi “%2$s” và thử lại."
@@ -13971,6 +14154,7 @@ msgstr "chấp nhận"
 #: resources/views/modules/census-assistant.phtml
 #: resources/views/modules/lifespans-chart/page.phtml
 #: resources/views/modules/timeline-chart/page.phtml
+#: resources/views/search-advanced-page.phtml
 msgid "add"
 msgstr "thêm"
 
@@ -14043,15 +14227,15 @@ msgstr "danh mục các nút danh sách"
 #: resources/js/webtrees/confirm.js resources/views/admin/analytics-edit.phtml
 #: resources/views/admin/broadcast.phtml resources/views/admin/components.phtml
 #: resources/views/admin/email-page.phtml
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/map-import-form.phtml
 #: resources/views/admin/site-mail.phtml
 #: resources/views/admin/site-preferences.phtml
 #: resources/views/admin/site-registration.phtml
 #: resources/views/admin/tags.phtml
 #: resources/views/admin/trees-preferences.phtml
-#: resources/views/admin/trees-privacy.phtml resources/views/contact-page.phtml
-#: resources/views/edit-blocks-page.phtml
+#: resources/views/admin/trees-privacy.phtml
+#: resources/views/components/location-editor.phtml
+#: resources/views/contact-page.phtml resources/views/edit-blocks-page.phtml
 #: resources/views/edit/change-family-members.phtml
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 #: resources/views/edit/link-child-to-family.phtml
@@ -14116,6 +14300,7 @@ msgstr ""
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 msgid "close"
 msgstr "đóng"
@@ -14196,7 +14381,7 @@ msgstr "từ chối"
 msgid "decline all"
 msgstr "từ chối tất cả"
 
-#: resources/views/admin/location-edit.phtml
+#: resources/views/components/location-editor.phtml
 msgid "degrees"
 msgstr "độ"
 
@@ -14207,15 +14392,10 @@ msgstr "độ"
 #: resources/views/admin/modules.phtml resources/views/admin/site-logs.phtml
 #: resources/views/admin/users-cleanup.phtml
 #: resources/views/edit-account-page.phtml
+#: resources/views/message-subject.phtml
 #: resources/views/modules/stories/config.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 msgid "delete"
 msgstr "xóa"
-
-#: resources/views/modules/user-messages/user-messages.phtml
-#, fuzzy
-msgid "delete selected messages"
-msgstr "bỏ những thư đã chọn"
 
 #: resources/views/admin/locations.phtml
 #, fuzzy
@@ -14509,8 +14689,7 @@ msgstr "tiếp theo"
 msgid "no"
 msgstr "không"
 
-#: app/Http/Controllers/TreePreferences.php
-#: app/Module/RelationshipsChartModule.php app/Services/EmailService.php
+#: app/Http/Controllers/TreePreferences.php app/Services/EmailService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "none"
 msgstr "không ai"
@@ -14664,7 +14843,7 @@ msgstr ""
 msgid "religious name"
 msgstr "tên đạo"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 #, fuzzy
 msgid "reply"
 msgstr "trả lời"
@@ -14685,7 +14864,6 @@ msgstr ""
 #. I18N: A button label.
 #: resources/views/admin/analytics-edit.phtml
 #: resources/views/admin/components.phtml
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/merge-records-step-2.phtml
 #: resources/views/admin/modules.phtml resources/views/admin/site-mail.phtml
 #: resources/views/admin/site-preferences.phtml
@@ -14695,6 +14873,7 @@ msgstr ""
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit-account-page.phtml
 #: resources/views/edit-blocks-page.phtml
 #: resources/views/edit/change-family-members.phtml
@@ -14772,7 +14951,7 @@ msgstr "không chọn gì cả"
 
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 #, fuzzy
 msgid "send"
 msgstr "gửi"
@@ -14806,6 +14985,7 @@ msgstr ""
 #: resources/views/lists/anniversaries-list.phtml
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/recent-changes/changes-list.phtml
+#: resources/views/modules/relationships-chart/more.phtml
 #: resources/views/modules/user-blog/list.phtml
 #: resources/views/modules/yahrzeit/list.phtml
 msgid "show more"
@@ -14933,7 +15113,6 @@ msgctxt "unknown family"
 msgid "unknown"
 msgstr "không biết"
 
-#: app/Module/RelationshipsChartModule.php
 #: resources/views/setup/step-2-server-checks.phtml
 msgid "unlimited"
 msgstr "không giới hạn"
@@ -15096,11 +15275,12 @@ msgstr "…"
 
 #: app/Census/CensusColumnSurnameGivenNames.php app/Family.php
 #: app/Individual.php app/Module/AbstractIndividualListModule.php
-#: resources/views/lists/surnames-bullet-list.phtml
+#: app/SurnameIndexEntry.php resources/views/lists/surnames-bullet-list.phtml
 #: resources/views/lists/surnames-column-list.phtml
 #: resources/views/lists/surnames-compact-list.phtml
 #: resources/views/lists/surnames-table.phtml
 #: resources/views/lists/surnames-tag-cloud.phtml
+#: resources/views/modules/surname-list/frequencies.phtml
 msgctxt "Unknown surname"
 msgid "…"
 msgstr "…"

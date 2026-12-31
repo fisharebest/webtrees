@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 16:13+0000\n"
+"POT-Creation-Date: 2026-12-31 16:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -182,6 +182,20 @@ msgstr[1] "%s jours"
 msgid "%s does not exist."
 msgstr "%s n’existe pas."
 
+#: resources/views/modules/surname-list/place.phtml
+#, php-format
+msgid "%s event"
+msgid_plural "%s events"
+msgstr[0] ""
+msgstr[1] ""
+
+#: resources/views/modules/surname-list/families.phtml
+#, php-format
+msgid "%s family"
+msgid_plural "%s families"
+msgstr[0] ""
+msgstr[1] ""
+
 #: app/Http/Controllers/SearchReplace.php
 #, php-format
 msgid "%s family has been updated."
@@ -206,6 +220,7 @@ msgstr[1] "%s petits-enfants"
 
 #: app/Module/LifespansChartModule.php
 #: resources/views/admin/trees-unconnected.phtml
+#: resources/views/modules/surname-list/place.phtml
 #, php-format
 msgid "%s individual"
 msgid_plural "%s individuals"
@@ -218,6 +233,13 @@ msgid "%s individual has been updated."
 msgid_plural "%s individuals have been updated."
 msgstr[0] "%s individu a été mis à jour."
 msgstr[1] "%s individus ont été mis à jour."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "%s individual has no surname."
+msgid_plural "%s individuals have no surname."
+msgstr[0] ""
+msgstr[1] ""
 
 #: app/Module/UserMessagesModule.php
 #, php-format
@@ -351,9 +373,8 @@ msgstr[0] "%s–%s an"
 msgstr[1] "%s–%s ans"
 
 #: resources/views/admin/data-fix-select.phtml
-#: resources/views/edit/add-fact-row.phtml
+#: resources/views/edit/add-fact-row.phtml resources/views/messages-page.phtml
 #: resources/views/modules/privacy-policy/admin.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 msgid "&lt;select&gt;"
 msgstr "&lt;sélectionner&gt;"
 
@@ -1006,15 +1027,12 @@ msgid "Add a brother"
 msgstr "Ajouter un frère"
 
 #: app/Http/Controllers/AddChildToFamily.php
+#: app/Http/Controllers/AddChildToIndividual.php
 #: resources/views/family-page-menu.phtml
 #: resources/views/modules/relatives/family.phtml
+#: resources/views/modules/relatives/tab.phtml
 msgid "Add a child"
 msgstr "Ajouter un nouvel enfant"
-
-#: app/Http/Controllers/AddChildToIndividual.php
-#: resources/views/modules/relatives/tab.phtml
-msgid "Add a child to create a one-parent family"
-msgstr "Ajouter un enfant pour obtenir une famille monoparentale"
 
 #: app/Http/Controllers/AddChildToFamily.php
 #: resources/views/family-page-children.phtml
@@ -1030,6 +1048,7 @@ msgstr "Ajouter un évènement"
 
 #: app/Http/Controllers/AddParentToIndividual.php
 #: resources/views/family-page-grandparents.phtml
+#: resources/views/modules/relatives/family.phtml
 #: resources/views/modules/relatives/tab.phtml
 msgid "Add a father"
 msgstr "Ajouter un nouveau père"
@@ -1069,6 +1088,7 @@ msgstr "Ajouter un nouvel objet média"
 
 #: app/Http/Controllers/AddParentToIndividual.php
 #: resources/views/family-page-grandparents.phtml
+#: resources/views/modules/relatives/family.phtml
 #: resources/views/modules/relatives/tab.phtml
 msgid "Add a mother"
 msgstr "Ajouter une nouvelle mère"
@@ -1489,6 +1509,10 @@ msgstr "Alias"
 msgid "Alive"
 msgstr "Vivant"
 
+#: resources/views/lists/individuals-table.phtml
+msgid "Alive in year"
+msgstr ""
+
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 #, fuzzy
@@ -1500,7 +1524,6 @@ msgstr "Vivant ou décédé"
 #: resources/views/lists/datatables-attributes.phtml
 #: resources/views/modules/faq/config.phtml
 #: resources/views/modules/random-media/config.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/xml/reports/ahnentafel_report.xml
 #: resources/xml/reports/descendancy_report.xml
 #: resources/xml/reports/individual_ext_report.xml
@@ -1666,8 +1689,6 @@ msgid "Anguilla"
 msgstr "Anguilla"
 
 #: resources/views/lists/anniversaries-table.phtml
-#: resources/views/lists/families-table.phtml
-#: resources/views/lists/individuals-table.phtml
 #: resources/views/modules/share-anniversary/share.phtml
 #: resources/views/modules/yahrzeit/table.phtml
 msgid "Anniversary"
@@ -1751,7 +1772,7 @@ msgstr ""
 msgid "Are you sure you want to delete this fact?"
 msgstr "Confirmez-vous la suppression de cet élément&nbsp;?"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 msgid "Are you sure you want to delete this message? It cannot be retrieved later."
 msgstr "Confirmez-vous la suppression de ce message&nbsp;? Toute suppression est définitive."
 
@@ -2264,7 +2285,7 @@ msgid "Birthplace contains"
 msgstr "Lieu de naissance contient"
 
 #. I18N: Name of a module/report
-#: app/Module/BirthReportModule.php
+#: app/Module/BirthReportModule.php app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/birth_report.xml
 msgid "Births"
@@ -2274,6 +2295,10 @@ msgstr "Naissances"
 #: resources/views/modules/statistics-chart/individual-events.phtml
 msgid "Births by century"
 msgstr "Naissances par siècle"
+
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Births, marriages and deaths by decade"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -3153,11 +3178,6 @@ msgstr "Mariage légal"
 msgid "Common-law marriage"
 msgstr ""
 
-#. I18N: Description of the “Messages” module
-#: app/Module/UserMessagesModule.php
-msgid "Communicate directly with other users, using private messages."
-msgstr "Communiquer directement avec d’autres utilisateurs, en utilisant des messages privés."
-
 #: app/StatisticsData.php
 msgid "Comoros"
 msgstr "Comores"
@@ -3202,6 +3222,10 @@ msgstr "Connexion à la base de données"
 
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "Connection type"
+msgstr ""
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Connections"
 msgstr ""
 
 #. I18N: Name of a module
@@ -3376,6 +3400,10 @@ msgstr ""
 #: resources/views/modals/create-media-object.phtml
 msgid "Create a media object"
 msgstr "Créer un nouvel objet média"
+
+#: resources/views/modules/relatives/tab.phtml
+msgid "Create a new family"
+msgstr ""
 
 #: app/Elements/XrefRepository.php
 #: resources/views/modals/create-repository.phtml
@@ -3928,7 +3956,7 @@ msgstr "Les plages de dates sont utilisées pour indiquer qu’un évènement, c
 msgid "Date registered"
 msgstr "Déclaration"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 msgid "Date sent"
 msgstr "Date d’envoi"
 
@@ -4135,7 +4163,7 @@ msgid "Death places"
 msgstr "Lieux de décès"
 
 #. I18N: Name of a module/report
-#: app/Module/DeathReportModule.php
+#: app/Module/DeathReportModule.php app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/death_report.xml
 msgid "Deaths"
@@ -4192,7 +4220,6 @@ msgstr "Diplôme"
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/stories/config.phtml
 #: resources/views/modules/user-blog/list.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/views/record-page-menu.phtml
 msgid "Delete"
 msgstr "Supprimer"
@@ -4351,6 +4378,10 @@ msgstr "Afficher et gérer les pages préférées d’un arbre généalogique."
 msgid "Display and manage a user’s favorite pages."
 msgstr "Afficher et gérer les pages favorites d’un utilisateur."
 
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Distribution"
+msgstr ""
+
 #: app/Gedcom.php resources/views/lists/families-table.phtml
 msgid "Divorce"
 msgstr "Divorce"
@@ -4473,10 +4504,14 @@ msgstr "Équateur"
 
 #: app/Http/Controllers/MapDataEdit.php resources/views/admin/locations.phtml
 #: resources/views/admin/users-table-options.phtml
-#: resources/views/admin/users.phtml resources/views/edit/icon-fact-edit.phtml
+#: resources/views/admin/users.phtml
+#: resources/views/components/edit-coordinates.phtml
+#: resources/views/edit/icon-fact-edit.phtml
 #: resources/views/media-page-details.phtml
 #: resources/views/media-page-menu.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/faq/show.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/stories/config.phtml
 #: resources/views/modules/user-blog/list.phtml
@@ -4532,10 +4567,6 @@ msgstr "Éditer l’utilisateur"
 msgid "Edit this individual and replace their details with your own."
 msgstr "Modifier cette personne et remplacer ses données par les vôtres."
 
-#: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
-msgid "Edit with all GEDCOM tags"
-msgstr ""
-
 #: app/Enums/Role.php resources/views/admin/users-edit.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
 #: resources/views/pending-changes-page.phtml
@@ -4578,7 +4609,6 @@ msgstr "Courriel"
 #: resources/views/emails/register-notify-html.phtml
 #: resources/views/emails/register-notify-text.phtml
 #: resources/views/modules/privacy-policy/admin.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 #: resources/views/register-page.phtml
 #: resources/views/setup/step-5-administrator.phtml
 msgid "Email address"
@@ -4750,6 +4780,7 @@ msgstr ""
 #: app/Gedcom.php resources/views/modules/gedcom-stats/statistics.phtml
 #: resources/views/modules/html/template-statistics.phtml
 #: resources/views/modules/statistics-chart/individual-events.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/modules/todays-events/config.phtml
 #: resources/views/modules/upcoming-events/config.phtml
 msgid "Events"
@@ -4806,6 +4837,10 @@ msgstr ""
 #: resources/views/register-page.phtml
 msgid "Explain why you are requesting an account."
 msgstr "Expliquer pourquoi vous demandez un compte."
+
+#: app/Module/SurnameListModule.php
+msgid "Explore surnames and their recorded forms."
+msgstr ""
 
 #: resources/views/admin/trees.phtml
 msgid "Export"
@@ -4984,11 +5019,17 @@ msgstr "Îles Falkland (Malvinas)"
 #: resources/views/modules/html/template-statistics.phtml
 #: resources/views/modules/place-hierarchy/events.phtml
 #: resources/views/modules/place-hierarchy/sidebar.phtml
+#: resources/views/modules/surname-list/surname.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml resources/xml/reports/fact_sources.xml
 msgid "Families"
 msgstr "Familles"
+
+#: app/Module/SurnameListModule.php
+#, php-format
+msgid "Families connecting %1$s and %2$s"
+msgstr ""
 
 #: app/Statistics.php
 #: resources/views/modules/statistics-chart/chart-sources.phtml
@@ -5028,6 +5069,10 @@ msgstr "Livret de famille"
 #, php-format
 msgid "Family book of %s"
 msgstr "Livret de famille de %s"
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Family branches"
+msgstr ""
 
 #: app/Gedcom.php
 msgid "Family census"
@@ -5302,10 +5347,6 @@ msgid "Find a source"
 msgstr "Chercher une source"
 
 #: app/Module/RelationshipsChartModule.php
-msgid "Find all possible relationships"
-msgstr "Trouver tous les liens de parenté possibles"
-
-#: app/Module/RelationshipsChartModule.php
 msgid "Find any relationship"
 msgstr "Trouver une relation de parenté"
 
@@ -5315,18 +5356,9 @@ msgid "Find duplicates"
 msgstr "Rechercher les doublons"
 
 #: app/Module/RelationshipsChartModule.php
-msgid "Find other relationships"
-msgstr "Trouver d’autres relations de parenté"
-
-#: app/Module/RelationshipsChartModule.php
 #: resources/views/modules/relationships-chart/page.phtml
 msgid "Find relationships via ancestors"
 msgstr "Trouver des relations de parenté via des ancêtres"
-
-#: app/Module/RelationshipsChartModule.php
-#: resources/views/modules/relationships-chart/page.phtml
-msgid "Find the closest relationships"
-msgstr "Trouver les plus proches liens de parenté"
 
 #: app/Http/Controllers/Unconnected.php resources/views/admin/trees.phtml
 msgid "Find unrelated individuals"
@@ -5536,7 +5568,7 @@ msgid "Friend"
 msgstr "Ami"
 
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
-#: resources/views/message-page.phtml
+#: resources/views/message-page.phtml resources/views/messages-page.phtml
 msgctxt "Email sender"
 msgid "From"
 msgstr "de"
@@ -5748,6 +5780,7 @@ msgstr "Prénom"
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/given-names-table.phtml
 #: resources/views/lists/individuals-table.phtml
+#: resources/views/modules/surname-list/surname.phtml
 msgid "Given names"
 msgstr "Prénom(s)"
 
@@ -6127,11 +6160,6 @@ msgstr "Maisonnée"
 msgid "Houston, Texas, United States"
 msgstr "Houston, Texas, États-Unis"
 
-#. I18N: Configuration option
-#: resources/views/modules/relationships-chart/config.phtml
-msgid "How much recursion to use when searching for relationships"
-msgstr "Combien de récursivité à utiliser lors de la recherche de relations de parenté"
-
 #: app/StatisticsData.php
 msgid "Hungary"
 msgstr "Hongrie"
@@ -6391,6 +6419,11 @@ msgstr "Inclure les personnes associées"
 msgid "Include individuals with “%s” as a married name"
 msgstr "Inclure les personnes avec des «&nbsp;%s&nbsp;» comme un nom de femme mariée"
 
+#: resources/views/lists/individuals-table.phtml
+#: resources/views/modules/surname-list/page.phtml
+msgid "Include married names"
+msgstr ""
+
 #. I18N: Label for check-box
 #: resources/views/admin/media.phtml
 #: resources/views/modules/media-list/page.phtml
@@ -6511,6 +6544,10 @@ msgstr "Personne ayant vécu le plus longtemps"
 #: resources/views/modules/place-hierarchy/sidebar.phtml
 #: resources/views/modules/random-media/config.phtml
 #: resources/views/modules/statistics-chart/custom.phtml
+#: resources/views/modules/surname-list/frequencies.phtml
+#: resources/views/modules/surname-list/geography.phtml
+#: resources/views/modules/surname-list/surname.phtml
+#: resources/views/modules/surname-list/table.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml resources/xml/reports/fact_sources.xml
@@ -6611,6 +6648,13 @@ msgstr "Île de Man"
 #: app/StatisticsData.php
 msgid "Israel"
 msgstr "Israël"
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "It appears in %s form."
+msgid_plural "It appears in %s different forms."
+msgstr[0] ""
+msgstr[1] ""
 
 #: resources/views/admin/upgrade/steps.phtml
 msgid "It can take several minutes to download and install the upgrade. Be patient."
@@ -6910,8 +6954,8 @@ msgid "Latest marriage"
 msgstr "Dernier mariage"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit/input-addon-coordinates.phtml
 #: resources/views/fact-place.phtml
 #: resources/views/modules/place-hierarchy/popup.phtml
@@ -7052,8 +7096,8 @@ msgstr "Relier ce compte utilisateur à la fiche d’un individu."
 
 #: app/Http/Controllers/LinkChildToFamily.php
 #: resources/views/modules/relatives/tab.phtml
-msgid "Link this individual to an existing family as a child"
-msgstr "Relier cette personne à une famille existante comme enfant"
+msgid "Link this individual to an existing family as a child, or change their pedigree"
+msgstr ""
 
 #: resources/views/media-page-menu.phtml
 #: resources/views/modals/link-media-to-family.phtml
@@ -7124,6 +7168,7 @@ msgstr "Emplacement"
 #: resources/views/admin/merge-records-step-1.phtml
 #: resources/views/lists/locations-table.phtml
 #: resources/views/modules/place-hierarchy/sidebar.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/record-page-links.phtml
 #: resources/views/search-general-page.phtml
 #: resources/views/search-results.phtml
@@ -7164,8 +7209,8 @@ msgid "Longest marriage"
 msgstr "Mariage le plus long"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit/input-addon-coordinates.phtml
 #: resources/views/fact-place.phtml
 #: resources/views/modules/place-hierarchy/popup.phtml
@@ -7346,6 +7391,10 @@ msgstr ""
 msgid "Mapbox"
 msgstr ""
 
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Maps"
+msgstr ""
+
 #: app/Module/StatisticsChartModule.php
 #: resources/views/edit/initialize-calendar-popup.phtml
 msgctxt "NOMINATIVE"
@@ -7511,6 +7560,7 @@ msgstr "Contrat de mariage"
 
 #. I18N: Name of a module/report
 #: app/Module/MarriageReportModule.php
+#: app/Services/SurnameStatisticsService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 #: resources/xml/reports/marriage_report.xml
 msgid "Marriages"
@@ -7745,6 +7795,7 @@ msgstr "Message"
 
 #. I18N: A configuration setting
 #. I18N: Name of a module
+#: app/Http/Controllers/Messages.php app/Module/ModuleThemeTrait.php
 #: app/Module/UserMessagesModule.php resources/views/admin/site-mail.phtml
 msgid "Messages"
 msgstr "Messages"
@@ -7788,11 +7839,35 @@ msgstr "Service militaire"
 msgid "Minimum age for consent"
 msgstr ""
 
+#: app/ResearchTasks.php
+msgid "Missing birth date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing birthplace"
+msgstr ""
+
 #. I18N: Name of a module/report
 #: app/Module/MissingFactsReportModule.php
 #: resources/xml/reports/missing_facts_report.xml
 msgid "Missing data"
 msgstr "Données manquantes"
+
+#: app/ResearchTasks.php
+msgid "Missing death date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing marriage date"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing place of death"
+msgstr ""
+
+#: app/ResearchTasks.php
+msgid "Missing place of marriage"
+msgstr ""
 
 #: app/Enums/Role.php resources/views/admin/users-edit.phtml
 msgid "Moderator"
@@ -7996,6 +8071,7 @@ msgstr "Mount Timpanogos, Utah, États-Unis"
 
 #: resources/views/admin/components.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/favorites/favorites.phtml
 msgid "Move down"
 msgstr "Déplacer vers le bas"
 
@@ -8005,6 +8081,7 @@ msgstr "Déplacer l'objet média ?"
 
 #: resources/views/admin/components.phtml
 #: resources/views/modules/faq/config.phtml
+#: resources/views/modules/favorites/favorites.phtml
 msgid "Move up"
 msgstr "Déplacer vers le haut"
 
@@ -8095,6 +8172,7 @@ msgstr "Suffix du nom"
 
 #: resources/views/admin/tags.phtml
 #: resources/views/modules/statistics-chart/names.phtml
+#: resources/views/modules/surname-list/surname.phtml
 #: resources/views/search-replace-page.phtml
 #: resources/xml/reports/cemetery_report.xml
 #: resources/xml/reports/death_report.xml
@@ -8354,7 +8432,11 @@ msgstr "Recherche infructueuse."
 msgid "No signed-in and no anonymous users"
 msgstr "Aucun utilisateur connecté"
 
-#: app/Module/AbstractIndividualListModule.php
+#: app/ResearchTasks.php
+msgid "No source citations"
+msgstr ""
+
+#: app/Module/AbstractIndividualListModule.php app/SurnameIndexEntry.php
 msgid "No surname"
 msgstr ""
 
@@ -8444,6 +8526,7 @@ msgstr "Non vérifié par l’utilisateur"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/media-object-fields.phtml
 #: resources/views/modals/note-object-fields.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/notes/tab.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
@@ -8512,7 +8595,7 @@ msgstr "Notes"
 msgid "Nothing found to cleanup"
 msgstr "Rien à supprimer"
 
-#: resources/views/admin/location-edit.phtml
+#: resources/views/components/location-editor.phtml
 msgid "Nothing found."
 msgstr "Rien trouvé ou tâche complétée."
 
@@ -8675,7 +8758,6 @@ msgid "Only add new records"
 msgstr "Ajouter seulement les nouveaux enregistrements"
 
 #: app/Elements/RestrictionNotice.php app/Enums/Restriction.php
-#: resources/views/modals/restriction-fields.phtml
 msgid "Only managers can edit"
 msgstr "Seuls les gestionnaires peuvent modifier"
 
@@ -8754,8 +8836,16 @@ msgstr "Autres évènements à afficher dans les tableaux"
 msgid "Other preferences"
 msgstr "Autres paramètres"
 
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Other surnames of partners"
+msgstr ""
+
 #: app/Module/PrivacyPolicy.php
 msgid "Our data protection officer can be contacted at:"
+msgstr ""
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Overview"
 msgstr ""
 
 #: app/Elements/RelationIsDescriptor.php
@@ -8902,6 +8992,10 @@ msgstr "Parents, frères et sœurs"
 msgid "Parent’s age"
 msgstr "Age des parents"
 
+#: resources/views/modules/surname-list/frequencies.phtml
+msgid "Partners"
+msgstr ""
+
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
 #: resources/views/admin/users-create.phtml
@@ -8921,6 +9015,10 @@ msgstr "Mot de passe"
 #: resources/views/register-page.phtml
 msgid "Passwords must be at least 8 characters long and are case-sensitive, so that “secret” is different from “SECRET”."
 msgstr "Les mots de passe doivent comporter au minimum 8 caractères et sont sensibles à la casse, alors le mot «&nbsp;secret&nbsp;» est différent de «&nbsp;SECRET&nbsp;»."
+
+#: resources/views/modules/surname-list/distribution.phtml
+msgid "Pause"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -9066,12 +9164,13 @@ msgstr "Pitcairn"
 #: app/CustomTags/Ancestry.php app/CustomTags/FamilyTreeBuilder.php
 #: app/CustomTags/GedcomL.php app/CustomTags/Legacy.php app/Gedcom.php
 #: app/Http/Controllers/HelpText.php app/Module/FixCemeteryTag.php
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/locations.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 #: resources/views/modules/census-assistant.phtml
 #: resources/views/modules/lifespans-chart/page.phtml
+#: resources/views/modules/surname-list/geography.phtml
 #: resources/views/search-phonetic-page.phtml
 #: resources/xml/reports/bdm_report.xml resources/xml/reports/birth_report.xml
 #: resources/xml/reports/death_report.xml
@@ -9227,11 +9326,16 @@ msgstr "Lieu de résidence"
 msgid "Places"
 msgstr "Lieux"
 
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Places not shown on the map"
+msgstr ""
+
 #: resources/views/modules/random-media/slide-show.phtml
+#: resources/views/modules/surname-list/distribution.phtml
 msgid "Play"
 msgstr "Démarrer"
 
-#: app/Http/Controllers/Contact.php
+#: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 msgid "Please enter a valid email address."
 msgstr "Merci de fournir une adresse courriel valide."
 
@@ -9248,6 +9352,10 @@ msgstr "Pologne"
 msgctxt "Surname tradition"
 msgid "Polish"
 msgstr "Polonais"
+
+#: resources/views/modules/surname-list/geography.phtml
+msgid "Population"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
@@ -9462,7 +9570,7 @@ msgid "Quick individual facts"
 msgstr "Faits en accès rapide pour la saisie d’individus"
 
 #. I18N: When replying to an email, the subject becomes “RE: subject”
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 msgid "RE: "
 msgstr "RE : "
 
@@ -9507,7 +9615,6 @@ msgstr "Modifier l’ordre des enfants"
 
 #: app/Http/Controllers/ReorderFamilies.php
 #: resources/views/individual-page-menu.phtml
-#: resources/views/modules/relatives/tab.phtml
 msgid "Re-order families"
 msgstr "Réorganiser les familles"
 
@@ -9562,6 +9669,10 @@ msgstr "Numéro RIN (Record ID Number)"
 #: app/Gedcom.php
 msgid "Record file number"
 msgstr "Numéro RFN (Record File Number)"
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Recorded forms"
+msgstr ""
 
 #: resources/views/modules/fix-search-and-replace/options.phtml
 #: resources/views/modules/statistics-chart/other-records.phtml
@@ -9825,7 +9936,7 @@ msgid "Research task"
 msgstr "Tâche à faire"
 
 #. I18N: Name of a module. Tasks that need further research.
-#: app/Module/ResearchTaskModule.php
+#: app/Module/ResearchTaskModule.php resources/views/lists/research-tasks.phtml
 msgid "Research tasks"
 msgstr "Tâches à faire"
 
@@ -10117,7 +10228,8 @@ msgstr "Signature de l’annulation (divorce)"
 
 #. I18N: A button label.
 #. I18N: Name of a module
-#: app/Module/SearchMenuModule.php resources/views/admin/location-edit.phtml
+#: app/Module/SearchMenuModule.php
+#: resources/views/components/location-editor.phtml
 #: resources/views/layouts/default.phtml
 #: resources/views/modules/descendancy/sidebar.phtml
 #: resources/views/modules/fix-place-names/options.phtml
@@ -10172,10 +10284,6 @@ msgstr "Méthode de recherche"
 msgid "Search text/pattern"
 msgstr "Recherche texte/motif"
 
-#: resources/views/modules/relationships-chart/config.phtml
-msgid "Searching for all possible relationships can take a lot of time in complex trees."
-msgstr "Rechercher toutes les relations de parenté possibles peut prendre beaucoup de temps dans les arbres complexes."
-
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Seattle, Washington, United States"
@@ -10224,10 +10332,6 @@ msgstr "Choisir des individus par lieu ou par date"
 msgid "Select records from your family tree and save them as a GEDCOM file."
 msgstr "Sélectionner les documents de votre arbre généalogique et les enregistrer dans un fichier GEDCOM."
 
-#: resources/views/modules/statistics-chart/custom.phtml
-msgid "Select the desired age interval"
-msgstr "Sélectionnez l’intervalle d’âge souhaité"
-
 #: resources/views/admin/merge-records-step-2.phtml
 msgid "Select the facts and events to keep from both records."
 msgstr "Sélectionner les faits et événements à conserver dans les deux enregistrements."
@@ -10267,8 +10371,7 @@ msgid "Seller"
 msgstr "Vendeur"
 
 #: app/Http/Controllers/Contact.php app/Http/Controllers/Message.php
-#: app/StatisticsData.php
-#: resources/views/modules/user-messages/user-messages.phtml
+#: app/StatisticsData.php resources/views/messages-page.phtml
 #: resources/views/pending-changes-page.phtml
 msgid "Send a message"
 msgstr "Envoi de message"
@@ -10553,6 +10656,10 @@ msgstr "Afficher un curseur indiquant l’âge"
 msgid "Show children of ancestors"
 msgstr "Afficher les enfants des ancêtres"
 
+#: resources/views/modules/surname-list/frequency-bar.phtml
+msgid "Show connecting families"
+msgstr ""
+
 #: resources/views/lists/families-table.phtml
 msgid "Show couples where either partner married more than once."
 msgstr "Afficher les couples où les deux conjoints se sont mariés plus d’une fois."
@@ -10564,14 +10671,6 @@ msgstr "Affichage des couples dont seule la femme est décédée en date d’auj
 #: resources/views/lists/families-table.phtml
 msgid "Show couples where only the male partner is dead."
 msgstr "Affichage des couples dont seul le conjoint est décédé en date d’aujourd’hui."
-
-#: resources/views/lists/families-table.phtml
-msgid "Show couples who married more than 100 years ago."
-msgstr "Affichage des couples mariés depuis plus de 100 ans."
-
-#: resources/views/lists/families-table.phtml
-msgid "Show couples who married within the last 100 years."
-msgstr "Affichage des couples mariés depuis moins de 100 ans."
 
 #: resources/views/lists/families-table.phtml
 msgid "Show couples with an unknown marriage date."
@@ -10591,14 +10690,6 @@ msgstr "Montrer les personnes décédées"
 msgid "Show divorced couples."
 msgstr "Affichage des couples divorcés."
 
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals born more than 100 years ago."
-msgstr "Affichage des personnes nées depuis plus de 100 ans."
-
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals born within the last 100 years."
-msgstr "Affichage des personnes nées depuis moins de 100 ans."
-
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 msgid "Show individuals who are alive or couples where both partners are alive."
@@ -10609,13 +10700,9 @@ msgstr "Affichage des personnes vivantes ou des couples dont les deux conjoints 
 msgid "Show individuals who are dead or couples where both partners are dead."
 msgstr "Affichage des personnes décédées ou des couples dont les deux conjoints sont décédés en date d’aujourd’hui."
 
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals who died more than 100 years ago."
-msgstr "Affichage des personnes décédées depuis plus de 100 ans."
-
-#: resources/views/lists/individuals-table.phtml
-msgid "Show individuals who died within the last 100 years."
-msgstr "Affichage des personnes décédées depuis moins de 100 ans."
+#: resources/views/modules/surname-list/show-more.phtml
+msgid "Show less"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-preferences.phtml
@@ -10626,6 +10713,10 @@ msgstr "Afficher la liste des arbres"
 #: resources/views/admin/trees-privacy.phtml
 msgid "Show living individuals"
 msgstr "Montrer les individus vivants"
+
+#: resources/views/modules/surname-list/show-more.phtml
+msgid "Show more"
+msgstr ""
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-privacy.phtml
@@ -10790,7 +10881,6 @@ msgstr "Afficher les vignettes des individus dans les diagrammes et les familles
 
 #: app/Auth.php app/Elements/RestrictionNotice.php app/Enums/AccessLevel.php
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
-#: resources/views/modals/restriction-fields.phtml
 msgid "Show to managers"
 msgstr "Montrer aux gestionnaires"
 
@@ -10798,7 +10888,6 @@ msgstr "Montrer aux gestionnaires"
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
 #: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
-#: resources/views/modals/restriction-fields.phtml
 msgid "Show to members"
 msgstr "Montrer aux membres"
 
@@ -10806,9 +10895,13 @@ msgstr "Montrer aux membres"
 #: app/Enums/Restriction.php app/Http/Controllers/TreePrivacy.php
 #: resources/views/admin/control-panel.phtml
 #: resources/views/admin/trees-privacy.phtml
-#: resources/views/modals/restriction-fields.phtml
 msgid "Show to visitors"
 msgstr "Montrer aux visiteurs"
+
+#. I18N: Description of the “Messages” module
+#: app/Module/UserMessagesModule.php
+msgid "Show your most recent private messages."
+msgstr ""
 
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
@@ -11143,6 +11236,10 @@ msgctxt "Surname tradition"
 msgid "Spanish"
 msgstr "Espagnol"
 
+#: resources/views/modals/media-file-fields.phtml
+msgid "Specify a filename"
+msgstr ""
+
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Spokane, Washington, United States"
@@ -11267,9 +11364,13 @@ msgstr "Histoire"
 msgid "Story title"
 msgstr "Titre de l’histoire"
 
+#: resources/views/admin/media.phtml
+msgid "Subfolders"
+msgstr ""
+
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 msgid "Subject"
 msgstr "Objet"
 
@@ -11339,6 +11440,7 @@ msgstr "Suriname"
 #: resources/views/lists/individuals-table.phtml
 #: resources/views/lists/surnames-table.phtml
 #: resources/views/modules/statistics-chart/custom.phtml
+#: resources/views/modules/surname-list/table.phtml
 #: resources/views/search-phonetic-page.phtml
 msgid "Surname"
 msgstr "Nom de famille"
@@ -11346,6 +11448,10 @@ msgstr "Nom de famille"
 #: app/StatisticsData.php
 msgid "Surname distribution chart"
 msgstr "Diagramme de répartition des prénoms"
+
+#: app/Module/SurnameListModule.php
+msgid "Surname explorer"
+msgstr ""
 
 #: resources/views/admin/trees-preferences.phtml
 msgid "Surname list style"
@@ -11378,6 +11484,10 @@ msgstr "La terminaison du nom peut varier pour indiquer le genre et le statut ma
 #: app/SurnameTradition/PolishSurnameTradition.php
 msgid "Surnames are inflected to indicate an individual’s sex."
 msgstr "La terminaison du nom peut varier pour indiquer le genre de l’individu."
+
+#: resources/views/modules/surname-list/surname.phtml
+msgid "Surnames recorded together"
+msgstr ""
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -11614,6 +11724,10 @@ msgstr "Le menu Diagrammes."
 msgid "The clippings cart allows you to take extracts from this family tree and download them as a GEDCOM file."
 msgstr "Le panier vous permet de prendre des extraits de cet arbre généalogique et de les télécharger en un fichier au format GEDCOM."
 
+#: resources/views/components/location-editor.phtml
+msgid "The co-ordinates could not be saved."
+msgstr ""
+
 #: resources/views/admin/trees-preferences.phtml
 msgid "The date and time of the last update"
 msgstr "La date et l’heure de la dernière mise à jour"
@@ -11622,6 +11736,16 @@ msgstr "La date et l’heure de la dernière mise à jour"
 #, php-format
 msgid "The details for “%s” have been updated."
 msgstr "Les détails de “%s” ont été mis à jour."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The earliest recorded birth was that of %1$s (%2$s)."
+msgstr ""
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The earliest recorded place was %1$s (%2$s)."
+msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
@@ -11772,6 +11896,10 @@ msgstr ""
 msgid "The help text has not been written for this item."
 msgstr "Le texte d’aide n’a pas été écrit pour cet article."
 
+#: resources/views/modules/surname-list/table.phtml
+msgid "The individual did not have a surname."
+msgstr ""
+
 #. I18N: Help text for the “Technical help contact” configuration setting
 #: resources/views/admin/trees-preferences.phtml
 msgid "The individual to be contacted about technical questions or errors encountered on your website."
@@ -11781,6 +11909,10 @@ msgstr "L’adresse que les visiteurs doivent utiliser pour les questions techni
 #: resources/views/admin/trees-preferences.phtml
 msgid "The individual to contact about the genealogy data on this website."
 msgstr "L’adresse que les visiteurs doivent utiliser pour contacter la personne responsable des données généalogiques de ce site."
+
+#: resources/views/modules/surname-list/table.phtml
+msgid "The individual’s surname is not known."
+msgstr ""
 
 #. I18N: %s are names of records, such as sources, repositories or individuals
 #: app/Http/Controllers/DeleteRecord.php
@@ -11939,6 +12071,13 @@ msgstr "Les préférences du module «&nbsp;%s&nbsp;» ont été mises à jour."
 msgid "The prefix is optional, but recommended. By giving the table names a unique prefix you can let several different applications share the same database."
 msgstr "Le préfixe est facultatif mais recommandé. En donnant aux noms de tables un préfixe unique, on peut avoir plusieurs applications dans la même base de données."
 
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The records show %s family branch."
+msgid_plural "The records show %s family branches."
+msgstr[0] ""
+msgstr[1] ""
+
 #: app/Http/Controllers/MergeFacts.php
 #, php-format
 msgid "The records “%1$s” and “%2$s” have been merged."
@@ -12009,6 +12148,13 @@ msgstr "Le fournisseur a été créé"
 #, php-format
 msgid "The surname is enclosed by slashes: <%s>John Paul /Smith/<%s>"
 msgstr "Le nom de famille est enchâssé dans des barres obliques&nbsp;:&nbsp;<%s>John Paul /Smith/<%s>"
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "The surname of %s individual is unknown."
+msgid_plural "The surnames of %s individuals are unknown."
+msgstr[0] ""
+msgstr[1] ""
 
 #: resources/views/admin/site-preferences.phtml
 #: resources/views/admin/users-edit.phtml
@@ -12142,6 +12288,13 @@ msgid "There have been no changes within the last %s day."
 msgid_plural "There have been no changes within the last %s days."
 msgstr[0] "Aucune modification depuis %s jour."
 msgstr[1] "Aucune modification depuis %s jours."
+
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "There was %1$s family, with an average of %2$s children."
+msgid_plural "There were %1$s families, with an average of %2$s children."
+msgstr[0] ""
+msgstr[1] ""
 
 #: resources/views/admin/control-panel.phtml
 msgid "There was an error checking for a new version."
@@ -12325,6 +12478,10 @@ msgstr "Ceci est la dernière version de webtrees. Aucune mise à jour disponibl
 #: resources/views/admin/site-mail.phtml
 msgid "This is the name of the SMTP server. “localhost” means that the mail service is running on the same computer as your web server."
 msgstr "Il s’agit du nom du serveur SMTP. «&nbsp;localhost&nbsp;» signifie que le service mail est hébergé sur le même ordinateur que le serveur de votre site Web."
+
+#: resources/views/modules/user-welcome/welcome.phtml
+msgid "This is your personal home page. Only you can see it. Choose which blocks appear here for quick access to whatever you are working on."
+msgstr ""
 
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
@@ -12545,6 +12702,13 @@ msgstr ""
 msgid "This source is private."
 msgstr ""
 
+#: resources/views/modules/surname-list/statistics.phtml
+#, php-format
+msgid "This surname is recorded for %s individual."
+msgid_plural "This surname is recorded for %s individuals."
+msgstr[0] ""
+msgstr[1] ""
+
 #. I18N: Help text for the “Add to TITLE header tag” configuration setting
 #: resources/views/admin/trees-preferences.phtml
 msgid "This text will be appended to each page title. It will be shown in the browser’s title bar, bookmarks, etc."
@@ -12683,6 +12847,7 @@ msgstr "TinyMCE™"
 #: resources/views/modals/media-file-fields.phtml
 #: resources/views/modals/source-fields.phtml
 #: resources/views/modules/census-assistant.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/gedcom-news/edit.phtml
 #: resources/views/modules/html/config.phtml
@@ -12972,6 +13137,7 @@ msgstr "Twin Falls, Idaho, États-Unis"
 #: app/CustomTags/Heredis.php app/CustomTags/Legacy.php
 #: app/CustomTags/PhpGedView.php app/Gedcom.php
 #: resources/views/admin/site-logs.phtml
+#: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/media-list/page.phtml
 #: resources/views/modules/random-media/config.phtml
 #: resources/views/modules/recent-changes/changes-table.phtml
@@ -13031,6 +13197,7 @@ msgstr ""
 #: resources/views/admin/trees-create.phtml
 #: resources/views/admin/trees-preferences.phtml
 #: resources/views/modals/media-file-fields.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #: resources/views/modules/matomo-analytics/form.phtml
 #: resources/views/modules/share-url/share.phtml
@@ -13115,6 +13282,10 @@ msgctxt "unknown sex"
 msgid "Unknown"
 msgstr "Inconnu"
 
+#: app/SurnameIndexEntry.php
+msgid "Unknown surname"
+msgstr ""
+
 #: resources/views/edit/icon-fact-delete.phtml
 msgid "Unlink"
 msgstr ""
@@ -13180,6 +13351,11 @@ msgstr "Uruguay"
 #: app/Services/EmailService.php
 msgid "Use SMTP to send messages"
 msgstr "Utiliser un serveur SMTP pour envoyer les messages"
+
+#: resources/views/modules/gedcom-news/edit.phtml
+#: resources/views/modules/user-blog/edit.phtml
+msgid "Use a custom timestamp"
+msgstr ""
 
 #: app/Module/FixSearchAndReplace.php
 msgid "Use a “?” to match a single character, use “*” to match zero or more characters."
@@ -13319,6 +13495,10 @@ msgstr "Utilisateurs"
 msgid "User’s account has been inactive too long: "
 msgstr "Le compte utilisateur a été inactif depuis trop longtemps&nbsp;: "
 
+#: resources/views/lists/individuals-table.phtml
+msgid "Uses recorded or estimated birth and death dates."
+msgstr ""
+
 #: app/StatisticsData.php
 msgid "Uzbekistan"
 msgstr "Ouzbékistan"
@@ -13378,6 +13558,10 @@ msgstr "Vidéo"
 #: app/StatisticsData.php
 msgid "Vietnam"
 msgstr "Viêt Nam"
+
+#: resources/views/modules/user-messages/user-messages.phtml
+msgid "View all messages"
+msgstr ""
 
 #: resources/views/modules/place-hierarchy/page.phtml
 #, php-format
@@ -13636,9 +13820,21 @@ msgstr "Yahrzeit"
 msgid "Yahrzeiten"
 msgstr "Yahrzeiten"
 
+#: resources/views/modules/surname-list/distribution.phtml
+msgid "Year"
+msgstr ""
+
 #: resources/views/modules/timeline-chart/chart.phtml
 msgid "Year:"
 msgstr "Année&nbsp;:"
+
+#: resources/views/admin/trees-privacy.phtml
+msgid "Years since birth"
+msgstr ""
+
+#: resources/views/admin/trees-privacy.phtml
+msgid "Years since death"
+msgstr ""
 
 #: app/StatisticsData.php
 msgid "Yemen"
@@ -13802,13 +13998,8 @@ msgstr "Vous avez envoyé le message suivant à l’utilisateur webtrees&nbsp;:"
 msgid "You should accept or reject all pending changes before upgrading."
 msgstr "Vous devez accepter ou rejeter toutes les modifications en attente avant la mise à jour."
 
-#: app/Http/Controllers/Register.php
-#, php-format
-msgid "You should delete the \"%1$s\" from \"%2$s\" and try again."
-msgstr ""
-
 #. I18N: e.g. ‘You should delete the “https://” from “https://www.example.com” and try again.’
-#: app/Http/Controllers/Contact.php
+#: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 #, php-format
 msgid "You should delete the “%1$s” from “%2$s” and try again."
 msgstr "Vous devez supprimer le «&nbsp;%1$s&nbsp;» de «&nbsp;%2$s&nbsp;» et essayer à nouveau."
@@ -13946,6 +14137,7 @@ msgstr "approuvé"
 #: resources/views/modules/census-assistant.phtml
 #: resources/views/modules/lifespans-chart/page.phtml
 #: resources/views/modules/timeline-chart/page.phtml
+#: resources/views/search-advanced-page.phtml
 msgid "add"
 msgstr "ajouter"
 
@@ -14018,15 +14210,15 @@ msgstr "liste à puces"
 #: resources/js/webtrees/confirm.js resources/views/admin/analytics-edit.phtml
 #: resources/views/admin/broadcast.phtml resources/views/admin/components.phtml
 #: resources/views/admin/email-page.phtml
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/map-import-form.phtml
 #: resources/views/admin/site-mail.phtml
 #: resources/views/admin/site-preferences.phtml
 #: resources/views/admin/site-registration.phtml
 #: resources/views/admin/tags.phtml
 #: resources/views/admin/trees-preferences.phtml
-#: resources/views/admin/trees-privacy.phtml resources/views/contact-page.phtml
-#: resources/views/edit-blocks-page.phtml
+#: resources/views/admin/trees-privacy.phtml
+#: resources/views/components/location-editor.phtml
+#: resources/views/contact-page.phtml resources/views/edit-blocks-page.phtml
 #: resources/views/edit/change-family-members.phtml
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 #: resources/views/edit/link-child-to-family.phtml
@@ -14091,6 +14283,7 @@ msgstr ""
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-close.phtml
 #: resources/views/modals/header.phtml
+#: resources/views/modules/favorites/edit.phtml
 #: resources/views/modules/favorites/favorites.phtml
 #, fuzzy
 msgid "close"
@@ -14172,7 +14365,7 @@ msgstr "refuser"
 msgid "decline all"
 msgstr "tout refuser"
 
-#: resources/views/admin/location-edit.phtml
+#: resources/views/components/location-editor.phtml
 msgid "degrees"
 msgstr "degrés"
 
@@ -14183,15 +14376,10 @@ msgstr "degrés"
 #: resources/views/admin/modules.phtml resources/views/admin/site-logs.phtml
 #: resources/views/admin/users-cleanup.phtml
 #: resources/views/edit-account-page.phtml
+#: resources/views/message-subject.phtml
 #: resources/views/modules/stories/config.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
 msgid "delete"
 msgstr "supprimer"
-
-#: resources/views/modules/user-messages/user-messages.phtml
-#, fuzzy
-msgid "delete selected messages"
-msgstr "supprimer les messages sélectionnés"
 
 #: resources/views/admin/locations.phtml
 #, fuzzy
@@ -14486,8 +14674,7 @@ msgstr "suivant"
 msgid "no"
 msgstr "non"
 
-#: app/Http/Controllers/TreePreferences.php
-#: app/Module/RelationshipsChartModule.php app/Services/EmailService.php
+#: app/Http/Controllers/TreePreferences.php app/Services/EmailService.php
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "none"
 msgstr "aucun"
@@ -14641,7 +14828,7 @@ msgstr ""
 msgid "religious name"
 msgstr "nom en religion"
 
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/message-subject.phtml
 #, fuzzy
 msgid "reply"
 msgstr "répondre"
@@ -14662,7 +14849,6 @@ msgstr "vers la droite"
 #. I18N: A button label.
 #: resources/views/admin/analytics-edit.phtml
 #: resources/views/admin/components.phtml
-#: resources/views/admin/location-edit.phtml
 #: resources/views/admin/merge-records-step-2.phtml
 #: resources/views/admin/modules.phtml resources/views/admin/site-mail.phtml
 #: resources/views/admin/site-preferences.phtml
@@ -14672,6 +14858,7 @@ msgstr "vers la droite"
 #: resources/views/admin/trees-privacy.phtml
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
+#: resources/views/components/location-editor.phtml
 #: resources/views/edit-account-page.phtml
 #: resources/views/edit-blocks-page.phtml
 #: resources/views/edit/change-family-members.phtml
@@ -14749,7 +14936,7 @@ msgstr "sélectionner aucun"
 
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
-#: resources/views/modules/user-messages/user-messages.phtml
+#: resources/views/messages-page.phtml
 #, fuzzy
 msgid "send"
 msgstr "envoyer"
@@ -14783,6 +14970,7 @@ msgstr ""
 #: resources/views/lists/anniversaries-list.phtml
 #: resources/views/modules/gedcom-news/list.phtml
 #: resources/views/modules/recent-changes/changes-list.phtml
+#: resources/views/modules/relationships-chart/more.phtml
 #: resources/views/modules/user-blog/list.phtml
 #: resources/views/modules/yahrzeit/list.phtml
 #, fuzzy
@@ -14912,7 +15100,6 @@ msgctxt "unknown family"
 msgid "unknown"
 msgstr "inconnu(e)"
 
-#: app/Module/RelationshipsChartModule.php
 #: resources/views/setup/step-2-server-checks.phtml
 msgid "unlimited"
 msgstr "illimité"
@@ -15074,11 +15261,12 @@ msgstr "…"
 
 #: app/Census/CensusColumnSurnameGivenNames.php app/Family.php
 #: app/Individual.php app/Module/AbstractIndividualListModule.php
-#: resources/views/lists/surnames-bullet-list.phtml
+#: app/SurnameIndexEntry.php resources/views/lists/surnames-bullet-list.phtml
 #: resources/views/lists/surnames-column-list.phtml
 #: resources/views/lists/surnames-compact-list.phtml
 #: resources/views/lists/surnames-table.phtml
 #: resources/views/lists/surnames-tag-cloud.phtml
+#: resources/views/modules/surname-list/frequencies.phtml
 msgctxt "Unknown surname"
 msgid "…"
 msgstr "…"
