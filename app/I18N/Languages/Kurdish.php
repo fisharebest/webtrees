@@ -28,7 +28,7 @@ final readonly class Kurdish extends AbstractLanguage
 {
     protected const PluralRule PLURAL_RULE = PluralRule::TwoFormsSingularForOne;
 
-    protected const string    ENDONYM            = 'kurd';
+    protected const string    ENDONYM            = 'kurdî';
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'ku';
     protected const string    LOCALE_CODE        = 'ku_TR@collation=phonebook';

@@ -30,7 +30,7 @@ final readonly class Romanian extends AbstractLanguage
 {
     protected const PluralRule PLURAL_RULE = PluralRule::ThreeFormsRomanian;
 
-    protected const string    ENDONYM            = 'romnă';
+    protected const string    ENDONYM            = 'română';
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'ro';
     protected const string    LOCALE_CODE        = 'ro_RO@collation=phonebook';

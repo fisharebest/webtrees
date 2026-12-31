@@ -64,7 +64,7 @@ class IcelandicTest extends AbstractLanguageTestCase
     }
     public function testEndonym(): void
     {
-        self::assertSame('slenska', self::language()->endonym());
+        self::assertSame('íslenska', self::language()->endonym());
     }
 
 

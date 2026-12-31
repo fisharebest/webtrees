@@ -64,7 +64,7 @@ class FaroeseTest extends AbstractLanguageTestCase
     }
     public function testEndonym(): void
     {
-        self::assertSame('froyskt', self::language()->endonym());
+        self::assertSame('føroyskt', self::language()->endonym());
     }
 
 

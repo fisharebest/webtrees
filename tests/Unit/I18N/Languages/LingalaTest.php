@@ -64,7 +64,7 @@ class LingalaTest extends AbstractLanguageTestCase
     }
     public function testEndonym(): void
     {
-        self::assertSame('lingla', self::language()->endonym());
+        self::assertSame('lingála', self::language()->endonym());
     }
 
 

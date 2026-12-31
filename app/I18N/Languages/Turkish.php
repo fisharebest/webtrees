@@ -33,7 +33,7 @@ final readonly class Turkish extends AbstractLanguage
 {
     protected const PluralRule PLURAL_RULE = PluralRule::TwoFormsPluralForMoreThanOne;
 
-    protected const string    ENDONYM            = 'Trke';
+    protected const string    ENDONYM            = 'Türkçe';
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'tr';
     protected const string    LOCALE_CODE        = 'tr_TR@collation=phonebook';

@@ -24,7 +24,7 @@ use Fisharebest\Webtrees\Report\PaperSize;
 
 final readonly class Portuguese extends AbstractPortuguese
 {
-    protected const string    ENDONYM        = 'portugus';
+    protected const string    ENDONYM        = 'português';
     protected const PaperSize PAPER_SIZE     = PaperSize::A4;
     protected const string    LANGUAGE_TAG   = 'pt';
     protected const string    LOCALE_CODE    = 'pt_PT@collation=phonebook';
