@@ -27,7 +27,7 @@ final readonly class Lingala extends AbstractLanguage
 {
     protected const PluralRule PLURAL_RULE = PluralRule::TwoFormsPluralForMoreThanOne;
 
-    protected const string    ENDONYM            = 'lingla';
+    protected const string    ENDONYM            = 'lingála';
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'ln';
     protected const string    LOCALE_CODE        = 'ln_CD@collation=phonebook';

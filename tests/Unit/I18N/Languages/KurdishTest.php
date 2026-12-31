@@ -64,7 +64,7 @@ class KurdishTest extends AbstractLanguageTestCase
     }
     public function testEndonym(): void
     {
-        self::assertSame('kurd', self::language()->endonym());
+        self::assertSame('kurdî', self::language()->endonym());
     }
 
 

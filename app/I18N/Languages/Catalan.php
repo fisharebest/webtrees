@@ -28,7 +28,7 @@ final readonly class Catalan extends AbstractLanguage
 {
     protected const PluralRule PLURAL_RULE = PluralRule::TwoFormsSingularForOne;
 
-    protected const string    ENDONYM            = 'catal';
+    protected const string    ENDONYM            = 'català';
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'ca';
     protected const string    LOCALE_CODE        = 'ca_ES@collation=phonebook';

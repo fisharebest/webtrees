@@ -28,7 +28,7 @@ final readonly class Icelandic extends AbstractLanguage
 {
     protected const PluralRule PLURAL_RULE = PluralRule::TwoFormsSingularForOne;
 
-    protected const string    ENDONYM            = 'slenska';
+    protected const string    ENDONYM            = 'íslenska';
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'is';
     protected const string    LOCALE_CODE        = 'is_IS@collation=phonebook';

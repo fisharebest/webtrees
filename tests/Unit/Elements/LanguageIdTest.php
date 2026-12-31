@@ -41,4 +41,19 @@ class LanguageIdTest extends AbstractElementTestCase
         self::assertSame('ANGLO-SAXON', self::$element->canonical('anglo-saxon'));
         self::assertSame('CATALAN_SPN', self::$element->canonical('CATALAN_SPN'));
     }
+
+    public function testValuesKeepAccentedLetters(): void
+    {
+        $values = self::$element->values();
+
+        self::assertSame('Ænglisc', $values['ANGLO-SAXON']);
+        self::assertSame('català', $values['CATALAN']);
+        self::assertSame('català', $values['CATALAN_SPN']);
+        self::assertSame('føroyskt', $values['FAROESE']);
+        self::assertSame('íslenska', $values['ICELANDIC']);
+        self::assertSame('português', $values['PORTUGUESE']);
+        self::assertSame('română', $values['ROMANIAN']);
+        self::assertSame('español', $values['SPANISH']);
+        self::assertSame('Türkçe', $values['TURKISH']);
+    }
 }

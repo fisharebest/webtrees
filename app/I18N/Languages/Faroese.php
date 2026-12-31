@@ -30,7 +30,7 @@ final readonly class Faroese extends AbstractLanguage
 {
     protected const PluralRule PLURAL_RULE = PluralRule::TwoFormsSingularForOne;
 
-    protected const string    ENDONYM            = 'froyskt';
+    protected const string    ENDONYM            = 'føroyskt';
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'fo';
     protected const string    LOCALE_CODE        = 'fo_FO@collation=phonebook';

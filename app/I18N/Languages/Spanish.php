@@ -28,7 +28,7 @@ final readonly class Spanish extends AbstractLanguage
 {
     protected const PluralRule PLURAL_RULE = PluralRule::TwoFormsSingularForOne;
 
-    protected const string    ENDONYM            = 'espaol';
+    protected const string    ENDONYM            = 'español';
     protected const PaperSize PAPER_SIZE         = PaperSize::A4;
     protected const string    LANGUAGE_TAG       = 'es';
     protected const string    LOCALE_CODE        = 'es_ES@collation=phonebook';

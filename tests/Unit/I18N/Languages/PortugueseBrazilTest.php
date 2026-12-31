@@ -64,7 +64,7 @@ class PortugueseBrazilTest extends AbstractPortugueseTestCase
     }
     public function testEndonym(): void
     {
-        self::assertSame('portugus do Brasil', self::language()->endonym());
+        self::assertSame('português do Brasil', self::language()->endonym());
     }
 
 

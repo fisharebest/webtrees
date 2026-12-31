@@ -64,7 +64,7 @@ class CatalanTest extends AbstractLanguageTestCase
     }
     public function testEndonym(): void
     {
-        self::assertSame('catal', self::language()->endonym());
+        self::assertSame('català', self::language()->endonym());
     }
 
 

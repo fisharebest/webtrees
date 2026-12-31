@@ -64,7 +64,7 @@ class RomanianTest extends AbstractLanguageTestCase
     }
     public function testEndonym(): void
     {
-        self::assertSame('romnă', self::language()->endonym());
+        self::assertSame('română', self::language()->endonym());
     }
 
 
