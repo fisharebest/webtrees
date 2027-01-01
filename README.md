@@ -88,9 +88,11 @@ app/                        Application source (PSR-4 root: Fisharebest\Webtrees
 ├── Enums/                  PHP enumerations
 ├── Factories/              Object creation (Registry pattern)
 ├── Http/
-│   ├── RequestHandlers/    HTTP controllers (one class per route action)
-│   ├── Middleware/         HTTP controllers (one class per route action)
-│   └── Routes/             Route definitions
+│   ├── Controllers/        HTTP controllers (get() and post() methods per route)
+│   ├── Middleware/         PSR-15 middleware
+│   ├── RequestHandlers/    PSR-15 request handlers (module actions, setup wizard, not found)
+│   ├── Routes/             Route definitions
+│   └── Routing/            Router: route matching, parameter resolution, URL generation
 ├── Module/                 Modules (charts, reports, sidebars, tabs, themes…)
 ├── Services/               Domain services
 └── …                       Domain classes (Individual, Family, Tree, etc.)
@@ -103,7 +105,8 @@ resources/
 
 tests/
 ├── Unit/                   Unit tests
-└── Feature/                Feature/integration tests
+├── Feature/                Feature/integration tests
+└── Migration/              Database schema migration tests
 
 public/                     Web-accessible assets (compiled CSS/JS, images, fonts)
 data/                       Runtime data (config, GEDCOM files, cache — not in VCS)
@@ -166,7 +169,10 @@ All dependencies are pinned to exact version numbers (no ranges).
 * `symfony/cache`, `symfony/console`, `symfony/mailer`, `symfony/http-client`
 * `league/flysystem`
 * `league/commonmark`
-* `aura/router`
+* `nesbot/carbon`
+* `tecnickcom/tc-lib-pdf`
+
+Routing uses webtrees' own router in `app/Http/Routing`.
 
 **Main JavaScript dependencies** (via npm / webpack):
 
@@ -239,8 +245,11 @@ vendor/bin/phpunit tests/Feature/SomeTest.php
 The application uses PSR-15 middleware and request handlers:
 
 1. `index.php` boots the application and dispatches the request.
-2. Routes are defined declaratively in `app/Http/Routes/`.
-3. Each route maps to a request handler in `app/Http/RequestHandlers/`.
+2. Routes are defined declaratively in `app/Http/Routes/`. A route's name is its controller's
+   class name, e.g. `route(TreePage::class, ['tree' => $tree->name()])`.
+3. Each route maps to a controller in `app/Http/Controllers/`, which has a method for each HTTP
+   verb it accepts (`get()`, `post()`). Route parameters such as `{tree}` or `{xref}` are
+   resolved and passed to these methods.
 4. Middleware provides cross-cutting concerns (authentication, CSRF, etc.).
 
 ### Module system
@@ -250,7 +259,8 @@ implement one or more interfaces (e.g. `ModuleChartInterface`,
 `ModuleReportInterface`, `ModuleThemeInterface`) and are auto-discovered by the
 `ModuleService`.
 
-Third-party modules can be placed in `modules_v4/`.
+Third-party modules can be placed in `modules_v4/`. Modules written for webtrees 2.2 need
+changes to run on 2.3; see [UPGRADING.md](UPGRADING.md).
 
 ### Database
 

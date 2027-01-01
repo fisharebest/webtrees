@@ -30,3 +30,6 @@ https://github.com/webtrees
 
 The built-in modules can be found in `app/Module/`.
 These contain lots of useful examples that you can copy/paste.
+
+Modules written for webtrees 2.2 need changes to run on webtrees 2.3.
+See [UPGRADING.md](../UPGRADING.md).
