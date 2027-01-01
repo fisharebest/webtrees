@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Http\DatatablesRequest;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Media;
@@ -30,14 +31,13 @@ use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Services\MediaFileService;
 use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\UnableToCheckFileExistence;
 use League\Flysystem\UnableToReadFile;
 use League\Flysystem\UnableToRetrieveMetadata;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use Throwable;
 
 use function addcslashes;
@@ -73,18 +73,28 @@ final class ManageMediaData
         $this->tree_service          = $tree_service;
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $search
+     * @param array<mixed> $order
+     */
+    public function post(
+        string $files,
+        string $media_folder,
+        string $subfolders,
+        int $draw = 0,
+        int $start = 0,
+        int $length = -1,
+        array $search = [],
+        array $order = [],
+    ): ResponseInterface {
+        $request         = new DatatablesRequest($draw, $start, $length, $search, $order);
         $data_filesystem = Registry::filesystem()->data();
+        $media_folders   = $this->media_file_service->allMediaFolders($data_filesystem)->array();
 
-        $files = Validator::queryParams($request)->isInArray(['local', 'external', 'unused'])->string('files');
-
-        // Files within this folder
-        $media_folders = $this->media_file_service->allMediaFolders($data_filesystem)->array();
-        $media_folder  = Validator::queryParams($request)->isInArray($media_folders)->string('media_folder');
-
-        // Show sub-folders within $media_folder
-        $subfolders = Validator::queryParams($request)->isInArray(['include', 'exclude'])->string('subfolders');
+        $validate = new Validate();
+        $validate->inArray($files, ManageMedia::FILES, 'files');
+        $validate->inArray($media_folder, $media_folders, 'media_folder');
+        $validate->inArray($subfolders, ManageMedia::SUBFOLDERS, 'subfolders');
 
         $search_columns = ['multimedia_file_refn', 'descriptive_title'];
 

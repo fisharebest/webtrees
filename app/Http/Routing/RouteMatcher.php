@@ -19,10 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Routing;
 
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function array_filter;
+use function array_map;
+use function mb_check_encoding;
 use function preg_match;
 use function preg_replace_callback;
 use function rawurldecode;
@@ -66,6 +69,10 @@ final readonly class RouteMatcher
                 // isDispatchable() uses the autoloader, which is relatively slow,
                 // so only call it for matched classes.
                 if ($route->isDispatchable($this->container)) {
+                    if (!mb_check_encoding($attributes, 'UTF-8')) {
+                        throw new HttpBadRequestException('Invalid UTF-8 characters in route parameters.');
+                    }
+
                     return MatchResult::success($route, $attributes);
                 }
             }

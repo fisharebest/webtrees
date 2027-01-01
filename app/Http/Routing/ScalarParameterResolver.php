@@ -20,33 +20,39 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Routing;
 
 use BackedEnum;
-use ReflectionEnum;
-use ReflectionMethod;
+use Fisharebest\Webtrees\Http\ScalarConverter;
+use LogicException;
 
-use function is_array;
-use function is_numeric;
-use function is_string;
+use function in_array;
 use function is_subclass_of;
-use function mb_check_encoding;
 
 /**
- * Handles scalar types (string, int, float, bool) and BackedEnum.
- * This resolver is generic and has no webtrees domain dependencies.
+ * Resolves scalar values and backed enums.
  */
 final readonly class ScalarParameterResolver implements ParameterResolverInterface
 {
-    private const SCALAR_TYPES = ['string', 'int', 'float', 'bool', 'array'];
+    private const SCALAR_TYPES = ['string', 'int', 'float', 'bool'];
 
-    public function supports(string $type_name): bool
+    public function __construct(private ScalarConverter $converter = new ScalarConverter())
     {
-        if (in_array($type_name, self::SCALAR_TYPES, true)) {
-            return true;
-        }
-
-        return is_subclass_of($type_name, BackedEnum::class);
     }
 
-    public function serialize(mixed $value): bool|int|string|array|null
+    public function deserialize(string $value, string $type_name, array $context = []): BackedEnum|bool|float|int|string
+    {
+        if (is_subclass_of($type_name, BackedEnum::class)) {
+            return $this->converter->castToEnum($value, $type_name);
+        }
+
+        return match ($type_name) {
+            'string' => $this->converter->castToString($value),
+            'int'    => $this->converter->castToInt($value),
+            'float'  => $this->converter->castToFloat($value),
+            'bool'   => $this->converter->castToBool($value),
+            default  => throw new LogicException('Unsupported scalar type: ' . $type_name),
+        };
+    }
+
+    public function serialize(mixed $value): bool|float|int|string|array|null
     {
         if ($value instanceof BackedEnum) {
             return $value->value;
@@ -55,100 +61,8 @@ final readonly class ScalarParameterResolver implements ParameterResolverInterfa
         return $value;
     }
 
-    public function deserialize(string $value, string $type_name, array $context = []): mixed
+    public function supports(string $type_name): bool
     {
-        if (is_subclass_of($type_name, BackedEnum::class)) {
-            $reflection_enum = new ReflectionEnum($type_name);
-
-            if ($reflection_enum->getBackingType()->getName() === 'int') {
-                $value = (int) $value;
-            }
-
-            $method = new ReflectionMethod($type_name, 'tryFrom');
-
-            return $method->invoke(null, $value);
-        }
-
-        return match ($type_name) {
-            'string' => $this->castToUtf8String($value),
-            'bool'   => $this->castToBool($value),
-            'int'    => $this->castToInt($value),
-            'float'  => $this->castToFloat($value),
-            'array'  => null,
-            default  => null,
-        };
-    }
-
-    private function castToBool(string $value): bool|null
-    {
-        return match ($value) {
-            ''  => false,
-            '1' => true, // From generated URLs
-            'on' => true, // From checkboxes in forms
-            default => null,
-        };
-    }
-
-    private function castToUtf8String(string $value): string|null
-    {
-        if (mb_check_encoding($value, 'UTF-8')) {
-            return $value;
-        }
-
-        return null;
-    }
-
-    private function castToInt(string $value): int|null
-    {
-        if (is_numeric($value) && (string) (int) $value === $value) {
-            return (int) $value;
-        }
-
-        return null;
-    }
-
-    private function castToFloat(string $value): float|null
-    {
-        if (is_numeric($value)) {
-            return (float) $value;
-        }
-
-        return null;
-    }
-
-    /**
-     * Validate that the value is an array with valid UTF-8 keys and values.
-     *
-     * @return array<mixed>|null
-     */
-    public function castToArray(mixed $value): array|null
-    {
-        if (!is_array($value)) {
-            return null;
-        }
-
-        return $this->validateArrayUtf8($value) ? $value : null;
-    }
-
-    /**
-     * @param array<mixed|array<mixed>> $array
-     */
-    private function validateArrayUtf8(array $array): bool
-    {
-        foreach ($array as $key => $item) {
-            if (is_string($key) && !mb_check_encoding($key, 'UTF-8')) {
-                return false;
-            }
-
-            if (is_array($item)) {
-                if (!$this->validateArrayUtf8($item)) {
-                    return false;
-                }
-            } elseif (is_string($item) && !mb_check_encoding($item, 'UTF-8')) {
-                return false;
-            }
-        }
-
-        return true;
+        return in_array($type_name, self::SCALAR_TYPES, true) || is_subclass_of($type_name, BackedEnum::class);
     }
 }

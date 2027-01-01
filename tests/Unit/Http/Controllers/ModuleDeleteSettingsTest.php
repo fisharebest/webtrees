@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Http\Controllers\ModuleDeleteSettings;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -46,10 +45,7 @@ class ModuleDeleteSettingsTest extends TestCase
             ]);
         }
 
-        (new ModuleDeleteSettings())->post(self::createRequest(
-            HttpRequestMethod::POST->value,
-            params: ['module_name' => 'test-module-1'],
-        ));
+        (new ModuleDeleteSettings())->post('test-module-1');
 
         self::assertSame([102], DB::query()->from('block_setting')->pluck('block_id'));
         self::assertSame([102], DB::query()->from('block')->pluck('block_id'));

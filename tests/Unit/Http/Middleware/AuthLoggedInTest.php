@@ -19,15 +19,44 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Middleware;
 
-use Fisharebest\Webtrees\Tests\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Middleware\AuthLoggedIn;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\User;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Http\Server\RequestHandlerInterface;
+
+use function response;
 
 #[CoversClass(AuthLoggedIn::class)]
+#[CoversClass(RequestAttributes::class)]
 class AuthLoggedInTest extends TestCase
 {
-    public function testClass(): void
+    #[TestWith([[]])]
+    #[TestWith([["\xff"]])]
+    public function testLoggedInUserOnlyRequiresUserAttribute(mixed $unrelated): void
     {
-        self::assertTrue(class_exists(AuthLoggedIn::class));
+        $request = self::createRequest()
+            ->withAttribute('user', self::createStub(User::class))
+            ->withAttribute('nested', $unrelated);
+        $handler = self::createStub(RequestHandlerInterface::class);
+        $handler->method('handle')->willReturn(response('allowed'));
+
+        self::assertSame('allowed', (string) (new AuthLoggedIn())->process($request, $handler)->getBody());
+    }
+
+    #[TestWith(['tree', 'first'])]
+    #[TestWith(['user', null])]
+    #[TestWith(['user', 'admin'])]
+    public function testRejectsInvalidAttributes(string $name, mixed $value): void
+    {
+        $request = self::createRequest()->withAttribute($name, $value);
+        $handler = $this->createMock(RequestHandlerInterface::class);
+        $handler->expects($this->never())->method('handle');
+
+        $this->expectException(HttpBadRequestException::class);
+        (new AuthLoggedIn())->process($request, $handler);
     }
 }

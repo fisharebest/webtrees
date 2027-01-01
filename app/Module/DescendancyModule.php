@@ -20,15 +20,21 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SearchService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function e;
+use function response;
+use function route;
+use function strip_tags;
 use function strlen;
 use function view;
 
@@ -65,8 +71,8 @@ class DescendancyModule extends AbstractModule implements ModuleSidebarInterface
 
     public function getSearchAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree   = Validator::attributes($request)->tree();
-        $search = Validator::queryParams($request)->string('search');
+        $tree   = (new RequestAttributes($request))->tree();
+        $search = (new RequestQuery($request))->string('search');
 
         $html = '';
 
@@ -86,8 +92,8 @@ class DescendancyModule extends AbstractModule implements ModuleSidebarInterface
 
     public function getDescendantsAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $xref = Validator::queryParams($request)->isXref()->string('xref');
+        $tree = (new RequestAttributes($request))->tree();
+        $xref = (new Validate())->xref((new RequestQuery($request))->string('xref'), 'xref');
 
         $individual = Registry::individualFactory()->make($xref, $tree);
 

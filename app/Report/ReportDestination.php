@@ -17,17 +17,10 @@
 
 declare(strict_types=1);
 
-namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
+namespace Fisharebest\Webtrees\Report;
 
-use Fisharebest\Webtrees\Http\Controllers\ExportGedcomClient;
-use Fisharebest\Webtrees\Tests\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
-
-#[CoversClass(ExportGedcomClient::class)]
-class ExportGedcomClientTest extends TestCase
+enum ReportDestination: string
 {
-    public function testClass(): void
-    {
-        self::assertTrue(class_exists(ExportGedcomClient::class));
-    }
+    case Download = 'download';
+    case View     = 'view';
 }

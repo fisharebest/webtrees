@@ -21,16 +21,18 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Exceptions\FileUploadException;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\AdminService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\UploadedFileInterface;
 
 use function basename;
 use function e;
@@ -48,6 +50,7 @@ final class ImportGedcom
         private AdminService $admin_service,
         private StreamFactoryInterface $stream_factory,
         private TreeService $tree_service,
+        private Validate $validate,
     ) {
     }
 
@@ -74,20 +77,24 @@ final class ImportGedcom
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $keep_media        = Validator::parsedBody($request)->boolean('keep_media', false);
-        $gedcom_media_path = Validator::parsedBody($request)->string('GEDCOM_MEDIA_PATH');
-        $encodings         = ['' => ''] + Registry::encodingFactory()->list();
-        $encoding          = Validator::parsedBody($request)->isInArrayKeys($encodings)->string('encoding');
-        $source            = Validator::parsedBody($request)->isInArray(['client', 'server'])->string('source');
-
-        // Save these choices as defaults
-        $tree->setPreference('keep_media', $keep_media ? '1' : '0');
-        $tree->setPreference('GEDCOM_MEDIA_PATH', $gedcom_media_path);
+    public function post(
+        ServerRequestInterface $request,
+        Tree $tree,
+        string $source,
+        string $encoding,
+        string $gedcom_media_path,
+        bool $keep_media = false,
+        string $server_file = '',
+    ): ResponseInterface {
+        $this->validate->inArray($source, ['client', 'server'], 'source');
+        $this->validate->inArrayKeys($encoding, ['' => ''] + Registry::encodingFactory()->list(), 'encoding');
 
         if ($source === 'client') {
             $client_file = $request->getUploadedFiles()['client_file'] ?? null;
+
+            if ($client_file !== null && !$client_file instanceof UploadedFileInterface) {
+                throw new HttpBadRequestException();
+            }
 
             if ($client_file === null || $client_file->getError() === UPLOAD_ERR_NO_FILE) {
                 FlashMessages::addMessage(I18N::translate('No GEDCOM file was received.'), 'danger');
@@ -99,22 +106,25 @@ final class ImportGedcom
                 throw new FileUploadException($client_file);
             }
 
-            $this->tree_service->importGedcomFile($tree, $client_file->getStream(), basename($client_file->getClientFilename()), $encoding);
-        }
-
-        if ($source === 'server') {
-            $server_file = Validator::parsedBody($request)->string('server_file');
-
+            $filename = basename($client_file->getClientFilename() ?? $tree->gedcomFilename());
+            $stream   = $client_file->getStream();
+        } else {
             if ($server_file === '') {
                 FlashMessages::addMessage(I18N::translate('No GEDCOM file was received.'), 'danger');
 
                 return redirect(route(self::class, ['tree' => $tree]));
             }
 
-            $resource = Registry::filesystem()->data()->readStream($server_file);
-            $stream   = $this->stream_factory->createStreamFromResource($resource);
-            $this->tree_service->importGedcomFile($tree, $stream, $server_file, $encoding);
+            $filesystem = Registry::filesystem()->data();
+            $this->validate->inArray($server_file, $this->admin_service->gedcomFiles($filesystem)->array(), 'server_file');
+
+            $filename = $server_file;
+            $stream   = $this->stream_factory->createStreamFromResource($filesystem->readStream($server_file));
         }
+
+        $tree->setPreference('keep_media', $keep_media ? '1' : '0');
+        $tree->setPreference('GEDCOM_MEDIA_PATH', $gedcom_media_path);
+        $this->tree_service->importGedcomFile($tree, $stream, $filename, $encoding);
 
         return redirect(route(ManageTrees::class, ['tree' => $tree]));
     }

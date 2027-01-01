@@ -28,11 +28,8 @@ use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -53,14 +50,9 @@ final class LinkChildToFamily
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
+    public function post(Tree $tree, Individual $individual, Family $family, string $pedigree): ResponseInterface
     {
         Auth::checkEditAccess($individual);
-
-        $famid      = Validator::parsedBody($request)->isXref()->string('famid');
-        $PEDI       = Validator::parsedBody($request)->string('PEDI');
-
-        $family = Registry::familyFactory()->make($famid, $tree);
         Auth::checkEditAccess($family);
 
         // Replace any existing child->family link (we may be changing the PEDI);
@@ -72,21 +64,22 @@ final class LinkChildToFamily
             }
         }
 
-        switch ($PEDI) {
+        $xref = $family->xref();
+        switch ($pedigree) {
             case '':
-                $gedcom = "1 FAMC @$famid@";
+                $gedcom = "1 FAMC @$xref@";
                 break;
             case PedigreeLinkageType::VALUE_ADOPTED:
-                $gedcom = "1 FAMC @$famid@\n2 PEDI $PEDI\n1 ADOP\n2 FAMC @$famid@\n3 ADOP BOTH";
+                $gedcom = "1 FAMC @$xref@\n2 PEDI $pedigree\n1 ADOP\n2 FAMC @$xref@\n3 ADOP BOTH";
                 break;
             case PedigreeLinkageType::VALUE_SEALING:
-                $gedcom = "1 FAMC @$famid@\n2 PEDI $PEDI\n1 SLGC\n2 FAMC @$famid@";
+                $gedcom = "1 FAMC @$xref@\n2 PEDI $pedigree\n1 SLGC\n2 FAMC @$xref@";
                 break;
             case PedigreeLinkageType::VALUE_FOSTER:
-                $gedcom = "1 FAMC @$famid@\n2 PEDI $PEDI\n1 EVEN\n2 TYPE $PEDI";
+                $gedcom = "1 FAMC @$xref@\n2 PEDI $pedigree\n1 EVEN\n2 TYPE $pedigree";
                 break;
             default:
-                $gedcom = "1 FAMC @$famid@\n2 PEDI $PEDI";
+                $gedcom = "1 FAMC @$xref@\n2 PEDI $pedigree";
                 break;
         }
 

@@ -20,17 +20,20 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function redirect;
 use function route;
+
+use const PHP_INT_SIZE;
 
 class FamilyBookChartModule extends AbstractModule implements ModuleChartInterface
 {
@@ -112,14 +115,16 @@ class FamilyBookChartModule extends AbstractModule implements ModuleChartInterfa
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
-        $user        = Validator::attributes($request)->user();
-        $book_size   = Validator::attributes($request)->isBetween(self::MINIMUM_BOOK_SIZE, self::MAXIMUM_BOOK_SIZE)->integer('book_size');
-        $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
-        $spouses     = Validator::attributes($request)->boolean('spouses', false);
-        $ajax        = Validator::queryParams($request)->boolean('ajax', false);
-
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        Individual $individual,
+        int $book_size,
+        int $generations,
+        bool $spouses,
+        bool $ajax = false,
+    ): ResponseInterface {
+        $this->validateOptions($book_size, $generations);
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
         if ($ajax) {
@@ -156,14 +161,28 @@ class FamilyBookChartModule extends AbstractModule implements ModuleChartInterfa
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
+    public function post(
+        Tree $tree,
+        Individual $new_individual,
+        int $new_book_size,
+        int $new_generations,
+        bool $new_spouses = false,
+    ): ResponseInterface {
+        $this->validateOptions($new_book_size, $new_generations);
+
         return redirect(route(static::class, [
             'tree'        => $tree,
-            'individual'  => $individual,
-            'book_size'   => Validator::parsedBody($request)->isBetween(self::MINIMUM_BOOK_SIZE, self::MAXIMUM_BOOK_SIZE)->integer('book_size'),
-            'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
-            'spouses'     => Validator::parsedBody($request)->boolean('spouses', false),
+            'individual'  => $new_individual,
+            'book_size'   => $new_book_size,
+            'generations' => $new_generations,
+            'spouses'     => $new_spouses,
         ]));
+    }
+
+    private function validateOptions(int $book_size, int $generations): void
+    {
+        $validate = new Validate();
+        $validate->between($book_size, self::MINIMUM_BOOK_SIZE, self::MAXIMUM_BOOK_SIZE, 'book_size');
+        $validate->between($generations, self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS, 'generations');
     }
 }

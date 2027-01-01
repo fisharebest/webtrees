@@ -20,21 +20,19 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpInternalServerErrorException;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomExportService;
 use Fisharebest\Webtrees\Services\MaintenanceModeService;
 use Fisharebest\Webtrees\Services\PendingChangesService;
-use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UpgradeService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Webtrees\Webtrees;
 use Fisharebest\Collection\Collection;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use Throwable;
 
 use function date;
@@ -49,13 +47,13 @@ use function view;
 final class UpgradeWizardStep
 {
     // We make the upgrade in a number of small steps to keep within server time limits.
-    private const string STEP_CHECK   = 'Check';
-    private const string STEP_PREPARE = 'Prepare';
-    private const string STEP_PENDING = 'Pending';
-    private const string STEP_EXPORT   = 'Export';
-    private const string STEP_DOWNLOAD = 'Download';
-    private const string STEP_UNZIP = 'Unzip';
-    private const string STEP_COPY  = 'Copy';
+    public const string STEP_CHECK    = 'Check';
+    public const string STEP_PREPARE  = 'Prepare';
+    public const string STEP_PENDING  = 'Pending';
+    public const string STEP_EXPORT   = 'Export';
+    public const string STEP_DOWNLOAD = 'Download';
+    public const string STEP_UNZIP    = 'Unzip';
+    public const string STEP_COPY     = 'Copy';
 
     // Where to store our temporary files.
     private const string UPGRADE_FOLDER = 'data/tmp/upgrade/';
@@ -77,50 +75,26 @@ final class UpgradeWizardStep
         private GedcomExportService $gedcom_export_service,
         private MaintenanceModeService $maintenance_mode_service,
         private PendingChangesService $pending_changes_service,
-        private TreeService $tree_service,
         private UpgradeService $upgrade_service,
         private ClockInterface $clock,
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(string $step = self::STEP_CHECK, Tree|null $tree = null): ResponseInterface
     {
         $zip_file   = Webtrees::ROOT_DIR . self::ZIP_FILENAME;
         $zip_folder = Webtrees::ROOT_DIR . self::UPGRADE_FOLDER;
 
-        $step = Validator::queryParams($request)->string('step', self::STEP_CHECK);
-
-        switch ($step) {
-            case self::STEP_CHECK:
-                return $this->wizardStepCheck();
-
-            case self::STEP_PREPARE:
-                return $this->wizardStepPrepare();
-
-            case self::STEP_PENDING:
-                return $this->wizardStepPending();
-
-            case self::STEP_EXPORT:
-                $tree_name = Validator::queryParams($request)->string('tree');
-                $tree      = $this->tree_service->all()->get($tree_name);
-                if (!$tree instanceof Tree) {
-                    throw new HttpInternalServerErrorException(I18N::translate('The family tree “%s” was not found.', $tree_name));
-                }
-
-                return $this->wizardStepExport($tree);
-
-            case self::STEP_DOWNLOAD:
-                return $this->wizardStepDownload();
-
-            case self::STEP_UNZIP:
-                return $this->wizardStepUnzip($zip_file, $zip_folder);
-
-            case self::STEP_COPY:
-                return $this->wizardStepCopyAndCleanUp($zip_file);
-
-            default:
-                return response('', HttpStatusCode::NoContent);
-        }
+        return match ($step) {
+            self::STEP_CHECK    => $this->wizardStepCheck(),
+            self::STEP_PREPARE  => $this->wizardStepPrepare(),
+            self::STEP_PENDING  => $this->wizardStepPending(),
+            self::STEP_EXPORT   => $this->wizardStepExport($tree ?? throw new HttpBadRequestException()),
+            self::STEP_DOWNLOAD => $this->wizardStepDownload(),
+            self::STEP_UNZIP    => $this->wizardStepUnzip($zip_file, $zip_folder),
+            self::STEP_COPY     => $this->wizardStepCopyAndCleanUp($zip_file),
+            default             => response('', HttpStatusCode::NoContent),
+        };
     }
 
     private function wizardStepCheck(): ResponseInterface

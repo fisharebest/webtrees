@@ -14,7 +14,6 @@ use Fisharebest\Webtrees\Tree;
 
 /**
  * @var array<string,string>                                                                            $all_tags
- * @var int                                                                                             $count_trees
  * @var array<string,string>                                                                            $privacy_constants
  * @var list<object{default_resn_id:int,resn:string,xref:string|null,record:GedcomRecord|null,label:string}> $privacy_restrictions
  * @var string                                                                                          $title
@@ -41,7 +40,7 @@ use Fisharebest\Webtrees\Tree;
             </div>
         </div>
         <div class="col-sm-8">
-            <?= view('components/select', ['name' => 'REQUIRE_AUTHENTICATION', 'selected' => (int) $tree->private(), 'options' => [I18N::translate('Show to visitors'), I18N::translate('Show to members')]]) ?>
+            <?= view('components/select', ['name' => 'require_authentication', 'selected' => (int) $tree->private(), 'options' => [I18N::translate('Show to visitors'), I18N::translate('Show to members')]]) ?>
             <div class="form-text">
                 <?= /* I18N: Help text for the “Family tree” configuration setting */ I18N::translate('Enabling this option will force all visitors to sign in before they can view any data on the website.') ?>
             </div>
@@ -51,7 +50,7 @@ use Fisharebest\Webtrees\Tree;
     <!-- SHOW_DEAD_PEOPLE -->
     <div class="row mb-3">
         <div class="col-form-label col-sm-4">
-            <label for="SHOW_DEAD_PEOPLE">
+            <label for="show_dead_people">
                 <?= /* I18N: A configuration setting */ I18N::translate('Show dead individuals') ?>
             </label>
             <div class="hidden-xs">
@@ -60,7 +59,7 @@ use Fisharebest\Webtrees\Tree;
             </div>
         </div>
         <div class="col-sm-8">
-            <?= view('components/select', ['name' => 'SHOW_DEAD_PEOPLE', 'selected' => $tree->getPreference('SHOW_DEAD_PEOPLE'), 'options' => [AccessLevel::Public->value => AccessLevel::Public->label(), AccessLevel::Member->value => AccessLevel::Member->label()]]) ?>
+            <?= view('components/select', ['name' => 'show_dead_people', 'selected' => $tree->getPreference('SHOW_DEAD_PEOPLE'), 'options' => [AccessLevel::Public->value => AccessLevel::Public->label(), AccessLevel::Member->value => AccessLevel::Member->label()]]) ?>
             <div class="form-text">
                 <?= /* I18N: Help text for the “Show dead individuals” configuration setting */ I18N::translate('Set the privacy access level for all dead individuals.') ?>
             </div>
@@ -69,11 +68,11 @@ use Fisharebest\Webtrees\Tree;
 
     <!-- MAX_ALIVE_AGE -->
     <div class="row mb-3">
-        <label class="col-form-label col-sm-4" for="MAX_ALIVE_AGE">
+        <label class="col-form-label col-sm-4" for="max_alive_age">
             <?= I18N::translate('Age at which to assume an individual is dead') ?>
         </label>
         <div class="col-sm-8">
-            <input class="form-control" id="MAX_ALIVE_AGE" min="1" max="9999" name="MAX_ALIVE_AGE" required type="number" value="<?= e($tree->getPreference('MAX_ALIVE_AGE')) ?>">
+            <input class="form-control" id="max_alive_age" name="max_alive_age" required type="text" inputmode="numeric" pattern="[1-9][0-9]{0,3}" maxlength="4" value="<?= e($tree->getPreference('MAX_ALIVE_AGE')) ?>">
             <div class="form-text">
                 <?= /* I18N: Help text for the “Age at which to assume an individual is dead” configuration setting */ I18N::translate('If this individual has any events other than death, burial, or cremation more recent than this number of years, they are considered to be “alive”. Children’s birth dates are considered to be such events for this purpose.') ?>
             </div>
@@ -83,7 +82,7 @@ use Fisharebest\Webtrees\Tree;
     <!-- HIDE_LIVE_PEOPLE -->
     <div class="row mb-3">
         <div class="col-sm-4 col-form-label">
-            <label for="HIDE_LIVE_PEOPLE">
+            <label for="hide_live_people">
                 <?= /* I18N: A configuration setting */ I18N::translate('Show living individuals') ?>
             </label>
             <div class="hidden-xs">
@@ -93,7 +92,7 @@ use Fisharebest\Webtrees\Tree;
         </div>
 
         <div class="col-sm-8">
-            <?= view('components/select', ['name' => 'HIDE_LIVE_PEOPLE', 'selected' => $tree->getPreference('HIDE_LIVE_PEOPLE'), 'options' => [AccessLevel::Public->label(), AccessLevel::Member->label()]]) ?>
+            <?= view('components/select', ['name' => 'hide_live_people', 'selected' => $tree->getPreference('HIDE_LIVE_PEOPLE'), 'options' => [AccessLevel::Public->label(), AccessLevel::Member->label()]]) ?>
             <div class="form-text">
                 <?= /* I18N: Help text for the “Show living individuals” configuration setting */ I18N::translate('If you show living individuals to visitors, all other privacy restrictions are ignored. Do this only if all the data in your tree is public.') ?>
             </div>
@@ -108,8 +107,8 @@ use Fisharebest\Webtrees\Tree;
             echo
                 /* I18N: Extend privacy to dead individuals who were… */ I18N::translate(
                     'born in the last %1$s years or died in the last %2$s years',
-                    '<input type="text" name="KEEP_ALIVE_YEARS_BIRTH" aria-label="' . e(I18N::translate('Years since birth')) . '" value="' . $tree->getPreference('KEEP_ALIVE_YEARS_BIRTH') . '" size="5" maxlength="3">',
-                    '<input type="text" name="KEEP_ALIVE_YEARS_DEATH" aria-label="' . e(I18N::translate('Years since death')) . '" value="' . $tree->getPreference('KEEP_ALIVE_YEARS_DEATH') . '" size="5" maxlength="3">'
+                    '<input type="text" inputmode="numeric" pattern="0|[1-9][0-9]{0,2}" name="keep_alive_years_birth" aria-label="' . e(I18N::translate('Years since birth')) . '" value="' . $tree->getPreference('KEEP_ALIVE_YEARS_BIRTH') . '" size="5" maxlength="3">',
+                    '<input type="text" inputmode="numeric" pattern="0|[1-9][0-9]{0,2}" name="keep_alive_years_death" aria-label="' . e(I18N::translate('Years since death')) . '" value="' . $tree->getPreference('KEEP_ALIVE_YEARS_DEATH') . '" size="5" maxlength="3">'
                 ) ?>
             <div class="form-text">
                 <?= /* I18N: Help text for the “Extend privacy to dead individuals” configuration setting */ I18N::translate('In some countries, privacy laws apply not only to living individuals, but also to those who have died recently. This option will allow you to extend the privacy rules for living individuals to those who were born or died within a specified number of years. Leave these values empty to disable this feature.') ?>
@@ -120,7 +119,7 @@ use Fisharebest\Webtrees\Tree;
     <!-- SHOW_LIVING_NAMES -->
     <div class="row mb-3">
         <div class="col-form-label col-sm-4">
-            <label for="SHOW_LIVING_NAMES">
+            <label for="show_living_names">
                 <?= /* I18N: A configuration setting */ I18N::translate('Show names of private individuals') ?>
             </label>
             <div class="hidden-xs">
@@ -130,7 +129,7 @@ use Fisharebest\Webtrees\Tree;
             </div>
         </div>
         <div class="col-sm-8">
-            <?= view('components/select', ['name' => 'SHOW_LIVING_NAMES', 'selected' => $tree->getPreference('SHOW_LIVING_NAMES'), 'options' => [AccessLevel::Public->value => AccessLevel::Public->label(), AccessLevel::Member->value => AccessLevel::Member->label(), AccessLevel::Manager->value => AccessLevel::Manager->label()]]) ?>
+            <?= view('components/select', ['name' => 'show_living_names', 'selected' => $tree->getPreference('SHOW_LIVING_NAMES'), 'options' => [AccessLevel::Public->value => AccessLevel::Public->label(), AccessLevel::Member->value => AccessLevel::Member->label(), AccessLevel::Manager->value => AccessLevel::Manager->label()]]) ?>
             <div class="form-text">
                 <?= /* I18N: Help text for the “Show names of private individuals” configuration setting */ I18N::translate('This option will show the names (but no other details) of private individuals. Individuals are private if they are still alive or if a privacy restriction has been added to their individual record. To hide a specific name, add a privacy restriction to that name record.') ?>
             </div>
@@ -140,7 +139,7 @@ use Fisharebest\Webtrees\Tree;
     <!-- SHOW_PRIVATE_RELATIONSHIPS -->
     <div class="row mb-3">
         <div class="col-form-label col-sm-4">
-            <label for="SHOW_PRIVATE_RELATIONSHIPS">
+            <label for="show_private_relationships">
                 <?= /* I18N: A configuration setting */ I18N::translate('Show private relationships') ?>
             </label>
             <div class="hidden-xs">
@@ -149,7 +148,7 @@ use Fisharebest\Webtrees\Tree;
             </div>
         </div>
         <div class="col-sm-8">
-            <?= view('components/select', ['name' => 'SHOW_PRIVATE_RELATIONSHIPS', 'selected' => $tree->getPreference('SHOW_PRIVATE_RELATIONSHIPS'), 'options' => ['0' => I18N::translate('Hide from everyone'), '1' => I18N::translate('Show to visitors')]]) ?>
+            <?= view('components/select', ['name' => 'show_private_relationships', 'selected' => $tree->getPreference('SHOW_PRIVATE_RELATIONSHIPS'), 'options' => ['0' => I18N::translate('Hide from everyone'), '1' => I18N::translate('Show to visitors')]]) ?>
             <div class="form-text">
                 <?= /* I18N: Help text for the “Show private relationships” configuration setting */ I18N::translate('This option will retain family links in private records. This means that you will see empty “private” boxes on the pedigree chart and on other charts with private individuals.') ?>
             </div>
@@ -317,22 +316,6 @@ use Fisharebest\Webtrees\Tree;
                 <?= view('icons/cancel') ?>
                 <?= I18N::translate('cancel') ?>
             </a>
-            <!-- Coming soon
-            <div class="form-check">
-                <?php if ($count_trees > 1) : ?>
-                <label>
-                    <input type="checkbox" name="all_trees">
-                    <?= /* I18N: Label for checkbox */ I18N::translate('Apply these preferences to all family trees') ?>
-                </label>
-                <?php endif ?>
-            </div>
-            <div class="form-check">
-                <label>
-                    <input type="checkbox" name="new_trees">
-                    <?= /* I18N: Label for checkbox */ I18N::translate('Apply these preferences to new family trees') ?>
-                </label>
-            </div>
-            -->
         </div>
     </div>
 

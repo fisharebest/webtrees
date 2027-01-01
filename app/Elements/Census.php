@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Elements;
 
 use Fisharebest\Webtrees\Census\Census as Censuses;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\CensusAssistantModule;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -66,7 +66,10 @@ class Census extends AbstractEventElement
 
         $request = Registry::container()->get(ServerRequestInterface::class);
 
-        $xref = Validator::attributes($request)->isXref()->string('xref', '');
+        $xref = (new RequestAttributes($request))->optionalXref();
+        if ($xref === '') {
+            return $html;
+        }
 
         $module_service = Registry::container()->get(ModuleService::class);
 

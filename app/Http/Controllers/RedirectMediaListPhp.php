@@ -19,54 +19,25 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Module\MediaListModule;
-use Fisharebest\Webtrees\Module\ModuleListInterface;
-use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-final class RedirectMediaListPhp
+final class RedirectMediaListPhp extends AbstractListRedirect
 {
-    public function __construct(
-        private UserInterface $user,
-        private ModuleService $module_service,
-        private TreeService $tree_service,
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $ged  = Validator::queryParams($request)->string('ged', Site::getPreference('DEFAULT_GEDCOM'));
-        $tree = $this->tree_service->all()->get($ged);
-
-        if ($tree instanceof Tree) {
-            $module = $this->module_service
-                ->findByComponent(ModuleListInterface::class, $tree, $this->user)
-                ->first(static fn (ModuleListInterface $module): bool => $module instanceof MediaListModule);
-
-            if ($module instanceof MediaListModule) {
-                $url = $module->listUrl($tree, [
-                    'filter'    => Validator::queryParams($request)->string('filter', ''),
-                    'folder'    => Validator::queryParams($request)->string('folder', ''),
-                    'form_type' => Validator::queryParams($request)->string('form_type', ''),
-                    'max'       => Validator::queryParams($request)->string('max', ''),
-                    'subdirs'   => Validator::queryParams($request)->string('subdirs', ''),
-                ]);
-
-                return Registry::responseFactory()
-                    ->redirectUrl($url, HttpStatusCode::MovedPermanently)
-                    ->withHeader('Link', '<' . $url . '>; rel="canonical"');
-            }
-        }
-
-        throw new HttpGoneException();
+    public function get(
+        string|null $ged = null,
+        string $filter = '',
+        string $folder = '',
+        string $form_type = '',
+        string $max = '',
+        string $subdirs = '',
+    ): ResponseInterface {
+        return $this->redirect(MediaListModule::class, $ged, [
+            'filter'    => $filter,
+            'folder'    => $folder,
+            'form_type' => $form_type,
+            'max'       => $max,
+            'subdirs'   => $subdirs,
+        ]);
     }
 }

@@ -25,13 +25,13 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\LogDateRange;
+use Fisharebest\Webtrees\Services\SiteLogsService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function date;
 use function max;
@@ -50,8 +50,15 @@ final class SiteLogs
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
+    public function get(
+        string $tree = '',
+        string $from = '',
+        string $to = '',
+        string $type = '',
+        string $text = '',
+        string $ip = '',
+        string $username = '',
+    ): ResponseInterface {
         $this->layout = 'layouts/administration';
 
         // First and last log entries in the user's time zone.
@@ -69,30 +76,21 @@ final class SiteLogs
         $earliest = (new DateTimeImmutable($earliest, $utc))->setTimezone($timezone)->format('Y-m-d');
         $latest   = (new DateTimeImmutable($latest, $utc))->setTimezone($timezone)->format('Y-m-d');
 
-        $action   = Validator::queryParams($request)->string('action', '');
-        $from     = Validator::queryParams($request)->string('from', $earliest);
-        $to       = Validator::queryParams($request)->string('to', $latest);
-        $type     = Validator::queryParams($request)->string('type', '');
-        $text     = Validator::queryParams($request)->string('text', '');
-        $ip       = Validator::queryParams($request)->string('ip', '');
-        $username = Validator::queryParams($request)->string('username', '');
-        $tree     = Validator::queryParams($request)->string('tree', '');
-
-        $from = max($from, $earliest);
-        $to   = min(max($from, $to), $latest);
+        $dates = new LogDateRange($from, $to);
+        $from  = min(max($dates->from, $earliest), $latest);
+        $to    = $dates->to === '' ? $latest : min(max($from, $dates->to), $latest);
 
         $user_options = $this->user_service->all()->mapWithKeys(static fn (User $user): array => [$user->userName() => $user->userName()]);
-        $user_options->prepend('<--->', '<--->');
+        $user_options->prepend(SiteLogsService::NO_ASSOCIATION, SiteLogsService::NO_ASSOCIATION);
         $user_options->prepend('', '');
 
         $tree_options = $this->tree_service->all()->mapWithKeys(static fn (Tree $tree): array => [$tree->name() => $tree->title()]);
-        $tree_options->prepend('<--->', '<--->');
+        $tree_options->prepend(SiteLogsService::NO_ASSOCIATION, SiteLogsService::NO_ASSOCIATION);
         $tree_options->prepend('', '');
 
         $title = I18N::translate('Website logs');
 
         return $this->viewResponse('admin/site-logs', [
-            'action'       => $action,
             'earliest'     => $earliest,
             'from'         => $from,
             'tree'         => $tree,
@@ -108,16 +106,25 @@ final class SiteLogs
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
+    public function post(
+        string $tree,
+        string $from,
+        string $to,
+        string $type,
+        string $text,
+        string $ip,
+        string $username,
+    ): ResponseInterface {
+        $dates = new LogDateRange($from, $to);
+
         return redirect(route(self::class, [
-            'tree'     => Validator::parsedBody($request)->string('tree'),
-            'from'     => Validator::parsedBody($request)->string('from'),
-            'to'       => Validator::parsedBody($request)->string('to'),
-            'type'     => Validator::parsedBody($request)->string('type'),
-            'text'     => Validator::parsedBody($request)->string('text'),
-            'ip'       => Validator::parsedBody($request)->string('ip'),
-            'username' => Validator::parsedBody($request)->string('username'),
+            'tree'     => $tree,
+            'from'     => $dates->from,
+            'to'       => $dates->to,
+            'type'     => $type,
+            'text'     => $text,
+            'ip'       => $ip,
+            'username' => $username,
         ]));
     }
 }

@@ -21,35 +21,60 @@ namespace Fisharebest\Webtrees;
 
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use NoDiscard;
-use Psr\Http\Message\ServerRequestInterface;
-use Uri\WhatWg\InvalidUrlException;
-use Uri\WhatWg\Url;
 
+use function array_is_list;
+use function array_keys;
 use function in_array;
+use function is_array;
+use function is_string;
 use function preg_match;
-use function str_starts_with;
+use function sprintf;
 
 final class Validate
 {
-    #[NoDiscard('No validation occurs unless you use the return value.')]
-    public function isLocalUrl(string $url): bool
+    public function between(float|int $value, float|int $minimum, float|int $maximum, string $name): void
     {
-        $base_url = Registry::container()->get(ServerRequestInterface::class)
-            ->getAttribute('base_url');
+        $this->check($this->isBetween($value, $minimum, $maximum), $name);
+    }
 
-        try {
-            // The slash prevents /application from matching /app
-            $base_url = new Url($base_url . '/');
-            $test_url = new Url($url);
-        } catch (InvalidUrlException) {
-            return false;
+    /** @phpstan-assert true $valid */
+    private function check(bool $valid, string $name): void
+    {
+        if (!$valid) {
+            throw new HttpBadRequestException(sprintf('The parameter “%s” is invalid.', $name));
         }
+    }
 
-        return
-            $test_url->getScheme() === $base_url->getScheme() &&
-            $test_url->getAsciiHost() === $base_url->getAsciiHost() &&
-            $test_url->getPort() === $base_url->getPort() &&
-            str_starts_with($test_url->getPath(), $base_url->getPath());
+    /** @param array<int|string> $values */
+    public function inArray(int|string $value, array $values, string $name): void
+    {
+        $this->check($this->isInArray($value, $values), $name);
+    }
+
+    /** @param array<mixed> $values */
+    public function inArrayKeys(int|string $value, array $values, string $name): void
+    {
+        $this->check($this->isInArrayKeys($value, $values), $name);
+    }
+
+    #[NoDiscard('No validation occurs unless you use the return value.')]
+    public function isBetween(float|int $value, float|int $minimum, float|int $maximum): bool
+    {
+        return $value >= $minimum && $value <= $maximum;
+    }
+
+    /** @param array<int|string> $values */
+    #[NoDiscard('No validation occurs unless you use the return value.')]
+    public function isInArray(int|string $value, array $values): bool
+    {
+        return in_array($value, $values, true);
+    }
+
+    /** @param array<mixed> $values */
+    #[NoDiscard('No validation occurs unless you use the return value.')]
+    public function isInArrayKeys(int|string $value, array $values): bool
+    {
+        return $this->isInArray($value, array_keys($values));
     }
 
     #[NoDiscard('No validation occurs unless you use the return value.')]
@@ -58,121 +83,107 @@ final class Validate
         return Auth::check();
     }
 
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert-if-true array<array<string>> $values
+     */
+    #[NoDiscard('No validation occurs unless you use the return value.')]
+    public function isNestedStringArray(array $values): bool
+    {
+        foreach ($values as $value) {
+            if (!is_array($value) || !$this->isStringArray($value)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     #[NoDiscard('No validation occurs unless you use the return value.')]
     public function isNotEmpty(string $value): bool
     {
         return $value !== '';
     }
 
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert-if-true array<string> $values
+     */
+    #[NoDiscard('No validation occurs unless you use the return value.')]
+    public function isStringArray(array $values): bool
+    {
+        foreach ($values as $value) {
+            if (!is_string($value)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert-if-true list<string> $values
+     */
+    #[NoDiscard('No validation occurs unless you use the return value.')]
+    public function isStringList(array $values): bool
+    {
+        return array_is_list($values) && $this->isStringArray($values);
+    }
+
+    #[NoDiscard('No validation occurs unless you use the return value.')]
+    public function isTag(string $value): bool
+    {
+        return preg_match('/^' . Gedcom::REGEX_TAG . '$/D', $value) === 1;
+    }
+
     #[NoDiscard('No validation occurs unless you use the return value.')]
     public function isXref(string $value): bool
     {
-        return $value === '' || preg_match('/^' . Gedcom::REGEX_XREF . '$/', $value) === 1;
+        return preg_match('/^' . Gedcom::REGEX_XREF . '$/D', $value) === 1;
     }
 
-
-    public function localUrl(string $value, string $name): void
+    /**
+     * @param array<mixed> $values
+     * @phpstan-assert array<array<string>> $values
+     */
+    public function nestedStringArray(array $values, string $name): void
     {
-        if (!$this->isLocalUrl($value)) {
-            throw new HttpBadRequestException(sprintf('The parameter “%s” is invalid.', $name));
-        }
+        $this->check($this->isNestedStringArray($values), $name);
     }
 
     public function notEmpty(string $value, string $name): void
     {
-        if (!$this->isNotEmpty($value)) {
-            throw new HttpBadRequestException(sprintf('The parameter “%s” is invalid.', $name));
-        }
-    }
-
-    public function xref(string $value, string $name): void
-    {
-        if (!$this->isXref($value)) {
-            throw new HttpBadRequestException(sprintf('The parameter “%s” is invalid.', $name));
-        }
+        $this->check($this->isNotEmpty($value), $name);
     }
 
     /**
-     * Validate a GEDCOM tag.
-     * Returns the value if valid, or null otherwise.
+     * @param array<mixed> $values
+     * @phpstan-assert array<string> $values
      */
-    public static function tag(string $value): string|null
+    public function stringArray(array $values, string $name): void
     {
-        if (preg_match('/^' . Gedcom::REGEX_TAG . '$/', $value) === 1) {
-            return $value;
-        }
-
-        return null;
+        $this->check($this->isStringArray($values), $name);
     }
 
     /**
-     * Check whether a value is a valid GEDCOM tag.
+     * @param array<mixed> $values
+     * @phpstan-assert list<string> $values
      */
-    public static function isTag(string $value): bool
+    public function stringList(array $values, string $name): void
     {
-        return self::tag($value) !== null;
+        $this->check($this->isStringList($values), $name);
     }
 
-    /**
-     * Validate that an integer is within a range.
-     * Returns the value if in range, or null otherwise.
-     */
-    public static function between(int $value, int $minimum, int $maximum): int|null
+    public function tag(string $value, string $name): void
     {
-        if ($value >= $minimum && $value <= $maximum) {
-            return $value;
-        }
-
-        return null;
+        $this->check($this->isTag($value), $name);
     }
 
-    /**
-     * Check whether an integer is within a range.
-     */
-    public static function isBetween(int $value, int $minimum, int $maximum): bool
+    public function xref(mixed $value, string $name): string
     {
-        return $value >= $minimum && $value <= $maximum;
-    }
+        $this->check(is_string($value) && $this->isXref($value), $name);
 
-    /**
-     * Validate that a value is in an array.
-     * Returns the value if found, or null otherwise.
-     *
-     * @param array<int|string,int|string> $values
-     */
-    public static function inArray(int|string $value, array $values): int|string|null
-    {
-        return in_array($value, $values, true) ? $value : null;
-    }
-
-    /**
-     * Check whether a value is in an array.
-     *
-     * @param array<int|string,int|string> $values
-     */
-    public static function isInArray(int|string $value, array $values): bool
-    {
-        return in_array($value, $values, true);
-    }
-
-    /**
-     * Validate that a value is a key in an array.
-     * Returns the value if found, or null otherwise.
-     *
-     * @param array<int|string,mixed> $values
-     */
-    public static function inArrayKeys(int|string $value, array $values): int|string|null
-    {
-        return self::inArray($value, array_keys($values));
-    }
-
-    /**
-     * Check whether a value is a key in an array.
-     *
-     * @param array<int|string,mixed> $values
-     */
-    public static function isInArrayKeys(int|string $value, array $values): bool
-    {
-        return self::isInArray($value, array_keys($values));
+        return $value;
     }
 }

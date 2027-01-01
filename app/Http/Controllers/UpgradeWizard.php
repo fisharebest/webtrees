@@ -23,28 +23,18 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UpgradeService;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Webtrees\Webtrees;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function basename;
 use function e;
+use function redirect;
 use function route;
 use function version_compare;
 
 final class UpgradeWizard
 {
     use ViewResponseTrait;
-
-    // We make the upgrade in a number of small steps to keep within server time limits.
-    private const string STEP_CHECK    = 'Check';
-    private const string STEP_PREPARE  = 'Prepare';
-    private const string STEP_PENDING  = 'Pending';
-    private const string STEP_EXPORT   = 'Export';
-    private const string STEP_DOWNLOAD = 'Download';
-    private const string STEP_UNZIP    = 'Unzip';
-    private const string STEP_COPY     = 'Copy';
 
     public function __construct(
         private TreeService $tree_service,
@@ -92,7 +82,7 @@ final class UpgradeWizard
 
         foreach ($this->tree_service->all() as $tree) {
             $route = route(UpgradeWizardStep::class, [
-                'step' => self::STEP_EXPORT,
+                'step' => UpgradeWizardStep::STEP_EXPORT,
                 'tree' => $tree,
             ]);
 
@@ -100,13 +90,13 @@ final class UpgradeWizard
         }
 
         return [
-                route(UpgradeWizardStep::class, ['step' => self::STEP_CHECK])   => I18N::translate('Upgrade wizard'),
-                route(UpgradeWizardStep::class, ['step' => self::STEP_PREPARE]) => I18N::translate('Create a temporary folder…'),
-                route(UpgradeWizardStep::class, ['step' => self::STEP_PENDING]) => I18N::translate('Check for pending changes…'),
+                route(UpgradeWizardStep::class, ['step' => UpgradeWizardStep::STEP_CHECK])   => I18N::translate('Upgrade wizard'),
+                route(UpgradeWizardStep::class, ['step' => UpgradeWizardStep::STEP_PREPARE]) => I18N::translate('Create a temporary folder…'),
+                route(UpgradeWizardStep::class, ['step' => UpgradeWizardStep::STEP_PENDING]) => I18N::translate('Check for pending changes…'),
             ] + $export_steps + [
-                route(UpgradeWizardStep::class, ['step' => self::STEP_DOWNLOAD]) => I18N::translate('Download %s…', e($download_url)),
-                route(UpgradeWizardStep::class, ['step' => self::STEP_UNZIP])    => I18N::translate('Unzip “%s” to a temporary folder…', e(basename($download_url))),
-                route(UpgradeWizardStep::class, ['step' => self::STEP_COPY])     => I18N::translate('Copy files…'),
+                route(UpgradeWizardStep::class, ['step' => UpgradeWizardStep::STEP_DOWNLOAD]) => I18N::translate('Download %s…', e($download_url)),
+                route(UpgradeWizardStep::class, ['step' => UpgradeWizardStep::STEP_UNZIP])    => I18N::translate('Unzip “%s” to a temporary folder…', e(basename($download_url))),
+                route(UpgradeWizardStep::class, ['step' => UpgradeWizardStep::STEP_COPY])     => I18N::translate('Copy files…'),
             ];
     }
 }

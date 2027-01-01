@@ -24,9 +24,7 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Fisharebest\Webtrees\Services\HomePageService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
 use function view;
@@ -39,10 +37,8 @@ final class UserPageBlock
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, int $block_id): ResponseInterface
     {
-        $block_id = Validator::queryParams($request)->integer('block_id');
-
         $block_id = (int) DB::query()
             ->from('block')
             ->whereEqual('block_id', $block_id)

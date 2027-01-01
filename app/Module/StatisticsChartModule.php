@@ -22,14 +22,18 @@ namespace Fisharebest\Webtrees\Module;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Charts\BarChartData;
 use Fisharebest\Webtrees\Enums\Sex;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
+use Fisharebest\Webtrees\Http\ScalarConverter;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Statistics;
 use Fisharebest\Webtrees\StatisticsData;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -45,6 +49,11 @@ use function count;
 use function explode;
 use function in_array;
 use function is_numeric;
+use function response;
+use function route;
+use function view;
+
+use const PHP_INT_MAX;
 
 class StatisticsChartModule extends AbstractModule implements ModuleChartInterface
 {
@@ -117,8 +126,9 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
      */
     public function getChartAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->tree();
+        $user       = $attributes->user();
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
@@ -185,7 +195,7 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
     {
         $this->layout = 'layouts/ajax';
 
-        $tree = Validator::attributes($request)->tree();
+        $tree = (new RequestAttributes($request))->tree();
 
         return $this->viewResponse('modules/statistics-chart/custom', [
             'module' => $this,
@@ -195,44 +205,49 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
 
     public function postCustomChartAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
+        $tree = (new RequestAttributes($request))->tree();
 
         $statistics = Registry::container()->get(Statistics::class);
         assert($statistics instanceof Statistics);
 
-        $statistics_data = Registry::container()->get(StatisticsData::class);
+        $fields      = new RequestBody($request);
+        $x_axis_type = $fields->integer('x-as');
 
-        $x_axis_type = Validator::parsedBody($request)->integer('x-as');
-        $y_axis_type = Validator::parsedBody($request)->integer('y-as');
-        $z_axis_type = Validator::parsedBody($request)->integer('z-as');
-        $ydata       = [];
+        $chart_type = match ($x_axis_type) {
+            self::X_AXIS_INDIVIDUAL_MAP => $fields->string('chart_type'),
+            self::X_AXIS_BIRTH_MAP      => 'birth_distribution_chart',
+            self::X_AXIS_DEATH_MAP      => 'death_distribution_chart',
+            self::X_AXIS_MARRIAGE_MAP   => 'marriage_distribution_chart',
+            default                     => null,
+        };
+
+        if ($chart_type !== null) {
+            $validate = new Validate();
+            $region   = $fields->string('chart_shows');
+            $validate->inArray($region, ['world', '150', '021', '005', '142', '145', '002'], 'chart_shows');
+
+            if ($x_axis_type === self::X_AXIS_INDIVIDUAL_MAP) {
+                $validate->inArray($chart_type, ['indi_distribution_chart', 'surname_distribution_chart'], 'chart_type');
+            }
+
+            $surname = $chart_type === 'surname_distribution_chart' ? $fields->string('SURN', '') : '';
+
+            return response($statistics->chartDistribution($region, $chart_type, $surname));
+        }
+
+        $statistics_data = Registry::container()->get(StatisticsData::class);
+        $y_axis_type     = $fields->integer('y-as');
+        $z_axis_type     = $fields->integer('z-as');
+        $ydata           = [];
+
+        $z_axis = match ($z_axis_type) {
+            self::Z_AXIS_ALL  => $this->axisAll(),
+            self::Z_AXIS_SEX  => $this->axisSexes(),
+            self::Z_AXIS_TIME => $this->axisYears($fields->string('z-axis-boundaries-periods')),
+            default           => throw new HttpNotFoundException(),
+        };
 
         switch ($x_axis_type) {
-            case self::X_AXIS_INDIVIDUAL_MAP:
-                return response($statistics->chartDistribution(
-                    Validator::parsedBody($request)->string('chart_shows'),
-                    Validator::parsedBody($request)->string('chart_type'),
-                    Validator::parsedBody($request)->string('SURN')
-                ));
-
-            case self::X_AXIS_BIRTH_MAP:
-                return response($statistics->chartDistribution(
-                    Validator::parsedBody($request)->string('chart_shows'),
-                    'birth_distribution_chart'
-                ));
-
-            case self::X_AXIS_DEATH_MAP:
-                return response($statistics->chartDistribution(
-                    Validator::parsedBody($request)->string('chart_shows'),
-                    'death_distribution_chart'
-                ));
-
-            case self::X_AXIS_MARRIAGE_MAP:
-                return response($statistics->chartDistribution(
-                    Validator::parsedBody($request)->string('chart_shows'),
-                    'marriage_distribution_chart'
-                ));
-
             case self::X_AXIS_BIRTH_MONTH:
                 $chart_title  = I18N::translate('Month of birth');
                 $x_axis_title = I18N::translate('Month');
@@ -251,23 +266,19 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
 
                 switch ($z_axis_type) {
                     case self::Z_AXIS_ALL:
-                        $z_axis = $this->axisAll();
-                        $rows   = $statistics_data->countEventsByMonth('BIRT', 0, 0);
+                        $rows = $statistics_data->countEventsByMonth('BIRT', 0, 0);
                         foreach ($rows as $month => $total) {
                             $this->fillYData($month, 0, $total, $x_axis, $z_axis, $ydata);
                         }
                         break;
                     case self::Z_AXIS_SEX:
-                        $z_axis = $this->axisSexes();
-                        $rows   = $statistics_data->countEventsByMonthAndSex('BIRT', 0, 0);
+                        $rows = $statistics_data->countEventsByMonthAndSex('BIRT', 0, 0);
                         foreach ($rows as $row) {
                             $this->fillYData($row->month, $row->sex, $row->total, $x_axis, $z_axis, $ydata);
                         }
                         break;
                     case self::Z_AXIS_TIME:
-                        $boundaries_csv = Validator::parsedBody($request)->string('z-axis-boundaries-periods');
-                        $z_axis         = $this->axisYears($boundaries_csv);
-                        $prev_boundary  = 0;
+                        $prev_boundary = 0;
                         foreach (array_keys($z_axis) as $boundary) {
                             $rows = $statistics_data->countEventsByMonth('BIRT', $prev_boundary, $boundary);
                             foreach ($rows as $month => $total) {
@@ -300,23 +311,19 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
 
                 switch ($z_axis_type) {
                     case self::Z_AXIS_ALL:
-                        $z_axis = $this->axisAll();
-                        $rows   = $statistics_data->countEventsByMonth('DEAT', 0, 0);
+                        $rows = $statistics_data->countEventsByMonth('DEAT', 0, 0);
                         foreach ($rows as $month => $total) {
                             $this->fillYData($month, 0, $total, $x_axis, $z_axis, $ydata);
                         }
                         break;
                     case self::Z_AXIS_SEX:
-                        $z_axis = $this->axisSexes();
-                        $rows   = $statistics_data->countEventsByMonthAndSex('DEAT', 0, 0);
+                        $rows = $statistics_data->countEventsByMonthAndSex('DEAT', 0, 0);
                         foreach ($rows as $row) {
                             $this->fillYData($row->month, $row->sex, $row->total, $x_axis, $z_axis, $ydata);
                         }
                         break;
                     case self::Z_AXIS_TIME:
-                        $boundaries_csv = Validator::parsedBody($request)->string('z-axis-boundaries-periods');
-                        $z_axis         = $this->axisYears($boundaries_csv);
-                        $prev_boundary  = 0;
+                        $prev_boundary = 0;
                         foreach (array_keys($z_axis) as $boundary) {
                             $rows = $statistics_data->countEventsByMonth('DEAT', $prev_boundary, $boundary);
                             foreach ($rows as $month => $total) {
@@ -349,16 +356,13 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
 
                 switch ($z_axis_type) {
                     case self::Z_AXIS_ALL:
-                        $z_axis = $this->axisAll();
-                        $rows   = $statistics_data->countEventsByMonth('MARR', 0, 0);
+                        $rows = $statistics_data->countEventsByMonth('MARR', 0, 0);
                         foreach ($rows as $month => $total) {
                             $this->fillYData($month, 0, $total, $x_axis, $z_axis, $ydata);
                         }
                         break;
                     case self::Z_AXIS_TIME:
-                        $boundaries_csv = Validator::parsedBody($request)->string('z-axis-boundaries-periods');
-                        $z_axis         = $this->axisYears($boundaries_csv);
-                        $prev_boundary  = 0;
+                        $prev_boundary = 0;
                         foreach (array_keys($z_axis) as $boundary) {
                             $rows = $statistics_data->countEventsByMonth('MARR', $prev_boundary, $boundary);
                             foreach ($rows as $month => $total) {
@@ -391,23 +395,19 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
 
                 switch ($z_axis_type) {
                     case self::Z_AXIS_ALL:
-                        $z_axis = $this->axisAll();
-                        $rows   = $statistics_data->countFirstChildrenByMonth(0, 0);
+                        $rows = $statistics_data->countFirstChildrenByMonth(0, 0);
                         foreach ($rows as $month => $total) {
                             $this->fillYData($month, 0, $total, $x_axis, $z_axis, $ydata);
                         }
                         break;
                     case self::Z_AXIS_SEX:
-                        $z_axis = $this->axisSexes();
-                        $rows   = $statistics_data->countFirstChildrenByMonthAndSex(0, 0);
+                        $rows = $statistics_data->countFirstChildrenByMonthAndSex(0, 0);
                         foreach ($rows as $row) {
                             $this->fillYData($row->month, $row->sex, $row->total, $x_axis, $z_axis, $ydata);
                         }
                         break;
                     case self::Z_AXIS_TIME:
-                        $boundaries_csv = Validator::parsedBody($request)->string('z-axis-boundaries-periods');
-                        $z_axis         = $this->axisYears($boundaries_csv);
-                        $prev_boundary  = 0;
+                        $prev_boundary = 0;
                         foreach (array_keys($z_axis) as $boundary) {
                             $rows = $statistics_data->countFirstChildrenByMonth($prev_boundary, $boundary);
                             foreach ($rows as $month => $total) {
@@ -440,16 +440,13 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
 
                 switch ($z_axis_type) {
                     case self::Z_AXIS_ALL:
-                        $z_axis = $this->axisAll();
-                        $rows   = $statistics_data->countFirstMarriagesByMonth($tree, 0, 0);
+                        $rows = $statistics_data->countFirstMarriagesByMonth($tree, 0, 0);
                         foreach ($rows as $month => $total) {
                             $this->fillYData($month, 0, $total, $x_axis, $z_axis, $ydata);
                         }
                         break;
                     case self::Z_AXIS_TIME:
-                        $boundaries_csv = Validator::parsedBody($request)->string('z-axis-boundaries-periods');
-                        $z_axis         = $this->axisYears($boundaries_csv);
-                        $prev_boundary  = 0;
+                        $prev_boundary = 0;
                         foreach (array_keys($z_axis) as $boundary) {
                             $rows = $statistics_data->countFirstMarriagesByMonth($tree, $prev_boundary, $boundary);
                             foreach ($rows as $month => $total) {
@@ -467,7 +464,7 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
             case self::X_AXIS_AGE_AT_DEATH:
                 $chart_title    = I18N::translate('Average age at death');
                 $x_axis_title   = I18N::translate('age');
-                $boundaries_csv = Validator::parsedBody($request)->string('x-axis-boundaries-ages');
+                $boundaries_csv = $fields->string('x-axis-boundaries-ages');
                 $x_axis         = $this->axisNumbers($boundaries_csv);
 
                 switch ($y_axis_type) {
@@ -483,15 +480,13 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
 
                 switch ($z_axis_type) {
                     case self::Z_AXIS_ALL:
-                        $z_axis = $this->axisAll();
-                        $rows   = $statistics_data->statsAgeQuery(null, 0, 0);
+                        $rows = $statistics_data->statsAgeQuery(null, 0, 0);
                         foreach ($rows as $row) {
                             $years = (int) ($row->days / self::DAYS_IN_YEAR);
                             $this->fillYData($years, 0, 1, $x_axis, $z_axis, $ydata);
                         }
                         break;
                     case self::Z_AXIS_SEX:
-                        $z_axis = $this->axisSexes();
                         foreach (array_keys($z_axis) as $sex) {
                             $rows = $statistics_data->statsAgeQuery(Sex::from($sex), 0, 0);
                             foreach ($rows as $row) {
@@ -501,9 +496,7 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
                         }
                         break;
                     case self::Z_AXIS_TIME:
-                        $boundaries_csv = Validator::parsedBody($request)->string('z-axis-boundaries-periods');
-                        $z_axis         = $this->axisYears($boundaries_csv);
-                        $prev_boundary  = 0;
+                        $prev_boundary = 0;
                         foreach (array_keys($z_axis) as $boundary) {
                             $rows = $statistics_data->statsAgeQuery(null, $prev_boundary, $boundary);
                             foreach ($rows as $row) {
@@ -523,7 +516,7 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
             case self::X_AXIS_AGE_AT_MARRIAGE:
                 $chart_title    = I18N::translate('Age in year of marriage');
                 $x_axis_title   = I18N::translate('age');
-                $boundaries_csv = Validator::parsedBody($request)->string('x-axis-boundaries-ages_m');
+                $boundaries_csv = $fields->string('x-axis-boundaries-ages_m');
                 $x_axis         = $this->axisNumbers($boundaries_csv);
 
                 switch ($y_axis_type) {
@@ -539,7 +532,6 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
 
                 switch ($z_axis_type) {
                     case self::Z_AXIS_ALL:
-                        $z_axis = $this->axisAll();
                         // The stats query doesn't have an "all" function, so query M/F separately
                         foreach (['M', 'F'] as $sex) {
                             $rows = $statistics->statsMarrAgeQuery($sex);
@@ -550,7 +542,6 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
                         }
                         break;
                     case self::Z_AXIS_SEX:
-                        $z_axis = $this->axisSexes();
                         foreach (array_keys($z_axis) as $sex) {
                             $rows = $statistics->statsMarrAgeQuery($sex);
                             foreach ($rows as $row) {
@@ -560,8 +551,6 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
                         }
                         break;
                     case self::Z_AXIS_TIME:
-                        $boundaries_csv = Validator::parsedBody($request)->string('z-axis-boundaries-periods');
-                        $z_axis         = $this->axisYears($boundaries_csv);
                         // The stats query doesn't have an "all" function, so query M/F separately
                         foreach (['M', 'F'] as $sex) {
                             $prev_boundary = 0;
@@ -584,7 +573,7 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
             case self::X_AXIS_AGE_AT_FIRST_MARRIAGE:
                 $chart_title    = I18N::translate('Age in year of first marriage');
                 $x_axis_title   = I18N::translate('age');
-                $boundaries_csv = Validator::parsedBody($request)->string('x-axis-boundaries-ages_m');
+                $boundaries_csv = $fields->string('x-axis-boundaries-ages_m');
                 $x_axis         = $this->axisNumbers($boundaries_csv);
 
                 switch ($y_axis_type) {
@@ -600,7 +589,6 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
 
                 switch ($z_axis_type) {
                     case self::Z_AXIS_ALL:
-                        $z_axis = $this->axisAll();
                         // The stats query doesn't have an "all" function, so query M/F separately
                         foreach (['M', 'F'] as $sex) {
                             $rows = $statistics->statsMarrAgeQuery($sex);
@@ -615,7 +603,6 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
                         }
                         break;
                     case self::Z_AXIS_SEX:
-                        $z_axis = $this->axisSexes();
                         foreach (array_keys($z_axis) as $sex) {
                             $rows = $statistics->statsMarrAgeQuery($sex);
                             $indi = [];
@@ -629,8 +616,6 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
                         }
                         break;
                     case self::Z_AXIS_TIME:
-                        $boundaries_csv = Validator::parsedBody($request)->string('z-axis-boundaries-periods');
-                        $z_axis         = $this->axisYears($boundaries_csv);
                         // The stats query doesn't have an "all" function, so query M/F separately
                         foreach (['M', 'F'] as $sex) {
                             $prev_boundary = 0;
@@ -672,16 +657,13 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
 
                 switch ($z_axis_type) {
                     case self::Z_AXIS_ALL:
-                        $z_axis = $this->axisAll();
-                        $rows   = $statistics->statsChildrenQuery();
+                        $rows = $statistics->statsChildrenQuery();
                         foreach ($rows as $row) {
                             $this->fillYData($row->f_numchil, 0, $row->total, $x_axis, $z_axis, $ydata);
                         }
                         break;
                     case self::Z_AXIS_TIME:
-                        $boundaries_csv = Validator::parsedBody($request)->string('z-axis-boundaries-periods');
-                        $z_axis         = $this->axisYears($boundaries_csv);
-                        $prev_boundary  = 0;
+                        $prev_boundary = 0;
                         foreach (array_keys($z_axis) as $boundary) {
                             $rows = $statistics->statsChildrenQuery($prev_boundary, $boundary);
                             foreach ($rows as $row) {
@@ -752,8 +734,7 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
      */
     private function axisYears(string $boundaries_csv): array
     {
-        $boundaries = explode(',', $boundaries_csv);
-        $boundaries = array_map(static fn (string $x): int => (int) $x, $boundaries);
+        $boundaries = $this->boundaries($boundaries_csv, 1);
 
         $axis = [];
         foreach ($boundaries as $n => $boundary) {
@@ -776,8 +757,7 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
      */
     private function axisNumbers(string $boundaries_csv): array
     {
-        $boundaries = explode(',', $boundaries_csv);
-        $boundaries = array_map(static fn (string $x): int => (int) $x, $boundaries);
+        $boundaries = $this->boundaries($boundaries_csv, 0);
 
         $axis = [];
         foreach ($boundaries as $n => $boundary) {
@@ -800,6 +780,25 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
         $axis[PHP_INT_MAX] = I18N::translate('%s+', I18N::number($boundaries[array_key_last($boundaries)]));
 
         return $axis;
+    }
+
+    /** @return non-empty-list<int> */
+    private function boundaries(string $csv, int $minimum): array
+    {
+        $converter  = new ScalarConverter();
+        $boundaries = [];
+
+        foreach (explode(',', $csv) as $value) {
+            $boundary = $converter->castToInt($value);
+            if ($boundary < $minimum || $boundary === PHP_INT_MAX) {
+                throw new HttpBadRequestException();
+            }
+
+            $boundaries[] = $boundary;
+            $minimum      = $boundary + 1;
+        }
+
+        return $boundaries;
     }
 
     /**

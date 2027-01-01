@@ -77,7 +77,7 @@ trait ModuleDataFixTrait
             return $records;
         }
 
-        $pending = $this->pendingRecordsByType($tree);
+        $pending = $this->pendingRecordsByType($tree, $params);
 
         foreach ($candidates as $type => $xrefs) {
             $records = $records->concat($xrefs
@@ -355,13 +355,18 @@ trait ModuleDataFixTrait
     }
 
     /**
+     * @param array<string,string> $params
      * @return array<string,list<string>> XREFs grouped by record type.
      */
-    private function pendingRecordsByType(Tree $tree): array
+    private function pendingRecordsByType(Tree $tree, array $params = []): array
     {
         $latest = $this->pendingChangesQuery($tree)
             ->select(DB::max('change_id'))
             ->groupBy('xref');
+
+        if (isset($params['start'], $params['end'])) {
+            $latest = $latest->whereBetween('xref', $params['start'], $params['end']);
+        }
 
         // The prefix contains the level, a 20-character XREF and a 15-character tag.
         $headers = DB::query()

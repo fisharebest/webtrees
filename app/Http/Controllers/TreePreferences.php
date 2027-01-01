@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\ElementInterface;
 use Fisharebest\Webtrees\Contracts\UserInterface;
@@ -27,16 +28,15 @@ use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Elements\UnknownElement;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
-use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_unique;
 use function e;
@@ -53,12 +53,27 @@ final class TreePreferences
     use ViewResponseTrait;
 
     public function __construct(
-        private TreeService $tree_service,
         private UserService $user_service,
+        private Validate $validate,
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    /** @return array<string> */
+    private function facts(string $record_type): array
+    {
+        $ignore_facts = ['CHAN', 'CHIL', 'FAMC', 'FAMS', 'HUSB', 'SUBM', 'WIFE', 'NAME', 'SEX'];
+
+        return (new Collection(Registry::elementFactory()->make($record_type)->subtags()))
+            ->filter(static fn (string $value, string $key): bool => !in_array($key, $ignore_facts, true))
+            ->mapWithKeys(static fn (string $value, string $key): array => [$key => $record_type . ':' . $key])
+            ->map(static fn (string $tag): ElementInterface => Registry::elementFactory()->make($tag))
+            ->filter(static fn (ElementInterface $element): bool => !$element instanceof UnknownElement)
+            ->map(static fn (ElementInterface $element): string => $element->label())
+            ->sort(I18N::compare(...))
+            ->array();
+    }
+
+    public function get(Tree $tree): ResponseInterface
     {
         $this->layout = 'layouts/administration';
 
@@ -77,24 +92,11 @@ final class TreePreferences
             'style3' => I18N::translate('tag cloud'),
         ];
 
-        $page_layouts = [
-            /* I18N: page orientation */
-            0 => I18N::translate('Portrait'),
-            /* I18N: page orientation */
-            1 => I18N::translate('Landscape'),
-        ];
-
         $formats = [
             /* I18N: https://en.wikipedia.org/wiki/Plain_text */
             ''         => I18N::translate('plain text'),
             /* I18N: https://en.wikipedia.org/wiki/Markdown */
             'markdown' => I18N::translate('markdown'),
-        ];
-
-        $source_types = [
-            0 => I18N::translate('none'),
-            1 => I18N::translate('facts'),
-            2 => I18N::translate('records'),
         ];
 
         $privacy_options = [
@@ -113,37 +115,14 @@ final class TreePreferences
 
         $members = $this->user_service->all()->filter(static fn (UserInterface $user): bool => Auth::isMember($tree, $user));
 
-        $ignore_facts = ['CHAN', 'CHIL', 'FAMC', 'FAMS', 'HUSB', 'SUBM', 'WIFE', 'NAME', 'SEX'];
-
-        $all_family_facts = (new Collection(Registry::elementFactory()->make('FAM')->subtags()))
-            ->filter(static fn (string $value, string $key): bool => !in_array($key, $ignore_facts, true))
-            ->mapWithKeys(static fn (string $value, string $key): array => [$key => 'FAM:' . $key])
-            ->map(static fn (string $tag): ElementInterface => Registry::elementFactory()->make($tag))
-            ->filter(static fn (ElementInterface $element): bool => !$element instanceof UnknownElement)
-            ->map(static fn (ElementInterface $element): string => $element->label())
-            ->sort(I18N::compare(...));
-
-        $all_individual_facts = (new Collection(Registry::elementFactory()->make('INDI')->subtags()))
-            ->filter(static fn (string $value, string $key): bool => !in_array($key, $ignore_facts, true))
-            ->mapWithKeys(static fn (string $value, string $key): array => [$key => 'INDI:' . $key])
-            ->map(static fn (string $tag): ElementInterface => Registry::elementFactory()->make($tag))
-            ->filter(static fn (ElementInterface $element): bool => !$element instanceof UnknownElement)
-            ->map(static fn (ElementInterface $element): string => $element->label())
-            ->sort(I18N::compare(...));
-
         $all_surname_traditions = Registry::surnameTraditionFactory()->list();
-
-        $tree_count = $this->tree_service->all()->count();
 
         $title = I18N::translate('Preferences') . ' — ' . e($tree->title());
 
-        $base_url = Validator::attributes($request)->string('base_url');
-
         return $this->viewResponse('admin/trees-preferences', [
-            'all_family_facts'         => $all_family_facts,
-            'all_individual_facts'     => $all_individual_facts,
+            'all_family_facts'         => $this->facts('FAM'),
+            'all_individual_facts'     => $this->facts('INDI'),
             'all_surname_traditions'   => $all_surname_traditions,
-            'base_url'                 => $base_url,
             'calendar_formats'         => $calendar_formats,
             'data_folder'              => $data_folder,
             'formats'                  => $formats,
@@ -151,63 +130,107 @@ final class TreePreferences
             'french_calendar_start'    => $french_calendar_start,
             'gregorian_calendar_start' => $gregorian_calendar_start,
             'members'                  => $members,
-            'page_layouts'             => $page_layouts,
             'pedigree_individual'      => $pedigree_individual,
             'privacy_options'          => $privacy_options,
             'relatives_events'         => $relatives_events,
-            'source_types'             => $source_types,
             'surname_list_styles'      => $surname_list_styles,
             'title'                    => $title,
             'tree'                     => $tree,
-            'tree_count'               => $tree_count,
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        // For backwards compatibility with webtrees 1.x we store the two calendar formats in one variable
-        // e.g. "gregorian_and_jewish"
-        $calendar_format_0           = Validator::parsedBody($request)->string('CALENDAR_FORMAT0');
-        $calendar_format_1           = Validator::parsedBody($request)->string('CALENDAR_FORMAT1');
-        $calendar_format             = implode('_and_', array_unique([$calendar_format_0, $calendar_format_1]));
-        $chart_box_tags              = Validator::parsedBody($request)->list('CHART_BOX_TAGS');
-        $contact_user_id             = Validator::parsedBody($request)->integer('CONTACT_USER_ID', 0);
-        $expand_notes                = Validator::parsedBody($request)->boolean('EXPAND_NOTES');
-        $expand_sources              = Validator::parsedBody($request)->boolean('EXPAND_SOURCES');
-        $fam_facts_quick             = Validator::parsedBody($request)->list('FAM_FACTS_QUICK');
-        $format_text                 = Validator::parsedBody($request)->string('FORMAT_TEXT');
-        $generate_uuids              = Validator::parsedBody($request)->boolean('GENERATE_UIDS');
-        $hide_gedcom_errors          = Validator::parsedBody($request)->boolean('HIDE_GEDCOM_ERRORS');
-        $indi_facts_quick            = Validator::parsedBody($request)->list('INDI_FACTS_QUICK');
-        $media_upload                = Validator::parsedBody($request)->integer('MEDIA_UPLOAD');
-        $meta_description            = Validator::parsedBody($request)->string('META_DESCRIPTION');
-        $meta_title                  = Validator::parsedBody($request)->string('META_TITLE');
-        $no_update_chan              = Validator::parsedBody($request)->boolean('NO_UPDATE_CHAN');
-        $pedigree_root_id            = Validator::parsedBody($request)->string('PEDIGREE_ROOT_ID');
-        $quick_required_facts        = Validator::parsedBody($request)->list('QUICK_REQUIRED_FACTS');
-        $quick_required_famfacts     = Validator::parsedBody($request)->list('QUICK_REQUIRED_FAMFACTS');
-        $show_counter                = Validator::parsedBody($request)->boolean('SHOW_COUNTER');
-        $show_est_list_dates         = Validator::parsedBody($request)->boolean('SHOW_EST_LIST_DATES');
-        $show_fact_icons             = Validator::parsedBody($request)->boolean('SHOW_FACT_ICONS');
-        $show_gedcom_record          = Validator::parsedBody($request)->isBetween(AccessLevel::Hidden->value, AccessLevel::Member->value)->integer('SHOW_GEDCOM_RECORD');
-        $show_highlight_images       = Validator::parsedBody($request)->boolean('SHOW_HIGHLIGHT_IMAGES');
-        $show_last_change            = Validator::parsedBody($request)->boolean('SHOW_LAST_CHANGE');
-        $show_media_download         = Validator::parsedBody($request)->integer('SHOW_MEDIA_DOWNLOAD');
-        $show_no_watermark           = Validator::parsedBody($request)->integer('SHOW_NO_WATERMARK');
-        $show_parents_age            = Validator::parsedBody($request)->boolean('SHOW_PARENTS_AGE');
-        $show_pedigree_places        = Validator::parsedBody($request)->integer('SHOW_PEDIGREE_PLACES');
-        $show_pedigree_places_suffix = Validator::parsedBody($request)->integer('SHOW_PEDIGREE_PLACES_SUFFIX');
-        $show_relatives_events       = Validator::parsedBody($request)->list('SHOW_RELATIVES_EVENTS');
-        $sublist_trigger_i           = Validator::parsedBody($request)->integer('SUBLIST_TRIGGER_I');
-        $surname_list_style          = Validator::parsedBody($request)->string('SURNAME_LIST_STYLE');
-        $surname_tradition           = Validator::parsedBody($request)->string('SURNAME_TRADITION');
-        $use_silhouette              = Validator::parsedBody($request)->boolean('USE_SILHOUETTE');
-        $webmaster_user_id           = Validator::parsedBody($request)->integer('WEBMASTER_USER_ID', 0);
-        $title                       = Validator::parsedBody($request)->string('title');
+    /**
+     * @param array<mixed> $chart_box_tags
+     * @param array<mixed> $fam_facts_quick
+     * @param array<mixed> $indi_facts_quick
+     * @param array<mixed> $quick_required_facts
+     * @param array<mixed> $quick_required_famfacts
+     * @param array<mixed> $show_relatives_events
+     */
+    public function post(
+        Tree $tree,
+        string $calendar_format_0,
+        string $calendar_format_1,
+        int|null $contact_user_id,
+        bool $expand_notes,
+        bool $expand_sources,
+        string $format_text,
+        string|null $gedcom,
+        bool $generate_uids,
+        bool $hide_gedcom_errors,
+        string|null $media_directory,
+        AccessLevel $media_upload,
+        string $meta_description,
+        string $meta_title,
+        bool $no_update_chan,
+        Individual|null $pedigree_root_id,
+        bool $show_counter,
+        bool $show_est_list_dates,
+        bool $show_fact_icons,
+        AccessLevel $show_gedcom_record,
+        bool $show_highlight_images,
+        bool $show_last_change,
+        AccessLevel $show_media_download,
+        AccessLevel $show_no_watermark,
+        bool $show_parents_age,
+        int $show_pedigree_places,
+        int $show_pedigree_places_suffix,
+        int $sublist_trigger_i,
+        string $surname_list_style,
+        string $surname_tradition,
+        string $title,
+        bool $use_silhouette,
+        int|null $webmaster_user_id,
+        array $chart_box_tags = [],
+        array $fam_facts_quick = [],
+        array $indi_facts_quick = [],
+        array $quick_required_facts = [],
+        array $quick_required_famfacts = [],
+        array $show_relatives_events = [],
+    ): ResponseInterface {
+        $calendars = ['none' => ''] + Registry::calendarDateFactory()->supportedCalendars();
+        $this->validate->inArrayKeys($calendar_format_0, $calendars, 'calendar_format_0');
+        $this->validate->inArrayKeys($calendar_format_1, $calendars, 'calendar_format_1');
+        $this->validate->inArray($format_text, ['', 'markdown'], 'format_text');
+        $this->validate->between($media_upload->value, AccessLevel::Hidden->value, AccessLevel::Member->value, 'media_upload');
+        $this->validate->between($show_gedcom_record->value, AccessLevel::Hidden->value, AccessLevel::Member->value, 'show_gedcom_record');
+        $this->validate->between($show_pedigree_places, 1, 9, 'show_pedigree_places');
+        $this->validate->between($show_pedigree_places_suffix, 0, 1, 'show_pedigree_places_suffix');
+        $this->validate->between($sublist_trigger_i, 0, 99999, 'sublist_trigger_i');
+        $this->validate->inArray($surname_list_style, ['style1', 'style2', 'style3'], 'surname_list_style');
+        $this->validate->inArrayKeys($surname_tradition, Registry::surnameTraditionFactory()->list(), 'surname_tradition');
+        $this->validate->notEmpty($title, 'title');
+
+        $individual_facts = $this->facts('INDI');
+        $family_facts     = $this->facts('FAM');
+        $this->validateOptions($chart_box_tags, $individual_facts, 'chart_box_tags');
+        $this->validateOptions($indi_facts_quick, $individual_facts, 'indi_facts_quick');
+        $this->validateOptions($quick_required_facts, $individual_facts, 'quick_required_facts');
+        $this->validateOptions($fam_facts_quick, $family_facts, 'fam_facts_quick');
+        $this->validateOptions($quick_required_famfacts, $family_facts, 'quick_required_famfacts');
+        $this->validate->stringList($show_relatives_events, 'show_relatives_events');
+        foreach ($show_relatives_events as $event) {
+            $this->validate->inArray($event, [
+                '_BIRT_GCHI', '_BIRT_CHIL', '_BIRT_SIBL',
+                '_MARR_GCHI', '_MARR_CHIL', '_MARR_SIBL', '_MARR_PARE',
+                '_DEAT_GCHI', '_DEAT_CHIL', '_DEAT_SIBL', '_DEAT_PARE', '_DEAT_SPOU', '_DEAT_GPAR',
+            ], 'show_relatives_events');
+        }
+
+        foreach ([$contact_user_id, $webmaster_user_id] as $user_id) {
+            if ($user_id !== null) {
+                $user = $this->user_service->find($user_id);
+                if ($user === null || !Auth::isMember($tree, $user)) {
+                    throw new HttpBadRequestException('Invalid tree contact.');
+                }
+            }
+        }
 
         if (Auth::isAdmin()) {
-            $gedcom          = Validator::parsedBody($request)->isNotEmpty()->string('gedcom');
-            $media_directory = Validator::parsedBody($request)->string('MEDIA_DIRECTORY');
+            if ($gedcom === null || $media_directory === null) {
+                throw new HttpBadRequestException('Missing tree settings.');
+            }
+            $this->validate->notEmpty($gedcom, 'gedcom');
 
             // Only accept valid folders for MEDIA_DIRECTORY
             $media_directory = preg_replace('/[:\/\\\\]+/', '/', $media_directory);
@@ -230,30 +253,32 @@ final class TreePreferences
             $media_directory = $tree->mediaFolder();
         }
 
+        // Store both calendar formats in one setting for compatibility with webtrees 1.x.
+        $calendar_format = implode('_and_', array_unique([$calendar_format_0, $calendar_format_1]));
         $tree->setPreference('CALENDAR_FORMAT', $calendar_format);
         $tree->setPreference('CHART_BOX_TAGS', implode(',', $chart_box_tags));
         $tree->setPreference('EXPAND_NOTES', (string) $expand_notes);
         $tree->setPreference('EXPAND_SOURCES', (string) $expand_sources);
         $tree->setPreference('FAM_FACTS_QUICK', implode(',', $fam_facts_quick));
         $tree->setPreference('FORMAT_TEXT', $format_text);
-        $tree->setPreference('GENERATE_UIDS', (string) $generate_uuids);
+        $tree->setPreference('GENERATE_UIDS', (string) $generate_uids);
         $tree->setPreference('HIDE_GEDCOM_ERRORS', (string) $hide_gedcom_errors);
         $tree->setPreference('INDI_FACTS_QUICK', implode(',', $indi_facts_quick));
-        $tree->setPreference('MEDIA_UPLOAD', (string) $media_upload);
+        $tree->setPreference('MEDIA_UPLOAD', (string) $media_upload->value);
         $tree->setPreference('META_DESCRIPTION', $meta_description);
         $tree->setPreference('META_TITLE', $meta_title);
         $tree->setPreference('NO_UPDATE_CHAN', (string) $no_update_chan);
-        $tree->setPreference('PEDIGREE_ROOT_ID', $pedigree_root_id);
+        $tree->setPreference('PEDIGREE_ROOT_ID', $pedigree_root_id?->xref() ?? '');
         $tree->setPreference('QUICK_REQUIRED_FACTS', implode(',', $quick_required_facts));
         $tree->setPreference('QUICK_REQUIRED_FAMFACTS', implode(',', $quick_required_famfacts));
         $tree->setPreference('SHOW_COUNTER', (string) $show_counter);
         $tree->setPreference('SHOW_EST_LIST_DATES', (string) $show_est_list_dates);
         $tree->setPreference('SHOW_FACT_ICONS', (string) $show_fact_icons);
-        $tree->setPreference('SHOW_GEDCOM_RECORD', (string) $show_gedcom_record);
+        $tree->setPreference('SHOW_GEDCOM_RECORD', (string) $show_gedcom_record->value);
         $tree->setPreference('SHOW_HIGHLIGHT_IMAGES', (string) $show_highlight_images);
         $tree->setPreference('SHOW_LAST_CHANGE', (string) $show_last_change);
-        $tree->setPreference('SHOW_MEDIA_DOWNLOAD', (string) $show_media_download);
-        $tree->setPreference('SHOW_NO_WATERMARK', (string) $show_no_watermark);
+        $tree->setPreference('SHOW_MEDIA_DOWNLOAD', (string) $show_media_download->value);
+        $tree->setPreference('SHOW_NO_WATERMARK', (string) $show_no_watermark->value);
         $tree->setPreference('SHOW_PARENTS_AGE', (string) $show_parents_age);
         $tree->setPreference('SHOW_PEDIGREE_PLACES', (string) $show_pedigree_places);
         $tree->setPreference('SHOW_PEDIGREE_PLACES_SUFFIX', (string) $show_pedigree_places_suffix);
@@ -266,10 +291,10 @@ final class TreePreferences
         DB::query(table: 'gedcom')
             ->whereEqual('gedcom_id', $tree->id())
             ->update([
-                'contact_user_id' => $contact_user_id === 0 ? null : $contact_user_id,
+                'contact_user_id' => $contact_user_id,
                 'media_folder'    => $media_directory,
                 'gedcom_name'     => $gedcom,
-                'support_user_id' => $webmaster_user_id === 0 ? null : $webmaster_user_id,
+                'support_user_id' => $webmaster_user_id,
                 'title'           => $title,
             ]);
 
@@ -282,20 +307,21 @@ final class TreePreferences
 
         FlashMessages::addMessage(I18N::translate('The preferences for the family tree “%s” have been updated.', e($tree->title())), 'success');
 
-        // Coming soon...
-        $all_trees = Validator::parsedBody($request)->boolean('all_trees', false);
-        $new_trees = Validator::parsedBody($request)->boolean('new_trees', false);
-
-        if ($all_trees) {
-            FlashMessages::addMessage(I18N::translate('The preferences for all family trees have been updated.'), 'success');
-        }
-
-        if ($new_trees) {
-            FlashMessages::addMessage(I18N::translate('The preferences for new family trees have been updated.'), 'success');
-        }
-
         $url = route(ManageTrees::class, ['tree' => $gedcom]);
 
         return redirect($url);
+    }
+
+    /**
+     * @param array<mixed> $values
+     * @param array<string> $options
+     * @phpstan-assert list<string> $values
+     */
+    private function validateOptions(array $values, array $options, string $name): void
+    {
+        $this->validate->stringList($values, $name);
+        foreach ($values as $value) {
+            $this->validate->inArrayKeys($value, $options, $name);
+        }
     }
 }

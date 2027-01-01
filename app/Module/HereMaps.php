@@ -20,15 +20,12 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\Exceptions\HttpInternalServerErrorException;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
-use function redirect;
 
 /**
  * Class HereMaps - use maps within webtrees
@@ -79,13 +76,7 @@ class HereMaps extends AbstractModule implements ModuleConfigInterface, ModuleMa
 
     public function postAdminAction(ServerRequestInterface $request): ResponseInterface
     {
-        $api_key = Validator::parsedBody($request)->string('api_key');
-
-        $this->setPreference('api_key', $api_key);
-
-        FlashMessages::addMessage(I18N::translate('The preferences for the module “%s” have been updated.', $this->title()), 'success');
-
-        return redirect($this->getConfigLink());
+        return $this->saveConfigPreferences($request, ['api_key']);
     }
 
     /**

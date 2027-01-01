@@ -19,12 +19,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -33,7 +31,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use function array_filter;
 use function implode;
 use function json_decode;
-use function redirect;
 use function usort;
 
 use const JSON_THROW_ON_ERROR;
@@ -91,13 +88,7 @@ class GeonamesAutocomplete extends AbstractModule implements ModuleConfigInterfa
 
     public function postAdminAction(ServerRequestInterface $request): ResponseInterface
     {
-        $username = Validator::parsedBody($request)->string('username');
-
-        $this->setPreference('username', $username);
-
-        FlashMessages::addMessage(I18N::translate('The preferences for the module “%s” have been updated.', $this->title()), 'success');
-
-        return redirect($this->getConfigLink());
+        return $this->saveConfigPreferences($request, ['username']);
     }
 
     protected function createPlaceNameSearchRequest(string $place): RequestInterface

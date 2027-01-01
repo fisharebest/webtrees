@@ -167,7 +167,7 @@ use Fisharebest\Collection\Collection;
         <div class="col-sm-9">
             <div class="form-check">
                 <label>
-                    <input type="checkbox" id="visible-online" name="visible-online" value="1" <?= $user->getPreference(UserInterface::PREF_IS_VISIBLE_ONLINE) === '1' ? 'checked' : '' ?>>
+                    <input type="checkbox" id="visible-online" name="visible_online" value="1" <?= $user->getPreference(UserInterface::PREF_IS_VISIBLE_ONLINE) === '1' ? 'checked' : '' ?>>
                     <?= /* I18N: A configuration setting */ I18N::translate('Visible to other users when online') ?>
                 </label>
                 <div class="form-text">
@@ -183,7 +183,7 @@ use Fisharebest\Collection\Collection;
             <?= /* I18N: A configuration setting */ I18N::translate('Preferred contact method') ?>
         </label>
         <div class="col-sm-9">
-            <?= view('components/select', ['id' => 'contact-method', 'name' => 'contact-method', 'selected' => $user->getPreference(UserInterface::PREF_CONTACT_METHOD), 'options' => $contact_methods]) ?>
+            <?= view('components/select', ['id' => 'contact-method', 'name' => 'contact_method', 'selected' => $user->getPreference(UserInterface::PREF_CONTACT_METHOD), 'options' => $contact_methods]) ?>
             <div class="form-text">
                 <?= /* I18N: Help text for the “Preferred contact method” configuration setting */
                 I18N::translate('Site members can send each other messages. You can choose to how these messages are sent to you, or choose not receive them at all.') ?>
@@ -197,7 +197,7 @@ use Fisharebest\Collection\Collection;
             <?= I18N::translate('Theme') ?>
         </label>
         <div class="col-sm-9">
-            <?= view('components/select', ['name' => 'theme', 'selected' => $user->getPreference(UserInterface::PREF_THEME), 'options' => $theme_options]) ?>
+            <?= view('components/select', ['id' => 'theme', 'name' => 'theme_name', 'selected' => $user->getPreference(UserInterface::PREF_THEME), 'options' => $theme_options]) ?>
         </div>
     </div>
 
@@ -314,7 +314,7 @@ use Fisharebest\Collection\Collection;
                         <?= e($tree->title()) ?>
                     </td>
                     <td>
-                        <select class="form-select" name="canedit<?= $tree->id() ?>">
+                        <select class="form-select" name="tree_settings[<?= $tree->id() ?>][role]">
                             <?php foreach ($roles as $role => $description) : ?>
                                 <option value="<?= $role ?>"
                                     <?= $role === $tree->getUserPreference($user, UserInterface::PREF_TREE_ROLE) ? 'selected' : '' ?>>
@@ -324,10 +324,10 @@ use Fisharebest\Collection\Collection;
                         </select>
                     </td>
                     <td>
-                        <?= view('components/select-individual', ['name' => 'gedcomid' . $tree->id(), 'individual' => Registry::individualFactory()->make($tree->getUserPreference($user, 'gedcomid'), $tree), 'tree' => $tree]) ?>
+                        <?= view('components/select-individual', ['name' => 'tree_settings[' . $tree->id() . '][individual]', 'id' => 'gedcomid' . $tree->id(), 'individual' => Registry::individualFactory()->make($tree->getUserPreference($user, UserInterface::PREF_TREE_ACCOUNT_XREF), $tree), 'tree' => $tree]) ?>
                     </td>
                     <td>
-                        <select class="form-select" name="RELATIONSHIP_PATH_LENGTH<?= $tree->id() ?>" id="RELATIONSHIP_PATH_LENGTH<?= $tree->id() ?>" class="relpath">
+                        <select class="form-select relpath" name="tree_settings[<?= $tree->id() ?>][path_length]" id="RELATIONSHIP_PATH_LENGTH<?= $tree->id() ?>">
                             <?php for ($n = 0; $n <= 10; ++$n) : ?>
                                 <option value="<?= $n ?>" <?= (int) $tree->getUserPreference($user, UserInterface::PREF_TREE_PATH_LENGTH) === $n ? 'selected' : '' ?>>
                                     <?= $n !== 0 ? $n : I18N::translate('No') ?>

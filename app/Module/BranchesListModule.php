@@ -29,13 +29,14 @@ use Fisharebest\Webtrees\Elements\PedigreeLinkageType;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Soundex;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -103,7 +104,7 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
     public function listUrl(Tree $tree, array $parameters = []): string
     {
         $request = Registry::container()->get(ServerRequestInterface::class);
-        $xref    = Validator::attributes($request)->isXref()->string('xref', '');
+        $xref    = (new RequestAttributes($request))->optionalXref();
 
         if ($xref !== '') {
             $individual = Registry::individualFactory()->make($xref, $tree);
@@ -126,18 +127,15 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
         return [];
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
-
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        string $surname = '',
+        bool $soundex_std = false,
+        bool $soundex_dm = false,
+        bool $ajax = false,
+    ): ResponseInterface {
         Auth::checkComponentAccess($this, ModuleListInterface::class, $tree, $user);
-
-
-        $surname     = Validator::attributes($request)->string('surname', '');
-        $soundex_std = Validator::queryParams($request)->boolean('soundex_std', false);
-        $soundex_dm  = Validator::queryParams($request)->boolean('soundex_dm', false);
-        $ajax        = Validator::queryParams($request)->boolean('ajax', false);
 
         if ($ajax) {
             $this->layout = 'layouts/ajax';
@@ -182,6 +180,7 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
 
         return $this->viewResponse('branches-page', [
             'ajax_url'    => $ajax_url,
+            'form_url'    => route(static::class, ['tree' => $tree]),
             'soundex_dm'  => $soundex_dm,
             'soundex_std' => $soundex_std,
             'surname'     => $surname,
@@ -446,12 +445,18 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
         return '<sup title="' . I18N::translate('Generation') . '">' . $generation . '</sup>';
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
+    public function post(
+        Tree $tree,
+        string $new_surname,
+        bool $soundex_dm = false,
+        bool $soundex_std = false,
+    ): ResponseInterface {
+        (new Validate())->notEmpty($new_surname, 'new_surname');
+
         return redirect($this->listUrl($tree, [
-            'soundex_dm'  => Validator::parsedBody($request)->boolean('soundex_dm', false),
-            'soundex_std' => Validator::parsedBody($request)->boolean('soundex_std', false),
-            'surname'     => Validator::parsedBody($request)->string('surname'),
+            'soundex_dm'  => $soundex_dm,
+            'soundex_std' => $soundex_std,
+            'surname'     => $new_surname,
         ]));
     }
 }

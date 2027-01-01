@@ -19,10 +19,15 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Controllers\ControlPanel;
+use Fisharebest\Webtrees\Http\LocalUrl;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -31,17 +36,21 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\HtmlService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function e;
+use function explode;
 use function in_array;
 use function redirect;
 use function route;
+use function view;
 
 class StoriesModule extends AbstractModule implements ModuleConfigInterface, ModuleMenuInterface, ModuleTabInterface
 {
+    use EditContentBlockTrait;
     use ModuleTabTrait;
     use ModuleConfigTrait;
     use ModuleMenuTrait;
@@ -171,7 +180,7 @@ class StoriesModule extends AbstractModule implements ModuleConfigInterface, Mod
         $this->layout = 'layouts/administration';
 
         // This module can't run without a tree
-        $tree = Validator::attributes($request)->treeOptional();
+        $tree = (new RequestAttributes($request))->optionalTree();
 
         if (!$tree instanceof Tree) {
             $tree = $this->tree_service->all()->first();
@@ -182,11 +191,8 @@ class StoriesModule extends AbstractModule implements ModuleConfigInterface, Mod
             return redirect(route(ControlPanel::class));
         }
 
-        $stories = DB::query()
+        $stories = $this->storyBlocks($tree)
             ->select('*')
-            ->from('block')
-            ->whereEqual('module_name', $this->name())
-            ->whereEqual('gedcom_id', $tree->id())
             ->orderBy(DB::ascending('xref'))
             ->get();
 
@@ -211,36 +217,37 @@ class StoriesModule extends AbstractModule implements ModuleConfigInterface, Mod
         ]);
     }
 
-    public function postAdminAction(ServerRequestInterface $request): ResponseInterface
+    private function storyBlocks(Tree $tree): QueryBuilder
     {
-        return redirect(route(ModuleAction::class, [
-            'module' => $this->name(),
-            'action' => 'Admin',
-            'tree'   => Validator::parsedBody($request)->string('tree'),
-        ]));
+        return DB::query(table: 'block')
+            ->whereEqual('module_name', $this->name())
+            ->whereEqual('gedcom_id', $tree->id());
     }
 
     public function getAdminEditAction(ServerRequestInterface $request): ResponseInterface
     {
         $this->layout = 'layouts/administration';
 
-        $tree     = Validator::attributes($request)->tree();
-        $block_id = Validator::queryParams($request)->integer('block_id', 0);
-        $url      = Validator::queryParams($request)->string('url', '');
+        $context  = new RequestAttributes($request);
+        $tree     = $context->tree();
+        $block_id = $this->blockId($request, allow_new: true);
+        $query    = new RequestQuery($request);
+        $validate = new Validate();
+        $url      = LocalUrl::tryFrom($query->string('url', ''), $context->baseUrl());
 
         if ($block_id === 0) {
             // Creating a new story
             $story_title = '';
             $story_body  = '';
             $languages   = [];
-            $xref        = Validator::queryParams($request)->isXref()->string('xref', '');
+            $xref        = $query->string('xref', '');
+            if ($xref !== '') {
+                $validate->xref($xref, 'xref');
+            }
             $title       = I18N::translate('Add a story') . ' — ' . e($tree->title());
         } else {
             // Editing an existing story
-            $xref = (string) DB::query()
-                ->from('block')
-                ->whereEqual('block_id', $block_id)
-                ->value('xref');
+            $xref = (string) $this->contentBlock($this->storyBlocks($tree), $block_id)->xref;
 
             $story_title = $this->getBlockSetting($block_id, 'title');
             $story_body  = $this->getBlockSetting($block_id, 'story_body');
@@ -257,30 +264,28 @@ class StoriesModule extends AbstractModule implements ModuleConfigInterface, Mod
             'story_title' => $story_title,
             'title'       => $title,
             'tree'        => $tree,
-            'url'         => $url,
+            'url'         => $url->value ?? '',
             'individual'  => $individual,
         ]);
     }
 
     public function postAdminEditAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree        = Validator::attributes($request)->tree();
-        $block_id    = Validator::queryParams($request)->integer('block_id', 0);
-        $xref        = Validator::parsedBody($request)->string('xref');
-        $story_body  = Validator::parsedBody($request)->string('story_body');
-        $story_title = Validator::parsedBody($request)->string('story_title');
-        $languages   = Validator::parsedBody($request)->list('languages');
-        $default_url = route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree]);
-        $url         = Validator::parsedBody($request)->isLocalUrl()->string('url', $default_url);
-        $story_body  = $this->html_service->sanitize($story_body);
+        $context     = new RequestAttributes($request);
+        $tree        = $context->tree();
+        $block_id    = $this->blockId($request, allow_new: true);
+        $fields      = new RequestBody($request);
+        $validate    = new Validate();
+        $xref        = $validate->xref($fields->string('xref'), 'xref');
+        $story_body  = $this->html_service->sanitize($fields->string('story_body'));
+        $story_title = $fields->string('story_title');
+        $languages   = $this->blockLanguages($fields->array('languages', []));
+        $url         = LocalUrl::tryFrom($fields->string('url', ''), $context->baseUrl());
 
         if ($block_id !== 0) {
-            DB::query(table: 'block')
-                ->whereEqual('block_id', $block_id)
-                ->update([
-                    'gedcom_id' => $tree->id(),
-                    'xref'      => $xref,
-                ]);
+            $blocks = $this->storyBlocks($tree);
+            $this->contentBlock($blocks->forUpdate(), $block_id);
+            $blocks->whereEqual('block_id', $block_id)->update(['xref' => $xref]);
         } else {
             $block_id = DB::query(table: 'block')->insertGetId([
                 'gedcom_id'   => $tree->id(),
@@ -292,23 +297,15 @@ class StoriesModule extends AbstractModule implements ModuleConfigInterface, Mod
 
         $this->setBlockSetting($block_id, 'story_body', $story_body);
         $this->setBlockSetting($block_id, 'title', $story_title);
-        $this->setBlockSetting($block_id, 'languages', implode(',', $languages));
+        $this->setBlockSetting($block_id, 'languages', $languages);
 
-        return redirect($url);
+        return redirect($url->value ?? route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree]));
     }
 
     public function postAdminDeleteAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree     = Validator::attributes($request)->tree();
-        $block_id = Validator::queryParams($request)->integer('block_id');
-
-        DB::query(table: 'block_setting')
-            ->whereEqual('block_id', $block_id)
-            ->delete();
-
-        DB::query(table: 'block')
-            ->whereEqual('block_id', $block_id)
-            ->delete();
+        $tree = (new RequestAttributes($request))->tree();
+        $this->deleteContentBlock($this->storyBlocks($tree), $this->blockId($request));
 
         $url = route(ModuleAction::class, [
             'module' => $this->name(),
@@ -321,13 +318,10 @@ class StoriesModule extends AbstractModule implements ModuleConfigInterface, Mod
 
     public function getShowListAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
+        $tree = (new RequestAttributes($request))->tree();
 
-        $stories = DB::query()
+        $stories = $this->storyBlocks($tree)
             ->select('*')
-            ->from('block')
-            ->whereEqual('module_name', $this->name())
-            ->whereEqual('gedcom_id', $tree->id())
             ->get(in: Collection::class)
             ->map(function (object $story) use ($tree): object {
                 $block_id = (int) $story->block_id;

@@ -21,7 +21,7 @@ namespace Fisharebest\Webtrees\Http\Middleware;
 
 use Fisharebest\Database\Driver;
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -31,18 +31,20 @@ class UseDatabase implements MiddlewareInterface
 {
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        $attributes = new RequestAttributes($request);
+
         DB::connect(
-            driver: Validator::attributes($request)->string('dbtype', Driver::MySQL->value),
-            host: Validator::attributes($request)->string('dbhost'),
-            port: Validator::attributes($request)->string('dbport'),
-            database: Validator::attributes($request)->string('dbname'),
-            username: Validator::attributes($request)->string('dbuser'),
-            password: Validator::attributes($request)->string('dbpass'),
-            prefix: Validator::attributes($request)->string('tblpfx'),
-            key: Validator::attributes($request)->string('dbkey', ''),
-            certificate: Validator::attributes($request)->string('dbcert', ''),
-            ca: Validator::attributes($request)->string('dbca', ''),
-            verify_certificate: Validator::attributes($request)->boolean('dbverify', false),
+            driver: $attributes->string('dbtype', Driver::MySQL->value),
+            host: $attributes->string('dbhost'),
+            port: $attributes->string('dbport'),
+            database: $attributes->string('dbname'),
+            username: $attributes->string('dbuser'),
+            password: $attributes->string('dbpass'),
+            prefix: $attributes->string('tblpfx'),
+            key: $attributes->string('dbkey', ''),
+            certificate: $attributes->string('dbcert', ''),
+            ca: $attributes->string('dbca', ''),
+            verify_certificate: $attributes->boolean('dbverify', false),
         );
 
         return $handler->handle($request);

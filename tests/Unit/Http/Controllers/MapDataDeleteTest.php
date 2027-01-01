@@ -19,15 +19,28 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Controllers\MapDataDelete;
+use Fisharebest\Webtrees\Http\Controllers\MapDataList;
+use Fisharebest\Webtrees\PlaceLocation;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+
+use function route;
 
 #[CoversClass(MapDataDelete::class)]
 class MapDataDeleteTest extends TestCase
 {
-    public function testClass(): void
+    public function testDeleteReturnsToParent(): void
     {
-        self::assertTrue(class_exists(MapDataDelete::class));
+        self::createDatabase();
+        $location = new PlaceLocation('Town, Country');
+        $id       = $location->id();
+        self::assertNotNull($id);
+        $response = Registry::container()->get(MapDataDelete::class)->post($id);
+
+        self::assertSame(['Country'], DB::query(table: 'place_location')->pluck('place'));
+        self::assertSame(route(MapDataList::class, ['parent_id' => $location->parent()->id()]), $response->getHeaderLine('Location'));
     }
 }

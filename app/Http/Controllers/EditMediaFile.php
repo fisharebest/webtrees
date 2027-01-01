@@ -30,11 +30,9 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\MediaFileService;
 use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToMoveFile;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function response;
@@ -71,15 +69,17 @@ final class EditMediaFile
         return response('', HttpStatusCode::NotFound);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Media $media, string $fact_id): ResponseInterface
-    {
+    public function post(
+        Tree $tree,
+        Media $media,
+        string $fact_id,
+        string $folder,
+        string $new_file,
+        string $remote,
+        string $title,
+        string $type,
+    ): ResponseInterface {
         Auth::checkEditAccess($media);
-
-        $folder   = Validator::parsedBody($request)->string('folder');
-        $new_file = Validator::parsedBody($request)->string('new_file');
-        $remote   = Validator::parsedBody($request)->string('remote');
-        $title    = Validator::parsedBody($request)->string('title');
-        $type     = Validator::parsedBody($request)->string('type');
 
         $type  = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->canonical($type);
         $title = Registry::elementFactory()->make('OBJE:FILE:TITL')->canonical($title);

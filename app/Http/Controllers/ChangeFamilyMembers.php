@@ -24,14 +24,16 @@ use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function in_array;
 use function redirect;
@@ -40,12 +42,39 @@ final class ChangeFamilyMembers
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function __construct(private Validate $validate)
     {
-        $xref   = Validator::queryParams($request)->string('xref');
-        $family = Registry::familyFactory()->make($xref, $tree);
+    }
+
+    private function childFactOfYoungerSibling(Family $family, Individual $child): Fact|null
+    {
+        $filter = static function (Fact $fact) use ($child): bool {
+            return $fact->target() instanceof Individual &&
+                Date::compare($child->getBirthDate(), $fact->target()->getBirthDate()) < 0;
+        };
+
+        return $family
+            ->facts(['CHIL'], false, AccessLevel::Hidden, true)
+            ->first($filter);
+    }
+
+    private function famsFactOfLaterMarriage(Individual $partner, Family $family): Fact|null
+    {
+        $filter = static function (Fact $fact) use ($family): bool {
+            return $fact->target() instanceof Family &&
+                Date::compare($family->getMarriageDate(), $fact->target()->getMarriageDate()) < 0;
+        };
+
+        return $partner
+            ->facts(['FAMS'], false, AccessLevel::Hidden, true)
+            ->first($filter);
+    }
+
+    public function get(Tree $tree, Family $family): ResponseInterface
+    {
         Auth::checkEditAccess($family);
-        $title  = I18N::translate('Change family members') . ' – ' . $family->fullName();
+
+        $title = I18N::translate('Change family members') . ' – ' . $family->fullName();
 
         return $this->viewResponse('edit/change-family-members', [
             'tree'   => $tree,
@@ -54,31 +83,41 @@ final class ChangeFamilyMembers
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $xref   = Validator::parsedBody($request)->isXref()->string('xref');
-        $family = Registry::familyFactory()->make($xref, $tree);
+    /** @param array<mixed> $children */
+    public function post(
+        Tree $tree,
+        Family $family,
+        Individual|null $husband,
+        Individual|null $wife,
+        array $children = [],
+    ): ResponseInterface {
         Auth::checkEditAccess($family);
+        $this->validate->stringList($children, 'children');
 
-        $HUSB = Validator::parsedBody($request)->isXref()->string('HUSB', '');
-        $WIFE = Validator::parsedBody($request)->isXref()->string('WIFE', '');
-        $CHIL = Validator::parsedBody($request)->list('CHIL');
+        if ($husband !== null && $husband->xref() === $wife?->xref()) {
+            throw new HttpBadRequestException();
+        }
 
-        // Current family members
-        $old_father   = $family->husband();
-        $old_mother   = $family->wife();
+        $old_parents  = ['HUSB' => $family->husband(), 'WIFE' => $family->wife()];
+        $new_parents  = ['HUSB' => $husband, 'WIFE' => $wife];
         $old_children = $family->children();
-
-        // New family members
-        $new_father   = Registry::individualFactory()->make($HUSB, $tree);
-        $new_mother   = Registry::individualFactory()->make($WIFE, $tree);
         $new_children = [];
-        foreach ($CHIL as $child) {
-            $new_children[] = Registry::individualFactory()->make($child, $tree);
+        foreach ($children as $xref) {
+            if ($xref === '') {
+                continue;
+            }
+
+            $this->validate->xref($xref, 'children');
+            if (isset($new_children[$xref]) || $xref === $husband?->xref() || $xref === $wife?->xref()) {
+                throw new HttpBadRequestException();
+            }
+
+            $new_children[$xref] = Registry::individualFactory()->make($xref, $tree) ?? throw new HttpNotFoundException();
         }
 
         // Authorize all changed relationships before writing either side of any link.
-        foreach ([[$old_father, $new_father], [$old_mother, $new_mother]] as [$old_parent, $new_parent]) {
+        foreach ($old_parents as $role => $old_parent) {
+            $new_parent = $new_parents[$role];
             if ($old_parent !== $new_parent) {
                 if ($old_parent instanceof Individual) {
                     Auth::checkEditAccess($old_parent);
@@ -91,7 +130,7 @@ final class ChangeFamilyMembers
 
         $removed_children = [];
         foreach ($old_children as $old_child) {
-            if (!in_array($old_child, $new_children, true)) {
+            if (!isset($new_children[$old_child->xref()])) {
                 Auth::checkEditAccess($old_child);
                 $removed_children[] = $old_child;
             }
@@ -99,73 +138,38 @@ final class ChangeFamilyMembers
 
         $added_children = [];
         foreach ($new_children as $new_child) {
-            if ($new_child instanceof Individual && !$old_children->contains($new_child)) {
+            if (!$old_children->contains($new_child)) {
                 Auth::checkEditAccess($new_child);
                 $added_children[] = $new_child;
             }
         }
 
-        if ($old_father !== $new_father) {
-            if ($old_father instanceof Individual) {
-                // Remove old FAMS link
-                foreach ($old_father->facts(['FAMS']) as $fact) {
-                    if ($fact->target() === $family) {
-                        $old_father->deleteFact($fact->id(), true);
-                    }
-                }
-                // Remove old HUSB link
-                foreach ($family->facts(['HUSB', 'WIFE']) as $fact) {
-                    if ($fact->target() === $old_father) {
-                        $family->deleteFact($fact->id(), true);
-                    }
-                }
+        foreach ($old_parents as $role => $old_parent) {
+            $new_parent = $new_parents[$role];
+            if ($old_parent === $new_parent) {
+                continue;
             }
-            if ($new_father instanceof Individual) {
-                // Add new FAMS link
-                $before = $this->famsFactOfLaterMarriage($new_father, $family);
-                $new_father->createFact('1 FAMS @' . $family->xref() . '@', true, $before);
-                // Add new HUSB link
-                $family->createFact('1 HUSB @' . $new_father->xref() . '@', true);
-            }
-        }
 
-        if ($old_mother !== $new_mother) {
-            if ($old_mother instanceof Individual) {
-                // Remove old FAMS link
-                foreach ($old_mother->facts(['FAMS']) as $fact) {
-                    if ($fact->target() === $family) {
-                        $old_mother->deleteFact($fact->id(), true);
-                    }
+            // A parent who changes roles keeps the same FAMS link.
+            if ($old_parent !== null) {
+                if (!in_array($old_parent, $new_parents, true)) {
+                    $this->removeLink($old_parent, 'FAMS', $family);
                 }
-                // Remove old WIFE link
-                foreach ($family->facts(['HUSB', 'WIFE']) as $fact) {
-                    if ($fact->target() === $old_mother) {
-                        $family->deleteFact($fact->id(), true);
-                    }
-                }
+                $this->removeLink($family, $role, $old_parent);
             }
-            if ($new_mother instanceof Individual) {
-                // Add new FAMS link
-                $before = $this->famsFactOfLaterMarriage($new_mother, $family);
-                $new_mother->createFact('1 FAMS @' . $family->xref() . '@', true, $before);
-                // Add new WIFE link
-                $family->createFact('1 WIFE @' . $new_mother->xref() . '@', true);
+
+            if ($new_parent !== null) {
+                if (!in_array($new_parent, $old_parents, true)) {
+                    $before = $this->famsFactOfLaterMarriage($new_parent, $family);
+                    $new_parent->createFact('1 FAMS @' . $family->xref() . '@', true, $before);
+                }
+                $family->createFact('1 ' . $role . ' @' . $new_parent->xref() . '@', true);
             }
         }
 
         foreach ($removed_children as $old_child) {
-            // Remove old FAMC link
-            foreach ($old_child->facts(['FAMC']) as $fact) {
-                if ($fact->target() === $family) {
-                    $old_child->deleteFact($fact->id(), true);
-                }
-            }
-            // Remove old CHIL link
-            foreach ($family->facts(['CHIL']) as $fact) {
-                if ($fact->target() === $old_child) {
-                    $family->deleteFact($fact->id(), true);
-                }
-            }
+            $this->removeLink($old_child, 'FAMC', $family);
+            $this->removeLink($family, 'CHIL', $old_child);
         }
 
         foreach ($added_children as $new_child) {
@@ -179,25 +183,12 @@ final class ChangeFamilyMembers
         return redirect($family->url());
     }
 
-    private function famsFactOfLaterMarriage(Individual $partner, Family $family): Fact | null
+    private function removeLink(GedcomRecord $record, string $tag, GedcomRecord $target): void
     {
-        $filter = function (Fact $fact) use ($family): bool {
-            return $fact->target() instanceof Family &&
-                Date::compare($family->getMarriageDate(), $fact->target()->getMarriageDate()) < 0;
-        };
-        return $partner
-            ->facts(['FAMS'], false, AccessLevel::Hidden, true)
-            ->first($filter);
-    }
-
-    private function childFactOfYoungerSibling(Family $family, Individual $child): Fact | null
-    {
-        $filter = function (Fact $fact) use ($child): bool {
-            return $fact->target() instanceof Individual &&
-                Date::compare($child->getBirthDate(), $fact->target()->getBirthDate()) < 0;
-        };
-        return $family
-            ->facts(['CHIL'], false, AccessLevel::Hidden, true)
-            ->first($filter);
+        foreach ($record->facts([$tag]) as $fact) {
+            if ($fact->target() === $target) {
+                $record->deleteFact($fact->id(), true);
+            }
+        }
     }
 }

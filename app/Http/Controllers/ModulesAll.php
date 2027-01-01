@@ -19,27 +19,11 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\FlashMessages;
-use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function redirect;
-use function route;
-
-final class ModulesAll
+final class ModulesAll extends AbstractModuleComponent
 {
-    use ViewResponseTrait;
-
-    public function __construct(
-        private ModuleService $module_service,
-    ) {
-    }
-
     public function get(): ResponseInterface
     {
         $this->layout = 'layouts/administration';
@@ -49,31 +33,5 @@ final class ModulesAll
             'modules'         => $this->module_service->all(true),
             'deleted_modules' => $this->module_service->deletedModules(),
         ]);
-    }
-
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $modules = $this->module_service->all(true);
-
-        foreach ($modules as $module) {
-            $new_status = Validator::parsedBody($request)->boolean('status-' . $module->name(), false);
-            $old_status = $module->isEnabled();
-
-            if ($new_status !== $old_status) {
-                DB::query(table: 'module')
-                    ->whereEqual('module_name', $module->name())
-                    ->update(['status' => $new_status ? 'enabled' : 'disabled']);
-
-                if ($new_status) {
-                    $message = I18N::translate('The module "%s" has been enabled.', $module->title());
-                } else {
-                    $message = I18N::translate('The module "%s" has been disabled.', $module->title());
-                }
-
-                FlashMessages::addMessage($message, 'success');
-            }
-        }
-
-        return redirect(route(self::class));
     }
 }

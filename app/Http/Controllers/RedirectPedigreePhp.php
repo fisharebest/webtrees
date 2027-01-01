@@ -19,63 +19,27 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
-use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Fisharebest\Webtrees\Module\PedigreeChartModule;
-use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-final class RedirectPedigreePhp
+final class RedirectPedigreePhp extends AbstractChartRedirect
 {
     private const array CHART_STYLES = [
-        0 => 'right',
-        1 => 'right',
-        2 => 'top',
-        3 => 'bottom',
+        0 => PedigreeChartModule::STYLE_RIGHT,
+        1 => PedigreeChartModule::STYLE_RIGHT,
+        2 => PedigreeChartModule::STYLE_UP,
+        3 => PedigreeChartModule::STYLE_DOWN,
     ];
 
-    public function __construct(
-        private UserInterface $user,
-        private ModuleService $module_service,
-        private TreeService $tree_service,
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $ged  = Validator::queryParams($request)->string('ged', Site::getPreference('DEFAULT_GEDCOM'));
-        $tree = $this->tree_service->all()->get($ged);
-
-        if ($tree instanceof Tree) {
-            $module = $this->module_service
-                ->findByComponent(ModuleChartInterface::class, $tree, $this->user)
-                ->first(static fn (ModuleChartInterface $module): bool => $module instanceof PedigreeChartModule);
-
-            if ($module instanceof PedigreeChartModule) {
-                $root_id     = Validator::queryParams($request)->string('rootid', '');
-                $generations = Validator::queryParams($request)->string('generations', PedigreeChartModule::DEFAULT_GENERATIONS);
-                $orientation = Validator::queryParams($request)->string('orientation', '');
-                $individual  = Registry::individualFactory()->make($root_id, $tree) ?? $tree->significantIndividual($this->user);
-
-                $url = $module->chartUrl($individual, [
-                    'generations' => $generations,
-                    'style'       => self::CHART_STYLES[$orientation] ?? PedigreeChartModule::DEFAULT_STYLE,
-                ]);
-
-                return Registry::responseFactory()
-                    ->redirectUrl($url, HttpStatusCode::MovedPermanently)
-                    ->withHeader('Link', '<' . $url . '>; rel="canonical"');
-            }
-        }
-
-        throw new HttpGoneException();
+    public function get(
+        string|null $ged = null,
+        string $rootid = '',
+        string $generations = PedigreeChartModule::DEFAULT_GENERATIONS,
+        string $orientation = '',
+    ): ResponseInterface {
+        return $this->redirect(PedigreeChartModule::class, $ged, $rootid, [
+            'generations' => $generations,
+            'style'       => self::CHART_STYLES[$orientation] ?? PedigreeChartModule::DEFAULT_STYLE,
+        ]);
     }
 }

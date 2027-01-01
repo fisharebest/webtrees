@@ -19,9 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
-use Fisharebest\Webtrees\Tests\TestCase;
-use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Module\HourglassChartModule;
+use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
+use PHPUnit\Framework\Attributes\CoversClass;
+
+use function class_exists;
 
 #[CoversClass(HourglassChartModule::class)]
 class HourglassChartModuleTest extends TestCase
@@ -29,5 +33,13 @@ class HourglassChartModuleTest extends TestCase
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(HourglassChartModule::class));
+    }
+
+    public function testDescendantsRejectsInvalidSpousesOption(): void
+    {
+        $request = self::createRequest(query: ['xref' => 'I1', 'spouses' => 'invalid'], attributes: ['tree' => self::createStub(Tree::class)]);
+
+        $this->expectException(HttpBadRequestException::class);
+        (new HourglassChartModule())->getDescendantsAction($request);
     }
 }

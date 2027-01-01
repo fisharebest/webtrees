@@ -38,14 +38,14 @@ interface ParameterResolverInterface
     /**
      * Serialize a domain object to a scalar value suitable for a URL.
      *
-     * @return bool|int|string|array<string>|null
+     * @return bool|float|int|string|array<string>|null
      */
-    public function serialize(mixed $value): bool|int|string|array|null;
+    public function serialize(mixed $value): bool|float|int|string|array|null;
 
     /**
-     * Deserialize a scalar value from a request into a domain object.
+     * Resolve a supplied value or throw an exception. The caller handles omitted parameters.
      *
      * @param array<string, mixed> $context Additional context (e.g. resolved Tree for GEDCOM records).
      */
-    public function deserialize(string $value, string $type_name, array $context = []): mixed;
+    public function deserialize(string $value, string $type_name, array $context = []): bool|float|int|object|string;
 }

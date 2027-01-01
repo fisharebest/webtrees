@@ -19,13 +19,8 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
-use DateInterval;
-use DateTimeImmutable;
-use DateTimeZone;
-use Fisharebest\Webtrees\Auth;
 use Carbon\CarbonImmutable;
 use Fisharebest\Database\Query\QueryBuilder;
-use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Family;
@@ -34,6 +29,7 @@ use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Header;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Location;
+use Fisharebest\Webtrees\LogDateRange;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Note;
 use Fisharebest\Webtrees\Registry;
@@ -251,50 +247,26 @@ class PendingChangesService
             ->update(['status' => ChangeStatus::Rejected->value]);
     }
 
-    /**
-     * @param array<string,string> $params
-     */
-    public function changesQuery(array $params): QueryBuilder
-    {
-        $tree     = $params['tree'];
-        $from     = $params['from'] ?? '';
-        $to       = $params['to'] ?? '';
-        $type     = $params['type'] ?? '';
-        $oldged   = $params['oldged'] ?? '';
-        $newged   = $params['newged'] ?? '';
-        $xref     = $params['xref'] ?? '';
-        $username = $params['username'] ?? '';
-
+    public function changesQuery(
+        Tree $tree,
+        LogDateRange $dates,
+        ChangeStatus|null $type,
+        string $oldged,
+        string $newged,
+        string $xref,
+        string $username,
+    ): QueryBuilder {
         $query = DB::query()
             ->select('change.*', DB::alias(DB::coalesce(DB::column('user_name'), DB::value('<none>')), 'user_name'), 'gedcom_name')
             ->from('change')
             ->leftJoin('user', ['user.user_id' => 'change.user_id'])
             ->join('gedcom', ['gedcom.gedcom_id' => 'change.gedcom_id'])
-            ->whereEqual('gedcom_name', $tree);
+            ->whereEqual('change.gedcom_id', $tree->id());
 
-        $tz  = new DateTimeZone(Auth::user()->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC'));
-        $utc = new DateTimeZone('UTC');
+        $query = $dates->applyTo($query, 'change_time');
 
-        if ($from !== '') {
-            $from_time = DateTimeImmutable::createFromFormat('!Y-m-d', $from, $tz)
-                ->setTimezone($utc)
-                ->format('Y-m-d H:i:s');
-
-            $query = $query->whereGreaterThanOrEqual('change_time', $from_time);
-        }
-
-        if ($to !== '') {
-            // before end of the day
-            $to_time = DateTimeImmutable::createFromFormat('!Y-m-d', $to, $tz)
-                ->add(new DateInterval('P1D'))
-                ->setTimezone($utc)
-                ->format('Y-m-d H:i:s');
-
-            $query = $query->whereLessThan('change_time', $to_time);
-        }
-
-        if ($type !== '') {
-            $query = $query->whereEqual('status', $type);
+        if ($type !== null) {
+            $query = $query->whereEqual('status', $type->value);
         }
 
         if ($oldged !== '') {

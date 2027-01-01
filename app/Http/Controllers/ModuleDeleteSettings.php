@@ -22,19 +22,15 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
 
 final class ModuleDeleteSettings
 {
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(string $module_name): ResponseInterface
     {
-        $module_name = Validator::parsedBody($request)->string('module_name');
-
         DB::query(table: 'block_setting')
             ->whereInSubquery('block_id', DB::query()
                 ->select('block.block_id')

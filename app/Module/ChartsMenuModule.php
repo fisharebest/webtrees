@@ -25,7 +25,7 @@ use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -68,7 +68,7 @@ class ChartsMenuModule extends AbstractModule implements ModuleMenuInterface
     public function getMenu(Tree $tree): Menu|null
     {
         $request    = Registry::container()->get(ServerRequestInterface::class);
-        $xref       = Validator::attributes($request)->isXref()->string('xref', '');
+        $xref       = (new RequestAttributes($request))->optionalXref();
         $individual = $tree->significantIndividual(Auth::user(), $xref);
         $submenus   = $this->module_service->findByComponent(ModuleChartInterface::class, $tree, Auth::user())
             ->map(static fn (ModuleChartInterface $module): Menu => $module->chartMenu($individual))

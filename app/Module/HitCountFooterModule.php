@@ -32,7 +32,8 @@ use Fisharebest\Webtrees\Http\Controllers\UserPage;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -103,9 +104,10 @@ class HitCountFooterModule extends AbstractModule implements ModuleFooterInterfa
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $route = Validator::attributes($request)->route();
-        $tree  = Validator::attributes($request)->treeOptional();
-        $user  = Validator::attributes($request)->user();
+        $attributes = new RequestAttributes($request);
+        $route      = $attributes->route();
+        $tree       = $attributes->optionalTree();
+        $user       = $attributes->user();
 
         if ($tree instanceof Tree && $tree->getPreference('SHOW_COUNTER') === '1') {
             $page_name = self::PAGE_NAMES[$route->controller] ?? '';
@@ -118,7 +120,8 @@ class HitCountFooterModule extends AbstractModule implements ModuleFooterInterfa
                 case RepositoryPage::class:
                 case SourcePage::class:
                 case SubmitterPage::class:
-                    $xref = Validator::attributes($request)->isXref()->string('xref');
+                    $xref = $attributes->string('xref');
+                    (new Validate())->xref($xref, 'xref');
                     $this->page_hits = $this->countHit($tree, $page_name, $xref);
                     break;
 

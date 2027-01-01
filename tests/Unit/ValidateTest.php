@@ -19,64 +19,114 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit;
 
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Validate;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[CoversClass(Validate::class)]
 class ValidateTest extends TestCase
 {
-    /**
-     * @return array<string,array{string,string,bool}>
-     */
-    public static function localUrls(): array
+    public function testBetweenIncludesBothLimits(): void
     {
-        return [
-            'same URL'                => ['https://example.com/wt', 'https://example.com/wt', false],
-            'child path'              => ['https://example.com/wt', 'https://example.com/wt/page', true],
-            'path segment prefix'     => ['https://example.com/app', 'https://example.com/application', false],
-            'child path segment'      => ['https://example.com/app', 'https://example.com/app/page', true],
-            'child trailing slash'    => ['https://example.com/app', 'https://example.com/app/', true],
-            'same bare origin'        => ['https://example.com', 'https://example.com', true],
-            'root trailing slash'     => ['https://example.com', 'https://example.com/', true],
-            'repeated child slashes'  => ['https://example.com/app', 'https://example.com/app//page', true],
-            'query and fragment'      => ['https://example.com/wt', 'https://example.com/wt/page?page=1#top', true],
-            'query without slash'     => ['https://example.com/wt', 'https://example.com/wt?page=1#top', false],
-            'path only in query'      => ['https://example.com/wt', 'https://example.com/other?next=/wt', false],
-            'case-insensitive origin' => ['https://example.com/wt', 'HTTPS://EXAMPLE.COM/wt/page', true],
-            'explicit default port'   => ['https://example.com/wt', 'https://example.com:443/wt/page', true],
-            'implicit default port'   => ['http://example.com:80/wt', 'http://example.com/wt/page', true],
-            'same custom port'        => ['https://example.com:8443/wt', 'https://example.com:8443/wt/page', true],
-            'root base path'          => ['https://example.com', 'https://example.com/page', true],
-            'normalized child path'   => ['https://example.com/wt', 'https://example.com/wt/child/../page', true],
-            'normalized base path'    => ['https://example.com/old/../wt', 'https://example.com/wt/page', true],
-            'IPv6 host'               => ['https://[::1]/wt', 'https://[::1]/wt/page', true],
-            'different scheme'        => ['https://example.com/wt', 'http://example.com/wt/page', false],
-            'different host'          => ['https://example.com/wt', 'https://other.example/wt/page', false],
-            'host prefix'             => ['https://example.com', 'https://example.com.evil.test/page', false],
-            'userinfo host confusion' => ['https://example.com', 'https://example.com@evil.test/page', false],
-            'different port'          => ['https://example.com/wt', 'https://example.com:8443/wt/page', false],
-            'missing custom port'     => ['https://example.com:8443/wt', 'https://example.com/wt/page', false],
-            'different path'          => ['https://example.com/wt', 'https://example.com/other', false],
-            'case-sensitive path'     => ['https://example.com/wt', 'https://example.com/WT/page', false],
-            'different path prefix'   => ['https://example.com/wt', 'https://example.com/wtrees', false],
-            'parent traversal'        => ['https://example.com/wt', 'https://example.com/wt/../other', false],
-            'encoded traversal'       => ['https://example.com/wt', 'https://example.com/wt/%2e%2e/other', false],
-            'backslash traversal'     => ['https://example.com/wt', 'https://example.com/wt/..\\other', false],
-            'empty URL'               => ['https://example.com/wt', '', false],
-            'malformed URL'           => ['https://example.com/wt', 'https://[invalid/wt', false],
-            'invalid port'            => ['https://example.com/wt', 'https://example.com:99999/wt', false],
-            'relative path'           => ['https://example.com/wt', '/wt/page', false],
-            'scheme-relative URL'     => ['https://example.com/wt', '//example.com/wt/page', false],
-        ];
+        $validate = new Validate();
+        $validate->between(1, 1, 3, 'page');
+        $validate->between(3, 1, 3, 'page');
+        self::assertFalse($validate->isBetween(0, 1, 3));
+
+        $this->expectException(HttpBadRequestException::class);
+        $this->expectExceptionMessage('page');
+        $validate->between(4, 1, 3, 'page');
     }
 
-    #[DataProvider('localUrls')]
-    public function testIsLocalUrl(string $base_url, string $url, bool $expected): void
+    public function testInArrayKeysUsesStrictComparison(): void
     {
-        self::createRequest(attributes: ['base_url' => $base_url]);
+        $validate = new Validate();
+        $validate->inArrayKeys(1, [1 => null], 'style');
 
-        self::assertSame($expected, (new Validate())->isLocalUrl($url));
+        $this->expectException(HttpBadRequestException::class);
+        $validate->inArrayKeys('1', [1 => null], 'style');
+    }
+
+    public function testInArrayUsesStrictComparison(): void
+    {
+        $validate = new Validate();
+        $validate->inArray('1', ['1'], 'style');
+
+        $this->expectException(HttpBadRequestException::class);
+        $validate->inArray(1, ['1'], 'style');
+    }
+
+    /** @param array<mixed> $values */
+    #[TestWith([['xref' => ['I1'], 'other' => []], true])]
+    #[TestWith([['a'], false])]
+    #[TestWith([[['a'], [1]], false])]
+    #[TestWith([[[['a']]], false])]
+    public function testNestedStringArray(array $values, bool $valid): void
+    {
+        $validate = new Validate();
+        self::assertSame($valid, $validate->isNestedStringArray($values));
+
+        if (!$valid) {
+            $this->expectException(HttpBadRequestException::class);
+        }
+
+        $validate->nestedStringArray($values, 'rows');
+    }
+
+    /** @param array<mixed> $values */
+    #[TestWith([['key' => 'value', 3 => ''], true])]
+    #[TestWith([['key' => ['value']], false])]
+    public function testStringArray(array $values, bool $valid): void
+    {
+        $validate = new Validate();
+        self::assertSame($valid, $validate->isStringArray($values));
+
+        if (!$valid) {
+            $this->expectException(HttpBadRequestException::class);
+        }
+
+        $validate->stringArray($values, 'settings');
+    }
+
+    /** @param array<mixed> $values */
+    #[TestWith([[], true])]
+    #[TestWith([['BIRT', 'DEAT'], true])]
+    #[TestWith([['key' => 'value'], false])]
+    #[TestWith([[1 => 'value'], false])]
+    #[TestWith([['a', ['b']], false])]
+    #[TestWith([['a', 1], false])]
+    public function testStringList(array $values, bool $valid): void
+    {
+        $validate = new Validate();
+        self::assertSame($valid, $validate->isStringList($values));
+
+        if (!$valid) {
+            $this->expectException(HttpBadRequestException::class);
+        }
+
+        $validate->stringList($values, 'tags');
+    }
+
+    public function testTagMustMatchTheWholeString(): void
+    {
+        $validate = new Validate();
+        $validate->tag('_CUSTOM', 'fact');
+
+        $this->expectException(HttpBadRequestException::class);
+        $validate->tag("BIRT\n", 'fact');
+    }
+
+    #[TestWith([''])]
+    #[TestWith(["I1\n"])]
+    #[TestWith(['@I1@'])]
+    public function testXref(string $invalid): void
+    {
+        $validate = new Validate();
+        $validate->xref('I1', 'individual');
+
+        $this->expectException(HttpBadRequestException::class);
+        $validate->xref($invalid, 'individual');
     }
 }

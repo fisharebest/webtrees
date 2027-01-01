@@ -22,59 +22,108 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Http\Controllers\AbstractModuleComponent;
-use Fisharebest\Webtrees\Module\AbstractModule;
+use Fisharebest\Webtrees\Http\Controllers\ModulesAll;
+use Fisharebest\Webtrees\Http\Controllers\ModulesMenus;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Module\ModuleInterface;
-use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Module\ModuleMenuInterface;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
-use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Psr\Http\Message\ServerRequestInterface;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Http\Server\RequestHandlerInterface;
+
+use function array_fill_keys;
+use function array_reverse;
+use function preg_match_all;
+use function route;
 
 #[CoversClass(AbstractModuleComponent::class)]
+#[CoversClass(ModulesAll::class)]
+#[CoversClass(ModulesMenus::class)]
 class AbstractModuleComponentTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        self::createDatabase();
+    }
+
+    public function testAllModulesCanBeUnchecked(): void
+    {
+        $html = (string) Registry::container()->get(ModulesAll::class)->get()->getBody();
+        preg_match_all('/name="modules\[\]" value="([^"]+)"/', $html, $matches);
+        self::assertContains('charts', $matches[1]);
+
+        $request = self::createRequest('POST', params: ['modules' => $matches[1]])
+            ->withAttribute('route', new Route('/', ModulesAll::class));
+        $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+
+        self::assertSame(route(ModulesAll::class), $response->getHeaderLine('Location'));
+        self::assertSame(0, DB::query(table: 'module')->whereEqual('status', 'enabled')->count());
+    }
+
+    public function testIncompleteSubmissionDoesNotDisableModules(): void
+    {
+        $controller = Registry::container()->get(ModulesAll::class);
+        $this->expectException(HttpBadRequestException::class);
+        try {
+            $controller->post(['charts']);
+        } finally {
+            self::assertSame('enabled', DB::query(table: 'module')->whereEqual('module_name', 'charts')->value('status'));
+        }
+    }
+
     public function testInsertsAndUpdatesModuleAccess(): void
     {
-        self::createDatabase();
+        $tree       = Registry::container()->get(TreeService::class)->create('test', 'Test');
+        $controller = Registry::container()->get(ModulesMenus::class);
+        $modules    = (new ModuleService())->findByInterface(ModuleMenuInterface::class, true)
+            ->map(static fn (ModuleInterface $module): string => $module->name())->values()->array();
+        $modules = array_reverse($modules);
+        $access  = array_fill_keys($modules, [$tree->id() => (string) AccessLevel::Member->value]);
+        $html    = (string) $controller->get()->getBody();
+        self::assertStringContainsString('name="access[charts-menu][' . $tree->id() . ']"', $html);
+        self::assertStringContainsString('name="enabled[]" value="charts-menu"', $html);
 
-        $tree = (new TreeService(new GedcomImportService()))->create('test', 'Test');
-        $module = new class () extends AbstractModule {
-        };
-        $module->setName('test-module');
-        DB::query(table: 'module')->insert(['module_name' => $module->name()]);
+        $response = $controller->post($modules, ['charts-menu'], $access);
+        self::assertSame(route(ModulesMenus::class), $response->getHeaderLine('Location'));
+        self::assertSame($modules, DB::query(table: 'module')->whereIn('module_name', $modules)->orderBy(DB::ascending('menu_order'))->pluck('module_name'));
+        self::assertSame(['charts-menu'], DB::query(table: 'module')->whereIn('module_name', $modules)->whereEqual('status', 'enabled')->pluck('module_name'));
 
-        $module_service = self::createStub(ModuleService::class);
-        $module_service->method('findByInterface')->willReturn(new Collection([$module]));
-        $tree_service = self::createStub(TreeService::class);
-        $tree_service->method('all')->willReturn(new Collection([$tree]));
-
-        $controller = new class ($module_service, $tree_service) extends AbstractModuleComponent {
-            public function saveAccess(ServerRequestInterface $request): void
-            {
-                $this->updateAccessLevel(ModuleInterface::class, $request);
-            }
-        };
-
-        $key = 'access-' . $module->name() . '-' . $tree->id();
-        $controller->saveAccess(self::createRequest(params: [$key => (string) AccessLevel::Member->value]));
-        self::assertSame(AccessLevel::Member->value, (int) DB::query(table: 'module_privacy')
-            ->whereEqual('module_name', $module->name())
+        $privacy = DB::query(table: 'module_privacy')
+            ->whereEqual('module_name', 'charts-menu')
             ->whereEqual('gedcom_id', $tree->id())
-            ->whereEqual('interface', ModuleInterface::class)
-            ->value('access_level'));
-        $controller->saveAccess(self::createRequest(params: [$key => (string) AccessLevel::Manager->value]));
+            ->whereEqual('interface', ModuleMenuInterface::class);
+        self::assertSame(AccessLevel::Member->value, (int) $privacy->value('access_level'));
 
-        self::assertSame(1, DB::query(table: 'module_privacy')
-            ->whereEqual('module_name', $module->name())
-            ->whereEqual('gedcom_id', $tree->id())
-            ->whereEqual('interface', ModuleInterface::class)
-            ->count());
-        self::assertSame(AccessLevel::Manager->value, (int) DB::query(table: 'module_privacy')
-            ->whereEqual('module_name', $module->name())
-            ->whereEqual('gedcom_id', $tree->id())
-            ->whereEqual('interface', ModuleInterface::class)
-            ->value('access_level'));
+        $access['charts-menu'][$tree->id()] = (string) AccessLevel::Manager->value;
+        $controller->post($modules, ['charts-menu'], $access);
+        self::assertSame(1, $privacy->count());
+        self::assertSame(AccessLevel::Manager->value, (int) $privacy->value('access_level'));
+    }
+
+    #[TestWith(['invalid'])]
+    #[TestWith(['3'])]
+    #[TestWith([''])]
+    public function testInvalidAccessDoesNotChangeSettings(string $value): void
+    {
+        $tree    = Registry::container()->get(TreeService::class)->create('test', 'Test');
+        $modules = (new ModuleService())->findByInterface(ModuleMenuInterface::class, true)
+            ->map(static fn (ModuleInterface $module): string => $module->name())->values()->array();
+        $access = array_fill_keys($modules, [$tree->id() => '1']);
+        $access['charts-menu'][$tree->id()] = $value;
+
+        $this->expectException(HttpBadRequestException::class);
+        try {
+            Registry::container()->get(ModulesMenus::class)->post($modules, [], $access);
+        } finally {
+            self::assertSame(0, DB::query(table: 'module_privacy')->count());
+            self::assertSame('enabled', DB::query(table: 'module')->whereEqual('module_name', 'charts-menu')->value('status'));
+        }
     }
 }

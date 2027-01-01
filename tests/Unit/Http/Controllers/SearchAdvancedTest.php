@@ -20,13 +20,17 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Http\Controllers\SearchAdvanced;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
-use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Http\Server\RequestHandlerInterface;
 
 use function parse_str;
 use function parse_url;
@@ -41,7 +45,9 @@ class SearchAdvancedTest extends TestCase
         self::createDatabase();
         $tree_service = new TreeService(new GedcomImportService());
         $tree         = $tree_service->create('test', 'Test');
-        $controller   = new SearchAdvanced(new SearchService($tree_service));
+        $controller   = Registry::container()->get(InvokeController::class);
+        $route        = new Route('/', SearchAdvanced::class);
+        $handler      = self::createStub(RequestHandlerInterface::class);
         Registry::container()->set(ModuleThemeInterface::class, self::createStub(ModuleThemeInterface::class));
 
         $request = self::createRequest(method: 'POST', params: [
@@ -49,14 +55,33 @@ class SearchAdvancedTest extends TestCase
             'modifiers'   => ['INDI:NAME:SURN' => 'BEGINS'],
             'other_field' => 'INDI:ADOP:DATE',
             'add_field'   => '1',
-        ], attributes: ['tree' => $tree]);
-        $location = $controller->post($request, $tree)->getHeaderLine('Location');
+        ], attributes: ['tree' => $tree])->withAttribute('route', $route);
+        $location = $controller->process($request, $handler)->getHeaderLine('Location');
         parse_str((string) parse_url($location, PHP_URL_QUERY), $query);
 
-        $html = (string) $controller->get(self::createRequest(query: $query, attributes: ['tree' => $tree]), $tree)->getBody();
+        $request = self::createRequest(query: $query, attributes: ['tree' => $tree])->withAttribute('route', $route);
+        $html    = (string) $controller->process($request, $handler)->getBody();
         self::assertStringContainsString('value="Smith"', $html);
         self::assertStringContainsString('value="BEGINS" selected', $html);
         self::assertStringContainsString('name="fields[INDI:ADOP:DATE]"', $html);
         self::assertStringNotContainsString('No results found.', $html);
+    }
+
+    /**
+     * @param array<mixed> $fields
+     * @param array<mixed> $modifiers
+     */
+    #[TestWith([['UNKNOWN' => 'Smith'], []])]
+    #[TestWith([['INDI:NOTE' => ['text']], []])]
+    #[TestWith([['INDI:NAME:SURN' => 'Smith'], []])]
+    #[TestWith([['INDI:BIRT:DATE' => '1900'], ['INDI:BIRT:DATE' => 'BEGINS']])]
+    #[TestWith([['INDI:NOTE' => 'text'], ['INDI:NOTE' => 'EXACT']])]
+    public function testInvalidCriteria(array $fields, array $modifiers): void
+    {
+        self::createDatabase();
+        $tree = Registry::container()->get(TreeService::class)->create('test', 'Test');
+
+        $this->expectException(HttpBadRequestException::class);
+        Registry::container()->get(SearchAdvanced::class)->get($tree, $fields, $modifiers);
     }
 }

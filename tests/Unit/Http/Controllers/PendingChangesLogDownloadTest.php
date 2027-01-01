@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Http\Controllers\PendingChangesLogDownload;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\PendingChangesService;
@@ -52,7 +53,7 @@ class PendingChangesLogDownloadTest extends TestCase
         }
 
         $controller = new PendingChangesLogDownload(new PendingChangesService(new GedcomImportService()));
-        $response   = $controller->get(self::createRequest(query: ['type' => 'accepted']), $tree);
+        $response   = $controller->get($tree, type: ChangeStatus::Accepted);
 
         self::assertStringContainsString('"accepted"', (string) $response->getBody());
         self::assertStringNotContainsString('"pending"', (string) $response->getBody());

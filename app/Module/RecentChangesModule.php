@@ -26,13 +26,14 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ServerRequestInterface;
 use UnexpectedValueException;
@@ -185,12 +186,19 @@ class RecentChangesModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $days       = Validator::parsedBody($request)->integer('days');
-        $info_style = Validator::parsedBody($request)->string('infoStyle');
-        $sort_style = Validator::parsedBody($request)->string('sortStyle');
-        $show_date  = Validator::parsedBody($request)->boolean('show_date');
-        $show_user  = Validator::parsedBody($request)->boolean('show_user');
-        $source     = Validator::parsedBody($request)->string('source');
+        $fields     = new RequestBody($request);
+        $validate   = new Validate();
+        $days       = $fields->integer('days');
+        $info_style = $fields->string('infoStyle');
+        $sort_style = $fields->string('sortStyle');
+        $show_date  = $fields->boolean('show_date');
+        $show_user  = $fields->boolean('show_user');
+        $source     = $fields->string('source');
+
+        $validate->between($days, 1, self::MAX_DAYS, 'days');
+        $validate->inArrayKeys($info_style, $this->infoStyles(), 'infoStyle');
+        $validate->inArrayKeys($sort_style, $this->sortStyles(), 'sortStyle');
+        $validate->inArrayKeys($source, $this->sources(), 'source');
 
         $this->setBlockSetting($block_id, 'days', (string) $days);
         $this->setBlockSetting($block_id, 'infoStyle', $info_style);
@@ -212,38 +220,15 @@ class RecentChangesModule extends AbstractModule implements ModuleBlockInterface
         $show_user = $this->getBlockSetting($block_id, 'show_user', self::DEFAULT_SHOW_USER);
         $source    = $this->getBlockSetting($block_id, 'source', self::DEFAULT_SOURCE);
 
-        $info_styles = [
-            /* I18N: An option in a list-box */
-            'list'  => I18N::translate('list'),
-            /* I18N: An option in a list-box */
-            'table' => I18N::translate('table'),
-        ];
-
-        $sort_styles = [
-            /* I18N: An option in a list-box */
-            'name'      => I18N::translate('sort by name'),
-            /* I18N: An option in a list-box */
-            'date_asc'  => I18N::translate('sort by date, oldest first'),
-            /* I18N: An option in a list-box */
-            'date_desc' => I18N::translate('sort by date, newest first'),
-        ];
-
-        $sources = [
-            /* I18N: An option in a list-box */
-            self::SOURCE_DATABASE => I18N::translate('show changes made in webtrees'),
-            /* I18N: An option in a list-box */
-            self::SOURCE_GEDCOM   => I18N::translate('show changes recorded in the genealogy data'),
-        ];
-
         return view('modules/recent-changes/config', [
             'days'        => $days,
             'infoStyle'   => $infoStyle,
-            'info_styles' => $info_styles,
+            'info_styles' => $this->infoStyles(),
             'max_days'    => self::MAX_DAYS,
             'sortStyle'   => $sortStyle,
-            'sort_styles' => $sort_styles,
+            'sort_styles' => $this->sortStyles(),
             'source'      => $source,
-            'sources'     => $sources,
+            'sources'     => $this->sources(),
             'show_date'   => $show_date,
             'show_user'   => $show_user,
         ]);
@@ -339,5 +324,40 @@ class RecentChangesModule extends AbstractModule implements ModuleBlockInterface
     private static function changeRow(GedcomRecord $record, CarbonImmutable $time, UserInterface $user): object
     {
         return (object) ['record' => $record, 'time' => $time, 'user' => $user];
+    }
+
+    /** @return array<string,string> */
+    private function infoStyles(): array
+    {
+        return [
+            /* I18N: An option in a list-box */
+            'list'  => I18N::translate('list'),
+            /* I18N: An option in a list-box */
+            'table' => I18N::translate('table'),
+        ];
+    }
+
+    /** @return array<string,string> */
+    private function sortStyles(): array
+    {
+        return [
+            /* I18N: An option in a list-box */
+            'name'      => I18N::translate('sort by name'),
+            /* I18N: An option in a list-box */
+            'date_asc'  => I18N::translate('sort by date, oldest first'),
+            /* I18N: An option in a list-box */
+            'date_desc' => I18N::translate('sort by date, newest first'),
+        ];
+    }
+
+    /** @return array<string,string> */
+    private function sources(): array
+    {
+        return [
+            /* I18N: An option in a list-box */
+            self::SOURCE_DATABASE => I18N::translate('show changes made in webtrees'),
+            /* I18N: An option in a list-box */
+            self::SOURCE_GEDCOM   => I18N::translate('show changes recorded in the genealogy data'),
+        ];
     }
 }

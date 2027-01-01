@@ -19,21 +19,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Module\AncestorsChartModule;
-use Fisharebest\Webtrees\Module\ModuleChartInterface;
-use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-final class RedirectAncestryPhp
+final class RedirectAncestryPhp extends AbstractChartRedirect
 {
     private const array CHART_STYLES = [
         0 => AncestorsChartModule::CHART_STYLE_TREE,
@@ -42,40 +31,15 @@ final class RedirectAncestryPhp
         3 => AncestorsChartModule::CHART_STYLE_FAMILIES,
     ];
 
-    public function __construct(
-        private UserInterface $user,
-        private ModuleService $module_service,
-        private TreeService $tree_service,
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $ged  = Validator::queryParams($request)->string('ged', Site::getPreference('DEFAULT_GEDCOM'));
-        $tree = $this->tree_service->all()->get($ged);
-
-        if ($tree instanceof Tree) {
-            $module = $this->module_service
-                ->findByComponent(ModuleChartInterface::class, $tree, $this->user)
-                ->first(static fn (ModuleChartInterface $module): bool => $module instanceof AncestorsChartModule);
-
-            if ($module instanceof AncestorsChartModule) {
-                $xref        = Validator::queryParams($request)->string('rootid', '');
-                $generations = Validator::queryParams($request)->string('PEDIGREE_GENERATIONS', AncestorsChartModule::DEFAULT_GENERATIONS);
-                $chart_style = Validator::queryParams($request)->string('chart_style', '');
-                $individual  = Registry::individualFactory()->make($xref, $tree) ?? $tree->significantIndividual($this->user);
-
-                $url = $module->chartUrl($individual, [
-                    'generations' => $generations,
-                    'style'       => self::CHART_STYLES[$chart_style] ?? AncestorsChartModule::DEFAULT_STYLE,
-                ]);
-
-                return Registry::responseFactory()
-                    ->redirectUrl($url, HttpStatusCode::MovedPermanently)
-                    ->withHeader('Link', '<' . $url . '>; rel="canonical"');
-            }
-        }
-
-        throw new HttpGoneException();
+    public function get(
+        string|null $ged = null,
+        string $rootid = '',
+        string $PEDIGREE_GENERATIONS = AncestorsChartModule::DEFAULT_GENERATIONS,
+        string $chart_style = '',
+    ): ResponseInterface {
+        return $this->redirect(AncestorsChartModule::class, $ged, $rootid, [
+            'generations' => $PEDIGREE_GENERATIONS,
+            'style'       => self::CHART_STYLES[$chart_style] ?? AncestorsChartModule::DEFAULT_STYLE,
+        ]);
     }
 }

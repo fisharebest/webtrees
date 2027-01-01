@@ -26,6 +26,9 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Factories\CacheFactory;
 use Fisharebest\Webtrees\Factories\LanguageFactory;
+use Fisharebest\Webtrees\Http\BaseUrlFactory;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Schema\WebtreesSchema;
@@ -34,7 +37,7 @@ use Fisharebest\Webtrees\Services\PhpService;
 use Fisharebest\Webtrees\Services\ServerCheckService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Session;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Webtrees\Webtrees;
 use LogicException;
 use PDOException;
@@ -45,6 +48,8 @@ use Psr\Http\Server\RequestHandlerInterface;
 use RuntimeException;
 use Throwable;
 
+use function array_column;
+use function array_intersect_key;
 use function count;
 use function e;
 use function file_exists;
@@ -53,6 +58,7 @@ use function file_put_contents;
 use function in_array;
 use function is_dir;
 use function is_file;
+use function is_string;
 use function random_bytes;
 use function realpath;
 use function redirect;
@@ -95,7 +101,18 @@ final class SetupWizard implements RequestHandlerInterface
         private readonly UserService $user_service,
         private readonly ClockInterface $clock,
         private readonly PhpGedViewImportService $phpgedview_import_service,
+        private readonly Validate $validate,
+        private readonly BaseUrlFactory $base_url_factory,
     ) {
+    }
+
+    /** @param array<string,mixed> $data */
+    private function databaseConnectionForm(array $data): ResponseInterface
+    {
+        $data['mysql_local'] = 'localhost:' . $this->php_service->pdoMysqlDefaultSocket();
+        $driver = $data['dbtype'] === Driver::MariaDB->value ? Driver::MySQL->value : $data['dbtype'];
+
+        return response(view('layouts/setup', ['content' => view('setup/step-4-database-' . $driver, $data)]));
     }
 
     /**
@@ -107,14 +124,23 @@ final class SetupWizard implements RequestHandlerInterface
         Registry::cache(new CacheFactory());
 
         // We will need an IP address for the logs.
-        $ip_address = Validator::serverParams($request)->string('REMOTE_ADDR', '127.0.0.1');
-        $request    = $request->withAttribute('client-ip', $ip_address);
+        $ip_address = $request->getServerParams()['REMOTE_ADDR'] ?? null;
+        $request    = $request->withAttribute('client-ip', is_string($ip_address) ? $ip_address : '127.0.0.1');
 
         Registry::container()->set(ServerRequestInterface::class, $request);
 
-        $data = $this->userData($request);
+        // Installation runs before the router and accepts only the wizard's form fields.
+        $fields = (new RequestBody($request))->all();
+        $this->validate->stringArray($fields, 'setup');
+        $step = $fields['step'] ?? '1';
+        $data = array_intersect_key($fields, self::DEFAULT_DATA) + self::DEFAULT_DATA;
 
-        $step = Validator::parsedBody($request)->integer('step', 1);
+        if (!in_array($step, ['1', '2', '3', '4', '5', '6'], true)) {
+            throw new HttpBadRequestException('Invalid setup step.');
+        }
+
+        $this->validate->inArray($data['dbtype'], array_column(Driver::cases(), 'value'), 'dbtype');
+        $this->validate->inArray($data['dbverify'], ['', '0', '1'], 'dbverify');
 
         if ($data['lang'] === '') {
             $data['lang'] = $this->language_factory->fromRequest($request)->languageTag();
@@ -126,13 +152,8 @@ final class SetupWizard implements RequestHandlerInterface
         $data['memory_limit'] = $this->php_service->memoryLimit();
 
         // Only show database errors after the user has chosen a driver.
-        if ($step >= 4) {
-            $data['errors']   = $this->server_check_service->serverErrors($data['dbtype']);
-            $data['warnings'] = $this->server_check_service->serverWarnings();
-        } else {
-            $data['errors']   = $this->server_check_service->serverErrors();
-            $data['warnings'] = $this->server_check_service->serverWarnings();
-        }
+        $data['errors']   = $this->server_check_service->serverErrors((int) $step >= 4 ? $data['dbtype'] : '');
+        $data['warnings'] = $this->server_check_service->serverWarnings();
 
         if (!$this->checkFolderIsWritable(Webtrees::DATA_DIR)) {
             $data['errors']->push(
@@ -142,35 +163,14 @@ final class SetupWizard implements RequestHandlerInterface
             );
         }
 
-        switch ($step) {
-            default:
-            case 1:
-                return $this->step1Language($data);
-            case 2:
-                return $this->step2CheckServer($data);
-            case 3:
-                return $this->step3DatabaseType($data);
-            case 4:
-                return $this->step4DatabaseConnection($data);
-            case 5:
-                return $this->step5Administrator($data);
-            case 6:
-                return $this->step6Install($data);
-        }
-    }
-
-    /**
-     * @return array<string,mixed>
-     */
-    private function userData(ServerRequestInterface $request): array
-    {
-        $data = [];
-
-        foreach (self::DEFAULT_DATA as $key => $default) {
-            $data[$key] = Validator::parsedBody($request)->string($key, $default);
-        }
-
-        return $data;
+        return match ($step) {
+            '1' => $this->step1Language($data),
+            '2' => $this->step2CheckServer($data),
+            '3' => $this->step3DatabaseType($data),
+            '4' => $this->step4DatabaseConnection($data),
+            '5' => $this->step5Administrator($data),
+            '6' => $this->step6Install($data),
+        };
     }
 
     /**
@@ -228,9 +228,7 @@ final class SetupWizard implements RequestHandlerInterface
             return $this->step3DatabaseType($data);
         }
 
-        $data['mysql_local'] = 'localhost:' . $this->php_service->pdoMysqlDefaultSocket();
-
-        return response(view('layouts/setup', ['content' => view('setup/step-4-database-' . $data['dbtype'], $data)]));
+        return $this->databaseConnectionForm($data);
     }
 
     /**
@@ -258,9 +256,7 @@ final class SetupWizard implements RequestHandlerInterface
         }
 
         if ($data['errors']->isNotEmpty()) {
-            $data['mysql_local'] = 'localhost:' . $this->php_service->pdoMysqlDefaultSocket();
-
-            return response(view('layouts/setup', ['content' => view('setup/step-4-database-' . $data['dbtype'], $data)]));
+            return $this->databaseConnectionForm($data);
         }
 
         try {
@@ -281,9 +277,7 @@ final class SetupWizard implements RequestHandlerInterface
             $data['errors']->push($ex->getMessage());
 
             // Don't jump to step 4, as the error will make it jump to step 3.
-            $data['mysql_local'] = 'localhost:' . $this->php_service->pdoMysqlDefaultSocket();
-
-            return response(view('layouts/setup', ['content' => view('setup/step-4-database-' . $data['dbtype'], $data)]));
+            return $this->databaseConnectionForm($data);
         }
 
         // If we found any PhpGedView databases, we need to install with a different prefix.
@@ -316,9 +310,8 @@ final class SetupWizard implements RequestHandlerInterface
 
             if (in_array($data['tblpfx'], $pgv_prefixes, true)) {
                 $data['errors']->push(I18N::translate('webtrees and PhpGedView must use different table prefixes'));
-                $data['mysql_local'] = 'localhost:' . $this->php_service->pdoMysqlDefaultSocket();
 
-                return response(view('layouts/setup', ['content' => view('setup/step-4-database-' . $data['dbtype'], $data)]));
+                return $this->databaseConnectionForm($data);
             }
 
             return response(view('layouts/setup', ['content' => view('setup/step-5-phpgedview', $data)]));
@@ -438,6 +431,8 @@ final class SetupWizard implements RequestHandlerInterface
      */
     private function createConfigFile(array $data, bool $recover_webtrees, bool $pgv_import): void
     {
+        $base_url = $this->base_url_factory->create($data['baseurl']);
+
         // Create/update the database tables.
         $this->connectToDatabase($data);
         $this->webtrees_schema->updateSchema();
@@ -472,7 +467,7 @@ final class SetupWizard implements RequestHandlerInterface
         if ($admin !== null) {
             // Login as the new user
             $request = Registry::container()->get(ServerRequestInterface::class)
-                ->withAttribute('base_url', $data['baseurl']);
+                ->withAttribute('base_url', $base_url);
 
             Session::start($request, $this->clock);
             Auth::login($admin);

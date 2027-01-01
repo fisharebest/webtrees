@@ -23,13 +23,14 @@ class PrettyUrlsTest extends TestCase
     #[TestWith(['https://example.com', '/ping'])]
     #[TestWith(['https://example.com', '/index.php?route=%2Fping'])]
     #[TestWith(['https://example.com/foo', '/foo/ping'])]
+    #[TestWith(['https://example.com/généalogie', '/g%C3%A9n%C3%A9alogie/ping'])]
     #[TestWith(['https://example.com/foo', '/foo/index.php?route=%2Ffoo%2Fping&language=en'])]
     public function testRoutePathExcludesInstallationDirectoryButPreservesPublicUri(string $base_url, string $url): void
     {
         $uri_factory     = Registry::container()->get(UriFactoryInterface::class);
         $uri             = $uri_factory->createUri('https://example.com' . $url);
         $request_factory = Registry::container()->get(ServerRequestFactoryInterface::class);
-        $request         = $request_factory->createServerRequest('GET', $uri)->withAttribute('base_url', $base_url);
+        $request         = $request_factory->createServerRequest('GET', $uri)->withAttribute('base_url', self::createBaseUrl($base_url));
         $handler         = $this->createMock(RequestHandlerInterface::class);
         $handler
             ->expects($this->once())
@@ -81,7 +82,7 @@ class PrettyUrlsTest extends TestCase
         $uri_factory     = Registry::container()->get(UriFactoryInterface::class);
         $uri             = $uri_factory->createUri('https://example.com/foo/index.php');
         $request_factory = Registry::container()->get(ServerRequestFactoryInterface::class);
-        $request         = $request_factory->createServerRequest('GET', $uri)->withAttribute('base_url', 'https://example.com/foo');
+        $request         = $request_factory->createServerRequest('GET', $uri)->withAttribute('base_url', self::createBaseUrl('https://example.com/foo'));
         $handler         = $this->createMock(RequestHandlerInterface::class);
         $handler
             ->expects($this->once())
@@ -107,7 +108,7 @@ class PrettyUrlsTest extends TestCase
         $uri_factory     = Registry::container()->get(UriFactoryInterface::class);
         $uri             = $uri_factory->createUri('https://example.com/foo');
         $request_factory = Registry::container()->get(ServerRequestFactoryInterface::class);
-        $request         = $request_factory->createServerRequest('GET', $uri)->withAttribute('base_url', 'https://example.com');
+        $request         = $request_factory->createServerRequest('GET', $uri)->withAttribute('base_url', self::createBaseUrl('https://example.com'));
         $handler         = $this->createMock(RequestHandlerInterface::class);
         $handler
             ->expects($this->once())
@@ -132,7 +133,7 @@ class PrettyUrlsTest extends TestCase
         $uri_factory     = Registry::container()->get(UriFactoryInterface::class);
         $uri             = $uri_factory->createUri('https://example.com/foo?route%5B%5D=1&route%5B%5D=2');
         $request_factory = Registry::container()->get(ServerRequestFactoryInterface::class);
-        $request         = $request_factory->createServerRequest('GET', $uri)->withAttribute('base_url', 'https://example.com');
+        $request         = $request_factory->createServerRequest('GET', $uri)->withAttribute('base_url', self::createBaseUrl('https://example.com'));
         $handler         = $this->createMock(RequestHandlerInterface::class);
         $handler
             ->expects($this->once())
@@ -157,7 +158,7 @@ class PrettyUrlsTest extends TestCase
         $uri_factory     = Registry::container()->get(UriFactoryInterface::class);
         $uri             = $uri_factory->createUri('https://example.com/foo/bar');
         $request_factory = Registry::container()->get(ServerRequestFactoryInterface::class);
-        $request         = $request_factory->createServerRequest('GET', $uri)->withAttribute('base_url', 'https://example.com');
+        $request         = $request_factory->createServerRequest('GET', $uri)->withAttribute('base_url', self::createBaseUrl('https://example.com'));
         $handler         = $this->createMock(RequestHandlerInterface::class);
         $handler
             ->expects($this->once())

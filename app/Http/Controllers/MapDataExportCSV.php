@@ -23,7 +23,6 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\PlaceLocation;
 use Fisharebest\Webtrees\Services\MapDataService;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 
 use function addcslashes;
@@ -49,14 +48,12 @@ final class MapDataExportCSV
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(int|null $parent_id = null): ResponseInterface
     {
-        $parent_id = $request->getAttribute('parent_id');
-
         if ($parent_id === null) {
             $parent = new PlaceLocation('');
         } else {
-            $parent = $this->map_data_service->findById((int) $parent_id);
+            $parent = $this->map_data_service->findById($parent_id);
         }
 
         $hierarchy = [];

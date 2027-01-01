@@ -19,121 +19,24 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
-use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Controllers\RedirectBranchesPhp;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Module\BranchesListModule;
-use Fisharebest\Webtrees\Module\ModuleListInterface;
-use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Tests\TestCase;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(RedirectBranchesPhp::class)]
-class RedirectBranchesPhpTest extends TestCase
+class RedirectBranchesPhpTest extends AbstractListRedirectTestCase
 {
-    protected function setUp(): void
+    protected function controller(): string
     {
-        parent::setUp();
-        self::createDatabase();
+        return RedirectBranchesPhp::class;
     }
 
     public function testRedirect(): void
     {
-        $tree = self::createStub(Tree::class);
-        $tree
-            ->method('name')
-            ->willReturn('tree1');
-
-        $tree_service = $this->createMock(TreeService::class);
-        $tree_service
-            ->expects($this->once())
-            ->method('all')
-            ->willReturn(new Collection(['tree1' => $tree]));
-
-        $module = $this->createMock(BranchesListModule::class);
-        $module
-            ->expects($this->once())
-            ->method('listUrl')
-            ->willReturn('https://www.example.com');
-
-        $module_service = $this->createMock(ModuleService::class);
-        $module_service
-            ->expects($this->once())
-            ->method('findByComponent')
-            ->with(ModuleListInterface::class)
-            ->willReturn(new Collection([$module]));
-
-        $controller = new RedirectBranchesPhp(self::createStub(UserInterface::class), $module_service, $tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['ged' => 'tree1', 'surname' => 'XYZ'],
-            [],
-            [],
-            ['base_url' => 'https://www.example.com'],
-        );
-
-        $response = $controller->get($request);
-
-        self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
-        self::assertSame(
-            'https://www.example.com',
-            $response->getHeaderLine('Location'),
-        );
-    }
-
-    public function testModuleDisabled(): void
-    {
-        $tree = self::createStub(Tree::class);
-
-        $tree_service = $this->createMock(TreeService::class);
-        $tree_service
-            ->expects($this->once())
-            ->method('all')
-            ->willReturn(new Collection(['tree1' => $tree]));
-
-        $module_service = $this->createMock(ModuleService::class);
-        $module_service
-            ->method('findByComponent')
-            ->with(ModuleListInterface::class)
-            ->willReturn(new Collection());
-
-        $controller = new RedirectBranchesPhp(self::createStub(UserInterface::class), $module_service, $tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['ged' => 'tree1', 'surname' => 'XYZ'],
-        );
-
-        $this->expectException(HttpGoneException::class);
-
-        $controller->get($request);
-    }
-
-    public function testNoSuchTree(): void
-    {
-        $tree_service = $this->createMock(TreeService::class);
-        $tree_service
-            ->expects($this->once())
-            ->method('all')
-            ->willReturn(new Collection([]));
-
-        $module_service = self::createStub(ModuleService::class);
-
-        $controller = new RedirectBranchesPhp(self::createStub(UserInterface::class), $module_service, $tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['ged' => 'tree1', 'surname' => 'XYZ'],
-        );
-
-        $this->expectException(HttpGoneException::class);
-
-        $controller->get($request);
+        $this->assertRedirect(BranchesListModule::class, [
+            'soundex_dm'  => '1',
+            'soundex_std' => '0',
+            'surname'     => 'Smith',
+        ]);
     }
 }

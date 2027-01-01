@@ -27,7 +27,6 @@ use Fisharebest\Webtrees\Services\MapDataService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_reverse;
 use function e;
@@ -57,14 +56,11 @@ final class MapDataList
         $this->tree_service     = $tree_service;
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(int|null $parent_id = null): ResponseInterface
     {
-        $parent_id = $request->getAttribute('parent_id');
-
         if ($parent_id === null) {
             $parent = new PlaceLocation('');
         } else {
-            $parent_id = (int) $parent_id;
             $parent = $this->map_data_service->findById($parent_id);
         }
 

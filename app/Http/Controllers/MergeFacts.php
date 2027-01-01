@@ -21,21 +21,24 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function array_diff_key;
+use function array_intersect_key;
 use function e;
 use function in_array;
 use function preg_replace;
 use function redirect;
 use function route;
+use function str_ends_with;
 use function str_replace;
 
 final class MergeFacts
@@ -45,28 +48,15 @@ final class MergeFacts
     public function __construct(
         private UserInterface $user,
         private LinkedRecordService $linked_record_service,
+        private Validate $validate,
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, GedcomRecord $xref1, GedcomRecord $xref2): ResponseInterface
     {
         $this->layout = 'layouts/administration';
 
-        $xref1 = Validator::queryParams($request)->isXref()->string('xref1');
-        $xref2 = Validator::queryParams($request)->isXref()->string('xref2');
-        $title = I18N::translate('Merge records') . ' — ' . e($tree->title());
-
-        $record1 = Registry::gedcomRecordFactory()->make($xref1, $tree);
-        $record2 = Registry::gedcomRecordFactory()->make($xref2, $tree);
-
-        if (
-            $record1 === null ||
-            $record2 === null ||
-            $record1 === $record2 ||
-            $record1->tag() !== $record2->tag() ||
-            $record1->isPendingDeletion() ||
-            $record2->isPendingDeletion()
-        ) {
+        if (!$xref1->canMergeWith($xref2)) {
             return redirect(route(MergeRecords::class, [
                 'tree'  => $tree,
                 'xref1' => $xref1,
@@ -74,70 +64,67 @@ final class MergeFacts
             ]));
         }
 
-        // Facts found both records
-        $facts = [];
-
-        // Facts found in only one record
-        $facts1 = [];
-        $facts2 = [];
-
-        foreach ($record1->facts() as $fact) {
-            if (!$fact->isPendingDeletion() && !str_ends_with($fact->tag(), ':CHAN')) {
-                $facts1[$fact->id()] = $fact;
-            }
-        }
-
-        foreach ($record2->facts() as $fact) {
-            if (!$fact->isPendingDeletion() && !str_ends_with($fact->tag(), ':CHAN')) {
-                $facts2[$fact->id()] = $fact;
-            }
-        }
-
-        foreach ($facts1 as $id1 => $fact1) {
-            foreach ($facts2 as $id2 => $fact2) {
-                if ($fact1->id() === $fact2->id()) {
-                    $facts[] = $fact1;
-                    unset($facts1[$id1], $facts2[$id2]);
-                }
-            }
-        }
+        $facts1 = $this->selectableFacts($xref1);
+        $facts2 = $this->selectableFacts($xref2);
 
         return $this->viewResponse('admin/merge-records-step-2', [
-            'facts'   => $facts,
-            'facts1'  => $facts1,
-            'facts2'  => $facts2,
-            'record1' => $record1,
-            'record2' => $record2,
-            'title'   => $title,
+            'facts'   => array_intersect_key($facts1, $facts2),
+            'facts1'  => array_diff_key($facts1, $facts2),
+            'facts2'  => array_diff_key($facts2, $facts1),
+            'record1' => $xref1,
+            'record2' => $xref2,
+            'title'   => I18N::translate('Merge records') . ' — ' . e($tree->title()),
             'tree'    => $tree,
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $xref1 = Validator::parsedBody($request)->isXref()->string('xref1');
-        $xref2 = Validator::parsedBody($request)->isXref()->string('xref2');
-        $keep1 = Validator::parsedBody($request)->list('keep1');
-        $keep2 = Validator::parsedBody($request)->list('keep2');
-
-        // Merge record2 into record1
-        $record1 = Registry::gedcomRecordFactory()->make($xref1, $tree);
-        $record2 = Registry::gedcomRecordFactory()->make($xref2, $tree);
-
-        if (
-            $record1 === null ||
-            $record2 === null ||
-            $record1 === $record2 ||
-            $record1->tag() !== $record2->tag() ||
-            $record1->isPendingDeletion() ||
-            $record2->isPendingDeletion()
-        ) {
+    /**
+     * @param array<mixed> $keep1
+     * @param array<mixed> $keep2
+     */
+    public function post(
+        Tree $tree,
+        GedcomRecord $xref1,
+        GedcomRecord $xref2,
+        array $keep1 = [],
+        array $keep2 = [],
+    ): ResponseInterface {
+        if (!$xref1->canMergeWith($xref2)) {
             return redirect(route(MergeRecords::class, [
                 'tree'  => $tree,
                 'xref1' => $xref1,
                 'xref2' => $xref2,
             ]));
         }
+
+        $this->validate->stringList($keep1, 'keep1');
+        $this->validate->stringList($keep2, 'keep2');
+
+        // The form offers shared facts only on the first record.
+        $facts1 = $this->selectableFacts($xref1);
+        $facts2 = array_diff_key($this->selectableFacts($xref2), $facts1);
+
+        foreach ($keep1 as $id) {
+            $this->validate->inArrayKeys($id, $facts1, 'keep1');
+        }
+
+        foreach ($keep2 as $id) {
+            $this->validate->inArrayKeys($id, $facts2, 'keep2');
+        }
+
+        $this->mergeRecords($tree, $xref1, $xref2, $keep1, $keep2);
+
+        return redirect(route(ManageTrees::class, ['tree' => $tree]));
+    }
+
+    /**
+     * @param list<string> $keep1
+     * @param list<string> $keep2
+     */
+    private function mergeRecords(Tree $tree, GedcomRecord $record1, GedcomRecord $record2, array $keep1, array $keep2): void
+    {
+        $xref1 = $record1->xref();
+        $xref2 = $record2->xref();
 
         // If we are not auto-accepting, then we can show a link to the pending deletion
         if ($this->user->getPreference(UserInterface::PREF_AUTO_ACCEPT_EDITS) === '1') {
@@ -189,11 +176,13 @@ final class MergeFacts
             ->pluck(DB::sum('page_count'), 'page_name');
 
         foreach ($hits as $page_name => $page_count) {
-            DB::query(table: 'hit_counter')
-                ->whereEqual('gedcom_id', $tree->id())
-                ->whereEqual('page_name', $page_name)
-                ->whereEqual('page_parameter', $xref1)
-                ->update(['page_count' => $page_count]);
+            DB::query(table: 'hit_counter')->insertOrUpdate([
+                'gedcom_id'      => $tree->id(),
+                'page_name'      => $page_name,
+                'page_parameter' => $xref1,
+            ], [
+                'page_count' => $page_count,
+            ]);
         }
 
         DB::query(table: 'hit_counter')
@@ -229,7 +218,19 @@ final class MergeFacts
             '<a class="alert-link" href="' . e($record1->url()) . '">' . $record1->fullName() . '</a>',
             $record2_name
         ), 'success');
+    }
 
-        return redirect(route(ManageTrees::class, ['tree' => $tree]));
+    /** @return array<string,Fact> */
+    private function selectableFacts(GedcomRecord $record): array
+    {
+        $facts = [];
+
+        foreach ($record->facts() as $fact) {
+            if (!$fact->isPendingDeletion() && !str_ends_with($fact->tag(), ':CHAN')) {
+                $facts[$fact->id()] = $fact;
+            }
+        }
+
+        return $facts;
     }
 }

@@ -78,8 +78,8 @@ class NoteListModuleTest extends TestCase
         ]);
 
         self::assertFalse($module->listIsEmpty($tree));
-        $request = self::createRequest(attributes: ['tree' => $tree])->withAttribute('user', $user);
-        $html    = (string) $module->get($request)->getBody();
+        self::createRequest(attributes: ['tree' => $tree]);
+        $html = (string) $module->get($tree, $user)->getBody();
 
         self::assertStringContainsString('Local note text', $html);
         self::assertStringNotContainsString('Other note text', $html);

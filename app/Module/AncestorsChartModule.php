@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -27,11 +28,13 @@ use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function redirect;
 use function route;
+
+use const PHP_INT_SIZE;
 
 class AncestorsChartModule extends AbstractModule implements ModuleChartInterface
 {
@@ -121,13 +124,15 @@ class AncestorsChartModule extends AbstractModule implements ModuleChartInterfac
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
-        $user        = Validator::attributes($request)->user();
-        $style       = Validator::attributes($request)->isInArrayKeys($this->styles())->string('style');
-        $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
-        $ajax        = Validator::queryParams($request)->boolean('ajax', false);
-
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        Individual $individual,
+        string $style,
+        int $generations,
+        bool $ajax = false,
+    ): ResponseInterface {
+        $this->validateOptions($style, $generations);
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
         if ($ajax) {
@@ -199,13 +204,26 @@ class AncestorsChartModule extends AbstractModule implements ModuleChartInterfac
         ];
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
+    public function post(
+        Tree $tree,
+        Individual $new_individual,
+        string $new_style,
+        int $new_generations,
+    ): ResponseInterface {
+        $this->validateOptions($new_style, $new_generations);
+
         return redirect(route(static::class, [
             'tree'        => $tree,
-            'individual'  => $individual,
-            'style'       => Validator::parsedBody($request)->isInArrayKeys($this->styles())->string('style'),
-            'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
+            'individual'  => $new_individual,
+            'style'       => $new_style,
+            'generations' => $new_generations,
         ]));
+    }
+
+    private function validateOptions(string $style, int $generations): void
+    {
+        $validate = new Validate();
+        $validate->inArrayKeys($style, $this->styles(), 'style');
+        $validate->between($generations, self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS, 'generations');
     }
 }

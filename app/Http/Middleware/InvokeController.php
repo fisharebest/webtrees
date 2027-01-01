@@ -19,21 +19,24 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Middleware;
 
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
-use Fisharebest\Webtrees\Http\Exceptions\HttpInternalServerErrorException;
-use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Parameters\AbstractRequestParameters;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\Http\Routing\ParameterResolverInterface;
 use Fisharebest\Webtrees\Http\Routing\Route;
-use Fisharebest\Webtrees\Http\Routing\ScalarParameterResolver;
-use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Http\ScalarConverter;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use LogicException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UriInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use ReflectionMethod;
@@ -41,22 +44,81 @@ use ReflectionNamedType;
 use ReflectionParameter;
 
 use function is_a;
-use function is_array;
 use function method_exists;
 use function sprintf;
 use function strtolower;
 
 class InvokeController implements MiddlewareInterface
 {
+    private const array ATTRIBUTE_TYPES = [
+        'base_url' => UriInterface::class,
+        'route'    => Route::class,
+        'theme'    => ModuleThemeInterface::class,
+        'user'     => UserInterface::class,
+    ];
+
     public function __construct(
         private readonly ParameterResolverInterface $parameter_resolver,
-        private readonly ScalarParameterResolver $scalar_parameter_resolver,
+        private readonly ScalarConverter $scalar_converter,
     ) {
+    }
+
+    /**
+     * Check the entire signature before considering request values or defaults.
+     *
+     * @return list<array{ReflectionParameter, ReflectionNamedType}>
+     */
+    public function controllerParameters(ReflectionMethod $method): array
+    {
+        $parameters = [];
+        $has_tree   = false;
+
+        foreach ($method->getParameters() as $parameter) {
+            $name = $parameter->getName();
+            $type = $parameter->getType();
+
+            if (!$type instanceof ReflectionNamedType) {
+                throw new LogicException(sprintf('%s::%s(): $%s requires a single named type.', $method->class, $method->name, $name));
+            }
+
+            $type_name = $type->getName();
+            if (
+                $type_name !== ServerRequestInterface::class &&
+                $type_name !== 'array' &&
+                $type_name !== (self::ATTRIBUTE_TYPES[$name] ?? null) &&
+                !$this->parameter_resolver->supports($type_name)
+            ) {
+                throw new LogicException(sprintf('%s::%s(): unsupported type %s for $%s.', $method->class, $method->name, $type_name, $name));
+            }
+
+            if (!$has_tree && is_a($type_name, GedcomRecord::class, true)) {
+                throw new LogicException(sprintf('%s::%s(): $%s requires a preceding Tree parameter.', $method->class, $method->name, $name));
+            }
+
+            $has_tree     = $has_tree || is_a($type_name, Tree::class, true);
+            $parameters[] = [$parameter, $type];
+        }
+
+        return $parameters;
+    }
+
+    private function missingParameter(ReflectionParameter $parameter, ReflectionNamedType $type): mixed
+    {
+        if ($parameter->isDefaultValueAvailable()) {
+            return $parameter->getDefaultValue();
+        }
+
+        if ($type->allowsNull()) {
+            return null;
+        }
+
+        throw new HttpBadRequestException(sprintf('The parameter "%s" is missing.', $parameter->getName()));
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $route      = Validator::attributes($request)->route();
+        $attributes = new RequestAttributes($request);
+        $route      = $attributes->route();
         $controller = Registry::container()->get($route->controller);
         $verb       = strtolower($request->getMethod());
 
@@ -67,7 +129,7 @@ class InvokeController implements MiddlewareInterface
 
         if (method_exists($controller, $verb)) {
             $method     = new ReflectionMethod($controller, $verb);
-            $parameters = $this->resolveParameters($method, $request);
+            $parameters = $this->resolveParameters($method, $request, $attributes);
 
             return $method->invoke($controller, ...$parameters);
         }
@@ -88,148 +150,71 @@ class InvokeController implements MiddlewareInterface
         );
     }
 
-    /**
-     * Resolve all parameters for a controller method.
-     *
-     * @return array<mixed>
-     */
-    private function resolveParameters(ReflectionMethod $method, ServerRequestInterface $request): array
+    /** @param array<string,mixed> $context */
+    private function resolveParameter(
+        ReflectionParameter $parameter,
+        ReflectionNamedType $type,
+        array $context,
+        AbstractRequestParameters ...$sources,
+    ): mixed {
+        $type_name = $type->getName();
+        $name      = $parameter->getName();
+
+        foreach ($sources as $source) {
+            if (!$source->has($name)) {
+                continue;
+            }
+
+            if ($type_name === 'array') {
+                return $source->array($name);
+            }
+
+            $value = $source->string($name);
+            if ($value === '' && $type->allowsNull() && !$this->scalar_converter->acceptsEmptyString($type_name)) {
+                return null;
+            }
+
+            return $this->parameter_resolver->deserialize($value, $type_name, $context);
+        }
+
+        return $this->missingParameter($parameter, $type);
+    }
+
+    /** @return list<mixed> */
+    private function resolveParameters(ReflectionMethod $method, ServerRequestInterface $request, RequestAttributes $attributes): array
     {
-        // To resolve GedcomRecord parameters from XREFs, we will need to
-        // have previously resolved a Tree parameter.
-        $tree = null;
+        $resolver_context = ['base_url' => $request->getAttribute('base_url'), 'tree' => null];
+        $parameters       = [];
+        $body             = new RequestBody($request);
+        $query            = new RequestQuery($request);
 
-        $parameters = [];
+        foreach ($this->controllerParameters($method) as [$parameter, $type]) {
+            $name      = $parameter->getName();
+            $type_name = $type->getName();
 
-        foreach ($method->getParameters() as $parameter) {
-            $resolved = $this->resolveParameter($parameter, $request, $tree);
+            if ($type_name === (self::ATTRIBUTE_TYPES[$name] ?? null) && !$attributes->has($name)) {
+                $parameters[] = $this->missingParameter($parameter, $type);
+                continue;
+            }
+
+            // A tree may be supplied by the router or selected by name in a form or query.
+            $resolved = match (true) {
+                $type_name === ServerRequestInterface::class => $request,
+                $type_name === UriInterface::class => $attributes->baseUrl(),
+                $type_name === Route::class => $attributes->route(),
+                $type_name === ModuleThemeInterface::class => $attributes->theme(),
+                $type_name === UserInterface::class => $attributes->user(),
+                $type_name === Tree::class && $name === 'tree' && $attributes->has($name) => $attributes->tree(),
+                default => $this->resolveParameter($parameter, $type, $resolver_context, $attributes, $body, $query),
+            };
 
             if ($resolved instanceof Tree) {
-                $tree = $resolved;
+                $resolver_context['tree'] = $resolved;
             }
 
             $parameters[] = $resolved;
         }
 
         return $parameters;
-    }
-
-    private function resolveParameter(
-        ReflectionParameter $parameter,
-        ServerRequestInterface $request,
-        Tree|null $tree,
-    ): mixed {
-        $type  = $parameter->getType();
-        $name  = $parameter->getName();
-        $value = $this->findParameterValue($name, $request);
-
-        if ($type instanceof ReflectionNamedType && $type->getName() === ServerRequestInterface::class) {
-            return $request;
-        }
-
-        // We don't have a value for this parameter...
-        if ($value === null) {
-            // ...but it has a default
-            if ($parameter->isDefaultValueAvailable()) {
-                return $parameter->getDefaultValue();
-            }
-
-            // ...but it allows null
-            if ($type->allowsNull()) {
-                return null;
-            }
-
-            throw new HttpNotFoundException();
-        }
-
-        // Middleware sets these attributes as objects for legacy compatibility.
-        // Remove when the migration to string-based resolution is complete.
-        if ($value instanceof Tree && $name === 'tree') {
-            // Set by middleware: Router
-            return $value;
-        }
-
-        if ($value instanceof UserInterface && $name === 'user') {
-            // Set by middleware: UseSession
-            return $value;
-        }
-
-        if ($value instanceof ModuleThemeInterface && $name === 'theme') {
-            // Set by middleware: UseTheme
-            return $value;
-        }
-
-        if ($value instanceof Route && $name === 'route') {
-            // Set by middleware: Router
-            return $value;
-        }
-
-        if ($type instanceof ReflectionNamedType) {
-            $type_name = $type->getName();
-
-            // Delegate to parameter resolvers
-            if ($this->parameter_resolver->supports($type_name)) {
-                // Arrays cannot be coerced to string - validate directly.
-                if ($type_name === 'array') {
-                    return $this->scalar_parameter_resolver->castToArray($value);
-                }
-
-                if (is_array($value)) {
-                    throw new HttpBadRequestException(sprintf('The parameter "%s" must be a scalar.', $name));
-                }
-
-                $context  = ['tree' => $tree];
-                $resolved = $this->parameter_resolver->deserialize((string) $value, $type_name, $context);
-
-                if ($resolved === null && !$type->allowsNull()) {
-                    if (is_a($type_name, GedcomRecord::class, true)) {
-                        throw new HttpNotFoundException();
-                    }
-
-                    $message = sprintf('The parameter "%s" could not be resolved.', $name);
-                    throw new HttpBadRequestException($message);
-                }
-
-                return $resolved;
-            }
-
-            // Unknown type
-            return null;
-        }
-
-        throw new HttpInternalServerErrorException('Cannot resolve union/intersection type for: ' . $name);
-    }
-
-    /**
-     * Find a parameter value from parsed-body, request attributes, or query params.
-     *
-     * Parsed body takes precedence over request attributes, as the URL will contain
-     * the previous value, while the parsed-body will contain the new/updated value.
-     */
-    private function findParameterValue(string $name, ServerRequestInterface $request): mixed
-    {
-        // Parsed body (user-submitted data takes priority)
-        $body = $request->getParsedBody();
-
-        if (is_array($body) && isset($body[$name])) {
-            return $body[$name];
-        }
-
-        // Route attributes (populated by the router)
-        $value = $request->getAttribute($name);
-
-        if ($value !== null) {
-            return $value;
-        }
-
-        // Query parameters
-        $query = $request->getQueryParams();
-
-        if (isset($query[$name])) {
-            return $query[$name];
-        }
-
-
-        return null;
     }
 }

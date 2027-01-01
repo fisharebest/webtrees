@@ -61,6 +61,18 @@ class DebugLoggerTest extends TestCase
         self::assertNull(DB::connection()->statementLogger());
     }
 
+    public function testDebugCannotBeEnabledByFormOrQueryParameters(): void
+    {
+        $request = self::createRequest('POST', query: ['debug' => '1'], params: ['debug' => 'on']);
+        $handler = self::createStub(RequestHandlerInterface::class);
+        $handler->method('handle')->willReturn(new Response());
+
+        $response = (new DebugLogger())->process($request, $handler);
+
+        self::assertFalse($response->hasHeader('x-debug-sql'));
+        self::assertNull(DB::connection()->statementLogger());
+    }
+
     public function testDebugHeadersHandleNoDatabaseStatements(): void
     {
         $handler = new class implements RequestHandlerInterface {

@@ -19,32 +19,26 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Factories\MediaFactory;
-use Fisharebest\Webtrees\Http\Controllers\RedirectFamilyPhp;
 use Fisharebest\Webtrees\Http\Controllers\RedirectMediaViewerPhp;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(RedirectMediaViewerPhp::class)]
-class RedirectMediaViewerPhpTest extends TestCase
+class RedirectMediaViewerPhpTest extends AbstractRecordRedirectTestCase
 {
-    protected function setUp(): void
+    public function testRedirectUsingDefaultTree(): void
     {
-        parent::setUp();
-        self::createDatabase();
-    }
+        Site::setPreference('DEFAULT_GEDCOM', 'tree1');
 
-    public function testRedirect(): void
-    {
         $tree = self::createStub(Tree::class);
         $tree
             ->method('name')
@@ -70,14 +64,11 @@ class RedirectMediaViewerPhpTest extends TestCase
 
         Registry::mediaFactory($media_factory);
 
-        $controller = new RedirectMediaViewerPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'mid' => 'X123']);
-
-        $response = $controller->get($request);
+        $response = $this->redirect(RedirectMediaViewerPhp::class, $tree_service, ['mid' => 'X123']);
 
         self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
         self::assertSame('https://www.example.com', $response->getHeaderLine('Location'));
+        self::assertSame('<https://www.example.com>; rel="canonical"', $response->getHeaderLine('Link'));
     }
 
     public function testNoSuchRecord(): void
@@ -90,13 +81,9 @@ class RedirectMediaViewerPhpTest extends TestCase
             ->method('all')
             ->willReturn(new Collection(['tree1' => $tree]));
 
-        $controller = new RedirectMediaViewerPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'mid' => 'X123']);
-
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
+        $this->redirect(RedirectMediaViewerPhp::class, $tree_service, ['ged' => 'tree1', 'mid' => 'X123']);
     }
 
     public function testNoSuchTree(): void
@@ -107,38 +94,27 @@ class RedirectMediaViewerPhpTest extends TestCase
             ->method('all')
             ->willReturn(new Collection([]));
 
-        $controller = new RedirectMediaViewerPhp($tree_service);
+        $this->expectException(HttpGoneException::class);
 
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'mid' => 'X123']);
+        $this->redirect(RedirectMediaViewerPhp::class, $tree_service, ['ged' => 'tree1', 'mid' => 'X123']);
+    }
+
+    public function testMissingTreeWithoutDefault(): void
+    {
+        $tree_service = self::createStub(TreeService::class);
+        $tree_service->method('all')->willReturn(new Collection([]));
 
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
-    }
-
-    public function testMissingTreeParameter(): void
-    {
-        $tree_service = self::createStub(TreeService::class);
-
-        $controller = new RedirectFamilyPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['mid' => 'X123']);
-
-        $this->expectException(HttpBadRequestException::class);
-
-        $controller->get($request);
+        $this->redirect(RedirectMediaViewerPhp::class, $tree_service, ['mid' => 'X123']);
     }
 
     public function testMissingXrefParameter(): void
     {
         $tree_service = self::createStub(TreeService::class);
 
-        $controller = new RedirectFamilyPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1']);
-
         $this->expectException(HttpBadRequestException::class);
 
-        $controller->get($request);
+        $this->redirect(RedirectMediaViewerPhp::class, $tree_service, ['ged' => 'tree1']);
     }
 }

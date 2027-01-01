@@ -24,7 +24,7 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Controllers\Login;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -37,7 +37,7 @@ class AuthAdministrator implements MiddlewareInterface
 {
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $user = Validator::attributes($request)->user();
+        $user = (new RequestAttributes($request))->user();
 
         // Logged in with the correct role?
         if (Auth::isAdmin($user)) {

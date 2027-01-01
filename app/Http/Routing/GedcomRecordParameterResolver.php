@@ -24,6 +24,8 @@ use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Header;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Location;
 use Fisharebest\Webtrees\Media;
@@ -62,12 +64,12 @@ final readonly class GedcomRecordParameterResolver implements ParameterResolverI
     /**
      * @param array<string, mixed> $context Expects 'tree' key containing a Tree instance.
      */
-    public function deserialize(string $value, string $type_name, array $context = []): GedcomRecord|null
+    public function deserialize(string $value, string $type_name, array $context = []): GedcomRecord
     {
         $tree = $context['tree'] ?? null;
 
-        if (!$tree instanceof Tree || preg_match('/^' . Gedcom::REGEX_XREF . '$/', $value) !== 1) {
-            return null;
+        if (!$tree instanceof Tree || preg_match('/^' . Gedcom::REGEX_XREF . '$/D', $value) !== 1) {
+            throw new HttpBadRequestException();
         }
 
         $record = match ($type_name) {
@@ -86,7 +88,7 @@ final readonly class GedcomRecordParameterResolver implements ParameterResolverI
         };
 
         if (!$record instanceof $type_name) {
-            return null;
+            throw new HttpNotFoundException();
         }
 
         Auth::checkRecordAccess($record);

@@ -19,11 +19,12 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\LogDateRange;
 use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_map;
 use function implode;
@@ -37,12 +38,18 @@ final class PendingChangesLogDownload
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $params         = $request->getQueryParams();
-        $params['tree'] = $tree->name();
+    public function get(
+        Tree $tree,
+        string $from = '',
+        string $to = '',
+        ChangeStatus|null $type = null,
+        string $oldged = '',
+        string $newged = '',
+        string $xref = '',
+        string $username = '',
+    ): ResponseInterface {
+        $rows = $this->pending_changes_service->changesQuery($tree, new LogDateRange($from, $to), $type, $oldged, $newged, $xref, $username)->get();
 
-        $rows = $this->pending_changes_service->changesQuery($params)->get();
         $content = implode("\n", array_map(static fn (object $row): string =>
                 // Convert to CSV
                 implode(',', [

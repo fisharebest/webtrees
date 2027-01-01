@@ -27,7 +27,7 @@ use Fisharebest\Webtrees\Http\Controllers\SelectLanguage;
 use Fisharebest\Webtrees\Http\Controllers\SelectTheme;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Session;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -47,7 +47,7 @@ class CheckCsrf implements MiddlewareInterface
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         if ($request->getMethod() === HttpRequestMethod::POST->value) {
-            $route = Validator::attributes($request)->route();
+            $route = (new RequestAttributes($request))->route();
 
             if (!in_array($route->controller, self::EXCLUDE_ROUTES, true)) {
                 $params        = (array) $request->getParsedBody();

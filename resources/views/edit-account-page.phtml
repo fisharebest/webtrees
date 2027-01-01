@@ -75,7 +75,7 @@ use Fisharebest\Webtrees\Tree;
                 <?= I18N::translate('Default individual') ?>
             </label>
             <div class="col-sm-9 wt-page-options-value">
-                <?= view('components/select-individual', ['name' => 'default-xref', 'id' => 'default-xref', 'individual' => $default_individual, 'tree' => $tree]) ?>
+                <?= view('components/select-individual', ['name' => 'default_individual', 'id' => 'default-xref', 'individual' => $default_individual, 'tree' => $tree]) ?>
                 <div class="form-text" id="default-xref-description">
                     <?= I18N::translate('This individual will be selected by default when viewing charts and reports.') ?>
                 </div>
@@ -135,7 +135,7 @@ use Fisharebest\Webtrees\Tree;
             <?= I18N::translate('Contact method') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select', ['name' => 'contact-method', 'id' => 'contact-method', 'selected' => $user->getPreference(UserInterface::PREF_CONTACT_METHOD), 'options' => $contact_methods]) ?>
+            <?= view('components/select', ['name' => 'contact_method', 'id' => 'contact-method', 'selected' => $user->getPreference(UserInterface::PREF_CONTACT_METHOD), 'options' => $contact_methods]) ?>
             <div class="form-text" id="contact-method-description">
             <?= I18N::translate('Site members can send each other messages. You can choose to how these messages are sent to you, or choose not receive them at all.') ?>
             </div>
@@ -147,7 +147,7 @@ use Fisharebest\Webtrees\Tree;
             <?= I18N::translate('Visible online') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/checkbox', ['label' => I18N::translate('Visible to other users when online'), 'name' => 'visible-online', 'checked' => (bool) $user->getPreference(UserInterface::PREF_IS_VISIBLE_ONLINE)]) ?>
+            <?= view('components/checkbox', ['label' => I18N::translate('Visible to other users when online'), 'name' => 'visible_online', 'id' => 'visible-online-1', 'checked' => (bool) $user->getPreference(UserInterface::PREF_IS_VISIBLE_ONLINE)]) ?>
             <div class="form-text" id="visible-online-description">
                 <?= I18N::translate('You can choose whether to appear in the list of users who are currently signed-in.') ?>
             </div>

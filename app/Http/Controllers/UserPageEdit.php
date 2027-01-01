@@ -25,10 +25,9 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Fisharebest\Webtrees\Services\HomePageService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
@@ -39,7 +38,8 @@ final class UserPageEdit
 
     public function __construct(
         private UserInterface $user,
-        private HomePageService $home_page_service
+        private HomePageService $home_page_service,
+        private Validate $validate,
     ) {
     }
 
@@ -64,25 +64,22 @@ final class UserPageEdit
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    /**
+     * @param array<mixed> $main
+     * @param array<mixed> $side
+     */
+    public function post(Tree $tree, array $main = [], array $side = [], bool $defaults = false): ResponseInterface
     {
-        $defaults = Validator::parsedBody($request)->boolean('defaults', false);
+        $this->validate->stringList($main, 'main');
+        $this->validate->stringList($side, 'side');
 
+        // UserPage initializes an empty layout from the site defaults.
         if ($defaults) {
-            $default_tree = new Tree(-1, '', '', '', '', true, true, null, null);
-
-            $main_blocks = $this->home_page_service
-                ->userBlocks($default_tree, $this->user, ModuleBlockInterface::MAIN_BLOCKS)
-                ->map(static fn (ModuleBlockInterface $block) => $block->name());
-            $side_blocks = $this->home_page_service
-                ->userBlocks($default_tree, $this->user, ModuleBlockInterface::SIDE_BLOCKS)
-                ->map(static fn (ModuleBlockInterface $block) => $block->name());
-        } else {
-            $main_blocks = new Collection(Validator::parsedBody($request)->list(ModuleBlockInterface::MAIN_BLOCKS));
-            $side_blocks = new Collection(Validator::parsedBody($request)->list(ModuleBlockInterface::SIDE_BLOCKS));
+            $main = [];
+            $side = [];
         }
 
-        $this->home_page_service->updateUserBlocks($this->user->id(), $main_blocks, $side_blocks);
+        $this->home_page_service->updateUserBlocks($this->user->id(), new Collection($main), new Collection($side));
 
         return redirect(route(UserPage::class, ['tree' => $tree]));
     }

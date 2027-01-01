@@ -20,6 +20,9 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\DatatablesRequest;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleDataFixInterface;
 use Fisharebest\Webtrees\Services\DataFixService;
@@ -52,12 +55,28 @@ final class DataFixData
         $this->datatables_service = $datatables_service;
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, string $data_fix): ResponseInterface
-    {
-        $module = $this->module_service->findByName($data_fix);
-        assert($module instanceof ModuleDataFixInterface);
+    /**
+     * @param array<mixed> $search
+     * @param array<mixed> $order
+     */
+    public function post(
+        ServerRequestInterface $request,
+        Tree $tree,
+        string $data_fix,
+        int $draw = 0,
+        int $start = 0,
+        int $length = -1,
+        array $search = [],
+        array $order = [],
+    ): ResponseInterface {
+        $table = new DatatablesRequest($draw, $start, $length, $search, $order);
 
-        $params  = (array) $request->getParsedBody();
+        $module = $this->module_service->findByName($data_fix);
+        if (!$module instanceof ModuleDataFixInterface) {
+            throw new HttpNotFoundException();
+        }
+
+        $params  = (new RequestBody($request))->all();
         $records = $module->recordsToFix($tree, $params);
 
         $callback = function (object $row) use ($module, $params, $tree): array {
@@ -91,6 +110,6 @@ final class DataFixData
             return [$col1, $col2];
         };
 
-        return $this->datatables_service->handleCollection($request, $records, [], [], $callback);
+        return $this->datatables_service->handleCollection($table, $records, [], [], $callback);
     }
 }

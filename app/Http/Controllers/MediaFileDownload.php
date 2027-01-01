@@ -19,15 +19,15 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Exceptions\ImageException;
+use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function addcslashes;
 use function basename;
@@ -38,37 +38,30 @@ final class MediaFileDownload
 {
     public function __construct(
         private UserInterface $user,
+        private Validate $validate,
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Media $xref, string $fact_id, string $disposition): ResponseInterface
     {
-        $image_factory = Registry::imageFactory();
+        $this->validate->inArray($disposition, ['inline', 'attachment'], 'disposition');
 
-        $disposition = Validator::queryParams($request)->isInArray(['inline', 'attachment'])->string('disposition');
-        $xref        = Validator::queryParams($request)->isXref()->string('xref');
-        $fact_id     = Validator::queryParams($request)->string('fact_id');
-        $media       = Registry::mediaFactory()->make($xref, $tree);
-        Auth::checkRecordAccess($media);
-
-        foreach ($media->mediaFiles() as $media_file) {
+        foreach ($xref->mediaFiles() as $media_file) {
             if ($media_file->factId() === $fact_id) {
                 if ($media_file->isExternal()) {
                     return redirect($media_file->filename());
                 }
 
-                $tree      = $media_file->media()->tree();
                 $watermark = $media_file->isImage() && Auth::needsWatermark($tree, $this->user);
-                $download  = $disposition === 'attachment';
                 $mime_type = $media_file->mimeType();
-                $data      = $image_factory->mediaFileContents($media_file, $watermark);
+                $data      = Registry::imageFactory()->mediaFileContents($media_file, $watermark);
 
                 $response = response($data)
                     ->withHeader('content-type', $mime_type)
                     ->withHeader('content-security-policy', 'default-src none');
 
-                if ($download) {
-                    $filename = addcslashes(string: basename(path: $media_file->filename()), characters: '"');
+                if ($disposition === 'attachment') {
+                    $filename = addcslashes(basename($media_file->filename()), '"');
                     $response = $response->withHeader('content-disposition', 'attachment; filename="' . $filename . '"');
                 }
 
@@ -78,7 +71,7 @@ final class MediaFileDownload
 
         throw new ImageException(
             status_code: HttpStatusCode::NotFound,
-            filename: $xref,
+            filename: $xref->xref(),
             error: 'File not found',
         );
     }

@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Controllers\SiteLogsDelete;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Services\SiteLogsService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -37,10 +38,14 @@ class SiteLogsDeleteTest extends TestCase
         self::createDatabase();
     }
 
+    public function testInvalidDateIsRejected(): void
+    {
+        $this->expectException(HttpBadRequestException::class);
+        (new SiteLogsDelete(new SiteLogsService()))->post('', '', '2025-02-29', '', '', '', '');
+    }
+
     public function testResponse(): void
     {
-        $request = self::createRequest();
-
         DB::query(table: 'log')->insert([
             'log_time'    => date('Y-m-d H:i:s'),
             'log_type'    => 'edit',
@@ -54,11 +59,8 @@ class SiteLogsDeleteTest extends TestCase
             'ip_address'  => '127.0.0.1',
         ]);
 
-        $site_logs_service = self::createStub(SiteLogsService::class);
-        $site_logs_service->method('logsQuery')->willReturn(DB::query()->select('log.*')->from('log')->whereEqual('log_type', 'edit'));
-
-        $controller = new SiteLogsDelete($site_logs_service);
-        $response   = $controller->post($request);
+        $controller = new SiteLogsDelete(new SiteLogsService());
+        $response   = $controller->post('', '', '', 'edit', '', '', '');
 
         self::assertSame(HttpStatusCode::NoContent->value, $response->getStatusCode());
         self::assertSame([], DB::query()->from('log')->whereEqual('log_message', 'delete me')->pluck('log_message'));

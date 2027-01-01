@@ -26,14 +26,12 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Factories\CacheFactory;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\GuestUser;
+use Fisharebest\Webtrees\Http\BaseUrlFactory;
 use Fisharebest\Webtrees\Http\Routes\WebRoutes;
-use Fisharebest\Webtrees\Http\Routing\GedcomRecordParameterResolver;
-use Fisharebest\Webtrees\Http\Routing\ParameterResolverInterface;
 use Fisharebest\Webtrees\Http\Routing\ParameterResolver;
+use Fisharebest\Webtrees\Http\Routing\ParameterResolverInterface;
 use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Http\Routing\RouteCollection;
-use Fisharebest\Webtrees\Http\Routing\ScalarParameterResolver;
-use Fisharebest\Webtrees\Http\Routing\TreeParameterResolver;
 use Fisharebest\Webtrees\Http\Routing\UrlGenerator;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
@@ -53,6 +51,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use Psr\Http\Message\UploadedFileFactoryInterface;
 use Psr\Http\Message\UploadedFileInterface;
+use Psr\Http\Message\UriInterface;
 
 use function array_shift;
 use function basename;
@@ -71,6 +70,11 @@ use const UPLOAD_ERR_OK;
 
 class TestCase extends \PHPUnit\Framework\TestCase
 {
+    protected static function createBaseUrl(string $base_url): UriInterface
+    {
+        return Registry::container()->get(BaseUrlFactory::class)->create($base_url);
+    }
+
     protected static function createDatabase(): void
     {
         DB::connect(
@@ -103,7 +107,7 @@ class TestCase extends \PHPUnit\Framework\TestCase
      * @param array<string|array<string>>  $query
      * @param array<string|array<string>>  $params
      * @param array<UploadedFileInterface> $files
-     * @param array<string|Tree>           $attributes
+     * @param array<string|Tree|UriInterface> $attributes
      */
     protected static function createRequest(
         string $method = HttpRequestMethod::GET->value,
@@ -124,7 +128,7 @@ class TestCase extends \PHPUnit\Framework\TestCase
             ->withQueryParams($query)
             ->withParsedBody($params)
             ->withUploadedFiles($files)
-            ->withAttribute('base_url', 'https://webtrees.test')
+            ->withAttribute('base_url', self::createBaseUrl('https://webtrees.test'))
             ->withAttribute('client-ip', '127.0.0.1')
             ->withAttribute('user', new GuestUser())
             ->withAttribute('route', $route);
@@ -163,12 +167,7 @@ class TestCase extends \PHPUnit\Framework\TestCase
         // Need the routing table to generate URLs.
         $routes = new RouteCollection();
         (new WebRoutes())->load($routes);
-        $tree_service = new TreeService(new GedcomImportService());
-        $parameter_resolver = new ParameterResolver([
-            new TreeParameterResolver($tree_service),
-            new GedcomRecordParameterResolver(),
-            new ScalarParameterResolver(),
-        ]);
+        $parameter_resolver = ParameterResolver::withDefaults(Registry::container()->get(TreeService::class));
         Registry::container()->set(RouteCollection::class, $routes);
         Registry::container()->set(ParameterResolverInterface::class, $parameter_resolver);
         Registry::container()->set(UrlGenerator::class, new UrlGenerator($routes, '/', $parameter_resolver));

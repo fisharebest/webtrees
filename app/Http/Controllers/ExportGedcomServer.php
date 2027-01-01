@@ -26,11 +26,9 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomExportService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToWriteFile;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function fclose;
 use function pathinfo;
@@ -49,11 +47,9 @@ final class ExportGedcomServer
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(Tree $tree, string $filename): ResponseInterface
     {
         $data_filesystem = Registry::filesystem()->data();
-
-        $filename = Validator::parsedBody($request)->string('filename');
 
         // Force a ".ged" suffix
         if (strtolower(pathinfo($filename, PATHINFO_EXTENSION)) !== 'ged') {

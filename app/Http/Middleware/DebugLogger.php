@@ -22,7 +22,7 @@ namespace Fisharebest\Webtrees\Http\Middleware;
 use Fisharebest\Database\Exceptions\QueryException;
 use Fisharebest\Database\StatementLoggerInterface;
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -49,7 +49,7 @@ class DebugLogger implements MiddlewareInterface
 {
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $debug = Validator::attributes($request)->boolean('debug', false);
+        $debug = (new RequestAttributes($request))->boolean('debug', false);
 
         if (!$debug) {
             return $handler->handle($request);

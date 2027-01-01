@@ -22,7 +22,9 @@ namespace Fisharebest\Webtrees\Tests\Unit\Module;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\Role;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Fisharebest\Webtrees\Module\SlideShowModule;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -60,9 +62,35 @@ class SlideShowModuleTest extends TestCase
         $import_service->importRecord("0 @I1@ INDI\n1 NAME Test\n1 OBJE @M1@", $tree, false);
 
         $module = new SlideShowModule(new LinkedRecordService());
+        self::createRequest(query: ['start' => '1', 'delay' => '1000']);
         $html   = $module->getBlock($tree, 0, ModuleBlockInterface::CONTEXT_EMBED);
 
+        self::assertStringContainsString('data-wt-random-media-start="1"', $html);
+        self::assertStringContainsString('data-wt-random-media-delay-ms="6000"', $html);
         self::assertStringContainsString('slide-show-image', $html);
         self::assertStringNotContainsString('This family tree has no images to display.', $html);
+    }
+
+    public function testInvalidDelayDoesNotSaveOtherSettings(): void
+    {
+        self::createDatabase();
+        DB::query(table: 'module')->insert(['module_name' => 'slide-show']);
+        $block_id = DB::query(table: 'block')->insertGetId([
+            'block_order' => 1,
+            'module_name' => 'slide-show',
+        ], 'block_id');
+        $request = self::createRequest('POST', params: [
+            'filter'   => 'indi',
+            'controls' => '1',
+            'start'    => '0',
+            'delay'    => '1000',
+        ]);
+
+        $this->expectException(HttpBadRequestException::class);
+        try {
+            (new SlideShowModule(new LinkedRecordService()))->saveBlockConfiguration($request, $block_id);
+        } finally {
+            self::assertSame(0, DB::query(table: 'block_setting')->whereEqual('block_id', $block_id)->count());
+        }
     }
 }

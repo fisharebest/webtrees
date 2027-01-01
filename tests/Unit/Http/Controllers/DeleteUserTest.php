@@ -22,12 +22,17 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Controllers\DeleteUser;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\User;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 
 #[CoversClass(DeleteUser::class)]
 class DeleteUserTest extends TestCase
@@ -46,10 +51,8 @@ class DeleteUserTest extends TestCase
         $user_service = $this->createMock(UserService::class);
         $user_service->expects($this->once())->method('find')->willReturn($user);
 
-        $request    = self::createRequest()
-            ->withAttribute('user_id', $user->id());
         $controller = new DeleteUser($user_service);
-        $response   = $controller->post($request);
+        $response   = $controller->post($user->id());
 
         self::assertSame(HttpStatusCode::NoContent->value, $response->getStatusCode());
     }
@@ -62,10 +65,8 @@ class DeleteUserTest extends TestCase
         $user_service = $this->createMock(UserService::class);
         $user_service->expects($this->once())->method('find')->willReturn(null);
 
-        $request    = self::createRequest()
-            ->withAttribute('user_id', 98765);
         $controller = new DeleteUser($user_service);
-        $controller->post($request);
+        $controller->post(98765);
     }
 
     public function testCannotDeleteAdministrator(): void
@@ -80,9 +81,19 @@ class DeleteUserTest extends TestCase
         $user_service = $this->createMock(UserService::class);
         $user_service->expects($this->once())->method('find')->willReturn($user);
 
-        $request    = self::createRequest()
-            ->withAttribute('user_id', $user->id());
         $controller = new DeleteUser($user_service);
-        $controller->post($request);
+        $controller->post($user->id());
+    }
+
+    public function testMalformedRouteIdIsRejectedBeforeUserLookup(): void
+    {
+        $user_service = $this->createMock(UserService::class);
+        $user_service->expects($this->never())->method('find');
+        Registry::container()->set(DeleteUser::class, new DeleteUser($user_service));
+        $request = self::createRequest('POST', params: ['user_id' => '12'], attributes: ['user_id' => '12abc'])
+            ->withAttribute('route', new Route('/users/delete/{user_id}', DeleteUser::class));
+
+        $this->expectException(HttpBadRequestException::class);
+        Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
     }
 }

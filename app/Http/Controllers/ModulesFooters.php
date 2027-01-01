@@ -19,34 +19,21 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleFooterInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function redirect;
-use function route;
 use function view;
 
 final class ModulesFooters extends AbstractModuleComponent
 {
+    protected const string COMPONENT = ModuleFooterInterface::class;
+
     public function get(): ResponseInterface
     {
         return $this->listComponents(
-            ModuleFooterInterface::class,
             view('icons/footer') . ' ' . I18N::translate('Footers'),
             ''
         );
-    }
-
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $this->updateStatus(ModuleFooterInterface::class, $request);
-        $this->updateOrder(ModuleFooterInterface::class, 'footer_order', $request);
-
-        FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
-
-        return redirect(route(self::class));
     }
 }

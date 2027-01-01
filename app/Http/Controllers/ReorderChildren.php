@@ -21,12 +21,12 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_merge;
 use function array_search;
@@ -38,11 +38,13 @@ final class ReorderChildren
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
+    public function __construct(private Validate $validate)
+    {
+    }
+
+    public function get(Tree $tree, Family $family, LocalUrl|null $url = null): ResponseInterface
     {
         Auth::checkEditAccess($family);
-
-        $url    = Validator::queryParams($request)->isLocalUrl()->string('url', $family->url());
 
         $title = $family->fullName() . ' — ' . I18N::translate('Re-order children');
 
@@ -50,16 +52,16 @@ final class ReorderChildren
             'family' => $family,
             'title'  => $title,
             'tree'   => $tree,
-            'url'    => $url,
+            'url'    => $url->value ?? $family->url(),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
+    /** @param array<mixed> $order */
+    public function post(Tree $tree, Family $family, array $order = [], LocalUrl|null $url = null): ResponseInterface
     {
-        Auth::checkEditAccess($family);
+        $this->validate->stringList($order, 'order');
 
-        $order = Validator::parsedBody($request)->list('order');
-        $url   = Validator::parsedBody($request)->isLocalUrl()->string('url', $family->url());
+        Auth::checkEditAccess($family);
 
         $fake_facts = ['0 @' . $family->xref() . '@ FAM'];
         $sort_facts = [];
@@ -83,6 +85,6 @@ final class ReorderChildren
 
         $family->updateRecord($gedcom, false);
 
-        return redirect($url);
+        return redirect($url->value ?? $family->url());
     }
 }

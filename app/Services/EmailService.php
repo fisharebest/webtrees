@@ -20,11 +20,11 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Services;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Log;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\Mailer;
@@ -135,7 +135,7 @@ class EmailService
             case 'sendmail':
                 // Local sendmail (requires PHP proc_* functions)
                 $request          = Registry::container()->get(ServerRequestInterface::class);
-                $sendmail_command = Validator::attributes($request)->string('sendmail_command', '/usr/sbin/sendmail -bs');
+                $sendmail_command = (new RequestAttributes($request))->string('sendmail_command', '/usr/sbin/sendmail -bs');
 
                 return new SendmailTransport($sendmail_command);
 

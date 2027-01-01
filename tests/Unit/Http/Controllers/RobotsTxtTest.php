@@ -20,14 +20,28 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Http\Controllers\RobotsTxt;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 
 #[CoversClass(RobotsTxt::class)]
 class RobotsTxtTest extends TestCase
 {
-    public function testClass(): void
+    public function testUsesInstallationPathFromRequestAttribute(): void
     {
-        self::assertTrue(class_exists(RobotsTxt::class));
+        self::createDatabase();
+        Registry::container()->get(TreeService::class)->create('family', 'Family');
+        $request = self::createRequest(query: ['base_url' => 'https://other.example/ignored'])
+            ->withAttribute('base_url', self::createBaseUrl('https://webtrees.test/site'))
+            ->withAttribute('route', new Route('/', RobotsTxt::class));
+        $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+
+        self::assertSame('text/plain', $response->getHeaderLine('Content-Type'));
+        self::assertStringContainsString('Disallow: /site/admin', (string) $response->getBody());
+        self::assertStringContainsString('Disallow: /site/tree/family/search', (string) $response->getBody());
     }
 }

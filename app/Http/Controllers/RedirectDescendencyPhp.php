@@ -19,63 +19,27 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Module\DescendancyChartModule;
-use Fisharebest\Webtrees\Module\ModuleChartInterface;
-use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-final class RedirectDescendencyPhp
+final class RedirectDescendencyPhp extends AbstractChartRedirect
 {
     private const array CHART_STYLES = [
-        0 => 'tree',
-        1 => 'tree',
-        2 => 'individuals',
-        3 => 'families',
+        0 => DescendancyChartModule::CHART_STYLE_TREE,
+        1 => DescendancyChartModule::CHART_STYLE_TREE,
+        2 => DescendancyChartModule::CHART_STYLE_INDIVIDUALS,
+        3 => DescendancyChartModule::CHART_STYLE_FAMILIES,
     ];
 
-    public function __construct(
-        private UserInterface $user,
-        private ModuleService $module_service,
-        private TreeService $tree_service,
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $ged  = Validator::queryParams($request)->string('ged', Site::getPreference('DEFAULT_GEDCOM'));
-        $tree = $this->tree_service->all()->get($ged);
-
-        if ($tree instanceof Tree) {
-            $module = $this->module_service
-                ->findByComponent(ModuleChartInterface::class, $tree, $this->user)
-                ->first(static fn (ModuleChartInterface $module): bool => $module instanceof DescendancyChartModule);
-
-            if ($module instanceof DescendancyChartModule) {
-                $root_id     = Validator::queryParams($request)->string('rootid', '');
-                $generations = Validator::queryParams($request)->string('generations', DescendancyChartModule::DEFAULT_GENERATIONS);
-                $chart_style = Validator::queryParams($request)->string('chart_style', '');
-                $individual  = Registry::individualFactory()->make($root_id, $tree) ?? $tree->significantIndividual($this->user);
-
-                $url = $module->chartUrl($individual, [
-                    'generations' => $generations,
-                    'style'       => self::CHART_STYLES[$chart_style] ?? DescendancyChartModule::CHART_STYLE_TREE,
-                ]);
-
-                return Registry::responseFactory()
-                    ->redirectUrl($url, HttpStatusCode::MovedPermanently)
-                    ->withHeader('Link', '<' . $url . '>; rel="canonical"');
-            }
-        }
-
-        throw new HttpGoneException();
+    public function get(
+        string|null $ged = null,
+        string $rootid = '',
+        string $generations = DescendancyChartModule::DEFAULT_GENERATIONS,
+        string $chart_style = '',
+    ): ResponseInterface {
+        return $this->redirect(DescendancyChartModule::class, $ged, $rootid, [
+            'generations' => $generations,
+            'style'       => self::CHART_STYLES[$chart_style] ?? DescendancyChartModule::DEFAULT_STYLE,
+        ]);
     }
 }

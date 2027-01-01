@@ -55,7 +55,7 @@ class RouteFactoryTest extends TestCase
 
     public function testUglyUrlIncludesSubfolderInRouteParameter(): void
     {
-        self::createRequest(attributes: ['base_url' => 'https://webtrees.test/webtrees']);
+        self::createRequest(attributes: ['base_url' => self::createBaseUrl('https://webtrees.test/webtrees')]);
 
         $routes = Registry::container()->get(RouteCollection::class);
         Registry::container()->set(UrlGenerator::class, new UrlGenerator($routes, '/webtrees'));

@@ -19,109 +19,23 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\GuestUser;
 use Fisharebest\Webtrees\Http\Controllers\RedirectPlaceListPhp;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
-use Fisharebest\Webtrees\Module\ModuleListInterface;
 use Fisharebest\Webtrees\Module\PlaceHierarchyListModule;
-use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Tests\TestCase;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(RedirectPlaceListPhp::class)]
-class RedirectPlaceListPhpTest extends TestCase
+class RedirectPlaceListPhpTest extends AbstractListRedirectTestCase
 {
-    protected function setUp(): void
+    protected function controller(): string
     {
-        parent::setUp();
-        self::createDatabase();
+        return RedirectPlaceListPhp::class;
     }
 
     public function testRedirect(): void
     {
-        $tree = self::createStub(Tree::class);
-        $tree
-            ->method('name')
-            ->willReturn('tree1');
-
-        $tree_service = $this->createMock(TreeService::class);
-        $tree_service
-            ->expects($this->once())
-            ->method('all')
-            ->willReturn(new Collection(['tree1' => $tree]));
-
-        $module = $this->createMock(PlaceHierarchyListModule::class);
-        $module
-            ->expects($this->once())
-            ->method('listUrl')
-            ->willReturn('https://www.example.com');
-
-        $module_service = $this->createMock(ModuleService::class);
-        $module_service
-            ->expects($this->once())
-            ->method('findByComponent')
-            ->with(ModuleListInterface::class)
-            ->willReturn(new Collection([$module]));
-
-        $controller = new RedirectPlaceListPhp(new GuestUser(), $module_service, $tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1']);
-
-        $response = $controller->get($request);
-
-        self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
-        self::assertSame('https://www.example.com', $response->getHeaderLine('Location'));
-    }
-
-    public function testModuleDisabled(): void
-    {
-        $tree = self::createStub(Tree::class);
-        $tree
-            ->method('name')
-            ->willReturn('tree1');
-
-        $tree_service = $this->createMock(TreeService::class);
-        $tree_service
-            ->expects($this->once())
-            ->method('all')
-            ->willReturn(new Collection(['tree1' => $tree]));
-
-        $module_service = $this->createMock(ModuleService::class);
-        $module_service
-            ->method('findByComponent')
-            ->with(ModuleListInterface::class, $tree, new GuestUser())
-            ->willReturn(new Collection());
-
-        $controller = new RedirectPlaceListPhp(new GuestUser(), $module_service, $tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1']);
-
-        $this->expectException(HttpGoneException::class);
-
-        $controller->get($request);
-    }
-
-    public function testNoSuchTree(): void
-    {
-        $module_service = self::createStub(ModuleService::class);
-
-        $tree_service = $this->createMock(TreeService::class);
-        $tree_service
-            ->expects($this->once())
-            ->method('all')
-            ->willReturn(new Collection([]));
-
-        $controller = new RedirectPlaceListPhp(new GuestUser(), $module_service, $tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1']);
-
-        $this->expectException(HttpGoneException::class);
-
-        $controller->get($request);
+        $this->assertRedirect(PlaceHierarchyListModule::class, [
+            'action2'  => 'hierarchy',
+            'place_id' => '42',
+        ]);
     }
 }

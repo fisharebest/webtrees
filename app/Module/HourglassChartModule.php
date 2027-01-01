@@ -20,20 +20,27 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function redirect;
 use function response;
+use function route;
 use function view;
+
+use const PHP_INT_SIZE;
 
 class HourglassChartModule extends AbstractModule implements ModuleChartInterface
 {
@@ -111,13 +118,15 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
-        $user        = Validator::attributes($request)->user();
-        $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
-        $spouses     = Validator::attributes($request)->boolean('spouses', self::DEFAULT_SPOUSES);
-        $ajax        = Validator::queryParams($request)->boolean('ajax', false);
-
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        Individual $individual,
+        int $generations,
+        bool $spouses,
+        bool $ajax = false,
+    ): ResponseInterface {
+        $this->validateOptions($generations);
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
         if ($ajax) {
@@ -154,9 +163,8 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
      */
     public function getAncestorsAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree   = Validator::attributes($request)->tree();
-        $xref   = Validator::queryParams($request)->isXref()->string('xref');
-        $family = Registry::familyFactory()->make($xref, $tree);
+        $tree   = (new RequestAttributes($request))->tree();
+        $family = Registry::familyFactory()->make($this->queryXref(new RequestQuery($request)), $tree);
         Auth::checkRecordAccess($family);
 
         return response(view('modules/hourglass-chart/parents', [
@@ -170,10 +178,10 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
      */
     public function getDescendantsAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree       = Validator::attributes($request)->tree();
-        $xref       = Validator::queryParams($request)->isXref()->string('xref');
-        $spouses    = Validator::queryParams($request)->boolean('spouses', false);
-        $individual = Registry::individualFactory()->make($xref, $tree);
+        $tree       = (new RequestAttributes($request))->tree();
+        $query      = new RequestQuery($request);
+        $spouses    = $query->boolean('spouses', self::DEFAULT_SPOUSES);
+        $individual = Registry::individualFactory()->make($this->queryXref($query), $tree);
         Auth::checkRecordAccess($individual);
 
         $children = $individual->spouseFamilies()->map(static fn (Family $family): Collection => $family->children())->flatten();
@@ -185,13 +193,29 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
         ]));
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
+    public function post(
+        Tree $tree,
+        Individual $new_individual,
+        int $new_generations,
+        bool $new_spouses = self::DEFAULT_SPOUSES,
+    ): ResponseInterface {
+        $this->validateOptions($new_generations);
+
         return redirect(route(static::class, [
             'tree'        => $tree,
-            'individual'  => $individual,
-            'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
-            'spouses'     => Validator::parsedBody($request)->boolean('spouses', self::DEFAULT_SPOUSES),
+            'individual'  => $new_individual,
+            'generations' => $new_generations,
+            'spouses'     => $new_spouses,
         ]));
+    }
+
+    private function queryXref(RequestQuery $query): string
+    {
+        return (new Validate())->xref($query->string('xref'), 'xref');
+    }
+
+    private function validateOptions(int $generations): void
+    {
+        (new Validate())->between($generations, self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS, 'generations');
     }
 }

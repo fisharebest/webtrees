@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Census\CensusInterface;
 use Fisharebest\Webtrees\Census\CensusOfEngland1921;
 use Fisharebest\Webtrees\Census\CensusOfIreland;
 use Fisharebest\Webtrees\Census\CensusOfUnitedStates1790;
+use Fisharebest\Webtrees\Census\CensusTranscript;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Factories\CacheFactory;
 use Fisharebest\Webtrees\Http\Controllers\AutoCompletePlace;
@@ -33,7 +34,9 @@ use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 
+use function array_fill;
 use function array_keys;
 use function array_map;
 use function count;
@@ -43,6 +46,7 @@ use function substr_count;
 use function view;
 
 #[CoversClass(CensusAssistantModule::class)]
+#[CoversClass(CensusTranscript::class)]
 class CensusAssistantModuleTest extends TestCase
 {
     public function testClassExists(): void
@@ -64,6 +68,8 @@ class CensusAssistantModuleTest extends TestCase
         self::assertSame('19 JUN 1921', $census->censusDate());
         self::assertStringContainsString('>Children</th>', $header);
         self::assertStringContainsString('>Ages</th>', $header);
+        self::assertStringContainsString('name="census[xrefs][]"', $row);
+        self::assertStringContainsString('name="census[columns][0][]"', $row);
         self::assertSame(14, substr_count($row, 'type="text"'));
     }
 
@@ -154,6 +160,19 @@ class CensusAssistantModuleTest extends TestCase
         self::assertStringContainsString('wt-census-assistant-row', (string) $response->getBody());
     }
 
+    #[TestWith(['xref'])]
+    #[TestWith(['head'])]
+    public function testPostCensusIndividualRejectsMalformedXref(string $name): void
+    {
+        $request = self::createRequest(HttpRequestMethod::POST->value, params: [
+            'census' => CensusOfUnitedStates1790::class,
+            $name    => 'invalid xref',
+        ], attributes: ['tree' => self::createUnrestrictedTreeStub()]);
+
+        $this->expectException(HttpBadRequestException::class);
+        (new CensusAssistantModule())->postCensusIndividualAction($request);
+    }
+
     public function testPostCensusIndividualRejectsNonCensusClass(): void
     {
         self::createDatabase();
@@ -167,19 +186,34 @@ class CensusAssistantModuleTest extends TestCase
         (new CensusAssistantModule())->postCensusIndividualAction($request);
     }
 
-    public function testUpdateCensusAssistantRejectsNonCensusClass(): void
+    public function testUnusedAssistantDoesNotChangeFact(): void
     {
-        $request = self::createRequest(HttpRequestMethod::POST->value)->withParsedBody([
-            'ca_title'       => '',
-            'ca_place'       => '',
-            'ca_citation'    => '',
-            'ca_individuals' => ['xref' => []],
-            'ca_notes'       => '',
-            'ca_census'      => CacheFactory::class,
-        ]);
+        $module = new CensusAssistantModule();
+        $data   = ['class' => '', 'title' => '', 'place' => '', 'citation' => '', 'notes' => ''];
+        self::assertSame('1 CENS', $module->updateCensusAssistant($data, self::createStub(Individual::class), 'new', '1 CENS', false));
+    }
+
+    /** @param array<string,mixed> $invalid */
+    #[TestWith([['class' => CacheFactory::class]])]
+    #[TestWith([['title' => ['nested']]])]
+    #[TestWith([['xrefs' => ['bad xref']]])]
+    #[TestWith([['xrefs' => ['I1', 'I2']]])]
+    #[TestWith([['columns' => [['only one column']]]])]
+    public function testUpdateCensusAssistantRejectsInvalidTranscript(array $invalid): void
+    {
+        $census = new CensusOfUnitedStates1790();
+        $data   = $invalid + [
+            'class'    => $census::class,
+            'title'    => '',
+            'place'    => '',
+            'citation' => '',
+            'notes'    => '',
+            'xrefs'    => ['I1'],
+            'columns'  => array_fill(0, count($census->columns()), ['']),
+        ];
 
         $this->expectException(HttpBadRequestException::class);
 
-        (new CensusAssistantModule())->updateCensusAssistant($request, self::createStub(Individual::class), '', '', false);
+        (new CensusAssistantModule())->updateCensusAssistant($data, self::createStub(Individual::class), 'new', "1 CENS\n2 DATE 1790", false);
     }
 }

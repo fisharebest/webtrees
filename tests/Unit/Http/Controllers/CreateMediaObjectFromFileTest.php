@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Http\Controllers\CreateMediaObjectFromFile;
 use Fisharebest\Webtrees\Http\Controllers\ManageMedia;
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\MediaFileService;
 use Fisharebest\Webtrees\Services\PendingChangesService;
@@ -58,15 +59,14 @@ class CreateMediaObjectFromFileTest extends TestCase
         $tree       = (new TreeService($import))->create('selected', 'Selected');
         $user       = (new UserService(new SystemClock()))->create('editor', 'Editor', 'editor@example.com', 'test');
         $controller = new CreateMediaObjectFromFile(new MediaFileService(new PhpService()), new PendingChangesService($import));
-        $params     = ['file' => 'photo.jpg', 'title' => 'Photo', 'type' => '', 'note' => ''];
         $url        = route(ManageMedia::class, ['files' => 'unused', 'media_folder' => 'media/', 'subfolders' => 'include']);
 
         Auth::login($user);
 
-        $response = $controller->post(self::createRequest('POST', [], $params + ['url' => $url]), $tree);
+        $response = $controller->post($tree, 'photo.jpg', '', 'Photo', '', LocalUrl::tryFrom($url, self::createBaseUrl('https://webtrees.test')));
         self::assertSame($url, $response->getHeaderLine('Location'));
 
-        $response = $controller->post(self::createRequest('POST', [], $params), $tree);
+        $response = $controller->post($tree, 'photo.jpg', '', 'Photo', '');
         self::assertStringContainsString('/selected/media/', urldecode($response->getHeaderLine('Location')));
     }
 }

@@ -23,31 +23,35 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\GedcomRecord;
-use Fisharebest\Webtrees\Http\ViewResponseTrait;
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\CensusAssistantModule;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
-final class EditFact
+final class EditFact extends AbstractGedcomEdit
 {
-    use ViewResponseTrait;
-
     public function __construct(
-        private GedcomEditService $gedcom_edit_service,
-        private ModuleService $module_service
+        GedcomEditService $gedcom_edit_service,
+        private ModuleService $module_service,
+        Validate $validate,
     ) {
+        parent::__construct($gedcom_edit_service, $validate);
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user, string $fact_id): ResponseInterface
-    {
+    public function get(
+        Tree $tree,
+        GedcomRecord $record,
+        UserInterface $user,
+        string $fact_id,
+        LocalUrl|null $url = null,
+        bool $include_hidden = false,
+    ): ResponseInterface {
         Auth::checkEditAccess($record);
 
         // Find the fact to edit
@@ -58,49 +62,45 @@ final class EditFact
         }
 
         $gedcom = $this->gedcom_edit_service->insertMissingFactSubtags($fact, true);
-        $url    = Validator::queryParams($request)->isLocalUrl()->string('url', $record->url());
         $title  = $record->fullName() . ' - ' . $fact->label();
 
         return $this->viewResponse('edit/edit-fact', [
             'can_edit_raw' => Auth::canEditRawGedcom($tree, $user),
             'fact'         => $fact,
             'gedcom'       => $gedcom,
-            'show_all'     => Validator::queryParams($request)->boolean('include_hidden', false),
+            'show_all'     => $include_hidden,
             'title'        => $title,
             'tree'         => $tree,
-            'url'          => $url,
+            'url'          => $url->value ?? $record->url(),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, string $fact_id): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $levels
+     * @param array<mixed> $tags
+     * @param array<mixed> $values
+     * @param array<mixed> $census
+     */
+    public function post(
+        Tree $tree,
+        GedcomRecord $record,
+        string $fact_id,
+        array $levels,
+        array $tags,
+        array $values,
+        bool $keep_chan = false,
+        LocalUrl|null $url = null,
+        array $census = [],
+    ): ResponseInterface {
         Auth::checkEditAccess($record);
 
-        $keep_chan = Validator::parsedBody($request)->boolean('keep_chan', false);
-        $levels    = Validator::parsedBody($request)->list('levels');
-        $tags      = Validator::parsedBody($request)->list('tags');
-        $values    = Validator::parsedBody($request)->list('values');
-        $gedcom    = $this->gedcom_edit_service->editLinesToGedcom($record::RECORD_TYPE, $levels, $tags, $values, false);
+        $gedcom = $this->formGedcom($record::RECORD_TYPE, $levels, $tags, $values, append: false);
 
-        $census_assistant = $this->module_service->findByInterface(CensusAssistantModule::class)->first();
+        if ($census !== [] && $record instanceof Individual) {
+            $census_assistant = $this->module_service->findByInterface(CensusAssistantModule::class)->first();
 
-        if ($census_assistant instanceof CensusAssistantModule && $record instanceof Individual) {
-            $ca_individuals = Validator::parsedBody($request)->arrayArray('ca_individuals')['xref'] ?? [];
-
-            if ($ca_individuals !== []) {
-                $gedcom = $census_assistant->updateCensusAssistant($request, $record, $fact_id, $gedcom, $keep_chan);
-
-                // Don't copy the AGE/OCCU fields to other individuals
-                $gedcom2 = preg_replace('/\n2 (?:AGE|OCCU) .*/', '', $gedcom);
-
-                foreach ($ca_individuals as $pid) {
-                    if ($pid !== $record->xref()) {
-                        $individual = Registry::individualFactory()->make($pid, $tree);
-                        if ($individual instanceof Individual && $individual->canEdit()) {
-                            $individual->createFact($gedcom2, !$keep_chan);
-                        }
-                    }
-                }
+            if ($census_assistant instanceof CensusAssistantModule) {
+                $gedcom = $census_assistant->updateCensusAssistant($census, $record, $fact_id, $gedcom, $keep_chan);
             }
         }
 
@@ -114,8 +114,6 @@ final class EditFact
             $record->deleteFact($fact_id, !$keep_chan);
         }
 
-        $url = Validator::parsedBody($request)->isLocalUrl()->string('url', $record->url());
-
-        return redirect($url);
+        return redirect($url->value ?? $record->url());
     }
 }

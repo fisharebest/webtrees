@@ -21,21 +21,30 @@ namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Census\Census;
 use Fisharebest\Webtrees\Census\CensusInterface;
+use Fisharebest\Webtrees\Census\CensusTranscript;
+use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function array_keys;
+use function array_unique;
 use function count;
 use function e;
 use function get_class;
+use function is_string;
+use function preg_match;
+use function preg_replace;
 use function response;
 use function str_repeat;
 use function str_replace;
+use function strtr;
 use function view;
 
 class CensusAssistantModule extends AbstractModule
@@ -54,7 +63,8 @@ class CensusAssistantModule extends AbstractModule
 
     public function postCensusHeaderAction(ServerRequestInterface $request): ResponseInterface
     {
-        $census_class = Validator::parsedBody($request)->string('census');
+        $fields       = new RequestBody($request);
+        $census_class = $fields->string('census');
 
         $html = $this->censusTableHeader($this->census($census_class));
 
@@ -63,13 +73,14 @@ class CensusAssistantModule extends AbstractModule
 
     public function postCensusIndividualAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree         = Validator::attributes($request)->tree();
-        $indi_xref    = Validator::parsedBody($request)->isXref()->string('xref', '');
-        $head_xref    = Validator::parsedBody($request)->isXref()->string('head', '');
-        $individual   = Registry::individualFactory()->make($indi_xref, $tree);
-        $head         = Registry::individualFactory()->make($head_xref, $tree);
-        $census_class = Validator::parsedBody($request)->string('census');
-        $census       = $this->census($census_class);
+        $tree       = (new RequestAttributes($request))->tree();
+        $fields     = new RequestBody($request);
+        $validate   = new Validate();
+        $census     = $this->census($fields->string('census'));
+        $xref       = $fields->string('xref', '');
+        $head_xref  = $fields->string('head', '');
+        $individual = $xref === '' ? null : Registry::individualFactory()->make($validate->xref($xref, 'xref'), $tree);
+        $head       = $head_xref === '' ? null : Registry::individualFactory()->make($validate->xref($head_xref, 'head'), $tree);
 
         // Generate columns (e.g. relationship name) using the correct language.
         I18N::init($census->censusLanguage());
@@ -93,37 +104,45 @@ class CensusAssistantModule extends AbstractModule
         ]);
     }
 
-    public function updateCensusAssistant(ServerRequestInterface $request, Individual $individual, string $fact_id, string $newged, bool $keep_chan): string
+    /** @param array<mixed> $data */
+    public function updateCensusAssistant(array $data, Individual $individual, string $fact_id, string $gedcom, bool $keep_chan): string
     {
-        $ca_title       = Validator::parsedBody($request)->string('ca_title');
-        $ca_place       = Validator::parsedBody($request)->string('ca_place');
-        $ca_citation    = Validator::parsedBody($request)->string('ca_citation');
-        $ca_individuals = Validator::parsedBody($request)->arrayArray('ca_individuals');
-        $ca_notes       = Validator::parsedBody($request)->string('ca_notes');
-        $ca_census      = Validator::parsedBody($request)->string('ca_census');
+        // The hidden assistant submits its headings even when no rows were added.
+        if (!isset($data['xrefs']) && !isset($data['columns'])) {
+            return $gedcom;
+        }
 
-        if ($ca_census !== '' && $ca_individuals !== []) {
-            $census = $this->census($ca_census);
+        if (!is_string($data['class'] ?? null) || preg_match('/^1 CENS(?:[ \n]|$)/', $gedcom) !== 1) {
+            throw new HttpBadRequestException('Invalid census');
+        }
 
-            $note_text   = $this->createNoteText($census, $ca_title, $ca_place, $ca_citation, $ca_individuals, $ca_notes);
-            $note_gedcom = '0 @@ NOTE ' . str_replace("\n", "\n1 CONT ", $note_text);
-            $note        = $individual->tree()->createRecord($note_gedcom);
+        $transcript  = new CensusTranscript($this->census($data['class']), $data);
+        $note_text   = $this->createNoteText($transcript);
+        $note_gedcom = '0 @@ NOTE ' . str_replace("\n", "\n1 CONT ", $note_text);
+        $note        = $individual->tree()->createRecord($note_gedcom);
+        $gedcom     .= "\n2 NOTE @" . $note->xref() . '@';
 
-            $newged .= "\n2 NOTE @" . $note->xref() . '@';
+        // Age and occupation belong only to the individual being edited.
+        $household_gedcom = preg_replace('/\n2 (?:AGE|OCCU) .*/', '', $gedcom);
+        foreach (array_unique($transcript->xrefs) as $xref) {
+            if ($xref === '' || $xref === $individual->xref()) {
+                continue;
+            }
 
-            // Add the census fact to the rest of the household
-            foreach ($ca_individuals['xref'] ?? [] as $xref) {
-                if ($xref !== '' && $xref !== $individual->xref()) {
-                    $record = Registry::individualFactory()->make($xref, $individual->tree());
+            $record = Registry::individualFactory()->make($xref, $individual->tree());
+            if (!$record instanceof Individual || !$record->canEdit()) {
+                continue;
+            }
 
-                    if ($record instanceof Individual && $record->canEdit()) {
-                        $record->updateFact($fact_id, $newged, !$keep_chan);
-                    }
-                }
+            $fact = $record->facts(['CENS'])->first(static fn (Fact $fact): bool => $fact->id() === $fact_id);
+            if ($fact === null) {
+                $record->createFact($household_gedcom, !$keep_chan);
+            } elseif ($fact->canEdit()) {
+                $record->updateFact($fact_id, $household_gedcom, !$keep_chan);
             }
         }
 
-        return $newged;
+        return $gedcom;
     }
 
     private function census(string $census_class): CensusInterface
@@ -139,39 +158,36 @@ class CensusAssistantModule extends AbstractModule
         throw new HttpBadRequestException('Invalid census');
     }
 
-    /**
-     * @param array<array<string>> $ca_individuals
-     */
-    private function createNoteText(CensusInterface $census, string $ca_title, string $ca_place, string $ca_citation, array $ca_individuals, string $ca_notes): string
+    private function createNoteText(CensusTranscript $transcript): string
     {
-        $text = $ca_title;
+        $text = $transcript->title;
 
-        if ($ca_citation !== '') {
-            $text .= "\n" . $ca_citation;
+        if ($transcript->citation !== '') {
+            $text .= "\n" . $transcript->citation;
         }
 
-        if ($ca_place !== '') {
-            $text .= "\n" . $ca_place;
+        if ($transcript->place !== '') {
+            $text .= "\n" . $transcript->place;
         }
 
         $text .= "\n\n|";
 
-        foreach ($census->columns() as $column) {
+        foreach ($transcript->census->columns() as $column) {
             $text .= ' ' . $column->abbreviation() . ' |';
         }
 
-        $text .= "\n|" . str_repeat(' ----- |', count($census->columns()));
+        $text .= "\n|" . str_repeat(' ----- |', count($transcript->columns));
 
-        foreach (array_keys($ca_individuals['xref'] ?? []) as $key) {
+        foreach (array_keys($transcript->xrefs) as $key) {
             $text .= "\n|";
 
-            foreach ($census->columns() as $n => $column) {
-                $text .= ' ' . $ca_individuals[$n][$key] . ' |';
+            foreach ($transcript->columns as $column) {
+                $text .= ' ' . $column[$key] . ' |';
             }
         }
 
-        if ($ca_notes !== '') {
-            $text .= "\n\n" . strtr($ca_notes, ["\r" => '']);
+        if ($transcript->notes !== '') {
+            $text .= "\n\n" . strtr($transcript->notes, ["\r" => '']);
         }
 
         return $text;
@@ -199,10 +215,10 @@ class CensusAssistantModule extends AbstractModule
      */
     public function censusTableEmptyRow(CensusInterface $census): string
     {
-        $html = '<td class="wt-census-assistant-field" hidden><input type="hidden" name="ca_individuals[xref][]"></td>';
+        $html = '<td class="wt-census-assistant-field" hidden><input type="hidden" name="census[xrefs][]"></td>';
 
         foreach ($census->columns() as $n => $column) {
-            $html .= '<td class="wt-census-assistant-field p-0"><input class="form-control wt-census-assistant-form-control p-0" type="text" name="ca_individuals[' . $n . '][]"></td>';
+            $html .= '<td class="wt-census-assistant-field p-0"><input class="form-control wt-census-assistant-form-control p-0" type="text" name="census[columns][' . $n . '][]"></td>';
         }
 
         $html .= '<td class="wt-census-assistant-field"><a href="#" title="' . I18N::translate('Remove') . '">' . view('icons/delete') . '</a></td>';
@@ -217,10 +233,10 @@ class CensusAssistantModule extends AbstractModule
      */
     public function censusTableRow(CensusInterface $census, Individual $individual, Individual $head): string
     {
-        $html = '<td class="wt-census-assistant-field" hidden><input type="hidden" name="ca_individuals[xref][]" value="' . e($individual->xref()) . '"></td>';
+        $html = '<td class="wt-census-assistant-field" hidden><input type="hidden" name="census[xrefs][]" value="' . e($individual->xref()) . '"></td>';
 
         foreach ($census->columns() as $n => $column) {
-            $html .= '<td class="wt-census-assistant-field p-0"><input class="form-control wt-census-assistant-form-control p-0" type="text" value="' . $column->generate($individual, $head) . '" name="ca_individuals[' . $n . '][]"></td>';
+            $html .= '<td class="wt-census-assistant-field p-0"><input class="form-control wt-census-assistant-form-control p-0" type="text" value="' . $column->generate($individual, $head) . '" name="census[columns][' . $n . '][]"></td>';
         }
 
         $html .= '<td class="wt-census-assistant-field"><a href="#" title="' . I18N::translate('Remove') . '">' . view('icons/delete') . '</a></td>';

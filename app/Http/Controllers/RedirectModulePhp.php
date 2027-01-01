@@ -21,17 +21,13 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
-use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\InteractiveTreeModule;
 use Fisharebest\Webtrees\Module\PedigreeMapModule;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 final class RedirectModulePhp
 {
@@ -41,45 +37,30 @@ final class RedirectModulePhp
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $ged        = Validator::queryParams($request)->string('ged', Site::getPreference('DEFAULT_GEDCOM'));
-        $mod        = Validator::queryParams($request)->string('mod', '');
-        $mod_action = Validator::queryParams($request)->string('mod_action', '');
-        $rootid     = Validator::queryParams($request)->string('rootid', '');
-        $tree       = $this->tree_service->all()->get($ged);
+    public function get(
+        string|null $ged = null,
+        string $mod = '',
+        string $mod_action = '',
+        string $rootid = '',
+        string $PEDIGREE_GENERATIONS = PedigreeMapModule::DEFAULT_GENERATIONS,
+    ): ResponseInterface {
+        $tree       = $this->tree_service->all()->get($ged ?? Site::getPreference('DEFAULT_GEDCOM')) ?? throw new HttpGoneException();
+        $individual = Registry::individualFactory()->make($rootid, $tree) ?? throw new HttpGoneException();
 
-        if ($tree instanceof Tree) {
-            $individual = Registry::individualFactory()->make($rootid, $tree);
+        if ($mod === 'googlemap' && $mod_action === 'pedigree_map') {
+            $module = $this->module_service->findByInterface(PedigreeMapModule::class)->first() ?? throw new HttpGoneException();
+            $url    = $module->chartUrl($individual, ['generations' => $PEDIGREE_GENERATIONS]);
 
-            if ($individual instanceof Individual) {
-                switch ($mod . '/' . $mod_action) {
-                    case 'googlemap/pedigree_map':
-                        $module = $this->module_service->findByInterface(PedigreeMapModule::class)->first();
+            return Registry::responseFactory()->redirectUrl($url, HttpStatusCode::MovedPermanently);
+        }
 
-                        if ($module instanceof PedigreeMapModule) {
-                            $generations = Validator::queryParams($request)->string('PEDIGREE_GENERATIONS', PedigreeMapModule::DEFAULT_GENERATIONS);
-                            $url         = $module->chartUrl($individual, ['generations' => $generations]);
+        if ($mod === 'tree' && $mod_action === 'treeview') {
+            $module = $this->module_service->findByInterface(InteractiveTreeModule::class)->first() ?? throw new HttpGoneException();
+            $url    = $module->chartUrl($individual);
 
-                            return Registry::responseFactory()->redirectUrl($url, HttpStatusCode::MovedPermanently);
-                        }
-
-                        break;
-
-                    case 'tree/treeview':
-                        $module = $this->module_service->findByInterface(InteractiveTreeModule::class)->first();
-
-                        if ($module instanceof InteractiveTreeModule) {
-                            $url = $module->chartUrl($individual, []);
-
-                            return Registry::responseFactory()
-                                ->redirectUrl($url, HttpStatusCode::MovedPermanently)
-                                ->withHeader('Link', '<' . $url . '>; rel="canonical"');
-                        }
-
-                        break;
-                }
-            }
+            return Registry::responseFactory()
+                ->redirectUrl($url, HttpStatusCode::MovedPermanently)
+                ->withHeader('Link', '<' . $url . '>; rel="canonical"');
         }
 
         throw new HttpGoneException();

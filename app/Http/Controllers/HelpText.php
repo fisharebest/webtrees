@@ -23,7 +23,6 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\I18N;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_keys;
 use function response;
@@ -172,10 +171,8 @@ final class HelpText
         ],
     ];
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(string $topic): ResponseInterface
     {
-        $topic = $request->getAttribute('topic');
-
         $dmy = I18N::language()->dateOrder();
 
         switch ($topic) {

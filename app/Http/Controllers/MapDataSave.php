@@ -21,37 +21,47 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
+use function mb_substr;
 use function redirect;
 use function round;
 
 final class MapDataSave
 {
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function __construct(private Validate $validate)
     {
-        $parent_id = Validator::parsedBody($request)->string('parent_id');
-        $place_id  = Validator::parsedBody($request)->string('place_id');
-        $latitude  = Validator::parsedBody($request)->string('new_place_lati');
-        $longitude = Validator::parsedBody($request)->string('new_place_long');
-        $name      = Validator::parsedBody($request)->string('new_place_name');
-        $url       = Validator::parsedBody($request)->isLocalUrl()->string('url');
+    }
 
-        $name      = mb_substr($name, 0, 120);
-        $place_id  = $place_id === '' ? null : $place_id;
-        $parent_id = $parent_id === '' ? null : $parent_id;
+    public function post(
+        int|null $parent_id,
+        int|null $place_id,
+        float|null $new_place_lati,
+        float|null $new_place_long,
+        string $new_place_name,
+        LocalUrl $url,
+    ): ResponseInterface {
+        $this->validate->notEmpty($new_place_name, 'new_place_name');
+        if ($new_place_lati !== null) {
+            $this->validate->between($new_place_lati, -90, 90, 'new_place_lati');
+        }
+        if ($new_place_long !== null) {
+            $this->validate->between($new_place_long, -180, 180, 'new_place_long');
+        }
 
-        if ($latitude === '' || $longitude === '') {
+        $name = mb_substr($new_place_name, 0, 120);
+
+        if ($new_place_lati === null || $new_place_long === null) {
             $latitude  = null;
             $longitude = null;
         } else {
             // 5 decimal places (locate to within about 1 metre)
-            $latitude  = round((float) $latitude, 5);
-            $longitude = round((float) $longitude, 5);
+            $latitude  = round($new_place_lati, 5);
+            $longitude = round($new_place_long, 5);
 
             // 0,0 is only allowed at the top level
             if ($parent_id !== null && $latitude === 0.0 && $longitude === 0.0) {
@@ -96,6 +106,6 @@ final class MapDataSave
             FlashMessages::addMessage($message, 'success');
         }
 
-        return redirect($url);
+        return redirect($url->value);
     }
 }

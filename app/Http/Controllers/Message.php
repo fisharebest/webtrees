@@ -23,14 +23,16 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\ContactMethod;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
+use Fisharebest\Webtrees\Http\LocalUrl;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\MessageService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UriInterface;
 
 use function e;
 use function redirect;
@@ -43,74 +45,51 @@ final class Message
     public function __construct(
         private UserInterface $user,
         private UserService $user_service,
-        private MessageService $message_service
+        private MessageService $message_service,
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $body    = Validator::queryParams($request)->string('body', '');
-        $subject = Validator::queryParams($request)->string('subject', '');
-        $to      = Validator::queryParams($request)->string('to', '');
-        $url     = Validator::queryParams($request)->isLocalUrl()->string('url', route(HomePage::class));
-        $to_user = $this->user_service->findByUserName($to);
-
-        if ($to_user === null) {
-            throw new HttpForbiddenException();
-        }
-
-        if (ContactMethod::fromUser($to_user)->isNotContactable()) {
-            throw new HttpForbiddenException();
-        }
-
-        $title = I18N::translate('Send a message');
-
+    public function get(
+        Tree $tree,
+        string $to,
+        string $body = '',
+        string $subject = '',
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
         return $this->viewResponse('message-page', [
             'body'    => $body,
             'from'    => $this->user,
             'subject' => $subject,
-            'title'   => $title,
-            'to'      => $to_user,
+            'title'   => I18N::translate('Send a message'),
+            'to'      => $this->recipient($to),
             'tree'    => $tree,
-            'url'     => $url,
+            'url'     => $url->value ?? route(HomePage::class),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $ip       = Validator::attributes($request)->string('client-ip');
-        $base_url = Validator::attributes($request)->string('base_url');
-        $body     = Validator::parsedBody($request)->string('body');
-        $subject  = Validator::parsedBody($request)->string('subject');
-        $to       = Validator::parsedBody($request)->string('to');
-        $to_user  = $this->user_service->findByUserName($to);
-        $url      = Validator::parsedBody($request)->isLocalUrl()->string('url', $base_url);
+    public function post(
+        ServerRequestInterface $request,
+        UriInterface $base_url,
+        Tree $tree,
+        string $to,
+        string $body,
+        string $subject,
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
+        $to_user = $this->recipient($to);
 
-        if ($to_user === null) {
-            throw new HttpForbiddenException();
+        if ($body !== '' && $subject !== '') {
+            $ip         = (new RequestAttributes($request))->string('client-ip');
+            $return_url = $url->value ?? (string) $base_url;
+
+            if ($this->message_service->deliverMessage($this->user, $to_user, $subject, $body, $return_url, $ip)) {
+                FlashMessages::addMessage(I18N::translate('The message was successfully sent to %s.', e($to_user->realName())), 'success');
+
+                return redirect($return_url);
+            }
+
+            FlashMessages::addMessage(I18N::translate('The message was not sent.'), 'danger');
         }
-
-        if (ContactMethod::fromUser($to_user)->isNotContactable()) {
-            throw new HttpForbiddenException();
-        }
-
-        if ($body === '' || $subject === '') {
-            return redirect(route(Message::class, [
-                'body'    => $body,
-                'subject' => $subject,
-                'to'      => $to,
-                'tree'    => $tree,
-                'url'     => $url,
-            ]));
-        }
-
-        if ($this->message_service->deliverMessage($this->user, $to_user, $subject, $body, $url, $ip)) {
-            FlashMessages::addMessage(I18N::translate('The message was successfully sent to %s.', e($to_user->realName())), 'success');
-
-            return redirect($url);
-        }
-
-        FlashMessages::addMessage(I18N::translate('The message was not sent.'), 'danger');
 
         return redirect(route(Message::class, [
             'body'    => $body,
@@ -119,5 +98,16 @@ final class Message
             'tree'    => $tree,
             'url'     => $url,
         ]));
+    }
+
+    private function recipient(string $to): UserInterface
+    {
+        $recipient = $this->user_service->findByUserName($to);
+
+        if ($recipient === null || ContactMethod::fromUser($recipient)->isNotContactable()) {
+            throw new HttpForbiddenException();
+        }
+
+        return $recipient;
     }
 }

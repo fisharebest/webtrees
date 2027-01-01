@@ -21,12 +21,15 @@ namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\CalendarService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ServerRequestInterface;
+
+use function implode;
 
 class UpcomingAnniversariesModule extends AbstractModule implements ModuleBlockInterface
 {
@@ -223,14 +226,24 @@ class UpcomingAnniversariesModule extends AbstractModule implements ModuleBlockI
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $days       = Validator::parsedBody($request)->isBetween(1, self::MAX_DAYS)->integer('days');
-        $filter     = Validator::parsedBody($request)->boolean('filter');
-        $info_style = Validator::parsedBody($request)->isInArrayKeys($this->infoStyles())->string('infoStyle');
-        $sort_style = Validator::parsedBody($request)->isInArrayKeys($this->sortStyles())->string('sortStyle');
-        $events     = Validator::parsedBody($request)->list('events');
+        $fields     = new RequestBody($request);
+        $validate   = new Validate();
+        $days       = $fields->integer('days');
+        $filter     = $fields->boolean('filter');
+        $info_style = $fields->string('infoStyle');
+        $sort_style = $fields->string('sortStyle');
+        $events     = $fields->array('events', []);
 
-        $this->setBlockSetting($block_id, 'days', (string)$days);
-        $this->setBlockSetting($block_id, 'filter', (string)$filter);
+        $validate->between($days, 1, self::MAX_DAYS, 'days');
+        $validate->inArrayKeys($info_style, $this->infoStyles(), 'infoStyle');
+        $validate->inArrayKeys($sort_style, $this->sortStyles(), 'sortStyle');
+        $validate->stringList($events, 'events');
+        foreach ($events as $event) {
+            $validate->inArrayKeys($event, self::ALL_EVENTS, 'events');
+        }
+
+        $this->setBlockSetting($block_id, 'days', (string) $days);
+        $this->setBlockSetting($block_id, 'filter', (string) $filter);
         $this->setBlockSetting($block_id, 'infoStyle', $info_style);
         $this->setBlockSetting($block_id, 'sortStyle', $sort_style);
         $this->setBlockSetting($block_id, 'events', implode(',', $events));

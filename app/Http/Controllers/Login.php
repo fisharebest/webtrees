@@ -23,6 +23,7 @@ use Exception;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Log;
@@ -31,7 +32,6 @@ use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validate;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ResponseInterface;
 use SensitiveParameter;
@@ -48,18 +48,14 @@ final class Login
         private ClockInterface $clock,
         private UpgradeService $upgrade_service,
         private UserService $user_service,
-        private Validate $validate,
     ) {
     }
 
     public function get(
         Tree|null $tree,
         #[SensitiveParameter] string $username = '',
-        string $url = '',
+        LocalUrl|null $url = null,
     ): ResponseInterface {
-        if ($url !== '') {
-            $this->validate->localUrl($url, 'url');
-        }
         $title = I18N::translate('Sign in');
 
         switch (Site::getPreference('WELCOME_TEXT_AUTH_MODE')) {
@@ -94,7 +90,7 @@ final class Login
         return $this->viewResponse('login-page', [
             'can_register' => $can_register,
             'title'        => $title,
-            'url'          => $url,
+            'url'          => $url->value ?? '',
             'tree'         => $tree,
             'username'     => $username,
             'welcome'      => $welcome,
@@ -105,13 +101,9 @@ final class Login
         Tree|null $tree,
         #[SensitiveParameter] string $username,
         #[SensitiveParameter] string $password,
-        string $url = '',
+        LocalUrl|null $url = null,
     ): ResponseInterface {
-        if ($url === '') {
-            $url = route(HomePage::class);
-        } else {
-            $this->validate->localUrl($url, 'url');
-        }
+        $return_url = $url->value ?? route(HomePage::class);
 
         try {
             $this->doLogin($username, $password);
@@ -120,14 +112,14 @@ final class Login
                 FlashMessages::addMessage(I18N::translate('A new version of webtrees is available.') . ' <a class="alert-link" href="' . e(route(UpgradeWizard::class)) . '">' . I18N::translate('Upgrade to webtrees %s.', '<span dir="ltr">' . $this->upgrade_service->latestVersion() . '</span>') . '</a>');
             }
 
-            return redirect($url);
+            return redirect($return_url);
         } catch (Exception $ex) {
             FlashMessages::addMessage($ex->getMessage(), 'danger');
 
             return redirect(route(self::class, [
                 'tree'     => $tree,
                 'username' => $username,
-                'url'      => $url,
+                'url'      => $return_url,
             ]));
         }
     }

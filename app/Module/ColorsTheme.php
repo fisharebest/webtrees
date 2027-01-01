@@ -20,19 +20,22 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function asset;
 use function is_string;
 use function response;
+use function route;
 use function uasort;
 
 /**
@@ -93,8 +96,9 @@ class ColorsTheme extends CloudsTheme implements ModuleGlobalInterface
      */
     public function postPaletteAction(ServerRequestInterface $request): ResponseInterface
     {
-        $user    = Validator::attributes($request)->user();
-        $palette = Validator::queryParams($request)->isInArrayKeys($this->palettes())->string('palette');
+        $user    = (new RequestAttributes($request))->user();
+        $palette = (new RequestQuery($request))->string('palette');
+        (new Validate())->inArrayKeys($palette, $this->palettes(), 'palette');
 
         $user->setPreference('themecolor', $palette);
 

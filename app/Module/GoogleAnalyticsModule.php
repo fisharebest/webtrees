@@ -23,7 +23,7 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function view;
@@ -86,8 +86,9 @@ class GoogleAnalyticsModule extends AbstractModule implements ModuleAnalyticsInt
         $request = Registry::container()->get(ServerRequestInterface::class);
 
         // Add extra dimensions (i.e. filtering categories)
-        $tree = Validator::attributes($request)->treeOptional();
-        $user = Validator::attributes($request)->user();
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->optionalTree();
+        $user       = $attributes->user();
 
         if (str_starts_with($parameters['GOOGLE_ANALYTICS_ID'], 'UA-')) {
             $parameters['dimensions'] = (object) [

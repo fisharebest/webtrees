@@ -26,7 +26,7 @@ use Fisharebest\Webtrees\Tree;
         <div class="col-sm-9 wt-page-options-value">
             <!-- HTML ignores the first newline in pre and textarea, so must add an exta one -->
             <?= str_starts_with($note->getNote(), "\n") ? "\n" : '' ?>
-            <textarea class="form-control" name="NOTE" id="NOTE" rows="10" dir="auto"><?= str_starts_with($note->getNote(), "\n") ? "\n" : '' ?><?= e($note->getNote()) ?></textarea>
+            <textarea class="form-control" name="text" id="NOTE" rows="10" dir="auto"><?= str_starts_with($note->getNote(), "\n") ? "\n" : '' ?><?= e($note->getNote()) ?></textarea>
         </div>
     </div>
 

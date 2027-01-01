@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Log;
@@ -30,10 +31,13 @@ use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\SiteUser;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UriInterface;
 use SensitiveParameter;
+
+use function date;
+use function view;
 
 final class VerifyEmail
 {
@@ -48,6 +52,7 @@ final class VerifyEmail
     public function get(
         ServerRequestInterface $request,
         Tree|null $tree,
+        UriInterface $base_url,
         #[SensitiveParameter] string $token,
         #[SensitiveParameter] string $username,
     ): ResponseInterface {
@@ -55,17 +60,15 @@ final class VerifyEmail
 
         $user = $this->user_service->findByUserName($username);
 
-        if ($user instanceof User && $user->getPreference(UserInterface::PREF_VERIFICATION_TOKEN) === $token) {
+        if ($user instanceof User && $token !== '' && $user->getPreference(UserInterface::PREF_VERIFICATION_TOKEN) === $token) {
             $old_language = I18N::languageTag();
 
             foreach ($this->user_service->administrators() as $administrator) {
                 // switch language to administrator settings
                 I18N::init($administrator->getPreference(UserInterface::PREF_LANGUAGE, 'en-US'));
 
-                $base_url = Validator::attributes($request)->string('base_url');
-
                 /* I18N: %s is a server name/URL */
-                $subject = I18N::translate('New user at %s', $base_url);
+                $subject = I18N::translate('New user at %s', (string) $base_url);
 
                 $this->email_service->send(
                     new SiteUser(),
@@ -78,7 +81,7 @@ final class VerifyEmail
 
                 DB::query(table: 'message')->insert(values: [
                     'sender'     => $username,
-                    'ip_address' => $request->getAttribute('client-ip'),
+                    'ip_address' => (new RequestAttributes($request))->string('client-ip'),
                     'user_id'    => $administrator->id(),
                     'subject'    => $subject,
                     'body'       => view('emails/verify-notify-text', ['user' => $user]),

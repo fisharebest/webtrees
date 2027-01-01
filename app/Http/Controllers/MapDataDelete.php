@@ -21,7 +21,6 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Services\MapDataService;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
@@ -33,10 +32,8 @@ final class MapDataDelete
     ) {
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(int $location_id): ResponseInterface
     {
-        $location_id = (int) $request->getAttribute('location_id');
-
         $place = $this->map_data_service->findById($location_id);
 
         $this->map_data_service->deleteRecursively($location_id);

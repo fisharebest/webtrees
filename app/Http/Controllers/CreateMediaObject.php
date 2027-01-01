@@ -19,29 +19,22 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Enums\MediaFileLocation;
+use Fisharebest\Webtrees\Enums\Restriction;
 use Fisharebest\Webtrees\Exceptions\FileUploadException;
+use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\MediaFileService;
-use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
 use function view;
 
-final class CreateMediaObject
+final class CreateMediaObject extends AbstractMediaUpload
 {
-    public function __construct(
-        private MediaFileService $media_file_service,
-        private PendingChangesService $pending_changes_service
-    ) {
-    }
-
     public function get(Tree $tree): ResponseInterface
     {
         $max_upload_size = $this->media_file_service->maxUploadFilesize();
@@ -56,20 +49,26 @@ final class CreateMediaObject
         ]));
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $note        = Validator::parsedBody($request)->string('media-note');
-        $title       = Validator::parsedBody($request)->string('title');
-        $type        = Validator::parsedBody($request)->string('type');
-        $restriction = Validator::parsedBody($request)->string('restriction');
-
-        $note        = Registry::elementFactory()->make('OBJE:NOTE')->canonical($note);
-        $type        = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->canonical($type);
-        $title       = Registry::elementFactory()->make('OBJE:FILE:TITL')->canonical($title);
-        $restriction = Registry::elementFactory()->make('OBJE:RESN')->canonical($restriction);
+    public function post(
+        ServerRequestInterface $request,
+        Tree $tree,
+        string $note,
+        string $title,
+        string $type,
+        Restriction $restriction,
+        MediaFileLocation $file_location,
+        string|null $remote = null,
+        string|null $unused = null,
+        string|null $folder = null,
+        string|null $new_file = null,
+        bool|null $auto = null,
+    ): ResponseInterface {
+        $note  = Registry::elementFactory()->make('OBJE:NOTE')->canonical($note);
+        $type  = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->canonical($type);
+        $title = Registry::elementFactory()->make('OBJE:FILE:TITL')->canonical($title);
 
         try {
-            $file = $this->media_file_service->uploadFile($request);
+            $file = $this->mediaFile($request, $tree, $file_location, $remote, $unused, $folder, $new_file, $auto);
         } catch (FileUploadException $exception) {
             return response([
                 'html' => view('components/alert-danger', [
@@ -84,8 +83,8 @@ final class CreateMediaObject
 
         $gedcom = "0 @@ OBJE\n" . $this->media_file_service->createMediaFileGedcom($file, $type, $title, $note);
 
-        if ($restriction !== '') {
-            $gedcom .= "\n1 RESN " . strtr($restriction, ["\n" => "\n2 CONT "]);
+        if ($restriction !== Restriction::Undefined) {
+            $gedcom .= "\n1 RESN " . $restriction->value;
         }
 
         $record = $tree->createMediaObject($gedcom);

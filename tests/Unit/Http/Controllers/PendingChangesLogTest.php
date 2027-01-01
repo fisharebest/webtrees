@@ -20,16 +20,22 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\GuestUser;
 use Fisharebest\Webtrees\Http\Controllers\PendingChangesLog;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 
 use function date;
+use function route;
 
 #[CoversClass(PendingChangesLog::class)]
 class PendingChangesLogTest extends TestCase
@@ -44,9 +50,8 @@ class PendingChangesLogTest extends TestCase
         $user         = $user_service->create('user', 'User', 'user@example.com', 'secret');
 
         $controller = new PendingChangesLog(new GuestUser(), $tree_service, $user_service);
-        $request    = self::createRequest(attributes: ['tree' => $tree]);
 
-        $empty_response = $controller->get($request, $tree);
+        $empty_response = $controller->get($tree);
         $today          = date('Y-m-d');
         self::assertStringContainsString('max="' . $today . '" min="' . $today . '"', (string) $empty_response->getBody());
 
@@ -69,10 +74,29 @@ class PendingChangesLogTest extends TestCase
             ],
         ]);
 
-        $response = $controller->get($request, $tree);
+        $response = $controller->get($tree);
 
+        self::assertStringContainsString('name="selected_tree"', (string) $response->getBody());
         self::assertStringContainsString('max="2024-06-15" min="2020-03-10"', (string) $response->getBody());
         self::assertStringContainsString('name="from" value="2020-03-10"', (string) $response->getBody());
         self::assertStringContainsString('name="to" value="2024-06-15"', (string) $response->getBody());
+    }
+
+    public function testRedirectUsesSelectedTreeInsteadOfRouteTree(): void
+    {
+        self::createDatabase();
+        Registry::container()->set(UserInterface::class, new GuestUser());
+        $trees    = Registry::container()->get(TreeService::class);
+        $current  = $trees->create('current', 'Current');
+        $selected = $trees->create('selected', 'Selected');
+        $filters  = [
+            'from' => '2024-02-29', 'to' => '2024-03-01', 'type' => 'accepted',
+            'oldged' => 'old', 'newged' => 'new', 'xref' => 'I1', 'username' => 'alice',
+        ];
+        $request = self::createRequest('POST', params: ['selected_tree' => $selected->name()] + $filters, attributes: ['tree' => $current])
+            ->withAttribute('route', new Route('/', PendingChangesLog::class));
+        $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+
+        self::assertSame(route(PendingChangesLog::class, ['tree' => $selected] + $filters), $response->getHeaderLine('Location'));
     }
 }

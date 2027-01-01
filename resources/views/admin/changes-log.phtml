@@ -88,10 +88,10 @@ use Fisharebest\Webtrees\Tree;
         </div>
 
         <div class="col-sm-6 col-md-3">
-            <label for="tree">
+            <label for="selected_tree">
                 <?= I18N::translate('Family tree') ?>
             </label>
-            <?= view('components/select', ['name' => 'tree', 'selected' => $tree->name(), 'options' => $trees]) ?>
+            <?= view('components/select', ['name' => 'selected_tree', 'selected' => $tree->name(), 'options' => $trees]) ?>
         </div>
     </div>
 

@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
@@ -30,6 +31,7 @@ use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Fisharebest\Webtrees\Module\StatisticsChartModule;
 
 use function array_map;
@@ -245,8 +247,6 @@ class StatisticsChartModuleTest extends TestCase
             ->withAttribute('tree', $tree)
             ->withParsedBody([
                 'x-as'        => $x_as,
-                'y-as'        => '0',
-                'z-as'        => '0',
                 'chart_shows' => $chart_shows,
                 'chart_type'  => $chart_type,
                 'SURN'        => $surn,
@@ -256,5 +256,26 @@ class StatisticsChartModuleTest extends TestCase
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
         self::assertNotEmpty($response->getBody()->getContents());
+    }
+
+    #[TestWith(['1900,invalid'])]
+    #[TestWith(['1900,1900'])]
+    #[TestWith(['1900,1800'])]
+    #[TestWith([''])]
+    public function testInvalidPeriodsAreRejected(string $periods): void
+    {
+        $tree = $this->importTree('demo.ged');
+        Registry::container()->set(Tree::class, $tree);
+        $request = self::createRequest(HttpRequestMethod::POST->value)
+            ->withAttribute('tree', $tree)
+            ->withParsedBody([
+                'x-as'                      => (string) StatisticsChartModule::X_AXIS_BIRTH_MONTH,
+                'y-as'                      => (string) StatisticsChartModule::Y_AXIS_NUMBERS,
+                'z-as'                      => (string) StatisticsChartModule::Z_AXIS_TIME,
+                'z-axis-boundaries-periods' => $periods,
+            ]);
+
+        $this->expectException(HttpBadRequestException::class);
+        (new StatisticsChartModule())->postCustomChartAction($request);
     }
 }

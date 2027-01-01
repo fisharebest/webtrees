@@ -19,11 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
+use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Factories\IndividualFactory;
 use Fisharebest\Webtrees\Http\Controllers\RedirectModulePhp;
 use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\InteractiveTreeModule;
 use Fisharebest\Webtrees\Module\PedigreeMapModule;
@@ -32,8 +34,9 @@ use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 
 #[CoversClass(RedirectModulePhp::class)]
 class RedirectModulePhpTest extends TestCase
@@ -42,6 +45,18 @@ class RedirectModulePhpTest extends TestCase
     {
         parent::setUp();
         self::createDatabase();
+    }
+
+    /** @param array<string,string> $query */
+    private function redirect(ModuleService $module_service, TreeService $tree_service, array $query = []): ResponseInterface
+    {
+        Registry::container()->set(ModuleService::class, $module_service);
+        Registry::container()->set(TreeService::class, $tree_service);
+
+        $request = self::createRequest(query: $query + ['ged' => 'tree1', 'rootid' => 'X123'])
+            ->withAttribute('route', new Route('/', RedirectModulePhp::class));
+
+        return Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
     }
 
     public function testRedirectPedigreeMap(): void
@@ -72,6 +87,7 @@ class RedirectModulePhpTest extends TestCase
         $module
             ->expects($this->once())
             ->method('chartUrl')
+            ->with($individual, ['generations' => '6'])
             ->willReturn('https://www.example.com');
 
         $module_service = $this->createMock(ModuleService::class);
@@ -81,14 +97,7 @@ class RedirectModulePhpTest extends TestCase
             ->with(PedigreeMapModule::class)
             ->willReturn(new Collection([$module]));
 
-        $controller = new RedirectModulePhp($module_service, $tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['mod' => 'googlemap', 'mod_action' => 'pedigree_map', 'ged' => 'tree1', 'rootid' => 'X123'],
-        );
-
-        $response = $controller->get($request);
+        $response = $this->redirect($module_service, $tree_service, ['mod' => 'googlemap', 'mod_action' => 'pedigree_map', 'PEDIGREE_GENERATIONS' => '6']);
 
         self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
         self::assertSame('https://www.example.com', $response->getHeaderLine('Location'));
@@ -131,14 +140,7 @@ class RedirectModulePhpTest extends TestCase
             ->with(InteractiveTreeModule::class)
             ->willReturn(new Collection([$module]));
 
-        $controller = new RedirectModulePhp($module_service, $tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['mod' => 'tree', 'mod_action' => 'treeview', 'ged' => 'tree1', 'rootid' => 'X123'],
-        );
-
-        $response = $controller->get($request);
+        $response = $this->redirect($module_service, $tree_service, ['mod' => 'tree', 'mod_action' => 'treeview']);
 
         self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
         self::assertSame('https://www.example.com', $response->getHeaderLine('Location'));
@@ -153,16 +155,9 @@ class RedirectModulePhpTest extends TestCase
             ->method('all')
             ->willReturn(new Collection([]));
 
-        $controller = new RedirectModulePhp($module_service, $tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['ged' => 'tree1', 'rootid' => 'X123'],
-        );
-
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
+        $this->redirect($module_service, $tree_service);
     }
 
     public function testNoSuchIndividual(): void
@@ -187,16 +182,9 @@ class RedirectModulePhpTest extends TestCase
             ->method('all')
             ->willReturn(new Collection(['tree1' => $tree]));
 
-        $controller = new RedirectModulePhp($module_service, $tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['ged' => 'tree1', 'rootid' => 'X123'],
-        );
-
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
+        $this->redirect($module_service, $tree_service);
     }
 
     public function testPedigreeMapModuleDisabled(): void
@@ -230,16 +218,9 @@ class RedirectModulePhpTest extends TestCase
             ->with(PedigreeMapModule::class)
             ->willReturn(new Collection([]));
 
-        $controller = new RedirectModulePhp($module_service, $tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['mod' => 'googlemap', 'mod_action' => 'pedigree_map', 'ged' => 'tree1', 'rootid' => 'X123'],
-        );
-
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
+        $this->redirect($module_service, $tree_service, ['mod' => 'googlemap', 'mod_action' => 'pedigree_map']);
     }
 
     public function testInteractiveTreeModuleDisabled(): void
@@ -273,15 +254,8 @@ class RedirectModulePhpTest extends TestCase
             ->with(InteractiveTreeModule::class)
             ->willReturn(new Collection([]));
 
-        $controller = new RedirectModulePhp($module_service, $tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['mod' => 'tree', 'mod_action' => 'treeview', 'ged' => 'tree1', 'rootid' => 'X123'],
-        );
-
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
+        $this->redirect($module_service, $tree_service, ['mod' => 'tree', 'mod_action' => 'treeview']);
     }
 }

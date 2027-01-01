@@ -23,6 +23,7 @@ use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Comparators\PlaceComparator;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Http\Controllers\MapDataEdit;
@@ -36,9 +37,8 @@ use Fisharebest\Webtrees\Services\LeafletJsService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_chunk;
 use function array_pop;
@@ -125,16 +125,12 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
         return route(static::class, $parameters);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(Tree $tree, UserInterface $user, int $place_id = 0, string $action2 = 'hierarchy'): ResponseInterface
     {
-        $tree     = Validator::attributes($request)->tree();
-        $user     = Validator::attributes($request)->user();
-        $place_id = Validator::attributes($request)->integer('place_id', 0);
-
         Auth::checkComponentAccess($this, ModuleListInterface::class, $tree, $user);
+        (new Validate())->inArray($action2, ['list', 'hierarchy', 'hierarchy-e'], 'action2');
 
-        $action2  = Validator::queryParams($request)->string('action2', 'hierarchy');
-        $place    = Place::find($place_id, $tree);
+        $place = Place::find($place_id, $tree);
 
         // Request for a non-existent place?
         if ($place_id !== $place->id()) {

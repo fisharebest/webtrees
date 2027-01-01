@@ -238,6 +238,15 @@ class GedcomRecord
         return Auth::isEditor($this->tree) && $this->canShow();
     }
 
+    public function canMergeWith(GedcomRecord $other): bool
+    {
+        return $this->tree()->id() === $other->tree()->id() &&
+            $this->xref() !== $other->xref() &&
+            $this->tag() === $other->tag() &&
+            !$this->isPendingDeletion() &&
+            !$other->isPendingDeletion();
+    }
+
     /**
      * Remove private data from the raw gedcom record.
      */

@@ -20,15 +20,23 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Module\InteractiveTree\TreeView;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+
+use function redirect;
+use function response;
+use function route;
+use function view;
 
 /**
  * Class InteractiveTreeModule
@@ -139,17 +147,17 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
 
     public function getChartAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
-        $xref = Validator::queryParams($request)->isXref()->string('xref');
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->tree();
+        $user       = $attributes->user();
+        $xref       = (new Validate())->xref((new RequestQuery($request))->string('xref'), 'xref');
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
         $individual = Registry::individualFactory()->make($xref, $tree);
         Auth::checkRecordAccess($individual);
 
-        $tv   = new TreeView();
-        $html = $tv->drawViewport($individual, 4);
+        $html = (new TreeView())->drawViewport($individual, 4);
 
         return $this->viewResponse('modules/interactive-tree/page', [
             'html'       => $html,
@@ -162,31 +170,33 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
 
     public function postChartAction(ServerRequestInterface $request): ResponseInterface
     {
+        $fields = new RequestBody($request);
+        $xref   = (new Validate())->xref($fields->string('xref'), 'xref');
+
         return redirect(route(ModuleAction::class, [
             'module' => $this->name(),
             'action' => 'Chart',
-            'tree'   => Validator::attributes($request)->tree(),
-            'xref'   => Validator::parsedBody($request)->isXref()->string('xref'),
+            'tree'   => (new RequestAttributes($request))->tree(),
+            'xref'   => $xref,
         ]));
     }
 
     public function getDetailsAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree       = Validator::attributes($request)->tree();
-        $pid        = Validator::queryParams($request)->string('pid');
-        $individual = Registry::individualFactory()->make($pid, $tree);
-        Auth::checkRecordAccess($individual);
-        $treeview   = new TreeView();
+        $tree = (new RequestAttributes($request))->tree();
+        $xref = (new Validate())->xref((new RequestQuery($request))->string('pid'), 'pid');
 
-        return response($treeview->getDetails($individual));
+        $individual = Registry::individualFactory()->make($xref, $tree);
+        Auth::checkRecordAccess($individual);
+
+        return response((new TreeView())->getDetails($individual));
     }
 
     public function getIndividualsAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree     = Validator::attributes($request)->tree();
-        $q        = Validator::queryParams($request)->string('q');
-        $treeview = new TreeView();
+        $tree  = (new RequestAttributes($request))->tree();
+        $query = (new RequestQuery($request))->string('q');
 
-        return response($treeview->getIndividuals($tree, $q))->withHeader('Content-Type', 'application/json');
+        return response((new TreeView())->getIndividuals($tree, $query))->withHeader('Content-Type', 'application/json');
     }
 }

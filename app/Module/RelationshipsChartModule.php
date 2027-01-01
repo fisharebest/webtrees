@@ -29,6 +29,7 @@ use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Menu;
@@ -36,7 +37,7 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Generator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -167,14 +168,15 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     }
 
     public function get(
-        ServerRequestInterface $request,
         Tree $tree,
+        UserInterface $user,
+        int $ancestors,
         Individual|null $individual1,
         Individual|null $individual2,
+        bool $ajax = false,
+        int $page = 1,
     ): ResponseInterface {
-        $ajax      = Validator::queryParams($request)->boolean('ajax', false);
-        $ancestors = Validator::attributes($request)->integer('ancestors');
-        $user      = Validator::attributes($request)->user();
+        (new Validate())->inArrayKeys($ancestors, $this->ancestorsOptions(), 'ancestors');
 
         $ancestors_only = (int) $tree->getPreference('RELATIONSHIP_ANCESTORS', static::DEFAULT_ANCESTORS);
         $ancestors      = max($ancestors, $ancestors_only);
@@ -183,9 +185,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
 
         if ($individual1 instanceof Individual && $individual2 instanceof Individual) {
             if ($ajax) {
-                $page = max(1, Validator::queryParams($request)->integer('page', 1));
-
-                return $this->chart($individual1, $individual2, $ancestors, $page);
+                return $this->chart($individual1, $individual2, $ancestors, max(1, $page));
             }
 
             /* I18N: %s are individual’s names */
@@ -362,10 +362,19 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
 
     public function postAdminAction(ServerRequestInterface $request): ResponseInterface
     {
-        foreach ($this->tree_service->all() as $tree) {
-            $ancestors = Validator::parsedBody($request)->string('relationship-ancestors-' . $tree->id());
+        $fields   = new RequestBody($request);
+        $validate = new Validate();
+        $trees    = $this->tree_service->all();
+        $settings = [];
+        foreach ($trees as $tree) {
+            $name = 'relationship-ancestors-' . $tree->id();
+            $ancestors = $fields->string($name);
+            $validate->inArray($ancestors, ['0', '1'], $name);
+            $settings[$tree->id()] = $ancestors;
+        }
 
-            $tree->setPreference('RELATIONSHIP_ANCESTORS', $ancestors);
+        foreach ($trees as $tree) {
+            $tree->setPreference('RELATIONSHIP_ANCESTORS', $settings[$tree->id()]);
         }
 
         FlashMessages::addMessage(I18N::translate('The preferences for the module “%s” have been updated.', $this->title()), 'success');
@@ -484,16 +493,18 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
 
     public function post(
         Tree $tree,
-        int $ancestors,
-        Individual $individual1,
-        Individual $individual2,
+        int $new_ancestors,
+        Individual $new_individual1,
+        Individual $new_individual2,
     ): ResponseInterface {
+        (new Validate())->inArrayKeys($new_ancestors, $this->ancestorsOptions(), 'new_ancestors');
+
         return redirect(route(static::class, [
             'tree'        => $tree,
-            'ancestors'   => $ancestors,
+            'ancestors'   => $new_ancestors,
             'recursion'   => self::DEFAULT_PARAMETERS['recursion'],
-            'individual1' => $individual1,
-            'individual2' => $individual2,
+            'individual1' => $new_individual1,
+            'individual2' => $new_individual2,
         ]));
     }
 }

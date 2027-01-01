@@ -22,7 +22,6 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Note;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 
@@ -32,14 +31,6 @@ use function view;
 
 final class TomSelectNote extends AbstractTomSelectHandler
 {
-    protected SearchService $search_service;
-
-    public function __construct(
-        SearchService $search_service
-    ) {
-        $this->search_service = $search_service;
-    }
-
     /**
      * Perform the search
      *

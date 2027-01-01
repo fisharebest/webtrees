@@ -66,12 +66,9 @@ class TreePageBlockTest extends TestCase
             });
 
         $controller = new TreePageBlock($home_page_service);
-        $request    = self::createRequest(query: ['block_id' => (string) $block_id], attributes: ['tree' => $tree]);
 
-        self::assertStringContainsString('Block content', (string) $controller->get($request, $tree)->getBody());
-
-        $other_request = self::createRequest(query: ['block_id' => (string) $block_id], attributes: ['tree' => $other_tree]);
-        $controller->get($other_request, $other_tree);
+        self::assertStringContainsString('Block content', (string) $controller->get($tree, $block_id)->getBody());
+        $controller->get($other_tree, $block_id);
 
         self::assertSame([$block_id, 0], $block_ids);
         self::assertSame([$tree, $other_tree], $requested_trees);

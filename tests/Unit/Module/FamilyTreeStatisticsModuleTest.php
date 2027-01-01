@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
 use Fisharebest\Webtrees\Registry;
@@ -41,6 +42,14 @@ class FamilyTreeStatisticsModuleTest extends TestCase
         self::assertTrue(class_exists(FamilyTreeStatisticsModule::class));
     }
 
+    public function testRejectsZeroSurnames(): void
+    {
+        $request = self::createRequest('POST', params: ['number_of_surnames' => '0']);
+
+        $this->expectException(HttpBadRequestException::class);
+        (new FamilyTreeStatisticsModule(new ModuleService()))->saveBlockConfiguration($request, 1);
+    }
+
     public function testRendersCommonSurnames(): void
     {
         self::createDatabase();
@@ -53,9 +62,13 @@ class FamilyTreeStatisticsModuleTest extends TestCase
 
         $tree = (new TreeService(new GedcomImportService()))->create('first', 'First');
         Registry::container()->set(Tree::class, $tree);
-        $html = (new FamilyTreeStatisticsModule($module_service))
-            ->getBlock($tree, 0, ModuleBlockInterface::CONTEXT_EMBED);
+        $module = new FamilyTreeStatisticsModule($module_service);
+        $html   = $module->getBlock($tree, 0, ModuleBlockInterface::CONTEXT_EMBED, ['number_of_surnames' => '1']);
 
         self::assertStringContainsString('DOE', $html);
+        self::assertStringContainsString('class="common_surnames"', $html);
+
+        $html = $module->getBlock($tree, 0, ModuleBlockInterface::CONTEXT_EMBED, ['show_common_surnames' => '0']);
+        self::assertStringNotContainsString('class="common_surnames"', $html);
     }
 }

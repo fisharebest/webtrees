@@ -19,42 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Source;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-final class RedirectSourcePhp
+final class RedirectSourcePhp extends AbstractRecordRedirect
 {
-    public function __construct(
-        private TreeService $tree_service,
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(string $sid, string|null $ged = null): ResponseInterface
     {
-        $ged  = Validator::queryParams($request)->string('ged', Site::getPreference('DEFAULT_GEDCOM'));
-        $sid  = Validator::queryParams($request)->isXref()->string('sid');
-        $tree = $this->tree_service->all()->get($ged);
-
-        if ($tree instanceof Tree) {
-            $source = Registry::sourceFactory()->make($sid, $tree);
-
-            if ($source instanceof Source) {
-                $url = $source->url();
-
-                return Registry::responseFactory()
-                    ->redirectUrl($url, HttpStatusCode::MovedPermanently)
-                    ->withHeader('Link', '<' . $url . '>; rel="canonical"');
-            }
-        }
-
-        throw new HttpGoneException();
+        return $this->redirect(Registry::sourceFactory(), $ged, $sid, 'sid');
     }
 }

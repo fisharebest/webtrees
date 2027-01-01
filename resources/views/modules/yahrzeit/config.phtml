@@ -20,7 +20,7 @@ use Fisharebest\Webtrees\I18N;
         <?= I18N::translate('Number of days to show') ?>
     </label>
     <div class="col-sm-9">
-        <input class="form-control" type="text" id="days" name="days" value="<?= e($days) ?>">
+        <input class="form-control" type="number" id="days" name="days" value="<?= e($days) ?>" min="1" max="<?= $max_days ?>" required>
         <em>
             <?= I18N::plural('maximum %s day', 'maximum %s days', $max_days, I18N::number($max_days)) ?>
         </em>

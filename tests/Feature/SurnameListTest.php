@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Tests\Feature;
 
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
 use Fisharebest\Webtrees\Http\Routing\ParameterResolverInterface;
 use Fisharebest\Webtrees\Http\Routing\RouteMatcher;
 use Fisharebest\Webtrees\Http\Routing\UrlGenerator;
@@ -35,6 +36,7 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 
 use function array_column;
 use function html_entity_decode;
@@ -87,7 +89,9 @@ class SurnameListTest extends TestCase
         $request = self::createRequest(query: $query, attributes: ['tree' => $this->tree, 'rewrite_urls' => '1'] + $match->attributes)
             ->withAttribute('route', $match->route);
 
-        return (string) $this->module->get($request)->getBody();
+        $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+
+        return (string) $response->getBody();
     }
 
     public function testBranchesFollowParentChildLinksButNotMarriageAlone(): void

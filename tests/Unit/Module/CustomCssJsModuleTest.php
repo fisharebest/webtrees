@@ -19,9 +19,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
+use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Module\CustomCssJsModule;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Fisharebest\Webtrees\Module\CustomCssJsModule;
 
 #[CoversClass(CustomCssJsModule::class)]
 class CustomCssJsModuleTest extends TestCase
@@ -29,5 +30,26 @@ class CustomCssJsModuleTest extends TestCase
     public function testClass(): void
     {
         self::assertTrue(class_exists(CustomCssJsModule::class));
+    }
+
+    public function testOnlyConfiguredFieldsAreSavedFromTheForm(): void
+    {
+        self::createDatabase();
+        $module = new CustomCssJsModule();
+        $module->setName('custom-css-js');
+        DB::query(table: 'module')->insert(['module_name' => $module->name()]);
+        $module->setPreference('body', 'old');
+        $request = self::createRequest('POST', ['body' => 'query'], [
+            'body'  => '',
+            'head'  => '<style>body { color: blue; }</style>',
+            'extra' => 'ignored',
+        ]);
+
+        $response = $module->postAdminAction($request);
+
+        self::assertSame($module->getConfigLink(), $response->getHeaderLine('Location'));
+        self::assertSame('', $module->bodyContent());
+        self::assertSame('<style>body { color: blue; }</style>', $module->getPreference('head'));
+        self::assertSame('', $module->getPreference('extra'));
     }
 }

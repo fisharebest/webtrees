@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Factories\RepositoryFactory;
 use Fisharebest\Webtrees\Http\Controllers\RedirectRepositoryPhp;
@@ -28,20 +27,13 @@ use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Repository;
 use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(RedirectRepositoryPhp::class)]
-class RedirectRepositoryPhpTest extends TestCase
+class RedirectRepositoryPhpTest extends AbstractRecordRedirectTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-        self::createDatabase();
-    }
-
     public function testRedirect(): void
     {
         $tree = self::createStub(Tree::class);
@@ -69,11 +61,7 @@ class RedirectRepositoryPhpTest extends TestCase
 
         Registry::repositoryFactory($repository_factory);
 
-        $controller = new RedirectRepositoryPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'rid' => 'X123']);
-
-        $response = $controller->get($request);
+        $response = $this->redirect(RedirectRepositoryPhp::class, $tree_service, ['ged' => 'tree1', 'rid' => 'X123']);
 
         self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
         self::assertSame('https://www.example.com', $response->getHeaderLine('Location'));
@@ -89,25 +77,17 @@ class RedirectRepositoryPhpTest extends TestCase
             ->method('all')
             ->willReturn(new Collection(['tree1' => $tree]));
 
-        $controller = new RedirectRepositoryPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'rid' => 'X123']);
-
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
+        $this->redirect(RedirectRepositoryPhp::class, $tree_service, ['ged' => 'tree1', 'rid' => 'X123']);
     }
 
     public function testMissingXrefParameter(): void
     {
         $tree_service = self::createStub(TreeService::class);
 
-        $controller = new RedirectRepositoryPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1']);
-
         $this->expectException(HttpBadRequestException::class);
 
-        $controller->get($request);
+        $this->redirect(RedirectRepositoryPhp::class, $tree_service, ['ged' => 'tree1']);
     }
 }

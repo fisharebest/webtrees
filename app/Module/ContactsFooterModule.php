@@ -22,7 +22,7 @@ namespace Fisharebest\Webtrees\Module;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -70,7 +70,7 @@ class ContactsFooterModule extends AbstractModule implements ModuleFooterInterfa
      */
     public function getFooter(ServerRequestInterface $request): string
     {
-        $tree = Validator::attributes($request)->treeOptional();
+        $tree = (new RequestAttributes($request))->optionalTree();
 
         if ($tree === null) {
             return '';

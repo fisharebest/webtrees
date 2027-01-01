@@ -29,14 +29,13 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use Sabre\VObject\Component\VCalendar;
 
 use function response;
 use function route;
+use function sprintf;
 use function strip_tags;
 use function view;
 
@@ -106,10 +105,8 @@ class ShareAnniversaryModule extends AbstractModule implements ModuleShareInterf
         return '';
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
+    public function get(Tree $tree, GedcomRecord $record, string $fact_id): ResponseInterface
     {
-        $fact_id = Validator::attributes($request)->string('fact_id');
-
         $fact = $record->facts()->first(fn (Fact $fact): bool => $fact->id() === $fact_id);
 
         if ($fact instanceof Fact) {

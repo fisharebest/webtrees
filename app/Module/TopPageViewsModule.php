@@ -21,13 +21,16 @@ namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function count;
+
+use const PHP_INT_MAX;
 
 class TopPageViewsModule extends AbstractModule implements ModuleBlockInterface
 {
@@ -129,7 +132,9 @@ class TopPageViewsModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $num = Validator::parsedBody($request)->integer('num');
+        $fields = new RequestBody($request);
+        $num    = $fields->integer('num');
+        (new Validate())->between($num, 1, PHP_INT_MAX, 'num');
 
         $this->setBlockSetting($block_id, 'num', (string) $num);
     }

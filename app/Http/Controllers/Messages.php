@@ -24,9 +24,7 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\MessageService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
@@ -41,19 +39,19 @@ final class Messages
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, int $message_id = 0): ResponseInterface
     {
         return $this->viewResponse('messages-page', [
-            'message_id' => Validator::queryParams($request)->integer('message_id', 0),
+            'message_id' => $message_id,
             'title'      => I18N::translate('Messages'),
             'tree'       => $tree,
             'users'      => $this->message_service->contactableUsers($tree, $this->user),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(Tree $tree, int $message_id): ResponseInterface
     {
-        $this->message_service->deleteMessage($this->user, Validator::parsedBody($request)->integer('message_id'));
+        $this->message_service->deleteMessage($this->user, $message_id);
 
         return redirect(route(self::class, ['tree' => $tree]));
     }

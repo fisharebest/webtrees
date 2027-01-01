@@ -27,11 +27,11 @@ use Fisharebest\Webtrees\Elements\ResearchTask;
 use Fisharebest\Webtrees\Elements\WebtreesUser;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -212,9 +212,10 @@ class ResearchTaskModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $show_other      = Validator::parsedBody($request)->boolean('show_other', false);
-        $show_unassigned = Validator::parsedBody($request)->boolean('show_unassigned', false);
-        $show_future     = Validator::parsedBody($request)->boolean('show_future', false);
+        $fields          = new RequestBody($request);
+        $show_other      = $fields->boolean('show_other', false);
+        $show_unassigned = $fields->boolean('show_unassigned', false);
+        $show_future     = $fields->boolean('show_future', false);
 
         $this->setBlockSetting($block_id, 'show_other', (string) $show_other);
         $this->setBlockSetting($block_id, 'show_unassigned', (string) $show_unassigned);

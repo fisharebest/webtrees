@@ -25,10 +25,9 @@ use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Fisharebest\Webtrees\Services\HomePageService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
@@ -39,6 +38,7 @@ final class UserPageDefaultEdit
 
     public function __construct(
         private HomePageService $home_page_service,
+        private Validate $validate,
     ) {
     }
 
@@ -69,12 +69,16 @@ final class UserPageDefaultEdit
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    /**
+     * @param array<mixed> $main
+     * @param array<mixed> $side
+     */
+    public function post(array $main = [], array $side = []): ResponseInterface
     {
-        $main_blocks = new Collection(Validator::parsedBody($request)->list(ModuleBlockInterface::MAIN_BLOCKS));
-        $side_blocks = new Collection(Validator::parsedBody($request)->list(ModuleBlockInterface::SIDE_BLOCKS));
+        $this->validate->stringList($main, 'main');
+        $this->validate->stringList($side, 'side');
 
-        $this->home_page_service->updateUserBlocks(-1, $main_blocks, $side_blocks);
+        $this->home_page_service->updateUserBlocks(-1, new Collection($main), new Collection($side));
 
         return redirect(route(ControlPanel::class));
     }

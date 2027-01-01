@@ -28,15 +28,19 @@ use Fisharebest\Webtrees\Module\ModuleReportInterface;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Report\ParserSetup;
 use Fisharebest\Webtrees\Report\PlaceholderExpander;
+use Fisharebest\Webtrees\Report\ReportDestination;
+use Fisharebest\Webtrees\Report\ReportFormat;
+use Fisharebest\Webtrees\Report\ReportOptions;
 use Fisharebest\Webtrees\Report\VariableTable;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function explode;
 use function redirect;
 use function route;
+use function view;
 
 final class ReportSetup
 {
@@ -44,11 +48,12 @@ final class ReportSetup
 
     public function __construct(
         private UserInterface $user,
-        private ModuleService $module_service
+        private ModuleService $module_service,
+        private Validate $validate,
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, string $report): ResponseInterface
+    public function get(Tree $tree, string $report, string $xref = ''): ResponseInterface
     {
         $module = $this->module_service->findByName($report);
 
@@ -58,7 +63,9 @@ final class ReportSetup
 
         Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);
 
-        $xref = Validator::queryParams($request)->isXref()->string('xref', '');
+        if ($xref !== '') {
+            $this->validate->xref($xref, 'xref');
+        }
 
         $filename = $module->resourcesFolder() . $module->xmlFilename();
         $parser   = new ParserSetup($filename);
@@ -155,8 +162,8 @@ final class ReportSetup
             $inputs[] = $input->withControl($control, $extra);
         }
 
-        $destination = $this->user->getPreference('default-report-destination', 'view');
-        $format      = $this->user->getPreference('default-report-format', 'PDF');
+        $destination = $this->user->getPreference('default-report-destination', ReportDestination::View->value);
+        $format      = $this->user->getPreference('default-report-format', ReportFormat::Pdf->value);
 
         return $this->viewResponse('report-setup-page', [
             'description' => $description,
@@ -169,8 +176,18 @@ final class ReportSetup
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, string $report): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $varnames
+     * @param array<mixed> $vars
+     */
+    public function post(
+        Tree $tree,
+        string $report,
+        ReportFormat $format,
+        ReportDestination $destination,
+        array $varnames = [],
+        array $vars = [],
+    ): ResponseInterface {
         $module = $this->module_service->findByName($report);
 
         if (!$module instanceof ModuleReportInterface) {
@@ -179,13 +196,11 @@ final class ReportSetup
 
         Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);
 
+        $options = new ReportOptions($format, $destination, $varnames, $vars);
+
         return redirect(route(ReportGenerate::class, [
-            'tree'        => $tree,
-            'report'      => $report,
-            'destination' => Validator::parsedBody($request)->string('destination'),
-            'format'      => Validator::parsedBody($request)->string('format'),
-            'varnames'    => Validator::parsedBody($request)->list('varnames'),
-            'vars'        => Validator::parsedBody($request)->array('vars'),
-        ]));
+            'tree'   => $tree,
+            'report' => $report,
+        ] + $options->parameters()));
     }
 }

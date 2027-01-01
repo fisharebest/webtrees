@@ -23,42 +23,58 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\Role;
 use Fisharebest\Webtrees\Http\Controllers\TreePreferences;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Module\ModuleThemeInterface;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Http\Server\RequestHandlerInterface;
 
 use function array_fill_keys;
 
 #[CoversClass(TreePreferences::class)]
 class TreePreferencesTest extends TestCase
 {
-    /**
-     * @return array<string,string>
-     */
+    /** @param array<string,mixed> $fields */
+    private function post(Tree $tree, array $fields): void
+    {
+        $request = self::createRequest('POST', attributes: ['tree' => $tree])
+            ->withParsedBody($fields)
+            ->withAttribute('theme', self::createStub(ModuleThemeInterface::class))
+            ->withAttribute('route', new Route('/', TreePreferences::class));
+        Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+    }
+
+    /** @return array<string,string> */
     private function preferences(): array
     {
         return array_fill_keys([
-            'EXPAND_NOTES', 'EXPAND_SOURCES', 'GENERATE_UIDS', 'HIDE_GEDCOM_ERRORS',
-            'NO_UPDATE_CHAN', 'SHOW_COUNTER', 'SHOW_EST_LIST_DATES', 'SHOW_FACT_ICONS',
-            'SHOW_HIGHLIGHT_IMAGES', 'SHOW_LAST_CHANGE', 'SHOW_PARENTS_AGE', 'USE_SILHOUETTE',
-            'MEDIA_UPLOAD', 'SHOW_MEDIA_DOWNLOAD', 'SHOW_NO_WATERMARK', 'SHOW_PEDIGREE_PLACES',
-            'SHOW_PEDIGREE_PLACES_SUFFIX', 'SUBLIST_TRIGGER_I',
+            'expand_notes', 'expand_sources', 'generate_uids', 'hide_gedcom_errors',
+            'no_update_chan', 'show_counter', 'show_est_list_dates', 'show_fact_icons',
+            'show_highlight_images', 'show_last_change', 'show_parents_age', 'use_silhouette',
+            'media_upload', 'show_media_download', 'show_no_watermark',
+            'show_pedigree_places_suffix', 'sublist_trigger_i',
         ], '0') + [
-            'CALENDAR_FORMAT0'   => 'gregorian',
-            'CALENDAR_FORMAT1'   => 'gregorian',
-            'FORMAT_TEXT'        => '',
-            'META_DESCRIPTION'   => '',
-            'META_TITLE'         => '',
-            'PEDIGREE_ROOT_ID'   => '',
-            'SHOW_GEDCOM_RECORD' => '-1',
-            'SURNAME_LIST_STYLE' => 'style1',
-            'SURNAME_TRADITION'  => 'paternal',
-            'title'              => 'Updated',
+            'calendar_format_0'    => 'gregorian',
+            'calendar_format_1'    => 'gregorian',
+            'format_text'          => '',
+            'meta_description'     => '',
+            'meta_title'           => '',
+            'pedigree_root_id'     => '',
+            'show_pedigree_places' => '9',
+            'show_gedcom_record'   => '-1',
+            'surname_list_style'   => 'style1',
+            'surname_tradition'    => 'paternal',
+            'title'                => 'Updated',
         ];
     }
 
@@ -73,13 +89,14 @@ class TreePreferencesTest extends TestCase
         $tree->setUserPreference($user, UserInterface::PREF_TREE_ROLE, Role::Manager->value);
         Auth::login($user);
 
-        $parameters = $this->preferences() + ['QUICK_REQUIRED_FACTS' => ['BIRT', 'DEAT', 'OCCU']];
-        $request    = self::createRequest(HttpRequestMethod::POST->value, params: $parameters, attributes: ['tree' => $tree]);
-        $controller = new TreePreferences($tree_service, $user_service);
-        $controller->post($request, $tree);
+        $html = (string) Registry::container()->get(TreePreferences::class)->get($tree)->getBody();
+        self::assertStringContainsString('name="quick_required_facts[]"', $html);
+        $parameters = $this->preferences() + ['quick_required_facts' => ['BIRT', 'DEAT', 'OCCU'], 'contact_user_id' => (string) $user->id()];
+        $this->post($tree, $parameters);
 
         self::assertSame('BIRT,DEAT,OCCU', $tree->getPreference('QUICK_REQUIRED_FACTS'));
         $saved = DB::query(table: 'gedcom')->whereEqual('gedcom_id', $tree->id());
+        self::assertSame($user->id(), $saved->value('contact_user_id'));
         self::assertSame($tree->name(), $saved->value('gedcom_name'));
         self::assertSame($tree->mediaFolder(), $saved->value('media_folder'));
     }
@@ -96,17 +113,34 @@ class TreePreferencesTest extends TestCase
         $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
         Auth::login($user);
 
-        $parameters = $this->preferences() + ['MEDIA_DIRECTORY' => 'media/'];
-        $controller = new TreePreferences($tree_service, $user_service);
-        $request    = self::createRequest(HttpRequestMethod::POST->value, params: $parameters + ['gedcom' => 'second'], attributes: ['tree' => $tree]);
-        $controller->post($request, $tree);
+        $parameters = $this->preferences() + ['media_directory' => 'media/'];
+        $this->post($tree, $parameters + ['gedcom' => 'second']);
 
         self::assertSame('first', DB::query(table: 'gedcom')->whereEqual('gedcom_id', $tree->id())->value('gedcom_name'));
 
-        $request = self::createRequest(HttpRequestMethod::POST->value, params: $parameters + ['gedcom' => 'renamed'], attributes: ['tree' => $tree]);
-        $controller->post($request, $tree);
+        $this->post($tree, $parameters + ['gedcom' => 'renamed']);
 
         self::assertSame('renamed', DB::query(table: 'gedcom')->whereEqual('gedcom_id', $tree->id())->value('gedcom_name'));
         self::assertSame('-1', $tree->getPreference('SHOW_GEDCOM_RECORD'));
+    }
+
+    /** @param array<string,mixed> $invalid */
+    #[TestWith([['quick_required_facts' => ['BIRT', 'HUSB']]])]
+    #[TestWith([['show_pedigree_places' => '0']])]
+    #[TestWith([['media_upload' => '2']])]
+    #[TestWith([['calendar_format_1' => 'unknown']])]
+    #[TestWith([['webmaster_user_id' => '999']])]
+    public function testRejectsInvalidSettingsBeforeSaving(array $invalid): void
+    {
+        self::createDatabase();
+        $tree = Registry::container()->get(TreeService::class)->create('first', 'First');
+
+        $this->expectException(HttpBadRequestException::class);
+        try {
+            $this->post($tree, $invalid + ['calendar_format_0' => 'julian'] + $this->preferences());
+        } finally {
+            self::assertSame('gregorian', $tree->getPreference('CALENDAR_FORMAT'));
+            self::assertSame('First', DB::query(table: 'gedcom')->whereEqual('gedcom_id', $tree->id())->value('title'));
+        }
     }
 }

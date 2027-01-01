@@ -21,12 +21,15 @@ namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\CalendarService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ServerRequestInterface;
+
+use function implode;
 
 class OnThisDayModule extends AbstractModule implements ModuleBlockInterface
 {
@@ -37,14 +40,15 @@ class OnThisDayModule extends AbstractModule implements ModuleBlockInterface
     private const int LIMIT_HIGH = 20;
 
     // Default values for new blocks.
-    private const string DEFAULT_SORT  = 'date_desc';
-    private const string DEFAULT_STYLE = 'date_desc';
+    private const string DEFAULT_SORT  = 'anniv_asc';
+    private const string DEFAULT_STYLE = 'table';
 
-    // Initial sorting for datatables
+    // Older events have more elapsed years in the anniversary column.
     private const array DATATABLES_ORDER = [
-        'alpha'     => [[0, 'asc']],
-        'date_asc'  => [[2, 'asc']],
-        'date_desc' => [[2, 'desc']],
+        'alpha'      => [[0, 'asc']],
+        'anniv_asc'  => [[2, 'desc']],
+        'anniv_desc' => [[2, 'asc']],
+        'date_asc'   => [[2, 'asc']],
     ];
 
     // All standard GEDCOM 5.5.1 events except CENS, RESI and EVEN
@@ -198,12 +202,21 @@ class OnThisDayModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $filter     = Validator::parsedBody($request)->string('filter');
-        $info_style = Validator::parsedBody($request)->string('infoStyle');
-        $sort_style = Validator::parsedBody($request)->string('sortStyle');
-        $events     = Validator::parsedBody($request)->list('events');
+        $fields     = new RequestBody($request);
+        $validate   = new Validate();
+        $filter     = $fields->boolean('filter');
+        $info_style = $fields->string('infoStyle');
+        $sort_style = $fields->string('sortStyle');
+        $events     = $fields->array('events', []);
 
-        $this->setBlockSetting($block_id, 'filter', $filter);
+        $validate->inArrayKeys($info_style, $this->infoStyles(), 'infoStyle');
+        $validate->inArrayKeys($sort_style, $this->sortStyles(), 'sortStyle');
+        $validate->stringList($events, 'events');
+        foreach ($events as $event) {
+            $validate->inArrayKeys($event, self::ALL_EVENTS, 'events');
+        }
+
+        $this->setBlockSetting($block_id, 'filter', (string) (int) $filter);
         $this->setBlockSetting($block_id, 'infoStyle', $info_style);
         $this->setBlockSetting($block_id, 'sortStyle', $sort_style);
         $this->setBlockSetting($block_id, 'events', implode(',', $events));
@@ -228,30 +241,38 @@ class OnThisDayModule extends AbstractModule implements ModuleBlockInterface
             $all_events[$event] = Registry::elementFactory()->make($tag)->label();
         }
 
-        $info_styles = [
-            /* I18N: An option in a list-box */
-            'list'  => I18N::translate('list'),
-            /* I18N: An option in a list-box */
-            'table' => I18N::translate('table'),
-        ];
-
-        $sort_styles = [
-            /* I18N: An option in a list-box */
-            'alpha' => I18N::translate('sort by name'),
-            /* I18N: An option in a list-box */
-            'anniv_asc'  => I18N::translate('sort by date, oldest first'),
-            /* I18N: An option in a list-box */
-            'anniv_desc' => I18N::translate('sort by date, newest first'),
-        ];
-
         return view('modules/todays-events/config', [
             'all_events'  => $all_events,
             'event_array' => $event_array,
             'filter'      => $filter,
             'info_style'  => $info_style,
-            'info_styles' => $info_styles,
+            'info_styles' => $this->infoStyles(),
             'sort_style'  => $sort_style,
-            'sort_styles' => $sort_styles,
+            'sort_styles' => $this->sortStyles(),
         ]);
+    }
+
+    /** @return array<string,string> */
+    private function infoStyles(): array
+    {
+        return [
+            /* I18N: An option in a list-box */
+            'list'  => I18N::translate('list'),
+            /* I18N: An option in a list-box */
+            'table' => I18N::translate('table'),
+        ];
+    }
+
+    /** @return array<string,string> */
+    private function sortStyles(): array
+    {
+        return [
+            /* I18N: An option in a list-box */
+            'alpha'      => I18N::translate('sort by name'),
+            /* I18N: An option in a list-box */
+            'anniv_asc'  => I18N::translate('sort by date, oldest first'),
+            /* I18N: An option in a list-box */
+            'anniv_desc' => I18N::translate('sort by date, newest first'),
+        ];
     }
 }

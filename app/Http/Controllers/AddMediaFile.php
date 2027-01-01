@@ -20,14 +20,12 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Enums\MediaFileLocation;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\MediaFileService;
-use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -35,14 +33,8 @@ use function redirect;
 use function response;
 use function view;
 
-final class AddMediaFile
+final class AddMediaFile extends AbstractMediaUpload
 {
-    public function __construct(
-        private MediaFileService $media_file_service,
-        private PendingChangesService $pending_changes_service
-    ) {
-    }
-
     public function get(Tree $tree, Media $media): ResponseInterface
     {
         $max_upload_size = $this->media_file_service->maxUploadFilesize();
@@ -58,17 +50,25 @@ final class AddMediaFile
         ]));
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
-    {
+    public function post(
+        ServerRequestInterface $request,
+        Tree $tree,
+        Media $media,
+        string $title,
+        string $type,
+        MediaFileLocation $file_location,
+        string|null $remote = null,
+        string|null $unused = null,
+        string|null $folder = null,
+        string|null $new_file = null,
+        bool|null $auto = null,
+    ): ResponseInterface {
         Auth::checkEditAccess($media);
-
-        $title  = Validator::parsedBody($request)->string('title');
-        $type   = Validator::parsedBody($request)->string('type');
 
         $type  = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->canonical($type);
         $title = Registry::elementFactory()->make('OBJE:FILE:TITL')->canonical($title);
 
-        $file = $this->media_file_service->uploadFile($request);
+        $file = $this->mediaFile($request, $tree, $file_location, $remote, $unused, $folder, $new_file, $auto);
 
         if ($file === '') {
             FlashMessages::addMessage(I18N::translate('There was an error uploading your file.'));

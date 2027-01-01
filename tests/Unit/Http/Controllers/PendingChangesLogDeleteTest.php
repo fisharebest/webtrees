@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Http\Controllers\PendingChangesLogDelete;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\PendingChangesService;
@@ -52,7 +53,7 @@ class PendingChangesLogDeleteTest extends TestCase
         }
 
         $controller = new PendingChangesLogDelete(new PendingChangesService(new GedcomImportService()));
-        $controller->post(self::createRequest(query: ['type' => 'accepted']), $tree);
+        $controller->post($tree, type: ChangeStatus::Accepted);
 
         self::assertSame(['pending'], DB::query()->from('change')->whereEqual('xref', 'I1')->pluck('status'));
     }

@@ -25,29 +25,19 @@ use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Family;
-use Fisharebest\Webtrees\Http\ViewResponseTrait;
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
 
-final class AddSpouseToIndividual
+final class AddSpouseToIndividual extends AbstractGedcomEdit
 {
-    use ViewResponseTrait;
-
-    public function __construct(
-        private GedcomEditService $gedcom_edit_service
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
+    public function get(Tree $tree, Individual $individual, LocalUrl|null $url = null): ResponseInterface
     {
         Auth::checkEditAccess($individual);
 
@@ -76,29 +66,41 @@ final class AddSpouseToIndividual
             'post_url'            => route(AddSpouseToIndividual::class, ['tree' => $tree, 'individual' => $individual]),
             'title'               => $individual->fullName() . ' - ' . $title,
             'tree'                => $tree,
-            'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $individual->url()),
+            'url'                 => $url->value ?? $individual->url(),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $ilevels
+     * @param array<mixed> $itags
+     * @param array<mixed> $ivalues
+     * @param array<mixed> $flevels
+     * @param array<mixed> $ftags
+     * @param array<mixed> $fvalues
+     */
+    public function post(
+        Tree $tree,
+        Individual $individual,
+        array $ilevels,
+        array $itags,
+        array $ivalues,
+        array $flevels = [],
+        array $ftags = [],
+        array $fvalues = [],
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
         Auth::checkEditAccess($individual);
 
+        $gedcom        = $this->formGedcom(Individual::RECORD_TYPE, $ilevels, $itags, $ivalues, 'i');
+        $family_gedcom = $this->formGedcom(Family::RECORD_TYPE, $flevels, $ftags, $fvalues, 'f');
+
         // Create the new spouse
-        $levels = Validator::parsedBody($request)->list('ilevels');
-        $tags   = Validator::parsedBody($request)->list('itags');
-        $values = Validator::parsedBody($request)->list('ivalues');
-        $gedcom = $this->gedcom_edit_service->editLinesToGedcom(Individual::RECORD_TYPE, $levels, $tags, $values);
         $spouse = $tree->createIndividual('0 @@ INDI' . $gedcom);
 
         // Create the new family
-        $levels = Validator::parsedBody($request)->list('flevels');
-        $tags   = Validator::parsedBody($request)->list('ftags');
-        $values = Validator::parsedBody($request)->list('fvalues');
-        $gedcom = $this->gedcom_edit_service->editLinesToGedcom(Family::RECORD_TYPE, $levels, $tags, $values);
         $i_link = "\n1 " . ($individual->sex() === Sex::Female ? 'WIFE' : 'HUSB') . ' @' . $individual->xref() . '@';
         $s_link = "\n1 " . ($individual->sex() !== Sex::Female ? 'WIFE' : 'HUSB') . ' @' . $spouse->xref() . '@';
-        $family = $tree->createFamily('0 @@ FAM' . $gedcom . $i_link . $s_link);
+        $family = $tree->createFamily('0 @@ FAM' . $family_gedcom . $i_link . $s_link);
 
         // Link the individual to the family
         $before = $this->famsFactOfLaterMarriage($individual, $family);
@@ -108,9 +110,7 @@ final class AddSpouseToIndividual
         $before = $this->famsFactOfLaterMarriage($spouse, $family);
         $spouse->createFact('1 FAMS @' . $family->xref() . '@', false, $before);
 
-        $url = Validator::parsedBody($request)->isLocalUrl()->string('url', $spouse->url());
-
-        return redirect($url);
+        return redirect($url->value ?? $spouse->url());
     }
 
     private function famsFactOfLaterMarriage(Individual $partner, Family $family): Fact | null

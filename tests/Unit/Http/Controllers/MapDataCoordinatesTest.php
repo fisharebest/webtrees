@@ -22,10 +22,15 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Controllers\MapDataCoordinates;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\PlaceLocation;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\LeafletJsService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Validate;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 
 use function view;
 
@@ -42,9 +47,8 @@ class MapDataCoordinatesTest extends TestCase
         ]);
         $leaflet = self::createStub(LeafletJsService::class);
         $leaflet->method('config')->willReturn((object) []);
-        $controller = new MapDataCoordinates($leaflet);
-        $request    = self::createRequest(query: ['place' => 'A & B, Region, Country']);
-        $html       = (string) $controller->get($request)->getBody();
+        $controller = new MapDataCoordinates($leaflet, new Validate());
+        $html       = (string) $controller->get('A & B, Region, Country')->getBody();
 
         self::assertStringContainsString('A &amp; B, Region, Country', $html);
         self::assertStringContainsString('data-wt-marker-position="[45,-60]"', $html);
@@ -60,16 +64,14 @@ class MapDataCoordinatesTest extends TestCase
     public function testInvalidCoordinatesDoNotCreatePlaces(): void
     {
         self::createDatabase();
-        $controller = new MapDataCoordinates(self::createStub(LeafletJsService::class));
-
-        foreach ([['91', '1'], ['1', '-181'], ['0', '0'], ['', '1']] as [$latitude, $longitude]) {
+        foreach ([['90.1', '1'], ['1', '-180.1'], ['0', '0'], ['', '1'], ['invalid', '1']] as [$latitude, $longitude]) {
             $request = self::createRequest(method: 'POST', params: [
                 'place'          => 'Village, Region',
                 'new_place_lati' => $latitude,
                 'new_place_long' => $longitude,
-            ]);
+            ])->withAttribute('route', new Route('/', MapDataCoordinates::class));
             try {
-                $controller->post($request);
+                Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
                 self::fail('Expected invalid coordinates to be rejected.');
             } catch (HttpBadRequestException) {
                 self::assertSame(0, DB::query(table: 'place_location')->count());
@@ -80,16 +82,16 @@ class MapDataCoordinatesTest extends TestCase
     public function testSaveCreatesHierarchyAndUpdatesOnlyTheNamedPlace(): void
     {
         self::createDatabase();
-        $controller = new MapDataCoordinates(self::createStub(LeafletJsService::class));
-        $place      = 'Village, Region, Country';
+        $place = 'Village, Region, Country';
         foreach (['12', '23.456789'] as $latitude) {
             $request = self::createRequest(method: 'POST', params: [
                 'place'          => $place,
                 'new_place_name' => 'Other',
                 'new_place_lati' => $latitude,
                 'new_place_long' => '-45',
-            ]);
-            self::assertSame(200, $controller->post($request)->getStatusCode());
+            ])->withAttribute('route', new Route('/', MapDataCoordinates::class));
+            $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+            self::assertSame(200, $response->getStatusCode());
         }
 
         $location = new PlaceLocation($place);

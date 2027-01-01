@@ -26,25 +26,33 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
+
+use function array_map;
+use function implode;
+use function preg_quote;
+use function preg_replace;
+use function redirect;
+use function route;
 
 final class SearchReplace
 {
     use ViewResponseTrait;
 
+    private const array CONTEXTS = ['all', 'name', 'place'];
+
     public function __construct(
-        private SearchService $search_service
+        private SearchService $search_service,
+        private Validate $validate,
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, string $context = 'all', string $replace = '', string $search = ''): ResponseInterface
     {
-        $context = Validator::queryParams($request)->string('context', 'all');
-        $replace = Validator::queryParams($request)->string('replace', '');
-        $search  = Validator::queryParams($request)->string('search', '');
-        $title   = I18N::translate('Search and replace');
+        $this->validate->inArray($context, self::CONTEXTS, 'context');
+
+        $title = I18N::translate('Search and replace');
 
         return $this->viewResponse('search-replace-page', [
             'context' => $context,
@@ -55,11 +63,10 @@ final class SearchReplace
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(Tree $tree, string $search, string $replace, string $context): ResponseInterface
     {
-        $search  = Validator::parsedBody($request)->string('search');
-        $replace = Validator::parsedBody($request)->string('replace');
-        $context = Validator::parsedBody($request)->string('context');
+        $this->validate->notEmpty($search, 'search');
+        $this->validate->inArray($context, self::CONTEXTS, 'context');
 
         switch ($context) {
             case 'all':

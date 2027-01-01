@@ -67,10 +67,8 @@ class UserPageBlockTest extends TestCase
                 return $module;
             });
 
-        $request = self::createRequest(query: ['block_id' => (string) $block_id], attributes: ['tree' => $tree]);
-
-        self::assertStringContainsString('Block content', (string) (new UserPageBlock($user, $home_page_service))->get($request, $tree)->getBody());
-        (new UserPageBlock($other_user, $home_page_service))->get($request, $tree);
+        self::assertStringContainsString('Block content', (string) (new UserPageBlock($user, $home_page_service))->get($tree, $block_id)->getBody());
+        (new UserPageBlock($other_user, $home_page_service))->get($tree, $block_id);
 
         self::assertSame([$block_id, 0], $block_ids);
     }

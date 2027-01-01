@@ -27,6 +27,8 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function route;
+
 #[CoversClass(Unconnected::class)]
 class UnconnectedTest extends TestCase
 {
@@ -48,15 +50,25 @@ class UnconnectedTest extends TestCase
         ]);
 
         $controller = new Unconnected(new GuestUser());
-        $request    = self::createRequest(attributes: ['tree' => $tree]);
-        $html       = (string) $controller->get($request, $tree)->getBody();
+        $html       = (string) $controller->get($tree)->getBody();
 
         self::assertStringContainsString('Isolated', $html);
         self::assertStringNotContainsString('Connected', $html);
 
-        $aliases_request = self::createRequest(query: ['aliases' => '1'], attributes: ['tree' => $tree]);
-        $aliases_html    = (string) $controller->get($aliases_request, $tree)->getBody();
+        $aliases_html = (string) $controller->get($tree, aliases: true)->getBody();
 
         self::assertStringNotContainsString('Isolated', $aliases_html);
+    }
+
+    public function testRedirectIncludesUncheckedFilters(): void
+    {
+        self::createDatabase();
+        $tree       = (new TreeService(new GedcomImportService()))->create('family', 'Family');
+        $controller = new Unconnected(new GuestUser());
+        $response   = $controller->post($tree, associates: true);
+
+        self::assertSame(route(Unconnected::class, [
+            'aliases' => false, 'associates' => true, 'tree' => $tree,
+        ]), $response->getHeaderLine('Location'));
     }
 }

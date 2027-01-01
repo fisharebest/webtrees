@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -27,10 +28,9 @@ use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function redirect;
 use function route;
 
 class CompactTreeChartModule extends AbstractModule implements ModuleChartInterface
@@ -104,11 +104,12 @@ class CompactTreeChartModule extends AbstractModule implements ModuleChartInterf
             ] + $parameters);
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
-        $user = Validator::attributes($request)->user();
-        $ajax = Validator::queryParams($request)->boolean('ajax', false);
-
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        Individual $individual,
+        bool $ajax = false,
+    ): ResponseInterface {
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
         if ($ajax) {
@@ -133,11 +134,11 @@ class CompactTreeChartModule extends AbstractModule implements ModuleChartInterf
         ]);
     }
 
-    public function post(Tree $tree, Individual $individual): ResponseInterface
+    public function post(Tree $tree, Individual $new_individual): ResponseInterface
     {
         return redirect(route(static::class, [
             'tree'       => $tree,
-            'individual' => $individual,
+            'individual' => $new_individual,
         ]));
     }
 }

@@ -22,18 +22,27 @@ namespace Fisharebest\Webtrees\Module;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\Mime;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function file_exists;
+use function file_get_contents;
+use function filemtime;
+use function pathinfo;
+use function preg_match;
+use function response;
+use function route;
 use function str_contains;
 use function strtoupper;
+
+use const PATHINFO_EXTENSION;
 
 /**
  * Trait ModuleCustomTrait - default implementation of ModuleCustomInterface
@@ -153,7 +162,7 @@ trait ModuleCustomTrait
     public function getAssetAction(ServerRequestInterface $request): ResponseInterface
     {
         // The file being requested.  e.g. "css/theme.css"
-        $asset = Validator::queryParams($request)->string('asset');
+        $asset = (new RequestQuery($request))->string('asset');
 
         // Do not allow requests that try to access parent folders.
         if (str_contains($asset, '..')) {

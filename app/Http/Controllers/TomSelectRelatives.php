@@ -26,9 +26,8 @@ use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function end;
 use function html_entity_decode;
@@ -38,13 +37,16 @@ use function view;
 
 final class TomSelectRelatives
 {
-    public function __construct(private RelationshipService $relationship_service)
-    {
+    public function __construct(
+        private RelationshipService $relationship_service,
+        private Validate $validate,
+    ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
+    public function get(Tree $tree, GedcomRecord $record, string $at): ResponseInterface
     {
-        $at     = Validator::queryParams($request)->isInArray(['', '@'])->string('at');
+        $this->validate->inArray($at, ['', '@'], 'at');
+
         $people = match (true) {
             $record instanceof Individual => [$record],
             $record instanceof Family     => $record->spouses()->filter(Individual::accessFilter())->values()->array(),

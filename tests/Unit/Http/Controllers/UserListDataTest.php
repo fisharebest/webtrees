@@ -43,8 +43,7 @@ class UserListDataTest extends TestCase
         $datatables_service = new DatatablesService();
         $user_service       = new UserService(new SystemClock());
         $controller         = new UserListData($user, $datatables_service, $user_service);
-        $request            = self::createRequest();
-        $response           = $controller->post($request);
+        $response           = $controller->post();
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
     }

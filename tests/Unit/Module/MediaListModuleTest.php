@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Module\MediaListModule;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -30,8 +31,10 @@ use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use ReflectionMethod;
 
 use function array_keys;
@@ -39,9 +42,14 @@ use function array_keys;
 #[CoversClass(MediaListModule::class)]
 class MediaListModuleTest extends TestCase
 {
-    public function testClass(): void
+    #[TestWith([0, ''])]
+    #[TestWith([201, ''])]
+    #[TestWith([20, 'invalid'])]
+    public function testInvalidFiltersAreRejectedBeforeRedirect(int $max, string $format): void
     {
-        self::assertTrue(class_exists(MediaListModule::class));
+        $module = new MediaListModule(new LinkedRecordService());
+        $this->expectException(HttpBadRequestException::class);
+        $module->post(self::createStub(Tree::class), 1, $max, '', '', $format);
     }
 
     public function testFiltersMediaByFolderFormatAndTitle(): void

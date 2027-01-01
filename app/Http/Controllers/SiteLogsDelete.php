@@ -20,9 +20,9 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\LogDateRange;
 use Fisharebest\Webtrees\Services\SiteLogsService;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
 
@@ -33,9 +33,16 @@ final class SiteLogsDelete
     ) {
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $matching_logs = $this->site_logs_service->logsQuery($request);
+    public function post(
+        string $tree,
+        string $from,
+        string $to,
+        string $type,
+        string $text,
+        string $ip,
+        string $username,
+    ): ResponseInterface {
+        $matching_logs = $this->site_logs_service->logsQuery($tree, new LogDateRange($from, $to), $type, $text, $ip, $username);
 
         DB::query(table: 'log')
             ->whereInSubquery('log_id', DB::query()->select('log_id')->fromSub($matching_logs, 'matching_logs'))

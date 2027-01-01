@@ -24,10 +24,10 @@ use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\PlaceLocation;
 use Fisharebest\Webtrees\Services\MapDataService;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function addcslashes;
 use function array_reverse;
+use function array_shift;
 use function array_unshift;
 use function count;
 use function implode;
@@ -41,14 +41,12 @@ final class MapDataExportGeoJson
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(int|null $parent_id = null): ResponseInterface
     {
-        $parent_id = $request->getAttribute('parent_id');
-
         if ($parent_id === null) {
             $parent = new PlaceLocation('');
         } else {
-            $parent = $this->map_data_service->findById((int) $parent_id);
+            $parent = $this->map_data_service->findById($parent_id);
         }
 
         $hierarchy = [];

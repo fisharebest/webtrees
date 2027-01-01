@@ -26,10 +26,9 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\EmailService;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\SiteUser;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Webtrees\Webtrees;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
 use function filter_var;
@@ -48,6 +47,7 @@ final class EmailPreferences
     public function __construct(
         private UserInterface $user,
         private EmailService $email_service,
+        private Validate $validate,
     ) {
     }
 
@@ -58,18 +58,18 @@ final class EmailPreferences
 
         $title = I18N::translate('Sending email');
 
-        $SMTP_ACTIVE    = Site::getPreference('SMTP_ACTIVE');
-        $SMTP_AUTH      = Site::getPreference('SMTP_AUTH');
-        $SMTP_AUTH_USER = Site::getPreference('SMTP_AUTH_USER');
-        $SMTP_DISP_NAME = Site::getPreference('SMTP_DISP_NAME');
-        $SMTP_FROM_NAME = Site::getPreference('SMTP_FROM_NAME');
-        $SMTP_HELO      = Site::getPreference('SMTP_HELO');
-        $SMTP_HOST      = Site::getPreference('SMTP_HOST');
-        $SMTP_PORT      = Site::getPreference('SMTP_PORT');
-        $SMTP_SSL       = Site::getPreference('SMTP_SSL');
-        $DKIM_DOMAIN    = Site::getPreference('DKIM_DOMAIN');
-        $DKIM_SELECTOR  = Site::getPreference('DKIM_SELECTOR');
-        $DKIM_KEY       = Site::getPreference('DKIM_KEY');
+        $smtp_active    = Site::getPreference('SMTP_ACTIVE');
+        $smtp_auth      = Site::getPreference('SMTP_AUTH');
+        $smtp_auth_user = Site::getPreference('SMTP_AUTH_USER');
+        $smtp_disp_name = Site::getPreference('SMTP_DISP_NAME');
+        $smtp_from_name = Site::getPreference('SMTP_FROM_NAME');
+        $smtp_helo      = Site::getPreference('SMTP_HELO');
+        $smtp_host      = Site::getPreference('SMTP_HOST');
+        $smtp_port      = Site::getPreference('SMTP_PORT');
+        $smtp_ssl       = Site::getPreference('SMTP_SSL');
+        $dkim_domain    = Site::getPreference('DKIM_DOMAIN');
+        $dkim_selector  = Site::getPreference('DKIM_SELECTOR');
+        $dkim_key       = Site::getPreference('DKIM_KEY');
 
         $hostname = gethostname() !== false ? gethostname() : 'localhost';
         $ip       = gethostbyname($hostname);
@@ -79,13 +79,13 @@ final class EmailPreferences
         }
 
         // Defaults
-        $SMTP_PORT      = $SMTP_PORT !== '' ? $SMTP_PORT : '25';
-        $SMTP_HELO      = $SMTP_HELO !== '' ? $SMTP_HELO : $hostname;
-        $SMTP_FROM_NAME = $SMTP_FROM_NAME !== '' ? $SMTP_FROM_NAME : ('no-reply@' . $SMTP_HELO);
-        $SMTP_DISP_NAME = $SMTP_DISP_NAME !== '' ? $SMTP_DISP_NAME : Webtrees::NAME;
+        $smtp_port      = $smtp_port !== '' ? $smtp_port : '25';
+        $smtp_helo      = $smtp_helo !== '' ? $smtp_helo : $hostname;
+        $smtp_from_name = $smtp_from_name !== '' ? $smtp_from_name : ('no-reply@' . $smtp_helo);
+        $smtp_disp_name = $smtp_disp_name !== '' ? $smtp_disp_name : Webtrees::NAME;
 
-        $smtp_from_name_valid = $this->email_service->isValidEmail($SMTP_FROM_NAME);
-        $smtp_helo_valid      = filter_var($SMTP_HELO, FILTER_VALIDATE_DOMAIN);
+        $smtp_from_name_valid = $this->email_service->isValidEmail($smtp_from_name);
+        $smtp_helo_valid      = filter_var($smtp_helo, FILTER_VALIDATE_DOMAIN);
 
         $this->layout = 'layouts/administration';
 
@@ -95,53 +95,60 @@ final class EmailPreferences
             'title'                  => $title,
             'smtp_helo_valid'        => $smtp_helo_valid,
             'smtp_from_name_valid'   => $smtp_from_name_valid,
-            'SMTP_ACTIVE'            => $SMTP_ACTIVE,
-            'SMTP_AUTH'              => $SMTP_AUTH,
-            'SMTP_AUTH_USER'         => $SMTP_AUTH_USER,
-            'SMTP_DISP_NAME'         => $SMTP_DISP_NAME,
-            'SMTP_FROM_NAME'         => $SMTP_FROM_NAME,
-            'SMTP_HELO'              => $SMTP_HELO,
-            'SMTP_HOST'              => $SMTP_HOST,
-            'SMTP_PORT'              => $SMTP_PORT,
-            'SMTP_SSL'               => $SMTP_SSL,
-            'DKIM_DOMAIN'            => $DKIM_DOMAIN,
-            'DKIM_SELECTOR'          => $DKIM_SELECTOR,
-            'DKIM_KEY'               => $DKIM_KEY,
+            'smtp_active'            => $smtp_active,
+            'smtp_auth'              => $smtp_auth,
+            'smtp_auth_user'         => $smtp_auth_user,
+            'smtp_disp_name'         => $smtp_disp_name,
+            'smtp_from_name'         => $smtp_from_name,
+            'smtp_helo'              => $smtp_helo,
+            'smtp_host'              => $smtp_host,
+            'smtp_port'              => $smtp_port,
+            'smtp_ssl'               => $smtp_ssl,
+            'dkim_domain'            => $dkim_domain,
+            'dkim_selector'          => $dkim_selector,
+            'dkim_key'               => $dkim_key,
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $active        = Validator::parsedBody($request)->string('SMTP_ACTIVE');
-        $disp_name     = Validator::parsedBody($request)->string('SMTP_DISP_NAME');
-        $from_name     = Validator::parsedBody($request)->string('SMTP_FROM_NAME');
-        $host          = Validator::parsedBody($request)->string('SMTP_HOST');
-        $port          = Validator::parsedBody($request)->string('SMTP_PORT');
-        $auth          = Validator::parsedBody($request)->string('SMTP_AUTH');
-        $auth_user     = Validator::parsedBody($request)->string('SMTP_AUTH_USER');
-        $auth_pass     = Validator::parsedBody($request)->string('SMTP_AUTH_PASS');
-        $ssl           = Validator::parsedBody($request)->string('SMTP_SSL');
-        $helo          = Validator::parsedBody($request)->string('SMTP_HELO');
-        $dkim_domain   = Validator::parsedBody($request)->string('DKIM_DOMAIN');
-        $dkim_selector = Validator::parsedBody($request)->string('DKIM_SELECTOR');
-        $dkim_key      = Validator::parsedBody($request)->string('DKIM_KEY');
-        $test          = Validator::parsedBody($request)->boolean('test', false);
+    public function post(
+        string $smtp_active,
+        string $smtp_disp_name,
+        string $smtp_from_name,
+        string $smtp_host,
+        int|null $smtp_port,
+        bool $smtp_auth,
+        string $smtp_auth_user,
+        string $smtp_auth_pass,
+        string $smtp_ssl,
+        string $smtp_helo,
+        string $dkim_domain,
+        string $dkim_selector,
+        string $dkim_key,
+        bool $test = false,
+    ): ResponseInterface {
+        $this->validate->inArrayKeys($smtp_active, $this->email_service->mailTransportOptions(), 'smtp_active');
+        $this->validate->inArrayKeys($smtp_ssl, $this->email_service->mailSslOptions(), 'smtp_ssl');
+        $this->validate->notEmpty($smtp_disp_name, 'smtp_disp_name');
+        $this->validate->notEmpty($smtp_from_name, 'smtp_from_name');
+        if ($smtp_port !== null) {
+            $this->validate->between($smtp_port, 1, 65535, 'smtp_port');
+        }
 
-        Site::setPreference('SMTP_ACTIVE', $active);
-        Site::setPreference('SMTP_DISP_NAME', $disp_name);
-        Site::setPreference('SMTP_FROM_NAME', $from_name);
-        Site::setPreference('SMTP_HOST', $host);
-        Site::setPreference('SMTP_PORT', $port);
-        Site::setPreference('SMTP_AUTH', $auth);
-        Site::setPreference('SMTP_AUTH_USER', $auth_user);
-        Site::setPreference('SMTP_SSL', $ssl);
-        Site::setPreference('SMTP_HELO', $helo);
+        Site::setPreference('SMTP_ACTIVE', $smtp_active);
+        Site::setPreference('SMTP_DISP_NAME', $smtp_disp_name);
+        Site::setPreference('SMTP_FROM_NAME', $smtp_from_name);
+        Site::setPreference('SMTP_HOST', $smtp_host);
+        Site::setPreference('SMTP_PORT', (string) $smtp_port);
+        Site::setPreference('SMTP_AUTH', (string) (int) $smtp_auth);
+        Site::setPreference('SMTP_AUTH_USER', $smtp_auth_user);
+        Site::setPreference('SMTP_SSL', $smtp_ssl);
+        Site::setPreference('SMTP_HELO', $smtp_helo);
         Site::setPreference('DKIM_DOMAIN', $dkim_domain);
         Site::setPreference('DKIM_SELECTOR', $dkim_selector);
         Site::setPreference('DKIM_KEY', $dkim_key);
 
-        if ($auth_pass !== '') {
-            Site::setPreference('SMTP_AUTH_PASS', $auth_pass);
+        if ($smtp_auth_pass !== '') {
+            Site::setPreference('SMTP_AUTH_PASS', $smtp_auth_pass);
         }
 
         FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');

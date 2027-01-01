@@ -74,7 +74,7 @@ use const STREAM_FILTER_WRITE;
  */
 class GedcomExportService
 {
-    private const array ACCESS_LEVELS = [
+    public const array ACCESS_LEVELS = [
         'gedadmin' => AccessLevel::Manager,
         'user'     => AccessLevel::Member,
         'visitor'  => AccessLevel::Public,

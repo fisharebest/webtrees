@@ -47,7 +47,9 @@ class FamilyTreeFavoritesModuleTest extends TestCase
         $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
         Auth::login($user);
 
-        $tree = (new TreeService(new GedcomImportService()))->create('test', 'Test');
+        $trees      = new TreeService(new GedcomImportService());
+        $tree       = $trees->create('test', 'Test');
+        $other_tree = $trees->create('other', 'Other');
 
         $tree_favorite_id = DB::query(table: 'favorite')->insertGetId([
             'gedcom_id'     => $tree->id(),
@@ -68,7 +70,11 @@ class FamilyTreeFavoritesModuleTest extends TestCase
             attributes: ['tree' => $tree],
         )->withAttribute('user', $user);
 
-        (new FamilyTreeFavoritesModule())->postDeleteFavoriteAction($request);
+        $module = new FamilyTreeFavoritesModule();
+        $module->postDeleteFavoriteAction($request->withAttribute('tree', $other_tree));
+        self::assertSame(1, DB::query(table: 'favorite')->whereEqual('favorite_id', $tree_favorite_id)->count());
+
+        $module->postDeleteFavoriteAction($request);
 
         self::assertSame(0, DB::query(table: 'favorite')->whereEqual('favorite_id', $tree_favorite_id)->count());
         self::assertSame(1, DB::query(table: 'favorite')->whereEqual('favorite_id', $user_favorite_id)->count());

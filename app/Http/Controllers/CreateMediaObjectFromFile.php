@@ -19,13 +19,12 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\MediaFileService;
 use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -37,13 +36,14 @@ final class CreateMediaObjectFromFile
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $file  = Validator::parsedBody($request)->string('file');
-        $type  = Validator::parsedBody($request)->string('type');
-        $title = Validator::parsedBody($request)->string('title');
-        $note  = Validator::parsedBody($request)->string('note');
-
+    public function post(
+        Tree $tree,
+        string $file,
+        string $type,
+        string $title,
+        string $note,
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
         $file  = Registry::elementFactory()->make('OBJE:FILE')->canonical($file);
         $note  = Registry::elementFactory()->make('OBJE:NOTE')->canonical($note);
         $type  = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->canonical($type);
@@ -56,8 +56,6 @@ final class CreateMediaObjectFromFile
         // Accept the new record.  Rejecting it would leave the filesystem out-of-sync with the genealogy
         $this->pending_changes_service->acceptRecord($record);
 
-        $url = Validator::parsedBody($request)->isLocalUrl()->string('url', $record->url());
-
-        return redirect($url);
+        return redirect($url->value ?? $record->url());
     }
 }

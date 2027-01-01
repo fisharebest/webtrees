@@ -22,42 +22,30 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Http\Middleware\BadBotBlocker;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validate;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UriInterface;
 
 use function response;
-
-use const PHP_URL_PATH;
+use function route;
+use function view;
 
 final class RobotsTxt
 {
-    private const array DISALLOWED_PATHS = [
-        'admin',
-        'manager',
-        'moderator',
-        'editor',
-        'account',
-    ];
-
     public function __construct(
         private TreeService $tree_service,
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(UriInterface $base_url): ResponseInterface
     {
-        $base_url = Validator::attributes($request)->string('base_url');
-        $trees    = $this->tree_service->all()->map(static fn (Tree $tree): string => $tree->name());
+        $trees = $this->tree_service->all()->map(static fn (Tree $tree): string => $tree->name());
 
         $data = [
-            'bad_user_agents'  => BadBotBlocker::BAD_ROBOTS,
-            'base_url'         => $base_url,
-            'base_path'        => parse_url($base_url, PHP_URL_PATH) ?? '',
-            'disallowed_paths' => self::DISALLOWED_PATHS,
-            'sitemap_url'      => route(SitemapIndexXml::class),
-            'trees'            => $trees,
+            'bad_user_agents' => BadBotBlocker::BAD_ROBOTS,
+            'base_url'        => (string) $base_url,
+            'base_path'       => $base_url->getPath(),
+            'sitemap_url'     => route(SitemapIndexXml::class),
+            'trees'           => $trees,
         ];
 
         return response(view('robots-txt', $data))

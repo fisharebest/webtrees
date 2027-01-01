@@ -24,9 +24,13 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Note;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
+
+use function preg_replace;
+use function redirect;
+use function str_replace;
+use function str_starts_with;
+use function strtr;
 
 final class EditNote
 {
@@ -43,27 +47,25 @@ final class EditNote
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Note $note): ResponseInterface
+    public function post(Tree $tree, Note $note, string $text): ResponseInterface
     {
         Auth::checkEditAccess($note);
 
-        $NOTE = Validator::parsedBody($request)->string('NOTE');
-
         // Convert HTML line endings to GEDCOM continuations
-        $NOTE = strtr($NOTE, ["\r\n" => "\n1 CONT "]);
+        $text = strtr($text, ["\r\n" => "\n1 CONT "]);
 
-        if ($NOTE === '' || str_starts_with($NOTE, "\n")) {
+        if ($text === '' || str_starts_with($text, "\n")) {
             $separator = '';
         } else {
             $separator = ' ';
         }
 
         // "\" and "$" are significant in preg replacement strings, so escape them.
-        $NOTE = str_replace(['\\', '$'], ['\\\\', '\\$'], $NOTE);
+        $text = str_replace(['\\', '$'], ['\\\\', '\\$'], $text);
 
         $gedrec = preg_replace(
             '/^0 @' . $note->xref() . '@ NOTE.*(\n1 CONT.*)*/',
-            '0 @' . $note->xref() . '@ NOTE' . $separator . $NOTE,
+            '0 @' . $note->xref() . '@ NOTE' . $separator . $text,
             $note->gedcom()
         );
 

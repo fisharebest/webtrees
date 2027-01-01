@@ -19,34 +19,21 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function redirect;
-use function route;
 use function view;
 
 final class ModulesCharts extends AbstractModuleComponent
 {
+    protected const string COMPONENT = ModuleChartInterface::class;
+
     public function get(): ResponseInterface
     {
         return $this->listComponents(
-            ModuleChartInterface::class,
             view('icons/chart') . ' ' . I18N::translate('Charts'),
             ''
         );
-    }
-
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $this->updateStatus(ModuleChartInterface::class, $request);
-        $this->updateAccessLevel(ModuleChartInterface::class, $request);
-
-        FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
-
-        return redirect(route(self::class));
     }
 }

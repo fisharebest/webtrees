@@ -25,7 +25,6 @@ use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Log;
 use Fisharebest\Webtrees\Services\UserService;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
 
@@ -36,10 +35,8 @@ final class DeleteUser
     ) {
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(int $user_id): ResponseInterface
     {
-        $user_id = (int) $request->getAttribute('user_id');
-
         $user = $this->user_service->find($user_id);
 
         if ($user === null) {

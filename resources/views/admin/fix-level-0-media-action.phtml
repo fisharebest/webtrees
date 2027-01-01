@@ -16,9 +16,9 @@ use Fisharebest\Webtrees\Media;
 
 <button
 class="btn btn-primary btn-small mb-1 wt-fix-button"
-data-wt-confirm="<?= I18N::translate('Move the media object?') ?>"
+data-confirm="<?= e(I18N::translate('Move the media object?')) ?>"
 data-fact-id="<?= e($fact->id()) ?>"
-data-tree-id="<?= e($individual->tree()->id()) ?>"
+data-tree-name="<?= e($individual->tree()->name()) ?>"
 data-individual-xref="<?= e($individual->xref()) ?>"
 data-media-xref="<?= e($media->xref()) ?>"
 type="button"

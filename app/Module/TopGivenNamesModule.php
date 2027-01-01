@@ -19,12 +19,15 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Statistics;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ServerRequestInterface;
+
+use const PHP_INT_MAX;
 
 class TopGivenNamesModule extends AbstractModule implements ModuleBlockInterface
 {
@@ -129,8 +132,13 @@ class TopGivenNamesModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $num        = Validator::parsedBody($request)->integer('num');
-        $info_style = Validator::parsedBody($request)->string('infoStyle');
+        $fields     = new RequestBody($request);
+        $validate   = new Validate();
+        $num        = $fields->integer('num');
+        $info_style = $fields->string('infoStyle');
+
+        $validate->between($num, 1, PHP_INT_MAX, 'num');
+        $validate->inArrayKeys($info_style, $this->infoStyles(), 'infoStyle');
 
         $this->setBlockSetting($block_id, 'num', (string) $num);
         $this->setBlockSetting($block_id, 'infoStyle', $info_style);
@@ -144,17 +152,21 @@ class TopGivenNamesModule extends AbstractModule implements ModuleBlockInterface
         $num        = (int) $this->getBlockSetting($block_id, 'num', self::DEFAULT_NUMBER);
         $info_style = $this->getBlockSetting($block_id, 'infoStyle', self::DEFAULT_STYLE);
 
-        $info_styles = [
+        return view('modules/top10-givnnames/config', [
+            'info_style'  => $info_style,
+            'info_styles' => $this->infoStyles(),
+            'num'         => $num,
+        ]);
+    }
+
+    /** @return array<string,string> */
+    private function infoStyles(): array
+    {
+        return [
             /* I18N: An option in a list-box */
             'list'  => I18N::translate('list'),
             /* I18N: An option in a list-box */
             'table' => I18N::translate('table'),
         ];
-
-        return view('modules/top10-givnnames/config', [
-            'info_style'  => $info_style,
-            'info_styles' => $info_styles,
-            'num'         => $num,
-        ]);
     }
 }

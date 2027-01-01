@@ -19,33 +19,21 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleMapLinkInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function redirect;
-use function route;
 use function view;
 
 final class ModulesMapLinks extends AbstractModuleComponent
 {
+    protected const string COMPONENT = ModuleMapLinkInterface::class;
+
     public function get(): ResponseInterface
     {
         return $this->listComponents(
-            ModuleMapLinkInterface::class,
             view('icons/location') . ' ' . I18N::translate('Map links'),
             I18N::translate('Show the location of an event on an external map.')
         );
-    }
-
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $this->updateStatus(ModuleMapLinkInterface::class, $request);
-
-        FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
-
-        return redirect(route(self::class));
     }
 }

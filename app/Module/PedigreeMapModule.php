@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
@@ -32,9 +33,8 @@ use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Services\LeafletJsService;
 use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_key_exists;
 use function intdiv;
@@ -137,11 +137,13 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
-        $user        = Validator::attributes($request)->user();
-        $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
-
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        Individual $individual,
+        int $generations,
+    ): ResponseInterface {
+        $this->validateOptions($generations);
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
         $map = view('modules/pedigree-map/chart', [
@@ -251,12 +253,22 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
         return $geojson;
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
+    public function post(
+        Tree $tree,
+        Individual $new_individual,
+        int $new_generations,
+    ): ResponseInterface {
+        $this->validateOptions($new_generations);
+
         return redirect(route(static::class, [
             'tree'        => $tree,
-            'individual'  => $individual,
-            'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
+            'individual'  => $new_individual,
+            'generations' => $new_generations,
         ]));
+    }
+
+    private function validateOptions(int $generations): void
+    {
+        (new Validate())->between($generations, self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS, 'generations');
     }
 }

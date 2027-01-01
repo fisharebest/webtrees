@@ -19,33 +19,21 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleMapAutocompleteInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function redirect;
-use function route;
 use function view;
 
 final class ModulesMapAutocomplete extends AbstractModuleComponent
 {
+    protected const string COMPONENT = ModuleMapAutocompleteInterface::class;
+
     public function get(): ResponseInterface
     {
         return $this->listComponents(
-            ModuleMapAutocompleteInterface::class,
             view('icons/search') . ' ' . I18N::translate('Autocomplete'),
             I18N::translate('Search for place names in an external database.')
         );
-    }
-
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $this->updateStatus(ModuleMapAutocompleteInterface::class, $request);
-
-        FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
-
-        return redirect(route(self::class));
     }
 }

@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Middleware;
 
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
@@ -30,26 +31,12 @@ class ClientIp extends \Middlewares\ClientIp
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         // The configuration comes from config.ini.php, via request attributes.
-        $trusted_headers = $this->getCommaSeparatedAttribute($request, 'trusted_headers');
-        $trusted_proxies = $this->getCommaSeparatedAttribute($request, 'trusted_proxies');
+        $attributes      = new RequestAttributes($request);
+        $trusted_headers = $attributes->has('trusted_headers') ? explode(',', $attributes->string('trusted_headers')) : [];
+        $trusted_proxies = $attributes->has('trusted_proxies') ? explode(',', $attributes->string('trusted_proxies')) : [];
 
         $this->proxy($trusted_proxies, $trusted_headers);
 
         return parent::process($request, $handler);
-    }
-
-    /**
-     *
-     * @return array<string>
-     */
-    private function getCommaSeparatedAttribute(ServerRequestInterface $request, string $attribute): array
-    {
-        $value = $request->getAttribute($attribute);
-
-        if ($value === null) {
-            return [];
-        }
-
-        return explode(',', $value);
     }
 }

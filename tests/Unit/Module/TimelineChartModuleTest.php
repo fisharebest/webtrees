@@ -20,12 +20,19 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
 use DOMDocument;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Module\TimelineChartModule;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
+
+use function route;
 
 #[CoversClass(TimelineChartModule::class)]
 class TimelineChartModuleTest extends TestCase
@@ -42,9 +49,29 @@ class TimelineChartModuleTest extends TestCase
         return $module->chartHtml($tree);
     }
 
-    public function testClassExists(): void
+    public function testAddingAnIndividualKeepsTheExistingTimeline(): void
     {
-        self::assertTrue(class_exists(TimelineChartModule::class));
+        self::createDatabase();
+        $import = new GedcomImportService();
+        $tree   = (new TreeService($import))->create('timeline', 'Timeline');
+        $import->importRecord("0 @I2@ INDI\n1 DEAT Y", $tree, true);
+        (new TimelineChartModule())->boot();
+        $request = self::createRequest('POST', query: ['xrefs' => [1 => 'I1', 3 => 'I1']], params: ['add' => 'I2'], attributes: ['tree' => $tree, 'scale' => '20'])
+            ->withAttribute('route', new Route('/', TimelineChartModule::class));
+        $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+
+        self::assertSame(route(TimelineChartModule::class, ['tree' => $tree, 'scale' => 20, 'xrefs' => ['I1', 'I2']]), $response->getHeaderLine('Location'));
+    }
+
+    public function testAddingAnIndividualRejectsInvalidScale(): void
+    {
+        self::createDatabase();
+        $tree = Registry::container()->get(TreeService::class)->create('timeline', 'Timeline');
+        $individual = Registry::individualFactory()->make('X1', $tree);
+        self::assertNotNull($individual);
+
+        $this->expectException(HttpBadRequestException::class);
+        (new TimelineChartModule())->post($tree, 0, $individual);
     }
 
     public function testCoincidentEventsShareAnAnchorButNotALabelPosition(): void

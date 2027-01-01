@@ -23,18 +23,19 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Exceptions\FileUploadException;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\PlaceLocation;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\MapDataService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\StorageAttributes;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Psr\Http\Message\StreamFactoryInterface;
+use Psr\Http\Message\UploadedFileInterface;
 
 use function array_filter;
 use function array_reverse;
@@ -51,8 +52,10 @@ use function rewind;
 use function route;
 use function str_contains;
 use function stream_get_contents;
+use function strtr;
 
 use const JSON_THROW_ON_ERROR;
+use const PATHINFO_BASENAME;
 use const PATHINFO_EXTENSION;
 use const UPLOAD_ERR_NO_FILE;
 use const UPLOAD_ERR_OK;
@@ -62,7 +65,7 @@ final class MapDataImport
     use ViewResponseTrait;
 
     public function __construct(
-        private StreamFactoryInterface $stream_factory,
+        private Validate $validate,
     ) {
     }
 
@@ -70,42 +73,31 @@ final class MapDataImport
     {
         $this->layout = 'layouts/administration';
 
-        $data_filesystem      = Registry::filesystem()->data();
-        $data_filesystem_name = Registry::filesystem()->dataName();
-
-        try {
-            $files = $data_filesystem->listContents('places')
-                ->filter(static function (StorageAttributes $attributes): bool {
-                    $extension = pathinfo($attributes->path(), PATHINFO_EXTENSION);
-
-                    return $extension === 'csv' || $extension === 'geojson';
-                })
-                ->map(static fn (StorageAttributes $attributes): string => pathinfo($attributes->path(), PATHINFO_BASENAME))
-                ->toArray();
-        } catch (FilesystemException) {
-            $files = [];
-        }
-
-        $files = (new Collection($files))->sort();
-
         return $this->viewResponse('admin/map-import-form', [
-            'folder' => $data_filesystem_name . MapDataService::PLACES_FOLDER,
+            'folder' => Registry::filesystem()->dataName() . MapDataService::PLACES_FOLDER,
             'title'  => I18N::translate('Import geographic data'),
-            'files'  => $files,
+            'files'  => $this->serverFiles(),
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $source  = Validator::parsedBody($request)->isInArray(['client', 'server'])->string('source');
-        $options = Validator::parsedBody($request)->isInArray(['add', 'addupdate', 'update'])->string('options');
+    public function post(
+        ServerRequestInterface $request,
+        string $source,
+        string $options,
+        string $server_file = '',
+    ): ResponseInterface {
+        $this->validate->inArray($source, ['client', 'server'], 'source');
+        $this->validate->inArray($options, ['add', 'addupdate', 'update'], 'options');
 
         $places = [];
         $url    = route(MapDataList::class, ['parent_id' => 0]);
-        $fp     = null;
 
         if ($source === 'client') {
             $client_file = $request->getUploadedFiles()['client_file'] ?? null;
+
+            if ($client_file !== null && !$client_file instanceof UploadedFileInterface) {
+                throw new HttpBadRequestException();
+            }
 
             if ($client_file === null || $client_file->getError() === UPLOAD_ERR_NO_FILE) {
                 FlashMessages::addMessage(I18N::translate('No file was received.'), 'danger');
@@ -118,19 +110,15 @@ final class MapDataImport
             }
 
             $fp = $client_file->getStream()->detach();
-        }
-
-        if ($source === 'server') {
-            $server_file = Validator::parsedBody($request)->string('server_file');
-
+        } else {
             if ($server_file === '') {
                 FlashMessages::addMessage(I18N::translate('No file was received.'), 'danger');
 
                 return redirect(route(self::class));
             }
 
-            $resource = Registry::filesystem()->data()->readStream('places/' . $server_file);
-            $fp       = $this->stream_factory->createStreamFromResource($resource)->detach();
+            $this->validate->inArray($server_file, $this->serverFiles()->array(), 'server_file');
+            $fp = Registry::filesystem()->data()->readStream(MapDataService::PLACES_FOLDER . $server_file);
         }
 
         if ($fp === null) {
@@ -212,5 +200,24 @@ final class MapDataImport
         );
 
         return redirect($url);
+    }
+
+    /** @return Collection<string> */
+    private function serverFiles(): Collection
+    {
+        try {
+            $files = Registry::filesystem()->data()->listContents(MapDataService::PLACES_FOLDER)
+                ->filter(static function (StorageAttributes $attributes): bool {
+                    $extension = pathinfo($attributes->path(), PATHINFO_EXTENSION);
+
+                    return $attributes->isFile() && ($extension === 'csv' || $extension === 'geojson');
+                })
+                ->map(static fn (StorageAttributes $attributes): string => pathinfo($attributes->path(), PATHINFO_BASENAME))
+                ->toArray();
+        } catch (FilesystemException) {
+            $files = [];
+        }
+
+        return (new Collection($files))->sort();
     }
 }

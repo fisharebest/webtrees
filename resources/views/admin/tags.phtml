@@ -67,7 +67,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_NAME_NPFX', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_NPFX')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'NAME_NPFX', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_NPFX')]) ?>
                 </td>
             </tr>
 
@@ -81,7 +81,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_NAME_SPFX', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_SPFX')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'NAME_SPFX', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_SPFX')]) ?>
                 </td>
             </tr>
 
@@ -95,7 +95,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_NAME_NSFX', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_NSFX')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'NAME_NSFX', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_NSFX')]) ?>
                 </td>
             </tr>
 
@@ -107,7 +107,7 @@ use Fisharebest\Webtrees\Site;
                     <code dir="ltr">NAME:NICK</code>
                 </td>
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_NAME_NICK', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_NICK')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'NAME_NICK', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_NICK')]) ?>
                 </td>
             </tr>
 
@@ -121,7 +121,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_NAME_FONE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_FONE')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'NAME_FONE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_FONE')]) ?>
                 </td>
             </tr>
 
@@ -135,7 +135,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_NAME_ROMN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_ROMN')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'NAME_ROMN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_ROMN')]) ?>
                 </td>
             </tr>
 
@@ -149,7 +149,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_NAME_NOTE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_NOTE')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'NAME_NOTE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_NOTE')]) ?>
                 </td>
             </tr>
 
@@ -163,7 +163,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_NAME_SOUR', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_SOUR')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'NAME_SOUR', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_NAME_SOUR')]) ?>
                 </td>
             </tr>
         </tbody>
@@ -197,7 +197,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_PLAC_MAP', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_PLAC_MAP')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'PLAC_MAP', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_PLAC_MAP')]) ?>
                 </td>
             </tr>
 
@@ -211,7 +211,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_PLAC_FONE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_PLAC_FONE')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'PLAC_FONE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_PLAC_FONE')]) ?>
                 </td>
             </tr>
 
@@ -225,7 +225,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_PLAC_ROMN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_PLAC_ROMN')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'PLAC_ROMN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_PLAC_ROMN')]) ?>
                 </td>
             </tr>
 
@@ -239,7 +239,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_PLAC_NOTE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_PLAC_NOTE')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'PLAC_NOTE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_PLAC_NOTE')]) ?>
                 </td>
             </tr>
 
@@ -255,7 +255,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_PLAC_FORM', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_PLAC_FORM')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'PLAC_FORM', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_PLAC_FORM')]) ?>
                 </td>
             </tr>
         </tbody>
@@ -289,7 +289,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_ADDR_PHON', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ADDR_PHON')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'ADDR_PHON', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ADDR_PHON')]) ?>
                 </td>
             </tr>
 
@@ -303,7 +303,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_ADDR_WWW', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ADDR_WWW')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'ADDR_WWW', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ADDR_WWW')]) ?>
                 </td>
             </tr>
 
@@ -317,7 +317,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_ADDR_EMAIL', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ADDR_EMAIL')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'ADDR_EMAIL', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ADDR_EMAIL')]) ?>
                 </td>
             </tr>
         </tbody>
@@ -351,7 +351,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_SOUR_EVEN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SOUR_EVEN')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'SOUR_EVEN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SOUR_EVEN')]) ?>
                 </td>
             </tr>
 
@@ -364,7 +364,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_SOUR_DATE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SOUR_DATE')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'SOUR_DATE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SOUR_DATE')]) ?>
                 </td>
             </tr>
 
@@ -378,7 +378,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_SOUR_NOTE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SOUR_NOTE')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'SOUR_NOTE', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SOUR_NOTE')]) ?>
                 </td>
             </tr>
 
@@ -392,7 +392,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_SOUR_QUAY', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SOUR_QUAY')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'SOUR_QUAY', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SOUR_QUAY')]) ?>
                 </td>
             </tr>
         </tbody>
@@ -431,7 +431,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_SOUR_DATA', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SOUR_DATA')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'SOUR_DATA', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SOUR_DATA')]) ?>
                 </td>
             </tr>
         </tbody>
@@ -465,7 +465,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_BIRT_FAMC', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_BIRT_FAMC')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'BIRT_FAMC', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_BIRT_FAMC')]) ?>
                 </td>
             </tr>
 
@@ -479,7 +479,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_RELI', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_RELI')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'RELI', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_RELI')]) ?>
                 </td>
             </tr>
 
@@ -493,7 +493,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_BAPM', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_BAPM')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'BAPM', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_BAPM')]) ?>
                 </td>
             </tr>
 
@@ -511,7 +511,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_CHR', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_CHR')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'CHR', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_CHR')]) ?>
                 </td>
             </tr>
 
@@ -529,7 +529,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_FCOM', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_FCOM')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'FCOM', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_FCOM')]) ?>
                 </td>
             </tr>
 
@@ -543,7 +543,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_ORDN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ORDN')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'ORDN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ORDN')]) ?>
                 </td>
             </tr>
 
@@ -561,7 +561,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_BARM', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_BARM')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'BARM', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_BARM')]) ?>
                 </td>
             </tr>
 
@@ -575,7 +575,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_ALIA', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ALIA')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'ALIA', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ALIA')]) ?>
                 </td>
             </tr>
 
@@ -589,7 +589,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_ASSO', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ASSO')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'ASSO', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ASSO')]) ?>
                 </td>
             </tr>
 
@@ -603,7 +603,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_ENGA', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ENGA')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'ENGA', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ENGA')]) ?>
                 </td>
             </tr>
 
@@ -617,7 +617,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_MARB', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_MARB')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'MARB', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_MARB')]) ?>
                 </td>
             </tr>
 
@@ -631,7 +631,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_MARC', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_MARC')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'MARC', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_MARC')]) ?>
                 </td>
             </tr>
 
@@ -645,7 +645,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_MARL', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_MARL')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'MARL', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_MARL')]) ?>
                 </td>
             </tr>
 
@@ -659,7 +659,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_MARS', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_MARS')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'MARS', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_MARS')]) ?>
                 </td>
             </tr>
 
@@ -673,7 +673,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_ANUL', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ANUL')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'ANUL', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ANUL')]) ?>
                 </td>
             </tr>
 
@@ -687,7 +687,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_DIVF', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_DIVF')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'DIVF', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_DIVF')]) ?>
                 </td>
             </tr>
 
@@ -701,7 +701,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_FAM_RESI', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_FAM_RESI')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'FAM_RESI', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_FAM_RESI')]) ?>
                 </td>
             </tr>
 
@@ -715,7 +715,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_FAM_CENS', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_FAM_CENS')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'FAM_CENS', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_FAM_CENS')]) ?>
                 </td>
             </tr>
         </tbody>
@@ -769,7 +769,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_LDS', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_LDS')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'LDS', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_LDS')]) ?>
                 </td>
             </tr>
         </tbody>
@@ -803,7 +803,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_AFN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_AFN')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'AFN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_AFN')]) ?>
                 </td>
             </tr>
 
@@ -817,7 +817,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_IDNO', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_IDNO')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'IDNO', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_IDNO')]) ?>
                 </td>
             </tr>
 
@@ -831,7 +831,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_SSN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SSN')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'SSN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SSN')]) ?>
                 </td>
             </tr>
 
@@ -845,7 +845,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_RFN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_RFN')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'RFN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_RFN')]) ?>
                 </td>
             </tr>
 
@@ -859,7 +859,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_REFN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_REFN')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'REFN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_REFN')]) ?>
                 </td>
             </tr>
 
@@ -873,7 +873,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_RIN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_RIN')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'RIN', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_RIN')]) ?>
                 </td>
             </tr>
         </tbody>
@@ -909,7 +909,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_SUBM', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SUBM')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'SUBM', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_SUBM')]) ?>
                 </td>
             </tr>
 
@@ -927,7 +927,7 @@ use Fisharebest\Webtrees\Site;
                 </td>
 
                 <td>
-                    <?= view('components/checkbox-inline', ['name' => 'HIDE_ANCI', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ANCI')]) ?>
+                    <?= view('components/checkbox-inline', ['name' => 'hidden_tags[]', 'value' => 'ANCI', 'label' => I18N::translate('hide'), 'checked' => (bool) Site::getPreference('HIDE_ANCI')]) ?>
                 </td>
             </tr>
         </tbody>

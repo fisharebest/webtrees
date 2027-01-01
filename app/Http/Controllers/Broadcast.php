@@ -21,10 +21,11 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\MessageService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -39,16 +40,14 @@ final class Broadcast
     public function __construct(
         private UserInterface $user,
         private MessageService $message_service,
+        private Validate $validate,
     ) {
     }
 
     public function get(string $to): ResponseInterface
     {
         $recipient_types = $this->message_service->recipientTypes();
-        // Validate that 'to' is a valid recipient type key
-        if (!isset($recipient_types[$to])) {
-            $to = array_key_first($recipient_types);
-        }
+        $this->validate->inArrayKeys($to, $recipient_types, 'to');
 
         $title = $recipient_types[$to];
 
@@ -62,19 +61,17 @@ final class Broadcast
         ]);
     }
 
-    public function post(ServerRequestInterface $request, string $to): ResponseInterface
-    {
-        $ip      = Validator::attributes($request)->string('client-ip');
-        $body    = Validator::parsedBody($request)->isNotEmpty()->string('body');
-        $subject = Validator::parsedBody($request)->isNotEmpty()->string('subject');
+    public function post(
+        ServerRequestInterface $request,
+        string $to,
+        string $body,
+        string $subject,
+    ): ResponseInterface {
+        $this->validate->inArrayKeys($to, $this->message_service->recipientTypes(), 'to');
+        $this->validate->notEmpty($body, 'body');
+        $this->validate->notEmpty($subject, 'subject');
 
-        if ($body === '' || $subject === '') {
-            return redirect(route(self::class, [
-                'body'    => $body,
-                'subject' => $subject,
-                'to'      => $to,
-            ]));
-        }
+        $ip = (new RequestAttributes($request))->string('client-ip');
 
         foreach ($this->message_service->recipientUsers($to) as $to_user) {
             if ($this->message_service->deliverMessage($this->user, $to_user, $subject, $body, '', $ip)) {

@@ -19,35 +19,21 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleSidebarInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function redirect;
-use function route;
 use function view;
 
 final class ModulesSidebars extends AbstractModuleComponent
 {
+    protected const string COMPONENT = ModuleSidebarInterface::class;
+
     public function get(): ResponseInterface
     {
         return $this->listComponents(
-            ModuleSidebarInterface::class,
             view('icons/sidebar') . ' ' . I18N::translate('Sidebars'),
             ''
         );
-    }
-
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $this->updateStatus(ModuleSidebarInterface::class, $request);
-        $this->updateOrder(ModuleSidebarInterface::class, 'sidebar_order', $request);
-        $this->updateAccessLevel(ModuleSidebarInterface::class, $request);
-
-        FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
-
-        return redirect(route(self::class));
     }
 }

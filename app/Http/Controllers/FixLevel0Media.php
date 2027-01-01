@@ -23,22 +23,14 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Media;
-use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Tree;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
 
 final class FixLevel0Media
 {
     use ViewResponseTrait;
-
-    public function __construct(
-        private TreeService $tree_service,
-    ) {
-    }
 
     public function get(): ResponseInterface
     {
@@ -49,30 +41,22 @@ final class FixLevel0Media
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(Tree $tree, Individual $individual, Media $media, string $fact_id): ResponseInterface
     {
-        $fact_id   = Validator::parsedBody($request)->string('fact_id');
-        $indi_xref = Validator::parsedBody($request)->isXref()->string('indi_xref');
-        $obje_xref = Validator::parsedBody($request)->isXref()->string('obje_xref');
-        $tree_id   = Validator::parsedBody($request)->integer('tree_id');
+        foreach ($individual->facts() as $fact) {
+            if ($fact->id() !== $fact_id) {
+                continue;
+            }
 
-        $tree       = $this->tree_service->find($tree_id);
-        $individual = Registry::individualFactory()->make($indi_xref, $tree);
-        $media      = Registry::mediaFactory()->make($obje_xref, $tree);
+            $individual->updateFact($fact_id, $fact->gedcom() . "\n2 OBJE @" . $media->xref() . '@', false);
 
-        if ($individual instanceof Individual && $media instanceof Media) {
-            foreach ($individual->facts() as $fact1) {
-                if ($fact1->id() === $fact_id) {
-                    $individual->updateFact($fact_id, $fact1->gedcom() . "\n2 OBJE @" . $obje_xref . '@', false);
-
-                    foreach ($individual->facts(['OBJE']) as $fact2) {
-                        if ($fact2->target() === $media) {
-                            $individual->deleteFact($fact2->id(), false);
-                        }
-                    }
-                    break;
+            foreach ($individual->facts(['OBJE']) as $link) {
+                if ($link->target() === $media) {
+                    $individual->deleteFact($link->id(), false);
                 }
             }
+
+            break;
         }
 
         return response();

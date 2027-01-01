@@ -40,6 +40,32 @@ class UserFavoritesModuleTest extends TestCase
         self::assertTrue(class_exists(UserFavoritesModule::class));
     }
 
+    public function testDeleteOnlyRemovesPersonalFavoritesInCurrentTree(): void
+    {
+        self::createDatabase();
+        $user = (new UserService(new SystemClock()))->create('user', 'User', 'user@example.com', 'secret');
+        Auth::login($user);
+        $trees      = new TreeService(new GedcomImportService());
+        $tree       = $trees->create('test', 'Test');
+        $other_tree = $trees->create('other', 'Other');
+        $module     = new UserFavoritesModule();
+        $request    = self::createRequest('POST', params: [
+            'type'  => 'url',
+            'url'   => 'https://example.org/',
+            'title' => '',
+            'note'  => '',
+        ], attributes: ['tree' => $tree])->withAttribute('user', $user);
+        $module->postAddFavoriteAction($request);
+        $favorite = $module->getFavorites($tree, $user)[0];
+        $request  = $request->withQueryParams(['favorite_id' => $favorite->favorite_id]);
+
+        $module->postDeleteFavoriteAction($request->withAttribute('tree', $other_tree));
+        self::assertCount(1, $module->getFavorites($tree, $user));
+
+        $module->postDeleteFavoriteAction($request);
+        self::assertSame([], $module->getFavorites($tree, $user));
+    }
+
     public function testEditOnlyUpdatesOwnUrlFavoriteInCurrentTree(): void
     {
         self::createDatabase();

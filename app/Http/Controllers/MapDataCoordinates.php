@@ -23,11 +23,9 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\PlaceLocation;
 use Fisharebest\Webtrees\Services\LeafletJsService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function abs;
 use function response;
 use function round;
 use function route;
@@ -35,14 +33,17 @@ use function view;
 
 final class MapDataCoordinates
 {
-    public function __construct(private readonly LeafletJsService $leaflet_js_service)
-    {
+    public function __construct(
+        private readonly LeafletJsService $leaflet_js_service,
+        private readonly Validate $validate,
+    ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(string $place): ResponseInterface
     {
-        $place     = Validator::queryParams($request)->isNotEmpty()->string('place');
-        $location  = new PlaceLocation($place);
+        $location = new PlaceLocation($place);
+        $this->validate->notEmpty($location->locationName(), 'place');
+
         $bounds    = $location->boundingRectangle();
         $exists    = $location->exists();
         $latitude  = $exists ? $location->latitude() : null;
@@ -62,19 +63,15 @@ final class MapDataCoordinates
         ]));
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(string $place, float $new_place_lati, float $new_place_long): ResponseInterface
     {
-        $input     = Validator::parsedBody($request);
-        $latitude  = $input->float('new_place_lati');
-        $longitude = $input->float('new_place_long');
-        $location  = new PlaceLocation($input->isNotEmpty()->string('place'));
+        $location = new PlaceLocation($place);
+        $this->validate->notEmpty($location->locationName(), 'place');
+        $this->validate->between($new_place_lati, -90, 90, 'new_place_lati');
+        $this->validate->between($new_place_long, -180, 180, 'new_place_long');
 
-        if ($location->locationName() === '' || abs($latitude) > 90 || abs($longitude) > 180) {
-            throw new HttpBadRequestException();
-        }
-
-        $latitude  = round($latitude, 5);
-        $longitude = round($longitude, 5);
+        $latitude  = round($new_place_lati, 5);
+        $longitude = round($new_place_long, 5);
 
         // As in the control panel, only top-level places may be at 0,0.
         if ($latitude === 0.0 && $longitude === 0.0 && $location->parent()->locationName() !== '') {

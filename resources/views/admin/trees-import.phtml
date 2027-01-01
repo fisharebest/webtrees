@@ -111,12 +111,12 @@ use Fisharebest\Collection\Collection;
     </div>
 
     <div class="row mb-3">
-        <label for="GEDCOM_MEDIA_PATH" class="col-sm-3">
+        <label for="gedcom_media_path" class="col-sm-3">
             <?= /* I18N: A media path (e.g. c:\aaa\bbb\ccc\ddd.jpeg) in a GEDCOM file */ I18N::translate('Remove the GEDCOM media path from filenames') ?>
         </label>
 
         <div class="col-sm-9">
-            <input class="form-control" dir="ltr" id="GEDCOM_MEDIA_PATH" maxlength="255" name="GEDCOM_MEDIA_PATH" type="text" value="<?= e($gedcom_media_path) ?>">
+            <input class="form-control" dir="ltr" id="gedcom_media_path" maxlength="255" name="gedcom_media_path" type="text" value="<?= e($gedcom_media_path) ?>">
             <div class="form-text">
                 <?= /* I18N: Help text for the “GEDCOM media path” configuration setting. A “path” is something like “C:\Documents\Genealogy\Photos\John_Smith.jpeg” */ I18N::translate('Some genealogy software creates GEDCOM files that contain media filenames with full paths. These paths will not exist on the web-server. To allow webtrees to find the file, the first part of the path must be removed.') ?>
                 <?= /* I18N: Help text for the “GEDCOM media path” configuration setting. %s are all folder names */ I18N::translate('For example, if the GEDCOM file contains %1$s and webtrees expects to find %2$s in the media folder, then you would need to remove %3$s.', '<code>C:\\Documents\\family\\photo.jpeg</code>', '<code>family/photo.jpeg</code>', '<code>C:\\Documents\\</code>') ?>

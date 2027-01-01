@@ -24,29 +24,31 @@ use Fisharebest\Encoding\ASCII;
 use Fisharebest\Encoding\UTF16BE;
 use Fisharebest\Encoding\UTF8;
 use Fisharebest\Encoding\Windows1252;
-use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Services\GedcomExportService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 final class ExportGedcomClient
 {
-    use ViewResponseTrait;
-
     public function __construct(
         private GedcomExportService $gedcom_export_service,
+        private Validate $validate,
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $filename     = Validator::parsedBody($request)->string('filename');
-        $format       = Validator::parsedBody($request)->isInArray(['gedcom', 'zip', 'zipmedia', 'gedzip'])->string('format');
-        $privacy      = Validator::parsedBody($request)->isInArray(['none', 'gedadmin', 'user', 'visitor'])->string('privacy');
-        $encoding     = Validator::parsedBody($request)->isInArray([UTF8::NAME, UTF16BE::NAME, ANSEL::NAME, ASCII::NAME, Windows1252::NAME])->string('encoding');
-        $line_endings = Validator::parsedBody($request)->isInArray(['CRLF', 'LF'])->string('line_endings');
+    public function post(
+        Tree $tree,
+        string $filename,
+        string $format,
+        string $privacy,
+        string $encoding,
+        string $line_endings,
+    ): ResponseInterface {
+        $this->validate->inArray($format, ['gedcom', 'zip', 'zipmedia', 'gedzip'], 'format');
+        $this->validate->inArray($privacy, ['none', 'gedadmin', 'user', 'visitor'], 'privacy');
+        $this->validate->inArray($encoding, [UTF8::NAME, UTF16BE::NAME, ANSEL::NAME, ASCII::NAME, Windows1252::NAME], 'encoding');
+        $this->validate->inArray($line_endings, ['CRLF', 'LF'], 'line_endings');
 
         return $this->gedcom_export_service->downloadResponse($tree, true, $encoding, $privacy, $line_endings, $filename, $format);
     }

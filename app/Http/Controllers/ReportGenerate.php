@@ -27,17 +27,19 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Report\HtmlRenderer;
 use Fisharebest\Webtrees\Report\ParserGenerate;
 use Fisharebest\Webtrees\Report\PdfRenderer;
+use Fisharebest\Webtrees\Report\ReportDestination;
+use Fisharebest\Webtrees\Report\ReportFormat;
+use Fisharebest\Webtrees\Report\ReportOptions;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Webtrees\Webtrees;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function addcslashes;
 use function redirect;
 use function response;
 use function route;
+use function strtolower;
 use function view;
 
 final class ReportGenerate
@@ -48,8 +50,18 @@ final class ReportGenerate
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, string $report): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $varnames
+     * @param array<mixed> $vars
+     */
+    public function get(
+        Tree $tree,
+        string $report,
+        ReportFormat $format,
+        ReportDestination $destination,
+        array $varnames = [],
+        array $vars = [],
+    ): ResponseInterface {
         $module = $this->module_service->findByName($report);
 
         if (!$module instanceof ModuleReportInterface) {
@@ -58,67 +70,38 @@ final class ReportGenerate
 
         Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);
 
-        $varnames = Validator::queryParams($request)->list('varnames');
-        $vars     = Validator::queryParams($request)->array('vars');
+        $options = new ReportOptions($format, $destination, $varnames, $vars);
 
-        // Ensure we have an empty value for checkboxes in the report options.
-        foreach ($varnames as $name) {
-            $vars[$name] = $vars[$name] ?? '';
+        $this->user->setPreference('default-report-destination', $destination->value);
+        $this->user->setPreference('default-report-format', $format->value);
+
+        $renderer = match ($format) {
+            ReportFormat::Html => new HtmlRenderer(),
+            ReportFormat::Pdf  => new PdfRenderer(),
+        };
+        $parser = new ParserGenerate(
+            report:    $module->resourcesFolder() . $module->xmlFilename(),
+            renderer:  $renderer,
+            vars:      $options->variables(),
+            tree:      $tree,
+            author:    Webtrees::NAME . ' ' . Webtrees::VERSION,
+            timestamp: Registry::timestampFactory()->now(),
+        );
+        $parser->process();
+
+        $response = match ($format) {
+            ReportFormat::Html => response(view('layouts/report', [
+                'content' => $renderer->output(),
+                'title'   => $module->title(),
+            ])),
+            ReportFormat::Pdf => response($renderer->output(), HttpStatusCode::OK, ['content-type' => 'application/pdf']),
+        };
+
+        if ($destination === ReportDestination::Download) {
+            $filename = addcslashes($report, '"') . '.' . strtolower($format->value);
+            $response = $response->withHeader('content-disposition', 'attachment; filename="' . $filename . '"');
         }
 
-        $xml_filename = $module->resourcesFolder() . $module->xmlFilename();
-        $format       = Validator::queryParams($request)->string('format');
-        $destination  = Validator::queryParams($request)->string('destination');
-
-        $this->user->setPreference('default-report-destination', $destination);
-        $this->user->setPreference('default-report-format', $format);
-
-        switch ($format) {
-            default:
-            case 'HTML':
-                $renderer = new HtmlRenderer();
-                $parser = new ParserGenerate(
-                    report:    $xml_filename,
-                    renderer:  $renderer,
-                    vars:      $vars,
-                    tree:      $tree,
-                    author:    Webtrees::NAME . ' ' . Webtrees::VERSION,
-                    timestamp: Registry::timestampFactory()->now(),
-                );
-                $parser->process();
-                $html = $renderer->output();
-
-                $response = response(view('layouts/report', [
-                    'content' => $html,
-                    'title'   => $module->title(),
-                ]));
-
-                if ($destination === 'download') {
-                    $response = $response->withHeader('content-disposition', 'attachment; filename="' . addcslashes($report, '"') . '.html"');
-                }
-
-                return $response;
-
-            case 'PDF':
-                $renderer = new PdfRenderer();
-                $parser = new ParserGenerate(
-                    report:    $xml_filename,
-                    renderer:  $renderer,
-                    vars:      $vars,
-                    tree:      $tree,
-                    author:    Webtrees::NAME . ' ' . Webtrees::VERSION,
-                    timestamp: Registry::timestampFactory()->now(),
-                );
-                $parser->process();
-                $pdf = $renderer->output();
-
-                $headers = ['content-type' => 'application/pdf'];
-
-                if ($destination === 'download') {
-                    $headers['content-disposition'] = 'attachment; filename="' . addcslashes($report, '"') . '.pdf"';
-                }
-
-                return response($pdf, HttpStatusCode::OK, $headers);
-        }
+        return $response;
     }
 }

@@ -22,9 +22,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 final class UserListPage
 {
@@ -35,10 +33,9 @@ final class UserListPage
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(string $filter = ''): ResponseInterface
     {
         $this->layout = 'layouts/administration';
-        $filter = Validator::queryParams($request)->string('filter', '');
 
         $page_size = (int) $this->user->getPreference(' admin_users_page_size', '10');
 

@@ -25,14 +25,13 @@ use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use InvalidArgumentException;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\FilesystemReader;
 use League\Flysystem\StorageAttributes;
-use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UploadedFileInterface;
 use RuntimeException;
 
 use function addcslashes;
@@ -140,98 +139,68 @@ class MediaFileService
     }
 
     /**
-     * Store an uploaded file (or URL), either to be added to a media object
-     * or to create a media object.
+     * Store an uploaded media file.
      *
      * @return string The value to be stored in the 'FILE' field of the media object.
      * @throws FilesystemException
      */
-    public function uploadFile(ServerRequestInterface $request): string
-    {
-        $tree          = Validator::attributes($request)->tree();
-        $file_location = Validator::parsedBody($request)->string('file_location');
-
-        switch ($file_location) {
-            case 'url':
-                $remote = Validator::parsedBody($request)->string('remote');
-
-                if (str_contains($remote, '://')) {
-                    return $remote;
-                }
-
-                return '';
-
-            case 'unused':
-                $unused = Validator::parsedBody($request)->string('unused');
-
-                if ($tree->mediaFilesystem()->fileExists($unused)) {
-                    return $unused;
-                }
-
-                return '';
-
-            case 'upload':
-                $folder   = Validator::parsedBody($request)->string('folder');
-                $auto     = Validator::parsedBody($request)->string('auto');
-                $new_file = Validator::parsedBody($request)->string('new_file');
-
-                $uploaded_file = $request->getUploadedFiles()['file'] ?? null;
-
-                if ($uploaded_file === null || $uploaded_file->getError() !== UPLOAD_ERR_OK) {
-                    throw new FileUploadException($uploaded_file);
-                }
-
-                // The filename
-                $new_file = strtr($new_file, ['\\' => '/']);
-                if ($new_file !== '' && !str_contains($new_file, '/')) {
-                    $file = $new_file;
-                } else {
-                    $file = $uploaded_file->getClientFilename();
-                }
-
-                // The folder
-                $folder = strtr($folder, ['\\' => '/']);
-                $folder = trim($folder, '/');
-                if ($folder !== '') {
-                    $folder .= '/';
-                }
-
-                $tmp = strpbrk($folder . $file, self::BLOCKED_CHARACTERS);
-
-                if ($tmp !== false) {
-                    $message = I18N::translate('Filenames are not allowed to contain the character “%s”.', $tmp[0]);
-                    FlashMessages::addMessage($message);
-
-                    return '';
-                }
-
-                $extension = pathinfo($file, PATHINFO_EXTENSION);
-
-                if (in_array(strtolower($extension), self::BLOCKED_EXTENSIONS, true)) {
-                    $message = I18N::translate('Filenames are not allowed to have the extension “%s”.', $extension);
-                    FlashMessages::addMessage($message);
-
-                    return '';
-                }
-
-                // Generate a unique name for the file?
-                if ($auto === '1' || $tree->mediaFilesystem()->fileExists($folder . $file)) {
-                    $folder = '';
-                    $file   = sha1((string) $uploaded_file->getStream()) . '.' . $extension;
-                }
-
-                try {
-                    $tree->mediaFilesystem()->writeStream($folder . $file, $uploaded_file->getStream()->detach());
-
-                    return $folder . $file;
-                } catch (RuntimeException | InvalidArgumentException) {
-                    FlashMessages::addMessage(I18N::translate('There was an error uploading your file.'));
-
-                    return '';
-                }
+    public function uploadFile(
+        Tree $tree,
+        UploadedFileInterface|null $uploaded_file,
+        string $folder,
+        string $new_file,
+        bool $auto,
+    ): string {
+        if ($uploaded_file === null || $uploaded_file->getError() !== UPLOAD_ERR_OK) {
+            throw new FileUploadException($uploaded_file);
         }
 
-        return '';
+        $new_file = strtr($new_file, ['\\' => '/']);
+        if ($new_file !== '' && !str_contains($new_file, '/')) {
+            $file = $new_file;
+        } else {
+            $file = $uploaded_file->getClientFilename();
+        }
+
+        $folder = strtr($folder, ['\\' => '/']);
+        $folder = trim($folder, '/');
+        if ($folder !== '') {
+            $folder .= '/';
+        }
+
+        $tmp = strpbrk($folder . $file, self::BLOCKED_CHARACTERS);
+
+        if ($tmp !== false) {
+            $message = I18N::translate('Filenames are not allowed to contain the character “%s”.', $tmp[0]);
+            FlashMessages::addMessage($message);
+
+            return '';
+        }
+
+        $extension = pathinfo($file, PATHINFO_EXTENSION);
+
+        if (in_array(strtolower($extension), self::BLOCKED_EXTENSIONS, true)) {
+            $message = I18N::translate('Filenames are not allowed to have the extension “%s”.', $extension);
+            FlashMessages::addMessage($message);
+
+            return '';
+        }
+
+        // Generate a unique name for the file?
+        if ($auto || $tree->mediaFilesystem()->fileExists($folder . $file)) {
+            $folder = '';
+            $file   = sha1((string) $uploaded_file->getStream()) . '.' . $extension;
+        }
+
+        try {
+            $tree->mediaFilesystem()->writeStream($folder . $file, $uploaded_file->getStream()->detach());
+
+            return $folder . $file;
+        } catch (RuntimeException | InvalidArgumentException) {
+            FlashMessages::addMessage(I18N::translate('There was an error uploading your file.'));
+
+            return '';
+        }
     }
 
     /**

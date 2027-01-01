@@ -37,17 +37,19 @@ use Fisharebest\Webtrees\Http\Controllers\TreePage;
 use Fisharebest\Webtrees\Http\Controllers\TreePageEdit;
 use Fisharebest\Webtrees\Http\Controllers\UserPage;
 use Fisharebest\Webtrees\Http\Controllers\UserPageEdit;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\ScalarConverter;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function count;
 use function in_array;
+use function is_string;
 use function route;
 use function view;
 
@@ -185,7 +187,7 @@ trait ModuleThemeTrait
     public function menuChangeBlocks(Tree $tree): Menu|null
     {
         $request = Registry::container()->get(ServerRequestInterface::class);
-        $route   = Validator::attributes($request)->route();
+        $route   = (new RequestAttributes($request))->route();
 
         if (Auth::check() && $route->controller === UserPage::class) {
             return new Menu(I18N::translate('Customize this page'), route(UserPageEdit::class, ['tree' => $tree]), 'menu-change-blocks');
@@ -247,9 +249,11 @@ trait ModuleThemeTrait
         $request = Registry::container()->get(ServerRequestInterface::class);
 
         // Return to this page after login...
-        $redirect = Validator::queryParams($request)->string('url', (string) $request->getUri());
-        $tree     = Validator::attributes($request)->treeOptional();
-        $route    = Validator::attributes($request)->route();
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->optionalTree();
+        $route      = $attributes->route();
+        $url        = $request->getQueryParams()['url'] ?? null;
+        $redirect   = is_string($url) ? (new ScalarConverter())->castToString($url) : (string) $request->getUri();
 
         // ...but switch from the tree-page to the user-page
         if ($route->controller === TreePage::class) {

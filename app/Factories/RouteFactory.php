@@ -21,10 +21,10 @@ namespace Fisharebest\Webtrees\Factories;
 
 use Fisharebest\Webtrees\Contracts\RouteFactoryInterface;
 use Fisharebest\Webtrees\Html;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\Http\Routing\RouteCollection;
 use Fisharebest\Webtrees\Http\Routing\UrlGenerator;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function array_map;
@@ -48,23 +48,20 @@ class RouteFactory implements RouteFactoryInterface
      */
     public function route(string $route_name, array $parameters = []): string
     {
-        $request  = Registry::container()->get(ServerRequestInterface::class);
-        $base_url = Validator::attributes($request)->string('base_url');
+        $attributes = new RequestAttributes(Registry::container()->get(ServerRequestInterface::class));
+        $base_url   = $attributes->baseUrl();
 
         // Map booleans to integers for URL generation.
         $parameters = array_map(static fn ($var) => is_bool($var) ? (int) $var : $var, $parameters);
 
         $url_generator = Registry::container()->get(UrlGenerator::class);
 
-        if (Validator::attributes($request)->boolean('rewrite_urls', false)) {
+        if ($attributes->boolean('rewrite_urls', false)) {
             // Generate the pretty URL (includes query string for non-path parameters).
             $url = $url_generator->generate($route_name, $parameters);
 
             // Make it absolute.
-            $base_path = parse_url($base_url, PHP_URL_PATH);
-            $base_path = is_string($base_path) ? $base_path : '';
-
-            return $base_url . substr($url, strlen($base_path));
+            return $base_url . substr($url, strlen($base_url->getPath()));
         }
 
         [$url, $query] = $url_generator->generateParts($route_name, $parameters);

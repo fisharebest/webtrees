@@ -20,11 +20,11 @@ use Fisharebest\Webtrees\Tree;
 
 <form method="post" action="<?= e(route(LinkChildToFamily::class, ['tree' => $tree, 'individual' => $individual])) ?>" class="wt-page-content">
     <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="famid">
+        <label class="col-sm-3 col-form-label" for="family">
             <?= I18N::translate('Family') ?>
         </label>
         <div class="col-sm-9">
-            <?= view('components/select-family', ['name' => 'famid', 'tree' => $tree]) ?>
+            <?= view('components/select-family', ['name' => 'family', 'tree' => $tree]) ?>
         </div>
     </div>
 
@@ -33,7 +33,7 @@ use Fisharebest\Webtrees\Tree;
             <?= Registry::elementFactory()->make('INDI:FAMC:PEDI')->label() ?>
         </label>
         <div class="col-sm-9">
-            <?= Registry::elementFactory()->make('INDI:FAMC:PEDI')->edit('PEDI', 'PEDI', '', $tree) ?>
+            <?= Registry::elementFactory()->make('INDI:FAMC:PEDI')->edit('PEDI', 'pedigree', '', $tree) ?>
             <div class="form-text">
                 <?= I18N::translate('A child may have more than one set of parents. The relationship between the child and the parents can be biological, legal, or based on local culture and tradition. If no pedigree is specified, then a biological relationship will be assumed.') ?>
             </div>

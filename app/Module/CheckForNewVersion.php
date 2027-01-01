@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\EmailService;
 use Fisharebest\Webtrees\Services\UpgradeService;
@@ -72,6 +73,7 @@ class CheckForNewVersion extends AbstractModule implements MiddlewareInterface
                 Site::setPreference('LATEST_WT_VERSION_EMAIL', $latest_version);
 
                 $old_language = I18N::languageTag();
+                $base_url     = (string) (new RequestAttributes($request))->baseUrl();
 
                 foreach ($this->user_service->administrators() as $administrator) {
                     I18N::init($administrator->getPreference(UserInterface::PREF_LANGUAGE, 'en-US'));
@@ -84,12 +86,12 @@ class CheckForNewVersion extends AbstractModule implements MiddlewareInterface
                         view('emails/new-version-text', [
                             'latest_version' => $latest_version,
                             'recipient'      => $administrator,
-                            'url'            => $request->getAttribute('base_url', ''),
+                            'url'            => $base_url,
                         ]),
                         view('emails/new-version-html', [
                             'latest_version' => $latest_version,
                             'recipient'      => $administrator,
-                            'url'            => $request->getAttribute('base_url', ''),
+                            'url'            => $base_url,
                         ])
                     );
                 }

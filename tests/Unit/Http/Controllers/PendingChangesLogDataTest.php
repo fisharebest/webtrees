@@ -19,15 +19,55 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Enums\ChangeStatus;
+use Fisharebest\Webtrees\GuestUser;
 use Fisharebest\Webtrees\Http\Controllers\PendingChangesLogData;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+
+use function json_decode;
+
+use const JSON_THROW_ON_ERROR;
 
 #[CoversClass(PendingChangesLogData::class)]
 class PendingChangesLogDataTest extends TestCase
 {
-    public function testClass(): void
+    public function testSortsFilteredChangesByUsername(): void
     {
-        self::assertTrue(class_exists(PendingChangesLogData::class));
+        self::createDatabase();
+        Registry::container()->set(UserInterface::class, new GuestUser());
+        $tree = Registry::container()->get(TreeService::class)->create('family', 'Family');
+        $users = Registry::container()->get(UserService::class);
+
+        foreach (['alice', 'bob'] as $name) {
+            $user = $users->create($name, $name, $name . '@example.org', 'secret');
+            foreach (['accepted', 'pending'] as $status) {
+                DB::query(table: 'change')->insert([
+                    'change_time' => DB::now(),
+                    'gedcom_id'   => $tree->id(),
+                    'xref'        => 'I1',
+                    'status'      => $status,
+                    'old_gedcom'  => '',
+                    'new_gedcom'  => '0 @I1@ INDI',
+                    'user_id'     => $user->id(),
+                ]);
+            }
+        }
+
+        $response = Registry::container()->get(PendingChangesLogData::class)->post(
+            $tree,
+            type: ChangeStatus::Accepted,
+            length: 1,
+            order: [['column' => '5', 'dir' => 'desc']],
+        );
+        $data = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(2, $data['recordsTotal']);
+        self::assertCount(1, $data['data']);
+        self::assertSame('bob', $data['data'][0][5]);
     }
 }

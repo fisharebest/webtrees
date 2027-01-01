@@ -19,15 +19,31 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Services;
 
+use DateTimeImmutable;
+use Fisharebest\Webtrees\Clock\FrozenClock;
+use Fisharebest\Webtrees\Services\CaptchaService;
+use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Fisharebest\Webtrees\Services\CaptchaService;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[CoversClass(CaptchaService::class)]
 class CaptchaServiceTest extends TestCase
 {
-    public function testClass(): void
+    /** @param array<string,mixed> $fields */
+    #[TestWith([['first' => 'answer', 'second' => 'answer'], false])]
+    #[TestWith([['first' => 'answer'], true])]
+    #[TestWith([['first' => ['answer'], 'second' => 'answer'], true])]
+    public function testRequiresBothPostedValuesAndConsumesChallenge(array $fields, bool $is_robot): void
     {
-        self::assertTrue(class_exists(CaptchaService::class));
+        $service = new CaptchaService(new FrozenClock(new DateTimeImmutable('@104')));
+        $request = self::createRequest('POST', query: ['second' => 'answer'])->withParsedBody($fields);
+        Session::put('captcha-t', 100.0);
+        Session::put('captcha-x', 'first');
+        Session::put('captcha-y', 'second');
+        Session::put('captcha-z', 'answer');
+
+        self::assertSame($is_robot, $service->isRobot($request));
+        self::assertTrue($service->isRobot($request));
     }
 }

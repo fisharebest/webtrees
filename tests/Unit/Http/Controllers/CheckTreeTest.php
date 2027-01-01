@@ -66,8 +66,7 @@ class CheckTreeTest extends TestCase
 
         $php_service = new PhpService();
         $controller  = new CheckTree(new Gedcom(), new TimeoutService($php_service, new SystemClock()), new MemoryService($php_service));
-        $request     = self::createRequest(attributes: ['tree' => $tree]);
-        $html        = (string) $controller->get($request, $tree)->getBody();
+        $html        = (string) $controller->get($tree)->getBody();
 
         self::assertStringContainsString('LATEST_CHANGE', $html);
         self::assertStringNotContainsString('OLDER_CHANGE', $html);
@@ -86,8 +85,7 @@ class CheckTreeTest extends TestCase
 
         $php_service = new PhpService();
         $controller  = new CheckTree(new Gedcom(), new TimeoutService($php_service, new SystemClock()), new MemoryService($php_service));
-        $request     = self::createRequest(attributes: ['tree' => $tree]);
-        $html        = (string) $controller->get($request, $tree)->getBody();
+        $html        = (string) $controller->get($tree)->getBody();
 
         self::assertStringContainsString('s1 does not exist.', $html);
         self::assertStringNotContainsString('Did you mean', $html);

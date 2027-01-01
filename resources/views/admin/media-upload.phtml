@@ -38,7 +38,7 @@ use Fisharebest\Collection\Collection;
                 <span class="visually-hidden"><?= e($i) ?></span>
             </label>
             <div class="col-sm-9">
-                <input class="form-control" id="mediafile<?= e($i) ?>" name="mediafile<?= e($i) ?>" type="file">
+                <input class="form-control" id="mediafile<?= e($i) ?>" name="files[<?= e($i) ?>]" type="file">
             </div>
         </div>
 
@@ -48,7 +48,7 @@ use Fisharebest\Collection\Collection;
                 <span class="visually-hidden"><?= e($i) ?></span>
             </label>
             <div class="col-sm-9">
-                <input class="form-control" id="filename<?= e($i) ?>" name="filename<?= e($i) ?>" type="text">
+                <input class="form-control" id="filename<?= e($i) ?>" name="filenames[<?= e($i) ?>]" type="text">
                 <div class="form-text">
                     <?= I18N::translate('Leave this entry blank to keep the original filename') ?>
                 </div>
@@ -61,7 +61,7 @@ use Fisharebest\Collection\Collection;
                 <span class="visually-hidden"><?= e($i) ?></span>
             </label>
             <div class="col-sm-9">
-                <select class="form-select" id="folder_list<?= e($i) ?>" name="folder<?= e($i) ?>">
+                <select class="form-select" id="folder_list<?= e($i) ?>" name="folders[<?= e($i) ?>]">
                     <?php foreach ($media_folders as $media_folder) : ?>
                         <option value="<?= e($media_folder) ?>">
                             <?= e($media_folder) ?>

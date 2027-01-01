@@ -26,9 +26,7 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleReportInterface;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
@@ -57,9 +55,8 @@ final class ReportList
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(Tree $tree, string $report): ResponseInterface
     {
-        $report = Validator::parsedBody($request)->string('report');
         $module = $this->module_service->findByName($report);
 
         if ($module instanceof ModuleReportInterface) {

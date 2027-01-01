@@ -19,33 +19,21 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleAnalyticsInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function redirect;
-use function route;
 use function view;
 
 final class ModulesAnalytics extends AbstractModuleComponent
 {
+    protected const string COMPONENT = ModuleAnalyticsInterface::class;
+
     public function get(): ResponseInterface
     {
         return $this->listComponents(
-            ModuleAnalyticsInterface::class,
             view('icons/analytics') . ' ' . I18N::translate('Tracking and analytics'),
             I18N::translate('If you use one of the following tracking and analytics services, webtrees can add the tracking codes automatically.')
         );
-    }
-
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $this->updateStatus(ModuleAnalyticsInterface::class, $request);
-
-        FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
-
-        return redirect(route(self::class));
     }
 }

@@ -25,6 +25,7 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\ContactMethod;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Log;
@@ -37,12 +38,16 @@ use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\SiteUser;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UriInterface;
+use SensitiveParameter;
 
+use function date;
+use function e;
 use function is_string;
 use function preg_match;
+use function preg_quote;
 use function random_string;
 use function redirect;
 use function route;
@@ -92,22 +97,26 @@ final class Register
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree|null $tree): ResponseInterface
-    {
+    public function post(
+        ServerRequestInterface $request,
+        Tree|null $tree,
+        UriInterface $base_url,
+        string $comments,
+        string $email,
+        #[SensitiveParameter] string $password,
+        string $realname,
+        #[SensitiveParameter] string $username,
+    ): ResponseInterface {
         $this->checkRegistrationAllowed();
 
-        $comments = Validator::parsedBody($request)->string('comments');
-        $email    = Validator::parsedBody($request)->string('email');
-        $password = Validator::parsedBody($request)->string('password');
-        $realname = Validator::parsedBody($request)->string('realname');
-        $username = Validator::parsedBody($request)->string('username');
+        $base_url = (string) $base_url;
 
         try {
             if ($this->captcha_service->isRobot($request)) {
                 throw new Exception(I18N::translate('Please try again.'));
             }
 
-            $this->doValidateRegistration($request, $username, $email, $realname, $comments, $password);
+            $this->doValidateRegistration($base_url, $username, $email, $realname, $comments, $password);
 
             Session::forget('register_comments');
             Session::forget('register_email');
@@ -121,7 +130,7 @@ final class Register
             Session::put('register_realname', $realname);
             Session::put('register_username', $username);
 
-            return redirect(route(self::class));
+            return redirect(route(self::class, ['tree' => $tree]));
         }
 
         $this->rate_limit_service->limitRateForSite(5, 300, 'rate-limit-registration');
@@ -144,7 +153,6 @@ final class Register
         $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '');
         $user->setPreference(UserInterface::PREF_TIMESTAMP_ACTIVE, '0');
 
-        $base_url = Validator::attributes($request)->string('base_url');
         $verify_url = route(VerifyEmail::class, [
             'username' => $user->userName(),
             'token'    => $token,
@@ -163,6 +171,7 @@ final class Register
         );
 
         // Tell the administrators about the registration.
+        $old_language = I18N::languageTag();
         foreach ($this->user_service->administrators() as $administrator) {
             I18N::init($administrator->getPreference(UserInterface::PREF_LANGUAGE, 'en-US'));
 
@@ -195,13 +204,15 @@ final class Register
 
             DB::query(table: 'message')->insert(values: [
                 'sender'     => $user->email(),
-                'ip_address' => $request->getAttribute('client-ip'),
+                'ip_address' => (new RequestAttributes($request))->string('client-ip'),
                 'user_id'    => $administrator->id(),
                 'subject'    => $subject,
                 'body'       => $body_text,
                 'created'    => DB::now(),
             ]);
         }
+
+        I18N::init($old_language);
 
         $title = I18N::translate('Request a new user account');
 
@@ -226,12 +237,12 @@ final class Register
      * Check the registration details.
      */
     private function doValidateRegistration(
-        ServerRequestInterface $request,
-        string $username,
+        string $base_url,
+        #[SensitiveParameter] string $username,
         string $email,
         string $realname,
         string $comments,
-        #[\SensitiveParameter] string $password
+        #[SensitiveParameter] string $password,
     ): void {
         // All fields are required
         if ($username === '' || $email === '' || $realname === '' || $comments === '' || $password === '') {
@@ -251,8 +262,6 @@ final class Register
         if ($this->user_service->findByEmail($email) !== null) {
             throw new Exception(I18N::translate('Duplicate email address. A user with that email already exists.'));
         }
-
-        $base_url = Validator::attributes($request)->string('base_url');
 
         // No external links
         if (preg_match('/(?!' . preg_quote($base_url, '/') . ')(((?:http|https):\/\/)[a-zA-Z0-9.-]+)/', $comments, $match)) {

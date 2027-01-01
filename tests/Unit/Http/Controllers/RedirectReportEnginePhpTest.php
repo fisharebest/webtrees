@@ -19,15 +19,20 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
+use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Controllers\RedirectReportEnginePhp;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 
 #[CoversClass(RedirectReportEnginePhp::class)]
 class RedirectReportEnginePhpTest extends TestCase
@@ -38,7 +43,8 @@ class RedirectReportEnginePhpTest extends TestCase
         self::createDatabase();
     }
 
-    public function testRedirect(): void
+    /** @param array<string,string|array<string>> $query */
+    private function redirect(array $query = []): ResponseInterface
     {
         $tree = self::createStub(Tree::class);
         $tree
@@ -51,42 +57,51 @@ class RedirectReportEnginePhpTest extends TestCase
             ->method('all')
             ->willReturn(new Collection(['tree1' => $tree]));
 
-        $controller = new RedirectReportEnginePhp($tree_service);
+        Registry::container()->set(TreeService::class, $tree_service);
 
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['ged' => 'tree1', 'action' => 'run', 'report' => 'foo/report.xml'],
-            [],
-            [],
-            ['base_url' => 'https://www.example.com'],
-        );
+        $request = self::createRequest(query: $query + ['ged' => 'tree1', 'action' => 'run', 'report' => 'foo/report.xml'])
+            ->withAttribute('route', new Route('/', RedirectReportEnginePhp::class));
 
-        $response = $controller->get($request);
+        return Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+    }
 
-        self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
-        self::assertSame(
-            'https://www.example.com/index.php?route=%2Ftree1%2Freport-run%2Ffoo',
-            $response->getHeaderLine('Location'),
-        );
+    public function testInvalidVariableNames(): void
+    {
+        $this->expectException(HttpBadRequestException::class);
+
+        $this->redirect(['varnames' => ['key' => 'pid']]);
     }
 
     public function testNoSuchTree(): void
     {
-        $tree_service = $this->createMock(TreeService::class);
-        $tree_service
-            ->expects($this->once())
-            ->method('all')
-            ->willReturn(new Collection([]));
-
-        $controller = new RedirectReportEnginePhp($tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['ged' => 'tree1', 'action' => 'run', 'report' => 'foo/report.xml'],
-        );
-
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
+        $this->redirect(['ged' => 'missing']);
+    }
+
+    public function testRedirect(): void
+    {
+        $response = $this->redirect();
+
+        self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
+        self::assertSame(
+            'https://webtrees.test/index.php?route=%2Ftree1%2Freport-run%2Ffoo&destination=view&format=PDF',
+            $response->getHeaderLine('Location'),
+        );
+    }
+
+    public function testReportOptions(): void
+    {
+        $response = $this->redirect([
+            'destination' => 'download',
+            'format'      => 'HTML',
+            'varnames'    => ['pid', 'show'],
+            'vars'        => ['pid' => 'I1'],
+        ]);
+
+        self::assertSame(
+            'https://webtrees.test/index.php?route=%2Ftree1%2Freport-run%2Ffoo&destination=download&format=HTML&varnames%5B0%5D=pid&varnames%5B1%5D=show&vars%5Bpid%5D=I1',
+            $response->getHeaderLine('Location'),
+        );
     }
 }

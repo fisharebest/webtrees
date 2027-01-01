@@ -26,6 +26,9 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\ContactMethod;
 use Fisharebest\Webtrees\Http\Controllers\Messages;
 use Fisharebest\Webtrees\Http\Controllers\MessagesData;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
@@ -38,6 +41,7 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 
 use function array_map;
 use function json_decode;
@@ -74,12 +78,13 @@ class MessagesTest extends TestCase
             ]);
         }
 
-        $request = self::createRequest(query: ['message_id' => '21'], attributes: ['tree' => $tree]);
+        $request = self::createRequest('POST', ['message_id' => '21'], attributes: ['tree' => $tree])
+            ->withAttribute('route', new Route('/', MessagesData::class));
         Registry::container()->set(ModuleThemeInterface::class, self::createStub(ModuleThemeInterface::class));
         $service    = new MessageService(new EmailService(), $user_service);
         $controller = new Messages($user, $service);
-        $data       = new MessagesData($user, new DatatablesService(), $service);
-        $html       = (string) $controller->get($request, $tree)->getBody();
+        Registry::container()->set(MessagesData::class, new MessagesData($user, new DatatablesService(), $service));
+        $html       = (string) $controller->get($tree, 21)->getBody();
         self::assertStringContainsString('messages-data', $html);
         self::assertStringNotContainsString('Body [1]', $html);
 
@@ -87,8 +92,11 @@ class MessagesTest extends TestCase
             'length' => '20',
             'order'  => [['column' => '1', 'dir' => 'desc']],
         ];
-        $fetch = static function (array $options) use ($data, $request, $params, $tree): object {
-            $response = $data->post($request->withParsedBody($options + $params), $tree);
+        $fetch = static function (array $options) use ($request, $params): object {
+            $response = Registry::container()->get(InvokeController::class)->process(
+                $request->withParsedBody($options + $params),
+                self::createStub(RequestHandlerInterface::class),
+            );
 
             return json_decode((string) $response->getBody(), false, 512, JSON_THROW_ON_ERROR);
         };
@@ -123,10 +131,13 @@ class MessagesTest extends TestCase
         self::assertStringNotContainsString('message-compose', $disabled->data[0][0]);
         self::assertStringContainsString('name="message_id" value="21"', $disabled->data[0][0]);
 
-        $controller->post($request->withParsedBody(['message_id' => '22']), $tree);
+        $controller->post($tree, 22);
         self::assertSame(1, DB::query(table: 'message')->whereEqual('user_id', $other->id())->count());
-        $controller->post($request->withParsedBody(['message_id' => '1']), $tree);
+        $controller->post($tree, 1);
         self::assertSame(20, $fetch([])->recordsTotal);
+
+        $this->expectException(HttpBadRequestException::class);
+        $fetch(['length' => '-1']);
     }
 
     public function testMyPagesLinksToInboxWithoutBlock(): void

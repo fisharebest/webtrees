@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
@@ -28,10 +29,9 @@ use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function addcslashes;
 use function array_combine;
@@ -110,23 +110,21 @@ class MediaListModule extends AbstractModule implements ModuleListInterface
             ->exists();
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
-
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        bool $go = false,
+        int $page = 1,
+        int $max = 20,
+        string $folder = '',
+        string $filter = '',
+        bool $subdirs = false,
+        string $format = '',
+    ): ResponseInterface {
         Auth::checkComponentAccess($this, ModuleListInterface::class, $tree, $user);
 
-        $formats = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->values();
-
+        $formats = $this->validateFilters($max, $format);
         $folders = $this->allFolders($tree);
-        $go      = Validator::queryParams($request)->boolean('go', false);
-        $page    = Validator::queryParams($request)->integer('page', 1);
-        $max     = Validator::queryParams($request)->integer('max', 20);
-        $folder  = Validator::queryParams($request)->string('folder', '');
-        $filter  = Validator::queryParams($request)->string('filter', '');
-        $subdirs = Validator::queryParams($request)->boolean('subdirs', false);
-        $format  = Validator::queryParams($request)->isInArrayKeys($formats)->string('format', '');
 
         if ($go) {
             $media_objects = $this->allMedia($tree, $folder, $subdirs, 'title', $filter, $format);
@@ -253,20 +251,38 @@ class MediaListModule extends AbstractModule implements ModuleListInterface
             ->filter(GedcomRecord::accessFilter());
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $formats = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->values();
+    public function post(
+        Tree $tree,
+        int $page,
+        int $max,
+        string $folder,
+        string $filter,
+        string $format,
+        bool $subdirs = false,
+    ): ResponseInterface {
+        $this->validateFilters($max, $format);
 
         $params = [
             'go'      => true,
-            'page'    => Validator::parsedBody($request)->integer('page'),
-            'max'     => Validator::parsedBody($request)->integer('max'),
-            'folder'  => Validator::parsedBody($request)->string('folder'),
-            'filter'  => Validator::parsedBody($request)->string('filter'),
-            'subdirs' => Validator::parsedBody($request)->boolean('subdirs', false),
-            'format'  => Validator::parsedBody($request)->isInArrayKeys($formats)->string('format'),
+            'page'    => $page,
+            'max'     => $max,
+            'folder'  => $folder,
+            'filter'  => $filter,
+            'subdirs' => $subdirs,
+            'format'  => $format,
         ];
 
         return redirect($this->listUrl($tree, $params));
+    }
+
+    /** @return array<string> */
+    private function validateFilters(int $max, string $format): array
+    {
+        $formats  = ['' => ''] + Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->values();
+        $validate = new Validate();
+        $validate->between($max, 1, 200, 'max');
+        $validate->inArrayKeys($format, $formats, 'format');
+
+        return $formats;
     }
 }

@@ -18,7 +18,9 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\LeafletJsService;
@@ -27,9 +29,7 @@ use Fisharebest\Webtrees\Services\SurnameMapService;
 use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Services\SurnameStatisticsService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
 use function response;
@@ -65,23 +65,24 @@ class SurnameListModule extends AbstractModule implements ModuleListInterface
         return I18N::translate('Explore surnames and their recorded forms.');
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        Route $route,
+        string $surname = '',
+        string|null $partner = null,
+        bool $married = false,
+        bool $fragment = false,
+    ): ResponseInterface {
         Auth::checkComponentAccess($this, ModuleListInterface::class, $tree, $user);
 
-        $married = Validator::queryParams($request)->boolean('married', false);
-
-        if (Validator::attributes($request)->route()->controller === self::SURNAME_ROUTE) {
+        if ($route->controller === self::SURNAME_ROUTE) {
             // The singular route without a name selects individuals without a surname.
-            $surname     = Validator::attributes($request)->string('surname', '');
-            $details     = $this->surname_service->surname($tree, $surname) ?? throw new HttpNotFoundException();
+            $details = $this->surname_service->surname($tree, $surname) ?? throw new HttpNotFoundException();
 
             $partners = $this->surname_service->partnerSurnames($details['individuals'], $surname);
-            if (isset($request->getQueryParams()['partner'])) {
-                $partner = Validator::queryParams($request)->string('partner');
-                $entry   = $partners[$partner] ?? throw new HttpNotFoundException();
+            if ($partner !== null) {
+                $entry = $partners[$partner] ?? throw new HttpNotFoundException();
 
                 return $this->viewResponse('modules/surname-list/families', [
                     'families' => $this->surname_service->partnerFamilies($details['individuals'], $partner),
@@ -128,7 +129,7 @@ class SurnameListModule extends AbstractModule implements ModuleListInterface
             'tree'    => $tree,
         ];
 
-        if (Validator::queryParams($request)->boolean('fragment', false)) {
+        if ($fragment) {
             return response(view('modules/surname-list/table', $data));
         }
 

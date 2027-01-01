@@ -25,8 +25,8 @@ use Fisharebest\Webtrees\PlaceLocation;
 use Fisharebest\Webtrees\Services\LeafletJsService;
 use Fisharebest\Webtrees\Services\MapDataService;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function array_reverse;
 use function e;
 use function route;
 
@@ -40,16 +40,14 @@ final class MapDataAdd
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(int|null $parent_id = null): ResponseInterface
     {
         $this->layout = 'layouts/administration';
-
-        $parent_id = $request->getAttribute('parent_id');
 
         if ($parent_id === null) {
             $parent = new PlaceLocation('');
         } else {
-            $parent = $this->map_data_service->findById((int) $parent_id);
+            $parent = $this->map_data_service->findById($parent_id);
         }
 
         if ($parent->id() === null) {

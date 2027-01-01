@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Routing;
 
 use Fisharebest\Webtrees\Contracts\GedcomRecordFactoryInterface;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Http\Routing\GedcomRecordParameterResolver;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
@@ -39,16 +40,32 @@ class GedcomRecordParameterResolverTest extends TestCase
         $custom->method('canShow')->willReturn(true, false);
 
         $factory = self::createStub(GedcomRecordFactoryInterface::class);
-        $factory->method('make')->willReturn($custom, new Individual('I2', '0 @I2@ INDI', null, $tree), $custom);
+        $factory->method('make')->willReturn($custom);
         $original = Registry::gedcomRecordFactory();
         Registry::gedcomRecordFactory($factory);
 
         try {
             self::assertSame($custom, $resolver->deserialize('I1', $custom::class, ['tree' => $tree]));
-            self::assertNull($resolver->deserialize('I2', $custom::class, ['tree' => $tree]));
 
             $this->expectException(HttpForbiddenException::class);
             $resolver->deserialize('I1', $custom::class, ['tree' => $tree]);
+        } finally {
+            Registry::gedcomRecordFactory($original);
+        }
+    }
+
+    public function testWrongRecordTypeIsNotFound(): void
+    {
+        $tree    = self::createStub(Tree::class);
+        $custom  = self::createStub(Individual::class);
+        $factory = self::createStub(GedcomRecordFactoryInterface::class);
+        $factory->method('make')->willReturn(new Individual('I2', '0 @I2@ INDI', null, $tree));
+        $original = Registry::gedcomRecordFactory();
+        Registry::gedcomRecordFactory($factory);
+
+        try {
+            $this->expectException(HttpNotFoundException::class);
+            (new GedcomRecordParameterResolver())->deserialize('I2', $custom::class, ['tree' => $tree]);
         } finally {
             Registry::gedcomRecordFactory($original);
         }

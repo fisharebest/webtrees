@@ -21,18 +21,16 @@ namespace Fisharebest\Webtrees\Cli\Commands;
 
 use Fisharebest\Webtrees\Http\Routes\ApiRoutes;
 use Fisharebest\Webtrees\Http\Routes\WebRoutes;
-use Fisharebest\Webtrees\Http\Routing\GedcomRecordParameterResolver;
-use Fisharebest\Webtrees\Http\Routing\ParameterResolverInterface;
 use Fisharebest\Webtrees\Http\Routing\ParameterResolver;
+use Fisharebest\Webtrees\Http\Routing\ParameterResolverInterface;
 use Fisharebest\Webtrees\Http\Routing\RouteCollection;
-use Fisharebest\Webtrees\Http\Routing\ScalarParameterResolver;
-use Fisharebest\Webtrees\Http\Routing\TreeParameterResolver;
 use Fisharebest\Webtrees\Http\Routing\UrlGenerator;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Webtrees;
 use Psr\Http\Message\ServerRequestFactoryInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UriFactoryInterface;
 use Psy\Configuration;
 use Psy\Shell;
 use RecursiveDirectoryIterator;
@@ -85,7 +83,7 @@ final class Repl extends AbstractCommand
         // We obviously don't process requests in CLI mode, but we might want to test code that does.
         $request = Registry::container()->get(ServerRequestFactoryInterface::class)
             ->createServerRequest(method: 'GET', uri: '/')
-            ->withAttribute('base_url', 'https://webtrees.test')
+            ->withAttribute('base_url', Registry::container()->get(UriFactoryInterface::class)->createUri('https://webtrees.test'))
             ->withAttribute('rewrite_urls', '1');
 
         Registry::container()->set(ServerRequestInterface::class, $request);
@@ -96,12 +94,7 @@ final class Repl extends AbstractCommand
         (new ApiRoutes())->load($routes);
 
         // Save the route collection and URL generator in the container.
-        $tree_service = Registry::container()->get(TreeService::class);
-        $parameter_resolver = new ParameterResolver([
-            new TreeParameterResolver($tree_service),
-            new GedcomRecordParameterResolver(),
-            new ScalarParameterResolver(),
-        ]);
+        $parameter_resolver = ParameterResolver::withDefaults(Registry::container()->get(TreeService::class));
         $this->storeInContainer(RouteCollection::class, $routes);
         $this->storeInContainer(ParameterResolverInterface::class, $parameter_resolver);
         $this->storeInContainer(UrlGenerator::class, new UrlGenerator($routes, '', $parameter_resolver));

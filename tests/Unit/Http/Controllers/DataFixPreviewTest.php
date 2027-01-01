@@ -20,14 +20,26 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Http\Controllers\DataFixPreview;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 
 #[CoversClass(DataFixPreview::class)]
 class DataFixPreviewTest extends TestCase
 {
-    public function testClass(): void
+    public function testInvalidRecordIdentifierIsRejected(): void
     {
-        self::assertTrue(class_exists(DataFixPreview::class));
+        $request = self::createRequest(query: ['xref' => '@I1@'], attributes: [
+            'tree'     => self::createStub(Tree::class),
+            'data_fix' => 'fix-duplicate-links',
+        ])->withAttribute('route', new Route('/', DataFixPreview::class));
+
+        $this->expectException(HttpBadRequestException::class);
+        Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
     }
 }

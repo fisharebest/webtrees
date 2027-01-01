@@ -20,14 +20,67 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Http\Controllers\EmptyClipboard;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+
+use function e;
+use function view;
 
 #[CoversClass(EmptyClipboard::class)]
 class EmptyClipboardTest extends TestCase
 {
-    public function testClass(): void
+    private function post(string $url): ResponseInterface
     {
-        self::assertTrue(class_exists(EmptyClipboard::class));
+        $request = self::createRequest('POST', params: ['url' => $url])
+            ->withAttribute('route', new Route('/', EmptyClipboard::class));
+
+        return Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+    }
+
+    public function testEmptyClipboardReturnsToRecord(): void
+    {
+        self::createDatabase();
+        $tree   = Registry::container()->get(TreeService::class)->create('family', 'Family');
+        $record = Registry::individualFactory()->make('X1', $tree);
+        $html   = view('record-page-menu-clipboard', ['clipboard_facts' => [], 'record' => $record]);
+        self::assertStringContainsString('name="url" value="' . e($record->url()) . '"', $html);
+
+        Session::put('clipboard', ['1 DEAT Y']);
+        $response = $this->post($record->url());
+
+        self::assertSame([], Session::get('clipboard'));
+        self::assertSame($record->url(), $response->getHeaderLine('Location'));
+    }
+
+    #[TestWith([''])]
+    #[TestWith(['https://other.example/'])]
+    public function testInvalidUrlLeavesClipboardIntact(string $url): void
+    {
+        Session::put('clipboard', ['1 DEAT Y']);
+        $this->expectException(HttpBadRequestException::class);
+        try {
+            $this->post($url);
+        } finally {
+            self::assertSame(['1 DEAT Y'], Session::get('clipboard'));
+        }
+    }
+
+    public function testReturnUrlUsesTheInstallationPathOfTheDispatchedRequest(): void
+    {
+        $request = self::createRequest('POST', params: ['url' => 'https://webtrees.test/other'])
+            ->withAttribute('base_url', self::createBaseUrl('https://webtrees.test/site'))
+            ->withAttribute('route', new Route('/', EmptyClipboard::class));
+
+        $this->expectException(HttpBadRequestException::class);
+        Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
     }
 }

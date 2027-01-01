@@ -23,16 +23,14 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\GedcomRecord;
-use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validate;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function trim;
 
@@ -43,14 +41,18 @@ final class AddNewFact
     public function __construct(
         private UserInterface $user,
         private GedcomEditService $gedcom_edit_service,
+        private Validate $validate,
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, string $fact): ResponseInterface
-    {
-        if (!Validate::isTag($fact)) {
-            throw new HttpBadRequestException('Invalid GEDCOM tag.');
-        }
+    public function get(
+        Tree $tree,
+        GedcomRecord $record,
+        string $fact,
+        LocalUrl|null $url = null,
+        bool $include_hidden = false,
+    ): ResponseInterface {
+        $this->validate->tag($fact, 'fact');
 
         if ($fact === 'OBJE' && !Auth::canUploadMedia($tree, $this->user)) {
             throw new HttpForbiddenException();
@@ -62,16 +64,15 @@ final class AddNewFact
         $title    = $record->fullName() . ' - ' . $element->label();
         $new_fact = new Fact(trim('1 ' . $fact . ' ' . $element->default($tree)), $record, 'new');
         $gedcom   = $this->gedcom_edit_service->insertMissingFactSubtags($new_fact, true);
-        $url      = Validator::queryParams($request)->isLocalUrl()->string('url', $record->url());
 
         return $this->viewResponse('edit/edit-fact', [
             'can_edit_raw' => false,
             'fact'         => $new_fact,
             'gedcom'       => $gedcom,
-            'show_all'     => Validator::queryParams($request)->boolean('include_hidden', false),
+            'show_all'     => $include_hidden,
             'title'        => $title,
             'tree'         => $tree,
-            'url'          => $url,
+            'url'          => $url->value ?? $record->url(),
         ]);
     }
 }

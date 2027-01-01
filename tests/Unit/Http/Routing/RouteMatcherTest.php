@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Routing;
 
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Routing\RouteCollection;
 use Fisharebest\Webtrees\Http\Routing\RouteMatcher;
 use Fisharebest\Webtrees\Tests\TestCase;
@@ -93,6 +94,15 @@ class RouteMatcherTest extends TestCase
 
         self::assertFalse($result->isSuccess());
         self::assertSame('not_found', $result->failure_reason);
+    }
+
+    public function testRejectsInvalidUtf8AfterUrlDecoding(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add('/tree/{tree}', self::class);
+
+        $this->expectException(HttpBadRequestException::class);
+        $this->createRouteMatcher($routes)->match('/tree/%FF');
     }
 
     public function testSkipsNonDispatchableRoutes(): void

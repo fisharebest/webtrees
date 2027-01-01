@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Factories\LanguageFactory;
+use DateTimeZone;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
@@ -27,14 +27,15 @@ use Fisharebest\Webtrees\Module\ModuleThemeInterface;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
+use function is_dir;
 use function is_writable;
 use function redirect;
 use function route;
+use function str_ends_with;
 
 final class SitePreferences
 {
@@ -42,6 +43,7 @@ final class SitePreferences
 
     public function __construct(
         private ModuleService $module_service,
+        private Validate $validate,
     ) {
     }
 
@@ -49,27 +51,24 @@ final class SitePreferences
     {
         $this->layout = 'layouts/administration';
 
-        $all_themes = $this->module_service
-            ->findByInterface(ModuleThemeInterface::class, true, true)
-            ->map($this->module_service->titleMapper());
-
-        $title = I18N::translate('Website preferences');
-
         return $this->viewResponse('admin/site-preferences', [
-            'all_themes'         => $all_themes,
-            'data_folder'        => Registry::filesystem()->dataName(),
-            'language_factory'   => Registry::container()->get(LanguageFactory::class),
-            'title'              => $title,
+            'all_themes'  => $this->themes(),
+            'data_folder' => Registry::filesystem()->dataName(),
+            'title'       => I18N::translate('Website preferences'),
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $index_directory     = Validator::parsedBody($request)->string('INDEX_DIRECTORY');
-        $allow_change_gedcom = Validator::parsedBody($request)->boolean('ALLOW_CHANGE_GEDCOM');
-        $language            = Validator::parsedBody($request)->string('LANGUAGE');
-        $theme_dir           = Validator::parsedBody($request)->string('THEME_DIR');
-        $timezone            = Validator::parsedBody($request)->string('TIMEZONE');
+    public function post(
+        string $index_directory,
+        bool $allow_change_gedcom,
+        string $language,
+        string $theme_dir,
+        string $timezone,
+    ): ResponseInterface {
+        $this->validate->notEmpty($index_directory, 'index_directory');
+        $this->validate->inArrayKeys($language, I18N::allLanguages(), 'language');
+        $this->validate->inArrayKeys($theme_dir, $this->themes(), 'theme_dir');
+        $this->validate->inArray($timezone, DateTimeZone::listIdentifiers(), 'timezone');
 
         if (!str_ends_with($index_directory, '/')) {
             $index_directory .= '/';
@@ -93,5 +92,14 @@ final class SitePreferences
         FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
 
         return redirect(route(ControlPanel::class));
+    }
+
+    /** @return array<string> */
+    private function themes(): array
+    {
+        return $this->module_service
+            ->findByInterface(ModuleThemeInterface::class, true, true)
+            ->mapWithKeys(static fn (ModuleThemeInterface $theme): array => [$theme->name() => $theme->title()])
+            ->array();
     }
 }

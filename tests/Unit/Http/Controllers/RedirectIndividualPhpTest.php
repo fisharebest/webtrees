@@ -19,30 +19,21 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Factories\IndividualFactory;
-use Fisharebest\Webtrees\Http\Controllers\RedirectFamilyPhp;
 use Fisharebest\Webtrees\Http\Controllers\RedirectIndividualPhp;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(RedirectIndividualPhp::class)]
-class RedirectIndividualPhpTest extends TestCase
+class RedirectIndividualPhpTest extends AbstractRecordRedirectTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-        self::createDatabase();
-    }
-
     public function testRedirect(): void
     {
         $tree = self::createStub(Tree::class);
@@ -70,11 +61,7 @@ class RedirectIndividualPhpTest extends TestCase
 
         Registry::individualFactory($individual_factory);
 
-        $controller = new RedirectIndividualPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'pid' => 'X123']);
-
-        $response = $controller->get($request);
+        $response = $this->redirect(RedirectIndividualPhp::class, $tree_service, ['ged' => 'tree1', 'pid' => 'X123']);
 
         self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
         self::assertSame('https://www.example.com', $response->getHeaderLine('Location'));
@@ -90,13 +77,9 @@ class RedirectIndividualPhpTest extends TestCase
             ->method('all')
             ->willReturn(new Collection(['tree1' => $tree]));
 
-        $controller = new RedirectIndividualPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'pid' => 'X123']);
-
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
+        $this->redirect(RedirectIndividualPhp::class, $tree_service, ['ged' => 'tree1', 'pid' => 'X123']);
     }
 
     public function testNoSuchTree(): void
@@ -107,25 +90,17 @@ class RedirectIndividualPhpTest extends TestCase
             ->method('all')
             ->willReturn(new Collection([]));
 
-        $controller = new RedirectIndividualPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'pid' => 'X123']);
-
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
+        $this->redirect(RedirectIndividualPhp::class, $tree_service, ['ged' => 'tree1', 'pid' => 'X123']);
     }
 
     public function testMissingXrefParameter(): void
     {
         $tree_service = self::createStub(TreeService::class);
 
-        $controller = new RedirectFamilyPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1']);
-
         $this->expectException(HttpBadRequestException::class);
 
-        $controller->get($request);
+        $this->redirect(RedirectIndividualPhp::class, $tree_service, ['ged' => 'tree1']);
     }
 }

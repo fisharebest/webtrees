@@ -19,24 +19,29 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Services\SearchService;
+use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
+use function route;
 
 abstract class AbstractTomSelectHandler
 {
     // For clients that request one page of data at a time.
     private const int RESULTS_PER_PAGE = 50;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function __construct(
+        protected SearchService $search_service,
+        private Validate $validate,
+    ) {
+    }
+
+    public function get(Tree $tree, string $at, string $query, int $page = 1): ResponseInterface
     {
-        $at    = Validator::queryParams($request)->isInArray(['', '@'])->string('at');
-        $page  = Validator::queryParams($request)->integer('page', 1);
-        $query = Validator::queryParams($request)->string('query');
+        $this->validate->inArray($at, ['', '@'], 'at');
 
         // Fetch one more row than we need, so we can know if more rows exist.
         $offset = ($page - 1) * self::RESULTS_PER_PAGE;

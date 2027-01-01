@@ -39,6 +39,9 @@ use Fisharebest\Webtrees\Http\Controllers\NotePage;
 use Fisharebest\Webtrees\Http\Controllers\RepositoryPage;
 use Fisharebest\Webtrees\Http\Controllers\SourcePage;
 use Fisharebest\Webtrees\Http\Controllers\SubmitterPage;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
@@ -55,7 +58,7 @@ use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Source;
 use Fisharebest\Webtrees\Submitter;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -64,12 +67,10 @@ use function array_filter;
 use function array_keys;
 use function array_map;
 use function array_search;
-use function assert;
 use function count;
 use function date;
 use function in_array;
 use function is_array;
-use function is_string;
 use function preg_match_all;
 use function redirect;
 use function route;
@@ -128,8 +129,8 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getMenu(Tree $tree): Menu|null
     {
-        $request = Registry::container()->get(ServerRequestInterface::class);
-        $route   = Validator::attributes($request)->route();
+        $request = new RequestAttributes(Registry::container()->get(ServerRequestInterface::class));
+        $route   = $request->route();
         $cart    = Session::get('cart');
         $cart    = is_array($cart) ? $cart : [];
         $count   = count($cart[$tree->name()] ?? []);
@@ -145,13 +146,10 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
         $action = array_search($route->controller, self::ROUTES_WITH_RECORDS, true);
         if ($action !== false) {
-            $xref = $request->getAttribute('xref', '');
-            assert(is_string($xref));
-
             $add_route = route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'Add' . $action,
-                'xref'   => $xref,
+                'xref'   => $request->optionalXref(),
                 'tree'   => $tree,
             ]);
 
@@ -192,7 +190,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getDownloadFormAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
+        $tree = (new RequestAttributes($request))->tree();
 
         $title = I18N::translate('Family tree clippings cart') . ' — ' . I18N::translate('Download');
 
@@ -212,7 +210,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function postDownloadAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
+        $tree = (new RequestAttributes($request))->tree();
 
         if (Auth::isAdmin()) {
             $privacy_options = ['none', 'gedadmin', 'user', 'visitor'];
@@ -224,11 +222,19 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
             $privacy_options = ['visitor'];
         }
 
-        $filename     = Validator::parsedBody($request)->string('filename');
-        $format       = Validator::parsedBody($request)->isInArray(['gedcom', 'zip', 'zipmedia', 'gedzip'])->string('format');
-        $privacy      = Validator::parsedBody($request)->isInArray($privacy_options)->string('privacy');
-        $encoding     = Validator::parsedBody($request)->isInArray([UTF8::NAME, UTF16BE::NAME, ANSEL::NAME, ASCII::NAME, Windows1252::NAME])->string('encoding');
-        $line_endings = Validator::parsedBody($request)->isInArray(['CRLF', 'LF'])->string('line_endings');
+        $fields       = new RequestBody($request);
+        $validate     = new Validate();
+        $filename     = $fields->string('filename');
+        $format       = $fields->string('format');
+        $privacy      = $fields->string('privacy');
+        $encoding     = $fields->string('encoding');
+        $line_endings = $fields->string('line_endings');
+
+        $formats = $this->php_service->extensionLoaded('zip') ? ['gedcom', 'zip', 'zipmedia', 'gedzip'] : ['gedcom'];
+        $validate->inArray($format, $formats, 'format');
+        $validate->inArray($privacy, $privacy_options, 'privacy');
+        $validate->inArray($encoding, [UTF8::NAME, UTF16BE::NAME, ANSEL::NAME, ASCII::NAME, Windows1252::NAME], 'encoding');
+        $validate->inArray($line_endings, ['CRLF', 'LF'], 'line_endings');
 
         $cart = Session::get('cart');
         $cart = is_array($cart) ? $cart : [];
@@ -238,21 +244,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
         $records = new Collection();
 
-        switch ($privacy) {
-            case 'gedadmin':
-                $access_level = AccessLevel::Manager;
-                break;
-            case 'user':
-                $access_level = AccessLevel::Member;
-                break;
-            case 'visitor':
-                $access_level = AccessLevel::Public;
-                break;
-            case 'none':
-            default:
-                $access_level = AccessLevel::Hidden;
-                break;
-        }
+        $access_level = GedcomExportService::ACCESS_LEVELS[$privacy];
 
         foreach ($xrefs as $xref) {
             $object = Registry::gedcomRecordFactory()->make($xref, $tree);
@@ -289,7 +281,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getEmptyAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
+        $tree = (new RequestAttributes($request))->tree();
 
         $cart = Session::get('cart');
         $cart = is_array($cart) ? $cart : [];
@@ -308,8 +300,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function postRemoveAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $xref = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $cart = Session::get('cart');
         $cart = is_array($cart) ? $cart : [];
 
@@ -327,7 +318,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getShowAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
+        $tree = (new RequestAttributes($request))->tree();
 
         return $this->viewResponse('modules/clippings/show', [
             'module'  => $this->name(),
@@ -361,10 +352,34 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
         return $records;
     }
 
+    /**
+     * @param list<string> $options
+     * @return array{Tree,string,string}
+     */
+    private function addParameters(ServerRequestInterface $request, array $options): array
+    {
+        $tree     = (new RequestAttributes($request))->tree();
+        $fields   = new RequestBody($request);
+        $validate = new Validate();
+        $xref     = $validate->xref($fields->string('xref'), 'xref');
+        $option   = $fields->string('option');
+        $validate->inArray($option, $options, 'option');
+
+        return [$tree, $xref, $option];
+    }
+
+    /** @return array{Tree,string} */
+    private function recordParameters(ServerRequestInterface $request): array
+    {
+        $tree = (new RequestAttributes($request))->tree();
+        $xref = (new Validate())->xref((new RequestQuery($request))->string('xref'), 'xref');
+
+        return [$tree, $xref];
+    }
+
     public function getAddFamilyAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree   = Validator::attributes($request)->tree();
-        $xref   = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $family = Registry::familyFactory()->make($xref, $tree);
         Auth::checkRecordAccess($family);
         $name   = $family->fullName();
@@ -389,9 +404,11 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function postAddFamilyAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree   = Validator::attributes($request)->tree();
-        $xref   = Validator::parsedBody($request)->isXref()->string('xref');
-        $option = Validator::parsedBody($request)->string('option');
+        [$tree, $xref, $option] = $this->addParameters($request, [
+            self::ADD_RECORD_ONLY,
+            self::ADD_CHILDREN,
+            self::ADD_DESCENDANTS,
+        ]);
 
         $family = Registry::familyFactory()->make($xref, $tree);
         Auth::checkRecordAccess($family);
@@ -435,8 +452,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getAddIndividualAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree       = Validator::attributes($request)->tree();
-        $xref       = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $individual = Registry::individualFactory()->make($xref, $tree);
         Auth::checkRecordAccess($individual);
         $name       = $individual->fullName();
@@ -473,9 +489,14 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function postAddIndividualAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree   = Validator::attributes($request)->tree();
-        $xref   = Validator::parsedBody($request)->isXref()->string('xref');
-        $option = Validator::parsedBody($request)->string('option');
+        [$tree, $xref, $option] = $this->addParameters($request, [
+            self::ADD_RECORD_ONLY,
+            self::ADD_PARENT_FAMILIES,
+            self::ADD_SPOUSE_FAMILIES,
+            self::ADD_ANCESTORS,
+            self::ADD_ANCESTOR_FAMILIES,
+            self::ADD_DESCENDANTS,
+        ]);
 
         $individual = Registry::individualFactory()->make($xref, $tree);
         Auth::checkRecordAccess($individual);
@@ -541,8 +562,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getAddLocationAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree     = Validator::attributes($request)->tree();
-        $xref     = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $location = Registry::locationFactory()->make($xref, $tree);
         Auth::checkRecordAccess($location);
         $name     = $location->fullName();
@@ -563,8 +583,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function postAddLocationAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree     = Validator::attributes($request)->tree();
-        $xref     = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $location = Registry::locationFactory()->make($xref, $tree);
         Auth::checkRecordAccess($location);
 
@@ -575,8 +594,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getAddMediaAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree  = Validator::attributes($request)->tree();
-        $xref  = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $media = Registry::mediaFactory()->make($xref, $tree);
         Auth::checkRecordAccess($media);
         $name  = $media->fullName();
@@ -597,8 +615,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function postAddMediaAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree  = Validator::attributes($request)->tree();
-        $xref  = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $media = Registry::mediaFactory()->make($xref, $tree);
         Auth::checkRecordAccess($media);
 
@@ -609,8 +626,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getAddNoteAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $xref = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $note = Registry::noteFactory()->make($xref, $tree);
         Auth::checkRecordAccess($note);
         $name = $note->fullName();
@@ -631,8 +647,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function postAddNoteAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $xref = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $note = Registry::noteFactory()->make($xref, $tree);
         Auth::checkRecordAccess($note);
 
@@ -643,8 +658,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getAddRepositoryAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree       = Validator::attributes($request)->tree();
-        $xref       = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $repository = Registry::repositoryFactory()->make($xref, $tree);
         Auth::checkRecordAccess($repository);
         $name       = $repository->fullName();
@@ -665,8 +679,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function postAddRepositoryAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree       = Validator::attributes($request)->tree();
-        $xref       = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $repository = Registry::repositoryFactory()->make($xref, $tree);
         Auth::checkRecordAccess($repository);
 
@@ -681,8 +694,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getAddSourceAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree   = Validator::attributes($request)->tree();
-        $xref   = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $source = Registry::sourceFactory()->make($xref, $tree);
         Auth::checkRecordAccess($source);
         $name   = $source->fullName();
@@ -704,9 +716,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function postAddSourceAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree   = Validator::attributes($request)->tree();
-        $xref   = Validator::parsedBody($request)->isXref()->string('xref');
-        $option = Validator::parsedBody($request)->string('option');
+        [$tree, $xref, $option] = $this->addParameters($request, [self::ADD_RECORD_ONLY, self::ADD_LINKED_INDIVIDUALS]);
 
         $source = Registry::sourceFactory()->make($xref, $tree);
         Auth::checkRecordAccess($source);
@@ -727,8 +737,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function getAddSubmitterAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree      = Validator::attributes($request)->tree();
-        $xref      = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $submitter = Registry::submitterFactory()->make($xref, $tree);
         Auth::checkRecordAccess($submitter);
         $name      = $submitter->fullName();
@@ -749,8 +758,7 @@ class ClippingsCartModule extends AbstractModule implements ModuleMenuInterface
 
     public function postAddSubmitterAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree      = Validator::attributes($request)->tree();
-        $xref      = Validator::queryParams($request)->isXref()->string('xref');
+        [$tree, $xref] = $this->recordParameters($request);
         $submitter = Registry::submitterFactory()->make($xref, $tree);
         Auth::checkRecordAccess($submitter);
 

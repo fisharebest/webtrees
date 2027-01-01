@@ -25,18 +25,87 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Http\Controllers\MergeFacts;
+use Fisharebest\Webtrees\Http\Controllers\MergeRecords;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
-use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Http\Server\RequestHandlerInterface;
 
 use function array_map;
+use function route;
 
 #[CoversClass(MergeFacts::class)]
+#[CoversClass(MergeRecords::class)]
 class MergeFactsTest extends TestCase
 {
+    public function testIdenticalRecordsReturnToSelection(): void
+    {
+        self::createDatabase();
+        $tree   = Registry::container()->get(TreeService::class)->create('name', 'title');
+        $record = Registry::individualFactory()->make('X1', $tree);
+        self::assertNotNull($record);
+
+        $response = (new MergeRecords())->post($tree, $record, clone $record);
+
+        self::assertSame(route(MergeRecords::class, ['tree' => $tree, 'xref1' => 'X1', 'xref2' => 'X1']), $response->getHeaderLine('Location'));
+    }
+
+    /** @param array<mixed> $keep */
+    #[TestWith([['unknown']])]
+    #[TestWith([[['nested']]])]
+    public function testInvalidSelectionDoesNotMergeRecords(array $keep): void
+    {
+        self::createDatabase();
+        $tree   = Registry::container()->get(TreeService::class)->create('name', 'title');
+        $first  = Registry::individualFactory()->make('I1', $tree, "0 @I1@ INDI\n1 NAME First");
+        $second = Registry::individualFactory()->make('I2', $tree, "0 @I2@ INDI\n1 NAME Second");
+        self::assertNotNull($first);
+        self::assertNotNull($second);
+        Registry::container()->set(UserInterface::class, Auth::user());
+
+        $this->expectException(HttpBadRequestException::class);
+        try {
+            Registry::container()->get(MergeFacts::class)->post($tree, $first, $second, [], $keep);
+        } finally {
+            self::assertSame(0, DB::query()->from('change')->whereEqual('gedcom_id', $tree->id())->count());
+        }
+    }
+
+    public function testMergeKeepsSharedAndSelectedFactsOnly(): void
+    {
+        self::createDatabase();
+        $import = new GedcomImportService();
+        $tree   = (new TreeService($import))->create('name', 'title');
+        $user   = (new UserService(new SystemClock()))->create('user', 'User', 'user@example.com', 'secret');
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        Auth::login($user);
+        Registry::container()->set(UserInterface::class, $user);
+
+        $import->importRecord("0 @I1@ INDI\n1 NAME Jane /Doe/\n1 OCCU Farmer", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 NAME Jane /Doe/\n1 OCCU Teacher", $tree, true);
+        $first  = Registry::individualFactory()->make('I1', $tree);
+        $second = Registry::individualFactory()->make('I2', $tree);
+        self::assertNotNull($first);
+        self::assertNotNull($second);
+        $name       = $first->facts(['NAME'])->first();
+        $occupation = $second->facts(['OCCU'])->first();
+        self::assertNotNull($name);
+        self::assertNotNull($occupation);
+
+        Registry::container()->get(MergeFacts::class)->post($tree, $first, $second, [$name->id()], [$occupation->id()]);
+
+        $gedcom = DB::query(table: 'change')->whereEqual('gedcom_id', $tree->id())->whereEqual('xref', 'I1')->value('new_gedcom');
+        self::assertStringContainsString("1 NAME Jane /Doe/\n1 OCCU Teacher", $gedcom);
+        self::assertStringNotContainsString('Farmer', $gedcom);
+    }
+
     public function testMergesHitCountersByPageName(): void
     {
         self::createDatabase();
@@ -53,7 +122,6 @@ class MergeFactsTest extends TestCase
         DB::query(table: 'hit_counter')->insertBatch([
             ['gedcom_id' => $tree->id(), 'page_name' => 'note', 'page_parameter' => 'N1', 'page_count' => 3],
             ['gedcom_id' => $tree->id(), 'page_name' => 'note', 'page_parameter' => 'N2', 'page_count' => 4],
-            ['gedcom_id' => $tree->id(), 'page_name' => 'record', 'page_parameter' => 'N1', 'page_count' => 0],
             ['gedcom_id' => $tree->id(), 'page_name' => 'record', 'page_parameter' => 'N2', 'page_count' => 5],
             ['gedcom_id' => $tree->id(), 'page_name' => 'note', 'page_parameter' => 'X1', 'page_count' => 9],
         ]);
@@ -63,9 +131,10 @@ class MergeFactsTest extends TestCase
             'xref2' => 'N2',
             'keep1' => [],
             'keep2' => [],
-        ], attributes: ['tree' => $tree]);
+        ], attributes: ['tree' => $tree])->withAttribute('route', new Route('/', MergeFacts::class));
 
-        (new MergeFacts($user, new LinkedRecordService()))->post($request, $tree);
+        Registry::container()->set(UserInterface::class, $user);
+        Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
 
         $rows = DB::query()
             ->select('page_name', 'page_parameter', 'page_count')

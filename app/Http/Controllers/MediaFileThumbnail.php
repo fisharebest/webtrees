@@ -19,38 +19,47 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Enums\ImageOperation;
 use Fisharebest\Webtrees\Exceptions\ImageException;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToRetrieveMetadata;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function hash_equals;
 use function implode;
 use function redirect;
 use function response;
 
 final class MediaFileThumbnail
 {
+    private const int THUMBNAIL_CACHE_TTL = 8640000;
+
     public function __construct(
         private UserInterface $user,
+        private Validate $validate,
     ) {
     }
 
-    private const int THUMBNAIL_CACHE_TTL = 8640000;
-
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $params  = $request->getQueryParams();
-        $xref    = Validator::queryParams($request)->isXref()->string('xref');
-        $fact_id = Validator::queryParams($request)->string('fact_id');
-        $media   = Registry::mediaFactory()->make($xref, $tree);
+    public function get(
+        ServerRequestInterface $request,
+        Tree $tree,
+        string $xref,
+        string $fact_id,
+        int|null $w = null,
+        int|null $h = null,
+        ImageOperation|null $fit = null,
+        string $s = '',
+    ): ResponseInterface {
+        // Missing and private thumbnails need image responses rather than HTML errors.
+        $this->validate->xref($xref, 'xref');
+        $media = Registry::mediaFactory()->make($xref, $tree);
 
         if ($media === null) {
             throw new ImageException(
@@ -74,11 +83,18 @@ final class MediaFileThumbnail
                     return redirect($media_file->filename());
                 }
 
-                // Validate HTTP signature
+                // Sign the resolved resize options along with all other URL parameters.
+                $params = [
+                    'tree'    => $tree->name(),
+                    'xref'    => $xref,
+                    'fact_id' => $fact_id,
+                    'w'       => $w,
+                    'h'       => $h,
+                    'fit'     => $fit?->value,
+                ] + $request->getQueryParams();
                 unset($params['route']);
-                $params['tree'] = $media_file->media()->tree()->name();
 
-                if ($media_file->signature($params) !== $params['s']) {
+                if ($w === null || $h === null || $fit === null || !hash_equals($media_file->signature($params), $s)) {
                     throw new ImageException(
                         status_code: HttpStatusCode::Forbidden,
                         filename: $media_file->filename(),
@@ -86,14 +102,9 @@ final class MediaFileThumbnail
                     );
                 }
 
-                $image_factory = Registry::imageFactory();
-                $operation     = ImageOperation::from($params['fit']);
-
-                $width         = (int) $params['w'];
-                $height        = (int) $params['h'];
-                $add_watermark = Auth::needsWatermark($media_file->media()->tree(), $this->user);
+                $add_watermark = Auth::needsWatermark($tree, $this->user);
                 $path          = $media_file->filename();
-                $filesystem    = $media_file->media()->tree()->mediaFilesystem();
+                $filesystem    = $tree->mediaFilesystem();
 
                 try {
                     $last_modified = $filesystem->lastModified(path: $path);
@@ -104,23 +115,23 @@ final class MediaFileThumbnail
                     $last_modified = 0;
                 }
 
-                $cache_key = implode(separator: ':', array: [
-                    $media_file->media()->tree()->name(),
+                $cache_key = implode(':', [
+                    $tree->name(),
                     $path,
                     (string) $last_modified,
-                    (string) $width,
-                    (string) $height,
-                    $operation->value,
+                    (string) $w,
+                    (string) $h,
+                    $fit->value,
                     (string) $add_watermark,
                 ]);
 
                 $thumbnail = Registry::cache()->file()->remember(
                     key: $cache_key,
-                    closure: fn (): string => $image_factory->mediaFileThumbnail(
+                    closure: fn (): string => Registry::imageFactory()->mediaFileThumbnail(
                         media_file: $media_file,
-                        width: $width,
-                        height: $height,
-                        operation: $operation,
+                        width: $w,
+                        height: $h,
+                        operation: $fit,
                         add_watermark: $add_watermark,
                     ),
                     ttl: self::THUMBNAIL_CACHE_TTL,

@@ -31,8 +31,11 @@ use League\Flysystem\DirectoryListing;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\FilesystemReader;
+use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+
+use const UPLOAD_ERR_OK;
 
 #[CoversClass(MediaFileService::class)]
 class MediaFileServiceTest extends TestCase
@@ -40,6 +43,20 @@ class MediaFileServiceTest extends TestCase
     public function testClass(): void
     {
         self::assertTrue(class_exists(MediaFileService::class));
+    }
+
+    public function testUploadUsesSelectedFolderAndFilename(): void
+    {
+        $factory = new Psr17Factory();
+        $file    = $factory->createUploadedFile($factory->createStream('photo'), 5, UPLOAD_ERR_OK, 'original.jpg');
+        $storage = $this->createMock(FilesystemOperator::class);
+        $storage->method('fileExists')->willReturn(false);
+        $storage->expects(self::once())->method('writeStream')->with('album/photo.jpg', self::isResource());
+        $tree = self::createStub(Tree::class);
+        $tree->method('mediaFilesystem')->willReturn($storage);
+
+        $service = new MediaFileService(new PhpService());
+        self::assertSame('album/photo.jpg', $service->uploadFile($tree, $file, '/album/', 'photo.jpg', false));
     }
 
     public function testUnusedFilesExcludesLinkedFilesInItsTreeAndRemoteUrls(): void

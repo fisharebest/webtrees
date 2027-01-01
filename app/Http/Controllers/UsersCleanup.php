@@ -26,9 +26,8 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Log;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\UserService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
 use function redirect;
@@ -40,6 +39,7 @@ final class UsersCleanup
 
     public function __construct(
         private UserService $user_service,
+        private Validate $validate,
     ) {
     }
 
@@ -67,9 +67,10 @@ final class UsersCleanup
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    /** @param array<mixed> $delete */
+    public function post(array $delete = []): ResponseInterface
     {
-        $delete = Validator::parsedBody($request)->list('delete');
+        $this->validate->stringList($delete, 'delete');
 
         foreach ($delete as $user_id) {
             $user = $this->user_service->find((int) $user_id);

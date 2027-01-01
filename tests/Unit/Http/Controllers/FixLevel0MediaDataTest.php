@@ -19,15 +19,28 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Http\Controllers\FixLevel0Media;
 use Fisharebest\Webtrees\Http\Controllers\FixLevel0MediaData;
-use Fisharebest\Webtrees\Services\DatatablesService;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 
+use function json_decode;
+
+use const JSON_THROW_ON_ERROR;
+
+#[CoversClass(FixLevel0Media::class)]
 #[CoversClass(FixLevel0MediaData::class)]
 class FixLevel0MediaDataTest extends TestCase
 {
@@ -39,16 +52,54 @@ class FixLevel0MediaDataTest extends TestCase
 
     public function testFixLevel0MediaData(): void
     {
-        $datatables_service    = new DatatablesService();
-        $gedcom_import_service = new GedcomImportService();
-        $tree_service          = new TreeService($gedcom_import_service);
-        $tree                  = $tree_service->create('name', 'title');
-        $controller            = new FixLevel0MediaData($datatables_service, $tree_service);
-        $request               = self::createRequest(HttpRequestMethod::POST->value, [
-            'tree_id' => (string) $tree->id(),
-        ]);
-        $response              = $controller->get($request);
+        $import = new GedcomImportService();
+        $tree   = (new TreeService($import))->create('family', 'Family');
+        $import->importRecord("0 @M1@ OBJE\n1 FILE first.jpg\n2 TITL Jane", $tree, true);
+        $import->importRecord("0 @M2@ OBJE\n1 FILE second.jpg\n2 TITL John", $tree, true);
+        $import->importRecord("0 @I1@ INDI\n1 DEAT Y\n1 OBJE @M1@\n1 OBJE @M2@", $tree, true);
+
+        $request = self::createRequest(HttpRequestMethod::POST->value, ['draw' => '1'])->withParsedBody([
+            'draw'   => '7',
+            'start'  => '0',
+            'length' => '10',
+            'search' => ['value' => 'Jane', 'regex' => 'false'],
+            'order'  => [['column' => '0', 'dir' => 'asc', 'name' => '']],
+        ])->withAttribute('route', new Route('/', FixLevel0MediaData::class));
+        $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
+        $data = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(7, $data['draw']);
+        self::assertSame(2, $data['recordsTotal']);
+        self::assertSame(1, $data['recordsFiltered']);
+        self::assertStringContainsString('Jane', $data['data'][0][2]);
+        self::assertStringContainsString('data-confirm="', $data['data'][0][4]);
+        self::assertStringContainsString('data-tree-name="family"', $data['data'][0][4]);
+    }
+
+    public function testMovesOnlySelectedMediaToFact(): void
+    {
+        $user = Registry::container()->get(UserService::class)->create('editor', 'Editor', 'editor@example.com', 'secret');
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        $user->setPreference(UserInterface::PREF_AUTO_ACCEPT_EDITS, '1');
+        Auth::login($user);
+
+        $import = new GedcomImportService();
+        $tree   = (new TreeService($import))->create('family', 'Family');
+        $import->importRecord("0 @M1@ OBJE\n1 FILE first.jpg", $tree, true);
+        $import->importRecord("0 @M2@ OBJE\n1 FILE second.jpg", $tree, true);
+        $import->importRecord("0 @I1@ INDI\n1 DEAT Y\n1 OBJE @M1@\n1 OBJE @M2@", $tree, true);
+        $individual = Registry::individualFactory()->make('I1', $tree);
+        $request    = self::createRequest('POST', params: [
+            'tree'       => $tree->name(),
+            'individual' => 'I1',
+            'media'      => 'M1',
+            'fact_id'    => $individual->facts(['DEAT'])->first()->id(),
+        ])->withAttribute('route', new Route('/', FixLevel0Media::class));
+
+        $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+
+        self::assertSame(HttpStatusCode::NoContent->value, $response->getStatusCode());
+        self::assertSame("0 @I1@ INDI\n1 DEAT Y\n2 OBJE @M1@\n1 OBJE @M2@", DB::query()->from('individuals')->whereEqual('i_id', 'I1')->value('i_gedcom'));
     }
 }

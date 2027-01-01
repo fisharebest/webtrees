@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Comparators\FactComparator;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Date\GregorianDate;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\GedcomRecord;
@@ -29,15 +30,25 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
+use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function array_filter;
+use function array_map;
+use function array_unique;
+use function array_values;
+use function date;
 use function in_array;
+use function is_array;
+use function max;
+use function min;
 use function redirect;
+use function response;
 use function route;
 use function usort;
+use function view;
 
 class TimelineChartModule extends AbstractModule implements ModuleChartInterface
 {
@@ -103,22 +114,34 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
      */
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
+        $xrefs = $parameters['xrefs'] ?? [];
+        if (!is_array($xrefs)) {
+            throw new InvalidArgumentException('Expected an array of individual identifiers.');
+        }
+
+        // The resolved root may replace a missing individual in a bookmarked timeline.
         return route(static::class, [
                 'tree'  => $individual->tree(),
-                'xrefs' => [$individual->xref()],
+                'xrefs' => [$individual->xref()] + $xrefs,
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $tree  = Validator::attributes($request)->tree();
-        $user  = Validator::attributes($request)->user();
-        $scale = Validator::attributes($request)->isBetween(self::MINIMUM_SCALE, self::MAXIMUM_SCALE)->integer('scale');
-        $xrefs = Validator::queryParams($request)->array('xrefs');
-        $ajax  = Validator::queryParams($request)->boolean('ajax', false);
-        $xrefs = array_unique($xrefs);
-
+    /** @param array<mixed> $xrefs */
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        int $scale,
+        array $xrefs = [],
+        bool $ajax = false,
+    ): ResponseInterface {
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
+        $xrefs = $this->validatedXrefs($scale, $xrefs);
+
+        if ($ajax) {
+            $this->layout = 'layouts/ajax';
+
+            return $this->chart($tree, $xrefs, $scale);
+        }
 
         // Find the requested individuals.
         $individuals = (new Collection($xrefs))
@@ -137,18 +160,8 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
             $remove_urls[$exclude->xref()] = route(static::class, [
                 'tree'  => $tree,
                 'scale' => $scale,
-                'xrefs' => $xrefs_1->array(),
+                'xrefs' => array_values($xrefs_1->array()),
             ]);
-        }
-
-        $individuals = array_map(static fn (string $xref): Individual|null => Registry::individualFactory()->make($xref, $tree), $xrefs);
-
-        $individuals = array_filter($individuals, static fn (Individual|null $individual): bool => $individual instanceof Individual && $individual->canShow());
-
-        if ($ajax) {
-            $this->layout = 'layouts/ajax';
-
-            return $this->chart($tree, $xrefs, $scale);
         }
 
         $reset_url = route(static::class, [
@@ -177,7 +190,7 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
 
         return $this->viewResponse('modules/timeline-chart/page', [
             'ajax_url'     => $ajax_url,
-            'individuals'  => $individuals,
+            'individuals'  => $individuals->array(),
             'module'       => $this->name(),
             'remove_urls'  => $remove_urls,
             'reset_url'    => $reset_url,
@@ -262,15 +275,29 @@ class TimelineChartModule extends AbstractModule implements ModuleChartInterface
         return response($html);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, int $scale, string $add = ''): ResponseInterface
+    /** @param array<mixed> $xrefs */
+    public function post(Tree $tree, int $scale, Individual $add, array $xrefs = []): ResponseInterface
     {
-        $xrefs = Validator::parsedBody($request)->array('xrefs');
-        $xrefs[] = $add;
-
         return redirect(route(static::class, [
             'tree'  => $tree,
             'scale' => $scale,
-            'xrefs' => $xrefs,
+            'xrefs' => $this->validatedXrefs($scale, [...$xrefs, $add->xref()]),
         ]));
+    }
+
+    /**
+     * @param array<mixed> $xrefs
+     * @return list<string>
+     */
+    private function validatedXrefs(int $scale, array $xrefs): array
+    {
+        $validate = new Validate();
+        $validate->between($scale, self::MINIMUM_SCALE, self::MAXIMUM_SCALE, 'scale');
+        $validate->stringArray($xrefs, 'xrefs');
+        foreach ($xrefs as $xref) {
+            $validate->xref($xref, 'xrefs');
+        }
+
+        return array_values(array_unique($xrefs));
     }
 }

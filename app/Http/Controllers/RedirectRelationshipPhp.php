@@ -19,55 +19,22 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
-use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Fisharebest\Webtrees\Module\RelationshipsChartModule;
-use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-final class RedirectRelationshipPhp
+final class RedirectRelationshipPhp extends AbstractChartRedirect
 {
-    public function __construct(
-        private UserInterface $user,
-        private ModuleService $module_service,
-        private TreeService $tree_service,
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $ged  = Validator::queryParams($request)->string('ged', Site::getPreference('DEFAULT_GEDCOM'));
-        $tree = $this->tree_service->all()->get($ged);
-
-        if ($tree instanceof Tree) {
-            $module = $this->module_service
-                ->findByComponent(ModuleChartInterface::class, $tree, $this->user)
-                ->first(static fn (ModuleChartInterface $module): bool => $module instanceof RelationshipsChartModule);
-
-            if ($module instanceof RelationshipsChartModule) {
-                $pid1       = Validator::queryParams($request)->string('pid1', '');
-                $individual = Registry::individualFactory()->make($pid1, $tree) ?? $tree->significantIndividual($this->user);
-
-                $url = $module->chartUrl($individual, [
-                    'ancestors'   => Validator::queryParams($request)->string('ancestors', '0'),
-                    'recursion'   => Validator::queryParams($request)->string('recursion', '0'),
-                    'individual2' => Validator::queryParams($request)->string('pid2', ''),
-                ]);
-
-                return Registry::responseFactory()
-                    ->redirectUrl($url, HttpStatusCode::MovedPermanently)
-                    ->withHeader('Link', '<' . $url . '>; rel="canonical"');
-            }
-        }
-
-        throw new HttpGoneException();
+    public function get(
+        string|null $ged = null,
+        string $pid1 = '',
+        string $pid2 = '',
+        int $ancestors = 0,
+        int $recursion = 0,
+    ): ResponseInterface {
+        return $this->redirect(RelationshipsChartModule::class, $ged, $pid1, [
+            'ancestors'   => $ancestors,
+            'recursion'   => $recursion,
+            'individual2' => $pid2,
+        ]);
     }
 }

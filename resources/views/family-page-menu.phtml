@@ -30,7 +30,7 @@ use Fisharebest\Collection\Collection;
     </button>
 
     <div class="dropdown-menu dropdown-menu-end wt-page-menu-items" aria-labelledby="page-menu">
-        <a class="dropdown-item" href="<?= e(route(ChangeFamilyMembers::class, ['tree' => $record->tree(), 'xref' => $record])) ?>">
+        <a class="dropdown-item" href="<?= e(route(ChangeFamilyMembers::class, ['tree' => $record->tree(), 'family' => $record])) ?>">
             <?= view('icons/family') ?>
             <?= I18N::translate('Change family members') ?>
         </a>

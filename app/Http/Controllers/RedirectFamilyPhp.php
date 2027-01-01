@@ -19,42 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Family;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-final class RedirectFamilyPhp
+final class RedirectFamilyPhp extends AbstractRecordRedirect
 {
-    public function __construct(
-        private TreeService $tree_service,
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(string $famid, string|null $ged = null): ResponseInterface
     {
-        $ged   = Validator::queryParams($request)->string('ged', Site::getPreference('DEFAULT_GEDCOM'));
-        $famid = Validator::queryParams($request)->isXref()->string('famid');
-        $tree  = $this->tree_service->all()->get($ged);
-
-        if ($tree instanceof Tree) {
-            $family = Registry::familyFactory()->make($famid, $tree);
-
-            if ($family instanceof Family) {
-                $url = $family->url();
-
-                return Registry::responseFactory()
-                    ->redirectUrl($url, HttpStatusCode::MovedPermanently)
-                    ->withHeader('Link', '<' . $url . '>; rel="canonical"');
-            }
-        }
-
-        throw new HttpGoneException();
+        return $this->redirect(Registry::familyFactory(), $ged, $famid, 'famid');
     }
 }

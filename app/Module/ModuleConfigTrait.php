@@ -19,7 +19,15 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
+use Fisharebest\Webtrees\I18N;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+
+use function redirect;
+use function route;
 
 /**
  * Trait ModuleConfigTrait - default implementation of ModuleConfigInterface
@@ -40,5 +48,26 @@ trait ModuleConfigTrait
             'module' => $this->name(),
             'action' => 'Admin',
         ]);
+    }
+
+    /**
+     * @param list<string> $names
+     */
+    protected function saveConfigPreferences(ServerRequestInterface $request, array $names): ResponseInterface
+    {
+        $fields      = new RequestBody($request);
+        $preferences = [];
+
+        foreach ($names as $name) {
+            $preferences[$name] = $fields->string($name);
+        }
+
+        foreach ($preferences as $name => $value) {
+            $this->setPreference($name, $value);
+        }
+
+        FlashMessages::addMessage(I18N::translate('The preferences for the module “%s” have been updated.', $this->title()), 'success');
+
+        return redirect($this->getConfigLink());
     }
 }

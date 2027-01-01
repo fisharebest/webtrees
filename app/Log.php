@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -49,7 +50,7 @@ class Log
     {
         if (Registry::container()->has(ServerRequestInterface::class)) {
             $request    = Registry::container()->get(ServerRequestInterface::class);
-            $ip_address = Validator::attributes($request)->string('client-ip');
+            $ip_address = (new RequestAttributes($request))->string('client-ip');
         } else {
             $ip_address = '127.0.0.1';
         }

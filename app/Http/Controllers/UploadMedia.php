@@ -22,25 +22,32 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Exceptions\FileUploadException;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Html;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Log;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\MediaFileService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToCheckFileExistence;
 use League\Flysystem\UnableToWriteFile;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UploadedFileInterface;
 
 use function e;
+use function in_array;
+use function is_array;
+use function pathinfo;
 use function redirect;
 use function route;
 use function str_replace;
-use function substr;
+use function strtolower;
+use function strpbrk;
 use function trim;
 
+use const PATHINFO_EXTENSION;
 use const UPLOAD_ERR_NO_FILE;
 use const UPLOAD_ERR_OK;
 
@@ -53,6 +60,7 @@ final class UploadMedia
 
     public function __construct(
         private MediaFileService $media_file_service,
+        private Validate $validate,
     ) {
     }
 
@@ -73,12 +81,30 @@ final class UploadMedia
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    /**
+     * @param array<mixed> $folders
+     * @param array<mixed> $filenames
+     */
+    public function post(ServerRequestInterface $request, array $folders, array $filenames): ResponseInterface
     {
+        $this->validate->stringArray($folders, 'folders');
+        $this->validate->stringArray($filenames, 'filenames');
+
+        $files = $request->getUploadedFiles()['files'] ?? [];
+        if (!is_array($files)) {
+            throw new HttpBadRequestException();
+        }
+
+        foreach ($files as $key => $uploaded_file) {
+            if (!$uploaded_file instanceof UploadedFileInterface || !isset($folders[$key], $filenames[$key])) {
+                throw new HttpBadRequestException();
+            }
+        }
+
         $data_filesystem = Registry::filesystem()->data();
         $all_folders     = $this->media_file_service->allMediaFolders($data_filesystem);
 
-        foreach ($request->getUploadedFiles() as $key => $uploaded_file) {
+        foreach ($files as $key => $uploaded_file) {
             if ($uploaded_file->getError() === UPLOAD_ERR_NO_FILE) {
                 continue;
             }
@@ -87,9 +113,8 @@ final class UploadMedia
                 throw new FileUploadException($uploaded_file);
             }
 
-            $key      = substr($key, 9); // "mediafile1", "mediafile2", ...
-            $folder   = Validator::parsedBody($request)->string('folder' . $key);
-            $filename = Validator::parsedBody($request)->string('filename' . $key);
+            $folder   = $folders[$key];
+            $filename = $filenames[$key];
 
             // If no filename specified, use the original filename.
             if ($filename === '') {

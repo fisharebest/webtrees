@@ -22,49 +22,39 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Family;
-use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Location;
 use Fisharebest\Webtrees\Log;
 use Fisharebest\Webtrees\Note;
 use Fisharebest\Webtrees\Repository;
-use Fisharebest\Webtrees\Services\SearchService;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function in_array;
+use function preg_match_all;
 use function preg_replace;
 use function redirect;
+use function route;
+use function strtr;
 use function trim;
 
 use const PREG_SET_ORDER;
 
-final class SearchGeneral
+final class SearchGeneral extends AbstractMultiTreeSearch
 {
-    use ViewResponseTrait;
-
-    public function __construct(
-        private SearchService $search_service,
-        private TreeService $tree_service
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $query = Validator::queryParams($request)->string('query', '');
-
-        // What type of records to search?
-        $search_individuals  = Validator::queryParams($request)->boolean('search_individuals', false);
-        $search_families     = Validator::queryParams($request)->boolean('search_families', false);
-        $search_locations    = Validator::queryParams($request)->boolean('search_locations', false);
-        $search_repositories = Validator::queryParams($request)->boolean('search_repositories', false);
-        $search_sources      = Validator::queryParams($request)->boolean('search_sources', false);
-        $search_notes        = Validator::queryParams($request)->boolean('search_notes', false);
+    /** @param array<mixed> $search_trees */
+    public function get(
+        Tree $tree,
+        string $query = '',
+        bool $search_individuals = false,
+        bool $search_families = false,
+        bool $search_locations = false,
+        bool $search_repositories = false,
+        bool $search_sources = false,
+        bool $search_notes = false,
+        array $search_trees = [],
+    ): ResponseInterface {
+        [$all_trees, $search_trees] = $this->searchTrees($tree, $search_trees);
 
         $exist_notes = DB::query()
             ->select('*')
@@ -102,23 +92,6 @@ final class SearchGeneral
 
         // What to search for?
         $search_terms = $this->extractSearchTerms($query);
-
-        // What trees to search?
-        if (Site::getPreference('ALLOW_CHANGE_GEDCOM') === '1') {
-            $all_trees = $this->tree_service->all();
-        } else {
-            $all_trees = new Collection([$tree]);
-        }
-
-        // Where to search
-        $search_tree_names = Validator::queryParams($request)->list('search_trees');
-
-        $search_trees = $all_trees
-            ->filter(static fn (Tree $tree): bool => in_array($tree->name(), $search_tree_names, true));
-
-        if ($search_trees->isEmpty()) {
-            $search_trees->push($tree);
-        }
 
         // Do the search
         $individuals  = new Collection();
@@ -257,17 +230,29 @@ final class SearchGeneral
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
+    /** @param array<mixed> $search_trees */
+    public function post(
+        Tree $tree,
+        string $query,
+        bool $search_individuals = false,
+        bool $search_families = false,
+        bool $search_locations = false,
+        bool $search_repositories = false,
+        bool $search_sources = false,
+        bool $search_notes = false,
+        array $search_trees = [],
+    ): ResponseInterface {
+        $this->searchTrees($tree, $search_trees);
+
         return redirect(route(SearchGeneral::class, [
-            'query'               => Validator::parsedBody($request)->string('query'),
-            'search_families'     => Validator::parsedBody($request)->boolean('search_families', false),
-            'search_individuals'  => Validator::parsedBody($request)->boolean('search_individuals', false),
-            'search_locations'    => Validator::parsedBody($request)->boolean('search_locations', false),
-            'search_notes'        => Validator::parsedBody($request)->boolean('search_notes', false),
-            'search_repositories' => Validator::parsedBody($request)->boolean('search_repositories', false),
-            'search_sources'      => Validator::parsedBody($request)->boolean('search_sources', false),
-            'search_trees'        => Validator::parsedBody($request)->list('search_trees'),
+            'query'               => $query,
+            'search_families'     => $search_families,
+            'search_individuals'  => $search_individuals,
+            'search_locations'    => $search_locations,
+            'search_notes'        => $search_notes,
+            'search_repositories' => $search_repositories,
+            'search_sources'      => $search_sources,
+            'search_trees'        => $search_trees,
             'tree'                => $tree,
         ]));
     }

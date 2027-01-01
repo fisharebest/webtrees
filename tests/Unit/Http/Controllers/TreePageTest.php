@@ -23,21 +23,34 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\GuestUser;
 use Fisharebest\Webtrees\Http\Controllers\TreePage;
+use Fisharebest\Webtrees\Http\Controllers\TreePageDefault;
+use Fisharebest\Webtrees\Http\Controllers\TreePageEdit;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\HomePageService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+use function route;
+
 #[CoversClass(TreePage::class)]
+#[CoversClass(TreePageDefault::class)]
+#[CoversClass(TreePageEdit::class)]
 class TreePageTest extends TestCase
 {
-    public function testClass(): void
+    public function testDefaultLayoutRejectsNonListBeforeSaving(): void
     {
-        self::assertTrue(class_exists(TreePage::class));
+        $service = $this->createMock(HomePageService::class);
+        $service->expects(self::never())->method('updateTreeBlocks');
+        $controller = new TreePageDefault($service, new Validate());
+
+        $this->expectException(HttpBadRequestException::class);
+        $controller->post(['first'], [1 => 'second']);
     }
 
     public function testInitializesOnlyTreesWithoutBlocks(): void
@@ -65,5 +78,28 @@ class TreePageTest extends TestCase
 
         self::assertSame(HttpStatusCode::OK->value, $controller->get($tree)->getStatusCode());
         self::assertSame(1, DB::query(table: 'block')->whereEqual('gedcom_id', $tree->id())->count());
+    }
+
+    public function testResetRestoresOrderedTreeDefaults(): void
+    {
+        self::createDatabase();
+        Registry::container()->set(ModuleThemeInterface::class, self::createStub(ModuleThemeInterface::class));
+        $tree    = Registry::container()->get(TreeService::class)->create('family', 'Family');
+        $service = Registry::container()->get(HomePageService::class);
+        $user    = new GuestUser();
+        DB::query(table: 'module')->insertBatch([['module_name' => 'first'], ['module_name' => 'second']]);
+        (new TreePageDefault($service, new Validate()))->post(['second', 'first']);
+
+        $editor = new TreePageEdit($user, $service, new Validate());
+        $editor->post($tree, side: ['first']);
+        $blocks = DB::query()->from('block')->whereEqual('gedcom_id', $tree->id());
+        self::assertSame(['side'], $blocks->pluck('location'));
+
+        $response = $editor->post($tree, side: ['first'], defaults: true);
+        self::assertSame(route(TreePage::class, ['tree' => $tree]), $response->getHeaderLine('Location'));
+        (new TreePage($user, $service))->get($tree);
+
+        self::assertSame(['second', 'first'], $blocks->orderBy(DB::ascending('block_order'))->pluck('module_name'));
+        self::assertSame(['main', 'main'], $blocks->pluck('location'));
     }
 }

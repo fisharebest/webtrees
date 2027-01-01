@@ -19,14 +19,14 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\LeafletJsService;
 use Fisharebest\Webtrees\Services\MapDataService;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function array_reverse;
 use function e;
 use function redirect;
 use function route;
@@ -41,13 +41,11 @@ final class MapDataEdit
     ) {
     }
 
-    public function get(ServerRequestInterface $request, int $location_id): ResponseInterface
+    public function get(int $location_id, LocalUrl|null $url = null): ResponseInterface
     {
         $this->layout = 'layouts/administration';
 
-        $location    = $this->map_data_service->findById($location_id);
-        $default_url = route(MapDataList::class, ['parent_id' => $location->parent()->id()]);
-        $url         = Validator::queryParams($request)->isLocalUrl()->string('url', $default_url);
+        $location = $this->map_data_service->findById($location_id);
 
         if ($location->id() === null) {
             return redirect(route(MapDataList::class));
@@ -96,7 +94,7 @@ final class MapDataEdit
             'marker_position' => $marker_position,
             'parent'          => $location->parent(),
             'leaflet_config'  => $this->leaflet_js_service->config(),
-            'url'             => $url,
+            'url'             => $url->value ?? route(MapDataList::class, ['parent_id' => $location->parent()->id()]),
         ]);
     }
 }

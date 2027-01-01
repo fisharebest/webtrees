@@ -23,27 +23,16 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Header;
-use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_key_exists;
 use function redirect;
 
-final class EditRecord
+final class EditRecord extends AbstractGedcomEdit
 {
-    use ViewResponseTrait;
-
-    public function __construct(
-        private GedcomEditService $gedcom_edit_service
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
+    public function get(Tree $tree, GedcomRecord $record, UserInterface $user, bool $include_hidden = false): ResponseInterface
     {
         Auth::checkEditAccess($record);
 
@@ -55,20 +44,26 @@ final class EditRecord
             'gedcom'       => $gedcom,
             'has_chan'     => array_key_exists('CHAN', $subtags),
             'record'       => $record,
-            'show_all'     => Validator::queryParams($request)->boolean('include_hidden', false),
+            'show_all'     => $include_hidden,
             'title'        => $record->fullName(),
             'tree'         => $tree,
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $levels
+     * @param array<mixed> $tags
+     * @param array<mixed> $values
+     */
+    public function post(
+        Tree $tree,
+        GedcomRecord $record,
+        array $levels,
+        array $tags,
+        array $values,
+        bool $keep_chan = false,
+    ): ResponseInterface {
         Auth::checkEditAccess($record);
-
-        $keep_chan = Validator::parsedBody($request)->boolean('keep_chan', false);
-        $levels    = Validator::parsedBody($request)->list('levels');
-        $tags      = Validator::parsedBody($request)->list('tags');
-        $values    = Validator::parsedBody($request)->list('values');
 
         if ($record->tag() === Header::RECORD_TYPE) {
             $gedcom = '0 ' . $record->tag();
@@ -76,7 +71,7 @@ final class EditRecord
             $gedcom = '0 @' . $record->xref() . '@ ' . $record->tag();
         }
 
-        $gedcom .= $this->gedcom_edit_service->editLinesToGedcom($record::RECORD_TYPE, $levels, $tags, $values);
+        $gedcom .= $this->formGedcom($record::RECORD_TYPE, $levels, $tags, $values);
 
         $record->updateRecord($gedcom, !$keep_chan);
 

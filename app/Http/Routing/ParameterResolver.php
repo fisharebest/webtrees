@@ -19,6 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Routing;
 
+use Fisharebest\Webtrees\Services\TreeService;
+use LogicException;
+
+use function array_is_list;
+use function assert;
+use function is_object;
+
 /**
  * Aggregates multiple ParameterResolver implementations.
  * Delegates to the first resolver that supports the given type.
@@ -26,13 +33,12 @@ namespace Fisharebest\Webtrees\Http\Routing;
 final class ParameterResolver implements ParameterResolverInterface
 {
     /** @var list<ParameterResolverInterface> */
-    private array $resolvers = [];
+    private array $resolvers;
 
-    /**
-     * @param list<ParameterResolverInterface> $resolvers
-     */
+    /** @param array<ParameterResolverInterface> $resolvers */
     public function __construct(array $resolvers = [])
     {
+        assert(array_is_list($resolvers));
         $this->resolvers = $resolvers;
     }
 
@@ -43,36 +49,47 @@ final class ParameterResolver implements ParameterResolverInterface
         return $this;
     }
 
-    public function supports(string $type_name): bool
+    public function deserialize(string $value, string $type_name, array $context = []): bool|float|int|object|string
+    {
+        $resolver = $this->resolverFor($type_name) ?? throw new LogicException('No parameter resolver for ' . $type_name);
+
+        return $resolver->deserialize($value, $type_name, $context);
+    }
+
+    private function resolverFor(string $type_name): ParameterResolverInterface|null
     {
         foreach ($this->resolvers as $resolver) {
             if ($resolver->supports($type_name)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public function serialize(mixed $value): bool|int|string|array|null
-    {
-        foreach ($this->resolvers as $resolver) {
-            if ($resolver->supports($value::class)) {
-                return $resolver->serialize($value);
-            }
-        }
-
-        return $value;
-    }
-
-    public function deserialize(string $value, string $type_name, array $context = []): mixed
-    {
-        foreach ($this->resolvers as $resolver) {
-            if ($resolver->supports($type_name)) {
-                return $resolver->deserialize($value, $type_name, $context);
+                return $resolver;
             }
         }
 
         return null;
+    }
+
+    public function serialize(mixed $value): bool|float|int|string|array|null
+    {
+        if (!is_object($value)) {
+            return $value;
+        }
+
+        $resolver = $this->resolverFor($value::class) ?? throw new LogicException('No parameter resolver for ' . $value::class);
+
+        return $resolver->serialize($value);
+    }
+
+    public function supports(string $type_name): bool
+    {
+        return $this->resolverFor($type_name) !== null;
+    }
+
+    public static function withDefaults(TreeService $tree_service): self
+    {
+        return new self([
+            new TreeParameterResolver($tree_service),
+            new GedcomRecordParameterResolver(),
+            new LocalUrlParameterResolver(),
+            new ScalarParameterResolver(),
+        ]);
     }
 }

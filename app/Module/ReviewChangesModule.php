@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Http\Controllers\PendingChanges;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\EmailService;
@@ -33,9 +34,11 @@ use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\SiteUser;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\TreeUser;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
+
+use const PHP_INT_MAX;
 
 class ReviewChangesModule extends AbstractModule implements ModuleBlockInterface
 {
@@ -207,11 +210,13 @@ class ReviewChangesModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $days     = Validator::parsedBody($request)->integer('days');
-        $sendmail = Validator::parsedBody($request)->string('sendmail');
+        $fields   = new RequestBody($request);
+        $days     = $fields->integer('days');
+        $sendmail = $fields->boolean('sendmail');
+        (new Validate())->between($days, 1, PHP_INT_MAX, 'days');
 
         $this->setBlockSetting($block_id, 'days', (string) $days);
-        $this->setBlockSetting($block_id, 'sendmail', $sendmail);
+        $this->setBlockSetting($block_id, 'sendmail', (string) (int) $sendmail);
     }
 
     /**

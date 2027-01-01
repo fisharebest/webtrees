@@ -20,14 +20,25 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Http\Controllers\MapDataAdd;
+use Fisharebest\Webtrees\PlaceLocation;
+use Fisharebest\Webtrees\Services\LeafletJsService;
+use Fisharebest\Webtrees\Services\MapDataService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(MapDataAdd::class)]
 class MapDataAddTest extends TestCase
 {
-    public function testClass(): void
+    public function testParentIsOptional(): void
     {
-        self::assertTrue(class_exists(MapDataAdd::class));
+        self::createDatabase();
+        $leaflet = self::createStub(LeafletJsService::class);
+        $leaflet->method('config')->willReturn((object) []);
+        $controller = new MapDataAdd($leaflet, new MapDataService());
+        $parent_id  = (new PlaceLocation('Country'))->id();
+        self::assertNotNull($parent_id);
+
+        self::assertStringContainsString('name="parent_id" value=""', (string) $controller->get()->getBody());
+        self::assertStringContainsString('name="parent_id" value="' . $parent_id . '"', (string) $controller->get($parent_id)->getBody());
     }
 }

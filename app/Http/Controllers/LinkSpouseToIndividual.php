@@ -25,27 +25,17 @@ use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Family;
-use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
+use function route;
 
-final class LinkSpouseToIndividual
+final class LinkSpouseToIndividual extends AbstractGedcomEdit
 {
-    use ViewResponseTrait;
-
-    public function __construct(
-        private GedcomEditService $gedcom_edit_service
-    ) {
-    }
-
     public function get(Tree $tree, Individual $individual): ResponseInterface
     {
         Auth::checkEditAccess($individual);
@@ -79,17 +69,20 @@ final class LinkSpouseToIndividual
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $flevels
+     * @param array<mixed> $ftags
+     * @param array<mixed> $fvalues
+     */
+    public function post(
+        Tree $tree,
+        Individual $individual,
+        Individual $spouse,
+        array $flevels,
+        array $ftags,
+        array $fvalues,
+    ): ResponseInterface {
         Auth::checkEditAccess($individual);
-
-        $levels = Validator::parsedBody($request)->list('flevels');
-        $tags   = Validator::parsedBody($request)->list('ftags');
-        $values = Validator::parsedBody($request)->list('fvalues');
-
-        // Create the new family
-        $spid   = Validator::parsedBody($request)->string('spid');
-        $spouse = Registry::individualFactory()->make($spid, $tree);
         Auth::checkEditAccess($spouse);
 
         if ($individual->sex() === Sex::Male) {
@@ -98,7 +91,7 @@ final class LinkSpouseToIndividual
             $gedcom = "0 @@ FAM\n1 WIFE @" . $individual->xref() . "@\n1 HUSB @" . $spouse->xref() . '@';
         }
 
-        $gedcom .= $this->gedcom_edit_service->editLinesToGedcom(Family::RECORD_TYPE, $levels, $tags, $values);
+        $gedcom .= $this->formGedcom(Family::RECORD_TYPE, $flevels, $ftags, $fvalues, 'f');
 
         $family = $tree->createFamily($gedcom);
 

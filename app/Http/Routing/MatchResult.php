@@ -25,9 +25,9 @@ namespace Fisharebest\Webtrees\Http\Routing;
 final readonly class MatchResult
 {
     /**
-     * @param Route|null          $route          The matched route, or null on failure.
-     * @param array<string,mixed> $attributes     Extracted URL parameters.
-     * @param string|null         $failure_reason null on success, 'not_found' on failure.
+     * @param Route|null           $route          The matched route, or null on failure.
+     * @param array<string,string> $attributes     Extracted URL parameters.
+     * @param string|null          $failure_reason null on success, 'not_found' on failure.
      */
     private function __construct(
         public Route|null $route,
@@ -39,7 +39,7 @@ final readonly class MatchResult
     /**
      * Create a successful match result.
      *
-     * @param array<string,mixed> $attributes
+     * @param array<string,string> $attributes
      */
     public static function success(Route $route, array $attributes): self
     {

@@ -22,19 +22,15 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
 
 final class SearchQuickAction
 {
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(Tree $tree, string $query): ResponseInterface
     {
-        $query = Validator::parsedBody($request)->string('query');
-
         // Was the search query an XREF in the current tree?
         // If so, go straight to it.
         $record = Registry::gedcomRecordFactory()->make($query, $tree);

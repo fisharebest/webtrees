@@ -24,6 +24,8 @@ use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\GuestUser;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\LocalUrl;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\CaptchaService;
@@ -32,9 +34,9 @@ use Fisharebest\Webtrees\Services\MessageService;
 use Fisharebest\Webtrees\Services\RateLimitService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UriInterface;
 
 use function array_map;
 use function e;
@@ -53,19 +55,19 @@ final class Contact
         private MessageService $message_service,
         private UserService $user_service,
         private EmailService $email_service,
-        private RateLimitService $rate_limit_service
+        private RateLimitService $rate_limit_service,
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $body       = Validator::queryParams($request)->string('body', '');
-        $from_email = Validator::queryParams($request)->string('from_email', '');
-        $from_name  = Validator::queryParams($request)->string('from_name', '');
-        $subject    = Validator::queryParams($request)->string('subject', '');
-        $to         = Validator::queryParams($request)->string('to', '');
-        $url        = Validator::queryParams($request)->isLocalUrl()->string('url', route(HomePage::class));
-
+    public function get(
+        Tree $tree,
+        string $to,
+        string $body = '',
+        string $from_email = '',
+        string $from_name = '',
+        string $subject = '',
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
         $to_user = $this->user_service->findByUserName($to);
 
         $valid_contact_ids = array_map(static fn (UserInterface $user): int => $user->id(), $this->message_service->validContacts($tree));
@@ -88,21 +90,22 @@ final class Contact
             'to'         => $to,
             'to_name'    => $to_name,
             'tree'       => $tree,
-            'url'        => $url,
+            'url'        => $url->value ?? route(HomePage::class),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $ip         = Validator::attributes($request)->string('client-ip');
-        $base_url   = Validator::attributes($request)->string('base_url');
-        $body       = Validator::parsedBody($request)->string('body');
-        $from_email = Validator::parsedBody($request)->string('from_email');
-        $from_name  = Validator::parsedBody($request)->string('from_name');
-        $subject    = Validator::parsedBody($request)->string('subject');
-        $to         = Validator::parsedBody($request)->string('to');
-        $url        = Validator::parsedBody($request)->isLocalUrl()->string('url', $base_url);
-        $to_user    = $this->user_service->findByUserName($to);
+    public function post(
+        ServerRequestInterface $request,
+        UriInterface $base_url,
+        Tree $tree,
+        string $to,
+        string $body,
+        string $from_email,
+        string $from_name,
+        string $subject,
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
+        $to_user = $this->user_service->findByUserName($to);
 
         if ($to_user === null) {
             throw new HttpNotFoundException();
@@ -126,35 +129,27 @@ final class Contact
             $errors = true;
         }
 
-        if (preg_match('/(?!' . preg_quote($base_url, '/') . ')(((?:ftp|http|https):\/\/)[a-zA-Z0-9.-]+)/', $subject . $body, $match)) {
+        if (preg_match('/(?!' . preg_quote((string) $base_url, '/') . ')(((?:ftp|http|https):\/\/)[a-zA-Z0-9.-]+)/', $subject . $body, $match)) {
             FlashMessages::addMessage(I18N::translate('You are not allowed to send messages that contain external links.') . ' ' . /* I18N: e.g. ‘You should delete the “https://” from “https://www.example.com” and try again.’ */
                 I18N::translate('You should delete the “%1$s” from “%2$s” and try again.', $match[2], $match[1]), 'danger');
             $errors = true;
         }
 
-        if ($errors) {
-            return redirect(route(Contact::class, [
-                'body'       => $body,
-                'from_email' => $from_email,
-                'from_name'  => $from_name,
-                'subject'    => $subject,
-                'to'         => $to,
-                'tree'       => $tree,
-                'url'        => $url,
-            ]));
+        if (!$errors) {
+            $sender     = new GuestUser($from_email, $from_name);
+            $ip         = (new RequestAttributes($request))->string('client-ip');
+            $return_url = $url->value ?? (string) $base_url;
+
+            $this->rate_limit_service->limitRateForUser($to_user, 20, 1200, 'rate-limit-contact');
+
+            if ($this->message_service->deliverMessage($sender, $to_user, $subject, $body, $return_url, $ip)) {
+                FlashMessages::addMessage(I18N::translate('The message was successfully sent to %s.', e($to_user->realName())), 'success');
+
+                return redirect($return_url);
+            }
+
+            FlashMessages::addMessage(I18N::translate('The message was not sent.'), 'danger');
         }
-
-        $sender = new GuestUser($from_email, $from_name);
-
-        $this->rate_limit_service->limitRateForUser($to_user, 20, 1200, 'rate-limit-contact');
-
-        if ($this->message_service->deliverMessage($sender, $to_user, $subject, $body, $url, $ip)) {
-            FlashMessages::addMessage(I18N::translate('The message was successfully sent to %s.', e($to_user->realName())), 'success');
-
-            return redirect($url);
-        }
-
-        FlashMessages::addMessage(I18N::translate('The message was not sent.'), 'danger');
 
         $redirect_url = route(Contact::class, [
             'body'       => $body,

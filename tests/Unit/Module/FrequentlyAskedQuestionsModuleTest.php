@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\Role;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\Module\FrequentlyAskedQuestionsModule;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
@@ -44,6 +45,20 @@ class FrequentlyAskedQuestionsModuleTest extends TestCase
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(FrequentlyAskedQuestionsModule::class));
+    }
+
+    public function testInvalidBlockIdCannotCreateANewFaq(): void
+    {
+        $module = new FrequentlyAskedQuestionsModule(new HtmlService(), new TreeService(new GedcomImportService()));
+        $request = self::createRequest('POST', query: ['block_id' => 'invalid'], params: [
+            'body'        => 'Answer',
+            'header'      => 'Question',
+            'gedcom_id'   => '',
+            'block_order' => '1',
+        ]);
+
+        $this->expectException(HttpBadRequestException::class);
+        $module->postAdminEditAction($request);
     }
 
     public function testListsTreeFaqsAndMovesBlocks(): void
@@ -68,7 +83,7 @@ class FrequentlyAskedQuestionsModuleTest extends TestCase
             'module_name' => 'faq', 'gedcom_id' => $tree->id(), 'block_order' => 3,
         ], 'block_id');
         $other_id = DB::query(table: 'block')->insertGetId([
-            'module_name' => 'faq', 'gedcom_id' => $other_tree->id(), 'block_order' => 7,
+            'module_name' => 'faq', 'gedcom_id' => $other_tree->id(), 'block_order' => 2,
         ], 'block_id');
 
         $faqs = [
@@ -89,6 +104,8 @@ class FrequentlyAskedQuestionsModuleTest extends TestCase
         $admin_html    = (string) $module->getAdminAction($admin_request)->getBody();
         self::assertMatchesRegularExpression('/Global question.*Local question/s', $admin_html);
         self::assertStringNotContainsString('Other question', $admin_html);
+        $move_url = route(ModuleAction::class, ['module' => 'faq', 'action' => 'AdminMoveDown', 'block_id' => $global_id, 'tree' => $tree]);
+        self::assertStringContainsString('data-wt-post-url="' . e($move_url) . '"', $admin_html);
 
         $show_html = (string) $module->getShowAction($admin_request)->getBody();
         self::assertStringContainsString('Local question', $show_html);
@@ -97,14 +114,14 @@ class FrequentlyAskedQuestionsModuleTest extends TestCase
         self::assertStringContainsString('href="' . e($admin_url) . '" title="Edit"', $show_html);
 
         $new_html = (string) $module->getAdminEditAction(self::createRequest())->getBody();
-        self::assertStringContainsString('id="block_order" class="form-control" value="8"', $new_html);
+        self::assertStringContainsString('id="block_order" class="form-control" value="4"', $new_html);
 
         $edit_request = self::createRequest(query: ['block_id' => (string) $local_id]);
         $edit_html    = (string) $module->getAdminEditAction($edit_request)->getBody();
         self::assertStringContainsString('Local question', $edit_html);
         self::assertStringContainsString('id="block_order" class="form-control" value="3"', $edit_html);
 
-        $move_request = self::createRequest(query: ['block_id' => (string) $global_id]);
+        $move_request = self::createRequest(query: ['block_id' => (string) $global_id], attributes: ['tree' => $tree]);
         $module->postAdminMoveDownAction($move_request);
         self::assertSame(3, (int) DB::query()
             ->from('block')
@@ -116,6 +133,7 @@ class FrequentlyAskedQuestionsModuleTest extends TestCase
             ->value('block_order'));
 
         $module->postAdminMoveUpAction($move_request);
+        self::assertSame(2, (int) DB::query(table: 'block')->whereEqual('block_id', $other_id)->value('block_order'));
         self::assertSame(1, (int) DB::query()
             ->from('block')
             ->whereEqual('block_id', $global_id)

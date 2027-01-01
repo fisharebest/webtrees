@@ -21,7 +21,9 @@ namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Fisharebest\Webtrees\Module\UserJournalModule;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
@@ -32,6 +34,7 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[CoversClass(UserJournalModule::class)]
 class UserJournalModuleTest extends TestCase
@@ -39,6 +42,28 @@ class UserJournalModuleTest extends TestCase
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(UserJournalModule::class));
+    }
+
+    #[TestWith(['2026-02-30T12:34:56'])]
+    #[TestWith(['not a date'])]
+    public function testInvalidTimestampDoesNotCreateAnEntry(string $timestamp): void
+    {
+        self::createDatabase();
+        $user = (new UserService(new SystemClock()))->create('user', 'User', 'user@example.com', 'secret');
+        Auth::login($user);
+        $tree = (new TreeService(new GedcomImportService()))->create('test', 'Test');
+        $request = self::createRequest('POST', params: [
+            'subject'   => 'Subject',
+            'body'      => 'Body',
+            'timestamp' => $timestamp,
+        ], attributes: ['tree' => $tree]);
+
+        $this->expectException(HttpBadRequestException::class);
+        try {
+            (new UserJournalModule(new HtmlService()))->postEditJournalAction($request);
+        } finally {
+            self::assertSame(0, DB::query(table: 'news')->count());
+        }
     }
 
     public function testListsOnlyTheCurrentUsersArticlesNewestFirst(): void
@@ -72,5 +97,25 @@ class UserJournalModuleTest extends TestCase
 
         self::assertMatchesRegularExpression('/New article.*Old article/s', $html);
         self::assertStringNotContainsString('Other article', $html);
+    }
+
+    #[TestWith(['2026-01-02T00:30', '2026-01-01 23:30:00'])]
+    #[TestWith(['2026-01-02T00:30:45', '2026-01-01 23:30:45'])]
+    public function testLocalTimestampIsStoredInUtc(string $timestamp, string $expected): void
+    {
+        self::createDatabase();
+        $user = (new UserService(new SystemClock()))->create('user', 'User', 'user@example.com', 'secret');
+        $user->setPreference(UserInterface::PREF_TIME_ZONE, 'Europe/Paris');
+        Auth::login($user);
+        $tree = (new TreeService(new GedcomImportService()))->create('test', 'Test');
+        $request = self::createRequest('POST', params: [
+            'subject'   => 'Subject',
+            'body'      => 'Body',
+            'timestamp' => $timestamp,
+        ], attributes: ['tree' => $tree]);
+
+        (new UserJournalModule(new HtmlService()))->postEditJournalAction($request);
+
+        self::assertSame($expected, DB::query(table: 'news')->whereEqual('user_id', $user->id())->value('updated'));
     }
 }

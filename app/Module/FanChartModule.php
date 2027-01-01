@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Http\Middleware\AuthNotRobot;
 use Fisharebest\Webtrees\I18N;
@@ -28,11 +29,10 @@ use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ChartService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Webtrees\Webtrees;
 use GdImage;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_filter;
 use function array_map;
@@ -165,14 +165,16 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
-        $user        = Validator::attributes($request)->user();
-        $style       = Validator::attributes($request)->isInArrayKeys($this->styles())->integer('style');
-        $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
-        $width       = Validator::attributes($request)->isBetween(self::MINIMUM_WIDTH, self::MAXIMUM_WIDTH)->integer('width');
-        $ajax        = Validator::queryParams($request)->boolean('ajax', false);
-
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        Individual $individual,
+        int $style,
+        int $generations,
+        int $width,
+        bool $ajax = false,
+    ): ResponseInterface {
+        $this->validateOptions($style, $generations, $width);
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
         if ($ajax) {
@@ -484,14 +486,29 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
         return $bounding_box[4] - $bounding_box[0];
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
-    {
+    public function post(
+        Tree $tree,
+        Individual $new_individual,
+        int $new_style,
+        int $new_generations,
+        int $new_width,
+    ): ResponseInterface {
+        $this->validateOptions($new_style, $new_generations, $new_width);
+
         return redirect(route(static::class, [
             'tree'        => $tree,
-            'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
-            'style'       => Validator::parsedBody($request)->isInArrayKeys($this->styles())->integer('style'),
-            'width'       => Validator::parsedBody($request)->isBetween(self::MINIMUM_WIDTH, self::MAXIMUM_WIDTH)->integer('width'),
-            'individual'  => $individual,
-         ]));
+            'generations' => $new_generations,
+            'style'       => $new_style,
+            'width'       => $new_width,
+            'individual'  => $new_individual,
+        ]));
+    }
+
+    private function validateOptions(int $style, int $generations, int $width): void
+    {
+        $validate = new Validate();
+        $validate->inArrayKeys($style, $this->styles(), 'style');
+        $validate->between($generations, self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS, 'generations');
+        $validate->between($width, self::MINIMUM_WIDTH, self::MAXIMUM_WIDTH, 'width');
     }
 }

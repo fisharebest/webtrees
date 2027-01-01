@@ -23,9 +23,8 @@ use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
@@ -34,35 +33,26 @@ final class SiteRegistration
 {
     use ViewResponseTrait;
 
+    public function __construct(private Validate $validate)
+    {
+    }
+
     public function get(): ResponseInterface
     {
         $this->layout = 'layouts/administration';
 
-        $title = I18N::translate('Sign-in and registration');
-
-        $registration_text_options = [
-            0 => I18N::translate('No predefined text'),
-            1 => I18N::translate('Predefined text that states all users can request a user account'),
-            2 => I18N::translate('Predefined text that states admin will decide on each request for a user account'),
-            3 => I18N::translate('Predefined text that states only family members can request a user account'),
-            4 => I18N::translate('Choose user defined welcome text typed below'),
-        ];
-
         return $this->viewResponse('admin/site-registration', [
             'language_tag'              => I18N::languageTag(),
-            'registration_text_options' => $registration_text_options,
-            'title'                     => $title,
+            'registration_text_options' => $this->registrationTextOptions(),
+            'title'                     => I18N::translate('Sign-in and registration'),
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(int $mode, string $text, bool $allow_registration, bool $show_caution): ResponseInterface
     {
-        $mode               = Validator::parsedBody($request)->string('WELCOME_TEXT_AUTH_MODE');
-        $text               = Validator::parsedBody($request)->string('WELCOME_TEXT_AUTH_MODE_4');
-        $allow_registration = Validator::parsedBody($request)->boolean('USE_REGISTRATION_MODULE');
-        $show_caution       = Validator::parsedBody($request)->boolean('SHOW_REGISTER_CAUTION');
+        $this->validate->inArrayKeys($mode, $this->registrationTextOptions(), 'mode');
 
-        Site::setPreference('WELCOME_TEXT_AUTH_MODE', $mode);
+        Site::setPreference('WELCOME_TEXT_AUTH_MODE', (string) $mode);
         Site::setPreference('WELCOME_TEXT_AUTH_MODE_' . I18N::languageTag(), $text);
         Site::setPreference('USE_REGISTRATION_MODULE', (string) $allow_registration);
         Site::setPreference('SHOW_REGISTER_CAUTION', (string) $show_caution);
@@ -70,5 +60,17 @@ final class SiteRegistration
         FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
 
         return redirect(route(ControlPanel::class));
+    }
+
+    /** @return array<int,string> */
+    private function registrationTextOptions(): array
+    {
+        return [
+            0 => I18N::translate('No predefined text'),
+            1 => I18N::translate('Predefined text that states all users can request a user account'),
+            2 => I18N::translate('Predefined text that states admin will decide on each request for a user account'),
+            3 => I18N::translate('Predefined text that states only family members can request a user account'),
+            4 => I18N::translate('Choose user defined welcome text typed below'),
+        ];
     }
 }

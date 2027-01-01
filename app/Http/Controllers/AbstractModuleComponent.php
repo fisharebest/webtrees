@@ -22,40 +22,46 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function array_column;
+use function array_diff;
 use function array_flip;
+use function count;
+use function in_array;
+use function redirect;
+use function route;
 
 abstract class AbstractModuleComponent
 {
     use ViewResponseTrait;
 
+    /** @var class-string<ModuleInterface> */
+    protected const string COMPONENT = ModuleInterface::class;
+
     public function __construct(
         protected ModuleService $module_service,
-        protected TreeService $tree_service,
+        private TreeService $tree_service,
+        private Validate $validate,
     ) {
     }
 
-    /**
-     * @template T of ModuleInterface
-     *
-     * @param class-string<T> $interface
-     */
-    protected function listComponents(string $interface, string $title, string $description): ResponseInterface
+    protected function listComponents(string $title, string $description): ResponseInterface
     {
         $this->layout = 'layouts/administration';
 
+        $interface    = static::COMPONENT;
         $modules      = $this->module_service->findByInterface($interface, true, true);
         $uses_access  = $this->module_service->componentsWithAccess()->contains($interface);
-        $uses_sorting = $this->module_service->componentsWithOrder()->contains($interface);
+        $uses_sorting = $this->module_service->componentOrderColumn($interface) !== null;
 
         $access_summary = $modules
             ->mapWithKeys(function (ModuleInterface $module) use ($interface): array {
@@ -83,78 +89,91 @@ abstract class AbstractModuleComponent
     }
 
     /**
-     * @template T of ModuleInterface
-     *
-     * @param class-string<T> $interface
+     * @param array<mixed> $modules
+     * @param array<mixed> $enabled
+     * @param array<mixed> $access
      */
-    protected function updateStatus(string $interface, ServerRequestInterface $request): void
+    public function post(array $modules = [], array $enabled = [], array $access = []): ResponseInterface
     {
-        $modules = $this->module_service->findByInterface($interface, true);
+        $this->validate->stringList($modules, 'modules');
+        $this->validate->stringList($enabled, 'enabled');
+        $this->validate->nestedStringArray($access, 'access');
 
-        foreach ($modules as $module) {
-            $enabled = Validator::parsedBody($request)->boolean('status-' . $module->name(), false);
+        $components = $this->module_service->findByInterface(static::COMPONENT, true);
+        $order      = array_flip($modules);
+        $column     = $this->module_service->componentOrderColumn(static::COMPONENT);
 
-            if ($enabled !== $module->isEnabled()) {
-                DB::query(table: 'module')
-                    ->whereEqual('module_name', $module->name())
-                    ->update(['status' => $enabled ? 'enabled' : 'disabled']);
+        // Only an unchecked box may be omitted, never an entire module.
+        if (count($modules) !== $components->count() || array_diff($enabled, $modules) !== []) {
+            throw new HttpBadRequestException('Invalid module selection.');
+        }
 
-                if ($enabled) {
-                    $message = I18N::translate('The module "%s" has been enabled.', $module->title());
-                } else {
-                    $message = I18N::translate('The module "%s" has been disabled.', $module->title());
+        $uses_access = $this->module_service->componentsWithAccess()->contains(static::COMPONENT);
+        $trees       = $uses_access ? $this->tree_service->all() : [];
+        $levels      = array_column(AccessLevel::cases(), null, 'value');
+
+        foreach ($components as $module) {
+            $name = $module->name();
+            if (!isset($order[$name])) {
+                throw new HttpBadRequestException('Missing module.');
+            }
+
+            foreach ($trees as $tree) {
+                $value = $access[$name][$tree->id()] ?? '';
+                if (!isset($levels[$value])) {
+                    throw new HttpBadRequestException('Invalid module access level.');
                 }
-
-                FlashMessages::addMessage($message, 'success');
             }
         }
-    }
 
-    /**
-     * @template T of ModuleInterface
-     *
-     * @param class-string<T> $interface
-     */
-    protected function updateAccessLevel(string $interface, ServerRequestInterface $request): void
-    {
-        $modules = $this->module_service->findByInterface($interface, true);
-        $trees   = $this->tree_service->all();
+        foreach ($components as $module) {
+            $name = $module->name();
+            $this->updateStatus($module, in_array($name, $enabled, true));
 
-        foreach ($modules as $module) {
+            if ($column !== null) {
+                DB::query(table: 'module')
+                    ->whereEqual('module_name', $name)
+                    ->update([$column => $order[$name]]);
+            }
+
             foreach ($trees as $tree) {
-                $key          = 'access-' . $module->name() . '-' . $tree->id();
-                $access_level = AccessLevel::from(Validator::parsedBody($request)->integer($key));
+                $access_level = $levels[$access[$name][$tree->id()]];
 
-                if ($access_level !== $module->accessLevel($tree, $interface)) {
+                if ($access_level !== $module->accessLevel($tree, static::COMPONENT)) {
                     DB::query(table: 'module_privacy')->insertOrUpdate([
-                        'module_name' => $module->name(),
+                        'module_name' => $name,
                         'gedcom_id'   => $tree->id(),
-                        'interface'   => $interface,
+                        'interface'   => static::COMPONENT,
                     ], [
                         'access_level' => $access_level->value,
                     ]);
                 }
             }
         }
+
+        if (static::COMPONENT !== ModuleInterface::class) {
+            FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
+        }
+
+        return redirect(route(static::class));
     }
 
-    /**
-     * @template T of ModuleInterface
-     *
-     * @param class-string<T> $interface
-     */
-    protected function updateOrder(string $interface, string $column, ServerRequestInterface $request): void
+    private function updateStatus(ModuleInterface $module, bool $enabled): void
     {
-        $modules = $this->module_service->findByInterface($interface, true);
-        $order   = Validator::parsedBody($request)->list('order');
-        $order   = array_flip($order);
-
-        foreach ($modules as $module) {
-            DB::query(table: 'module')
-                ->whereEqual('module_name', $module->name())
-                ->update([
-                    $column => $order[$module->name()] ?? 0,
-                ]);
+        if ($enabled === $module->isEnabled()) {
+            return;
         }
+
+        DB::query(table: 'module')
+            ->whereEqual('module_name', $module->name())
+            ->update(['status' => $enabled ? 'enabled' : 'disabled']);
+
+        if ($enabled) {
+            $message = I18N::translate('The module "%s" has been enabled.', $module->title());
+        } else {
+            $message = I18N::translate('The module "%s" has been disabled.', $module->title());
+        }
+
+        FlashMessages::addMessage($message, 'success');
     }
 }

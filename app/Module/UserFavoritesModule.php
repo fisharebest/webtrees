@@ -24,13 +24,17 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\Controllers\UserPage;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+
+use function redirect;
+use function route;
+use function view;
 
 class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
 {
@@ -142,23 +146,12 @@ class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
 
     public function postAddFavoriteAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree   = Validator::attributes($request)->tree();
-        $user   = Validator::attributes($request)->user();
-        $note   = Validator::parsedBody($request)->string('note');
-        $title  = Validator::parsedBody($request)->string('title');
-        $url    = Validator::parsedBody($request)->string('url');
-        $type   = Validator::parsedBody($request)->string('type');
-        $xref   = Validator::parsedBody($request)->string($type . '-xref', '');
-        $record = $this->getRecordForType($type, $xref, $tree);
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->tree();
+        $user       = $attributes->user();
 
         if (Auth::check()) {
-            if ($type === 'url' && $url !== '') {
-                $this->addUrlFavorite($tree, $user, $url, $title !== '' ? $title : $url, $note);
-            }
-
-            if ($record instanceof GedcomRecord && $record->canShow()) {
-                $this->addRecordFavorite($tree, $user, $record, $note);
-            }
+            $this->addFavorite($request, $tree, $user->id());
         }
 
         $url = route(UserPage::class, ['tree' => $tree]);
@@ -168,13 +161,14 @@ class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
 
     public function postDeleteFavoriteAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree        = Validator::attributes($request)->tree();
-        $user        = Validator::attributes($request)->user();
-        $favorite_id = Validator::queryParams($request)->integer('favorite_id');
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->tree();
+        $user       = $attributes->user();
 
         if (Auth::check()) {
             DB::query(table: 'favorite')
-                ->whereEqual('favorite_id', $favorite_id)
+                ->whereEqual('gedcom_id', $tree->id())
+                ->whereEqual('favorite_id', $this->favoriteId($request))
                 ->whereEqual('user_id', $user->id())
                 ->delete();
         }
@@ -186,8 +180,9 @@ class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
 
     public function postEditFavoriteAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->tree();
+        $user       = $attributes->user();
 
         if (Auth::check()) {
             $this->editFavorite($request, $tree, DB::query(table: 'favorite')->whereEqual('user_id', $user->id()));
@@ -198,59 +193,14 @@ class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
 
     public function postMoveFavoriteAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->tree();
+        $user       = $attributes->user();
 
         if (Auth::check()) {
             $this->moveFavorite($request, $tree, DB::query(table: 'favorite')->whereEqual('user_id', $user->id()));
         }
 
         return redirect(route(UserPage::class, ['tree' => $tree]));
-    }
-
-    private function addUrlFavorite(Tree $tree, UserInterface $user, string $url, string $title, string $note): void
-    {
-        DB::query(table: 'favorite')->insert([
-            'gedcom_id'     => $tree->id(),
-            'user_id'       => $user->id(),
-            'url'           => $url,
-            'favorite_type' => 'URL',
-            'note'          => $note,
-            'title'         => $title,
-        ]);
-    }
-
-    private function addRecordFavorite(Tree $tree, UserInterface $user, GedcomRecord $record, string $note): void
-    {
-        DB::query(table: 'favorite')->insert([
-            'gedcom_id'     => $tree->id(),
-            'user_id'       => $user->id(),
-            'xref'          => $record->xref(),
-            'favorite_type' => $record->tag(),
-            'note'          => $note,
-        ]);
-    }
-
-    private function getRecordForType(string $type, string $xref, Tree $tree): GedcomRecord|null
-    {
-        switch ($type) {
-            case 'indi':
-                return Registry::individualFactory()->make($xref, $tree);
-
-            case 'fam':
-                return Registry::familyFactory()->make($xref, $tree);
-
-            case 'sour':
-                return Registry::sourceFactory()->make($xref, $tree);
-
-            case 'repo':
-                return Registry::repositoryFactory()->make($xref, $tree);
-
-            case 'obje':
-                return Registry::mediaFactory()->make($xref, $tree);
-
-            default:
-                return null;
-        }
     }
 }

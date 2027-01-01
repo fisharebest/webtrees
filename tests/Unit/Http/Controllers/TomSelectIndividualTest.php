@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Http\Controllers\TomSelectIndividual;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectRelatives;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -28,6 +29,7 @@ use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Validate;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 use function array_column;
@@ -69,6 +71,17 @@ class TomSelectIndividualTest extends TestCase
         self::assertTrue(class_exists(TomSelectIndividual::class));
     }
 
+    public function testInvalidXrefDelimiterIsRejected(): void
+    {
+        self::createDatabase();
+        $trees = new TreeService(new GedcomImportService());
+        $tree  = $trees->create('test', 'Test tree');
+        $controller = new TomSelectIndividual(new SearchService($trees), new Validate());
+
+        $this->expectException(HttpBadRequestException::class);
+        $controller->get($tree, '#', '');
+    }
+
     public function testPreselectedAndSearchLabelsKeepFormattingSeparateFromText(): void
     {
         self::createDatabase();
@@ -77,9 +90,8 @@ class TomSelectIndividualTest extends TestCase
         $tree           = $tree_service->create('test', 'Test tree');
         $import_service->importRecord("0 @I1@ INDI\n1 NAME Jo <Lee> & Sam /Smith/\n1 DEAT Y", $tree, true);
 
-        $controller = new TomSelectIndividual(new SearchService($tree_service));
-        $request    = self::createRequest()->withQueryParams(['at' => '', 'query' => 'I1']);
-        $response   = $controller->get($request, $tree);
+        $controller = new TomSelectIndividual(new SearchService($tree_service), new Validate());
+        $response   = $controller->get($tree, '', 'I1');
         $option     = json_decode((string) $response->getBody(), true)['data'][0];
         $select     = view('components/select-individual', [
             'individual' => Registry::individualFactory()->make('I1', $tree),
@@ -114,11 +126,10 @@ class TomSelectIndividualTest extends TestCase
             $import_service->importRecord($record, $tree, true);
         }
 
-        $controller = new TomSelectRelatives(new RelationshipService());
+        $controller = new TomSelectRelatives(new RelationshipService(), new Validate());
         $individual = Registry::individualFactory()->make('I1', $tree);
         self::assertNotNull($individual);
-        $request    = self::createRequest()->withQueryParams(['at' => '']);
-        $response   = $controller->get($request, $tree, $individual);
+        $response   = $controller->get($tree, $individual, '');
         $data       = json_decode((string) $response->getBody(), true)['data'];
 
         self::assertSame(['I3', 'I2', 'I5', 'I4'], array_column($data, 'value'));
@@ -128,8 +139,7 @@ class TomSelectIndividualTest extends TestCase
 
         $family = Registry::familyFactory()->make('F3', $tree);
         self::assertNotNull($family);
-        $request  = $request->withQueryParams(['at' => '@']);
-        $response = $controller->get($request, $tree, $family);
+        $response = $controller->get($tree, $family, '@');
         $data     = json_decode((string) $response->getBody(), true)['data'];
 
         self::assertSame(['@I3@', '@I5@', '@I4@'], array_column($data, 'value'));

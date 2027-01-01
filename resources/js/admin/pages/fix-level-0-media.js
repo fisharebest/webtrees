@@ -38,9 +38,9 @@ export function initializeFixLevel0MediaPage () {
 
     const body = new FormData();
     body.set('fact_id', requireDatasetValue(target, 'factId', 'factId on .wt-fix-button'));
-    body.set('indi_xref', requireDatasetValue(target, 'individualXref', 'individualXref on .wt-fix-button'));
-    body.set('obje_xref', requireDatasetValue(target, 'mediaXref', 'mediaXref on .wt-fix-button'));
-    body.set('tree_id', requireDatasetValue(target, 'treeId', 'treeId on .wt-fix-button'));
+    body.set('individual', requireDatasetValue(target, 'individualXref', 'individualXref on .wt-fix-button'));
+    body.set('media', requireDatasetValue(target, 'mediaXref', 'mediaXref on .wt-fix-button'));
+    body.set('tree', requireDatasetValue(target, 'treeName', 'treeName on .wt-fix-button'));
 
     await httpPost(actionUrl, body);
     new DataTable(table).ajax.reload(null, false);

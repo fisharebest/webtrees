@@ -22,14 +22,12 @@ namespace Fisharebest\Webtrees\Http\RequestHandlers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Validator;
-use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-use function is_string;
 use function method_exists;
 use function str_contains;
 use function strtolower;
@@ -46,17 +44,10 @@ final class ModuleAction implements RequestHandlerInterface
      */
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        $module_name = $request->getAttribute('module');
-        $action      = $request->getAttribute('action');
-        $user        = Validator::attributes($request)->user();
-
-        if (!is_string($module_name)) {
-            throw new InvalidArgumentException('Invalid module_name');
-        }
-
-        if (!is_string($action)) {
-            throw new InvalidArgumentException('Invalid action');
-        }
+        $attributes  = new RequestAttributes($request);
+        $module_name = $attributes->string('module');
+        $action      = $attributes->string('action');
+        $user        = $attributes->user();
 
         // Check that the module is enabled.
         // The module itself will need to check any tree-level access,

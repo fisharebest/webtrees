@@ -19,56 +19,29 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Module\IndividualListModule;
-use Fisharebest\Webtrees\Module\ModuleListInterface;
-use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-final class RedirectIndiListPhp
+final class RedirectIndiListPhp extends AbstractListRedirect
 {
-    public function __construct(
-        private UserInterface $user,
-        private ModuleService $module_service,
-        private TreeService $tree_service,
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $ged  = Validator::queryParams($request)->string('ged', Site::getPreference('DEFAULT_GEDCOM'));
-        $tree = $this->tree_service->all()->get($ged);
-
-        if ($tree instanceof Tree) {
-            $module = $this->module_service
-                ->findByComponent(ModuleListInterface::class, $tree, $this->user)
-                ->first(static fn (ModuleListInterface $module): bool => $module instanceof IndividualListModule);
-
-            if ($module instanceof IndividualListModule) {
-                $url = $module->listUrl($tree, [
-                    'alpha'               => Validator::queryParams($request)->string('alpha', ''),
-                    'falpha'              => Validator::queryParams($request)->string('falpha', ''),
-                    'show'                => Validator::queryParams($request)->string('show', ''),
-                    'show_all'            => Validator::queryParams($request)->string('show_all', ''),
-                    'show_all_firstnames' => Validator::queryParams($request)->string('show_all_firstnames', ''),
-                    'show_marnm'          => Validator::queryParams($request)->string('show_marnm', ''),
-                    'surname'             => Validator::queryParams($request)->string('', ''),
-                ]);
-
-                return Registry::responseFactory()
-                    ->redirectUrl($url, HttpStatusCode::MovedPermanently)
-                    ->withHeader('Link', '<' . $url . '>; rel="canonical"');
-            }
-        }
-
-        throw new HttpGoneException();
+    public function get(
+        string|null $ged = null,
+        string $alpha = '',
+        string $falpha = '',
+        string $show = '',
+        string $show_all = '',
+        string $show_all_firstnames = '',
+        string $show_marnm = '',
+        string $surname = '',
+    ): ResponseInterface {
+        return $this->redirect(IndividualListModule::class, $ged, [
+            'alpha'               => $alpha,
+            'falpha'              => $falpha,
+            'show'                => $show,
+            'show_all'            => $show_all,
+            'show_all_firstnames' => $show_all_firstnames,
+            'show_marnm'          => $show_marnm,
+            'surname'             => $surname,
+        ]);
     }
 }

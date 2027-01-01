@@ -37,9 +37,7 @@ class UserListTest extends TestCase
     public function testHandler(): void
     {
         $controller = new UserListPage(Auth::user());
-        $request    = self::createRequest()
-            ->withAttribute('user', Auth::user());
-        $response   = $controller->get($request);
+        $response   = $controller->get();
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
     }

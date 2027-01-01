@@ -19,9 +19,9 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Session;
-use Fisharebest\Webtrees\Validator;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -72,17 +72,16 @@ class CaptchaService
         $y = Session::pull('captcha-y');
         $z = Session::pull('captcha-z');
 
-        // No session variables?  Maybe the visitor POSTed directly, without first visiting the paged.
+        // No session variables?  Maybe the visitor POSTed directly, without first visiting the page.
         if (!is_float($t) || !is_string($x) || !is_string($y) || !is_string($z)) {
             return true;
         }
 
-        $value_x = Validator::parsedBody($request)->string($x, '');
-        $value_y = Validator::parsedBody($request)->string($y, '');
+        $fields = (new RequestBody($request))->all();
 
         // The captcha uses JavaScript to copy value z from field y to field x.
         // Expect it in both fields.
-        if ($value_x !== $z || $value_y !== $z) {
+        if (($fields[$x] ?? null) !== $z || ($fields[$y] ?? null) !== $z) {
             return true;
         }
 

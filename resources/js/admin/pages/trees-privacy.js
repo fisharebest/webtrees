@@ -48,11 +48,11 @@ export function initializeTreesPrivacyPage () {
     return;
   }
 
-  const requireAuthentication = requireElement(page, '[name="REQUIRE_AUTHENTICATION"]', HTMLSelectElement, 'REQUIRE_AUTHENTICATION select in #admin-trees-privacy-page');
-  const showDeadPeople = requireElement(page, '[name="SHOW_DEAD_PEOPLE"]', HTMLSelectElement, 'SHOW_DEAD_PEOPLE select in #admin-trees-privacy-page');
-  const hideLivePeople = requireElement(page, '[name="HIDE_LIVE_PEOPLE"]', HTMLSelectElement, 'HIDE_LIVE_PEOPLE select in #admin-trees-privacy-page');
-  const showLivingNames = requireElement(page, '[name="SHOW_LIVING_NAMES"]', HTMLSelectElement, 'SHOW_LIVING_NAMES select in #admin-trees-privacy-page');
-  const showPrivateRelationships = requireElement(page, '[name="SHOW_PRIVATE_RELATIONSHIPS"]', HTMLSelectElement, 'SHOW_PRIVATE_RELATIONSHIPS select in #admin-trees-privacy-page');
+  const requireAuthentication = requireElement(page, '[name="require_authentication"]', HTMLSelectElement, 'REQUIRE_AUTHENTICATION select in #admin-trees-privacy-page');
+  const showDeadPeople = requireElement(page, '[name="show_dead_people"]', HTMLSelectElement, 'SHOW_DEAD_PEOPLE select in #admin-trees-privacy-page');
+  const hideLivePeople = requireElement(page, '[name="hide_live_people"]', HTMLSelectElement, 'HIDE_LIVE_PEOPLE select in #admin-trees-privacy-page');
+  const showLivingNames = requireElement(page, '[name="show_living_names"]', HTMLSelectElement, 'SHOW_LIVING_NAMES select in #admin-trees-privacy-page');
+  const showPrivateRelationships = requireElement(page, '[name="show_private_relationships"]', HTMLSelectElement, 'SHOW_PRIVATE_RELATIONSHIPS select in #admin-trees-privacy-page');
   const resnTable = requireElement(page, '#default-resn', HTMLTableElement, 'default RESN table in #admin-trees-privacy-page');
   const resnTemplate = requireElement(page, '#new-resn-template', HTMLScriptElement, 'new RESN template in #admin-trees-privacy-page');
   const addResnButton = requireElement(page, '#add-resn', HTMLButtonElement, 'add RESN button in #admin-trees-privacy-page');
@@ -65,21 +65,21 @@ export function initializeTreesPrivacyPage () {
     const showLivingNamesValue = selectedNumber(showLivingNames);
     const showPrivateRelationshipsValue = selectedNumber(showPrivateRelationships);
 
-    setPrivacyFeedback(page, '[name="REQUIRE_AUTHENTICATION"]', 'visitors', requireAuthenticationValue === 0);
-    setPrivacyFeedback(page, '[name="REQUIRE_AUTHENTICATION"]', 'members', true);
+    setPrivacyFeedback(page, '[name="require_authentication"]', 'visitors', requireAuthenticationValue === 0);
+    setPrivacyFeedback(page, '[name="require_authentication"]', 'members', true);
 
-    setPrivacyFeedback(page, '[name="SHOW_DEAD_PEOPLE"]', 'visitors', requireAuthenticationValue === 0 && (showDeadPeopleValue >= 2 || hideLivePeopleValue === 0));
-    setPrivacyFeedback(page, '[name="SHOW_DEAD_PEOPLE"]', 'members', showDeadPeopleValue >= 1 || hideLivePeopleValue === 0);
+    setPrivacyFeedback(page, '[name="show_dead_people"]', 'visitors', requireAuthenticationValue === 0 && (showDeadPeopleValue >= 2 || hideLivePeopleValue === 0));
+    setPrivacyFeedback(page, '[name="show_dead_people"]', 'members', showDeadPeopleValue >= 1 || hideLivePeopleValue === 0);
 
-    setPrivacyFeedback(page, '[name="HIDE_LIVE_PEOPLE"]', 'visitors', requireAuthenticationValue === 0 && hideLivePeopleValue === 0);
-    setPrivacyFeedback(page, '[name="HIDE_LIVE_PEOPLE"]', 'members', true);
+    setPrivacyFeedback(page, '[name="hide_live_people"]', 'visitors', requireAuthenticationValue === 0 && hideLivePeopleValue === 0);
+    setPrivacyFeedback(page, '[name="hide_live_people"]', 'members', true);
 
-    setPrivacyFeedback(page, '[name="SHOW_LIVING_NAMES"]', 'visitors', requireAuthenticationValue === 0 && showLivingNamesValue >= 2);
-    setPrivacyFeedback(page, '[name="SHOW_LIVING_NAMES"]', 'members', showLivingNamesValue >= 1);
-    setPrivacyFeedback(page, '[name="SHOW_LIVING_NAMES"]', 'managers', showLivingNamesValue >= 0);
+    setPrivacyFeedback(page, '[name="show_living_names"]', 'visitors', requireAuthenticationValue === 0 && showLivingNamesValue >= 2);
+    setPrivacyFeedback(page, '[name="show_living_names"]', 'members', showLivingNamesValue >= 1);
+    setPrivacyFeedback(page, '[name="show_living_names"]', 'managers', showLivingNamesValue >= 0);
 
-    setPrivacyFeedback(page, '[name="SHOW_PRIVATE_RELATIONSHIPS"]', 'visitors', requireAuthenticationValue === 0 && showPrivateRelationshipsValue >= 1);
-    setPrivacyFeedback(page, '[name="SHOW_PRIVATE_RELATIONSHIPS"]', 'members', showPrivateRelationshipsValue >= 1);
+    setPrivacyFeedback(page, '[name="show_private_relationships"]', 'visitors', requireAuthenticationValue === 0 && showPrivateRelationshipsValue >= 1);
+    setPrivacyFeedback(page, '[name="show_private_relationships"]', 'members', showPrivateRelationshipsValue >= 1);
   };
 
   [requireAuthentication, hideLivePeople, showDeadPeople, showLivingNames, showPrivateRelationships].forEach((element) => {

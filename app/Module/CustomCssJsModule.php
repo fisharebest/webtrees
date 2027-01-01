@@ -19,9 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -69,16 +67,7 @@ class CustomCssJsModule extends AbstractModule implements ModuleConfigInterface,
      */
     public function postAdminAction(ServerRequestInterface $request): ResponseInterface
     {
-        $body = Validator::parsedBody($request)->string('body');
-        $head = Validator::parsedBody($request)->string('head');
-
-        $this->setPreference('body', $body);
-        $this->setPreference('head', $head);
-
-        $message = I18N::translate('The preferences for the module “%s” have been updated.', $this->title());
-        FlashMessages::addMessage($message, 'success');
-
-        return redirect($this->getConfigLink());
+        return $this->saveConfigPreferences($request, ['body', 'head']);
     }
 
     /**

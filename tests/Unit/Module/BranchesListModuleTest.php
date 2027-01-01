@@ -22,8 +22,11 @@ namespace Fisharebest\Webtrees\Tests\Unit\Module;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\BranchesListModule;
+use Fisharebest\Webtrees\Module\WebtreesTheme;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ModuleService;
@@ -31,18 +34,38 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 use ReflectionMethod;
 
 use function array_map;
+use function e;
+use function route;
 use function strip_tags;
 use function substr_count;
 
 #[CoversClass(BranchesListModule::class)]
 class BranchesListModuleTest extends TestCase
 {
-    public function testClass(): void
+    public function testBranchFormReplacesSurnameAndClearsUncheckedFilters(): void
     {
-        self::assertTrue(class_exists(BranchesListModule::class));
+        self::createDatabase();
+        (new ModuleService())->bootModules(new WebtreesTheme());
+        $tree = Registry::container()->get(TreeService::class)->create('first', 'First');
+        $user = Registry::container()->get(UserService::class)->create('user', 'User', 'user@example.com', 'secret');
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        Auth::login($user);
+
+        $module = Registry::container()->get(BranchesListModule::class);
+        self::createRequest(query: ['soundex_std' => '1'], attributes: ['tree' => $tree, 'surname' => 'Smith']);
+        $html = (string) $module->get($tree, $user, 'Smith', true)->getBody();
+        self::assertStringContainsString('action="' . e(route(BranchesListModule::class, ['tree' => $tree])) . '"', $html);
+        self::assertStringContainsString('name="new_surname"', $html);
+
+        $request = self::createRequest('POST', params: ['new_surname' => 'Jones', 'soundex_dm' => '1'], attributes: ['tree' => $tree, 'surname' => 'Smith'])
+            ->withAttribute('route', new Route('/', BranchesListModule::class));
+        $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+
+        self::assertSame($module->listUrl($tree, ['soundex_dm' => true, 'soundex_std' => false, 'surname' => 'Jones']), $response->getHeaderLine('Location'));
     }
 
     public function testBranchNamesPreferExactMatchesThenTheSearchScript(): void

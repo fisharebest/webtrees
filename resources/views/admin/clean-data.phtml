@@ -34,7 +34,7 @@ use Fisharebest\Webtrees\I18N;
                      <?= view('icons/file') ?>
                 <?php endif ?>
                 <?= e($entry) ?>
-                <?php if (in_array($entry, $protected, true)) : ?>
+                <?php if (in_array(rtrim($entry, '/'), $protected, true)) : ?>
                     <?= view('icons/ban') ?>
                 <?php else : ?>
                     <a

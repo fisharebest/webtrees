@@ -19,34 +19,21 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function redirect;
-use function route;
 use function view;
 
 final class ModulesBlocks extends AbstractModuleComponent
 {
+    protected const string COMPONENT = ModuleBlockInterface::class;
+
     public function get(): ResponseInterface
     {
         return $this->listComponents(
-            ModuleBlockInterface::class,
             view('icons/block') . ' ' . I18N::translate('Blocks'),
             ''
         );
-    }
-
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $this->updateStatus(ModuleBlockInterface::class, $request);
-        $this->updateAccessLevel(ModuleBlockInterface::class, $request);
-
-        FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
-
-        return redirect(route(self::class));
     }
 }

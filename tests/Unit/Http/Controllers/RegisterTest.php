@@ -25,6 +25,9 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\Controllers\Register;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleThemeInterface;
 use Fisharebest\Webtrees\Module\UserMessagesModule;
 use Fisharebest\Webtrees\Registry;
@@ -35,11 +38,14 @@ use Fisharebest\Webtrees\Services\MessageService;
 use Fisharebest\Webtrees\Services\RateLimitService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
+use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\SiteUser;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 
+use function route;
 use function view;
 
 #[CoversClass(Register::class)]
@@ -54,16 +60,20 @@ class RegisterTest extends TestCase
         $clock        = new SystemClock();
         $user_service = new UserService($clock);
         $controller   = new Register($captcha_service, new EmailService(), new RateLimitService($clock), $user_service);
-        $request      = self::createRequest('POST', [], [
+        $tree         = Registry::container()->get(TreeService::class)->create('family', 'Family');
+        Registry::container()->set(Register::class, $controller);
+        $request = self::createRequest('POST', params: [
             'comments' => 'Please register me',
             'email'    => 'not-an-email',
             'password' => 'secret',
             'realname' => 'New User',
             'username' => 'new-user',
-        ]);
+        ], attributes: ['tree' => $tree])->withAttribute('route', new Route('/', Register::class));
 
-        $controller->post($request, null);
+        $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
 
+        self::assertSame(route(Register::class, ['tree' => $tree]), $response->getHeaderLine('Location'));
+        self::assertSame('new-user', Session::get('register_username'));
         self::assertSame('Please enter a valid email address.', FlashMessages::getMessages()[0]->text);
         self::assertNull($user_service->findByUserName('new-user'));
         self::assertSame(0, DB::query()->from('message')->count());
@@ -90,7 +100,7 @@ class RegisterTest extends TestCase
                 self::isInstanceOf(SiteUser::class),
                 self::isInstanceOf(UserInterface::class),
                 self::isInstanceOf(SiteUser::class),
-                self::anything(),
+                'Your registration at https://webtrees.test',
                 self::anything(),
                 self::anything(),
             )
@@ -102,12 +112,14 @@ class RegisterTest extends TestCase
             new RateLimitService($clock),
             $user_service,
         );
+        Registry::container()->set(Register::class, $controller);
 
         $request = self::createRequest(
             'POST',
             [],
             [
                 'comments' => 'Please register me',
+                'base_url' => 'https://other.example',
                 'email'    => 'new@example.com',
                 'password' => 'secret',
                 'realname' => 'New User',
@@ -115,9 +127,34 @@ class RegisterTest extends TestCase
             ],
             [],
             ['tree' => $tree],
-        );
+        )->withAttribute('route', new Route('/', Register::class));
 
-        $controller->post($request, $tree);
+        Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+
+        $user = $user_service->findByUserName('new-user');
+        self::assertNotNull($user);
+        self::assertNotSame('', $user->getPreference(UserInterface::PREF_VERIFICATION_TOKEN));
+    }
+
+    public function testRegistrationRestoresVisitorLanguageAfterNotifyingAdministrators(): void
+    {
+        self::createDatabase();
+        Site::setPreference('USE_REGISTRATION_MODULE', '1');
+        $users = Registry::container()->get(UserService::class);
+        $admin = $users->create('admin', 'Administrator', 'admin@example.org', 'secret');
+        $admin->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        $admin->setPreference(UserInterface::PREF_LANGUAGE, 'fr');
+        $email = self::createStub(EmailService::class);
+        $email->method('isValidEmail')->willReturn(true);
+        Registry::container()->set(EmailService::class, $email);
+        Registry::container()->set(CaptchaService::class, self::createStub(CaptchaService::class));
+        Registry::container()->set(ModuleThemeInterface::class, self::createStub(ModuleThemeInterface::class));
+
+        $language = I18N::languageTag();
+        Registry::container()->get(Register::class)->post(self::createRequest('POST'), null, self::createBaseUrl('https://webtrees.test'), 'Please register me', 'new@example.org', 'secret', 'New User', 'new-user');
+
+        self::assertSame(1, DB::query()->from('message')->count());
+        self::assertSame($language, I18N::languageTag());
     }
 
     public function testStoredEmailIsEscapedInRegistrationAndMessages(): void

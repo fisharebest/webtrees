@@ -20,13 +20,18 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Http\Controllers\ModulesAnalytics;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+
+use function array_keys;
+use function in_array;
+use function redirect;
+use function route;
 
 /**
  * Trait ModuleAnalyticsTrait - default implementation of ModuleAnalyticsInterface
@@ -58,7 +63,7 @@ trait ModuleAnalyticsTrait
         $request = Registry::container()->get(ServerRequestInterface::class);
 
         // If the browser sets the DNT header, then we won't use analytics.
-        if (Validator::serverParams($request)->boolean('HTTP_DNT', false)) {
+        if ($this->doNotTrack($request)) {
             return false;
         }
 
@@ -92,6 +97,13 @@ trait ModuleAnalyticsTrait
     public function description(): string
     {
         return I18N::translate('Tracking and analytics');
+    }
+
+    private function doNotTrack(ServerRequestInterface $request): bool
+    {
+        $value = $request->getServerParams()['HTTP_DNT'] ?? $request->getHeaderLine('DNT');
+
+        return in_array($value, ['1', 'on', true], true);
     }
 
     public function getAdminAction(ServerRequestInterface $request): ResponseInterface
@@ -140,7 +152,7 @@ trait ModuleAnalyticsTrait
         $request = Registry::container()->get(ServerRequestInterface::class);
 
         // DNT header set?  We disable analytics, so don't need to ask.
-        if (Validator::serverParams($request)->boolean('HTTP_DNT', false)) {
+        if ($this->doNotTrack($request)) {
             return false;
         }
 
@@ -160,10 +172,15 @@ trait ModuleAnalyticsTrait
 
     public function postAdminAction(ServerRequestInterface $request): ResponseInterface
     {
-        foreach (array_keys($this->analyticsParameters()) as $parameter) {
-            $new_value = Validator::parsedBody($request)->string($parameter);
+        $fields     = new RequestBody($request);
+        $parameters = $this->analyticsParameters();
 
-            $this->setPreference($parameter, $new_value);
+        foreach (array_keys($parameters) as $name) {
+            $parameters[$name] = $fields->string($name);
+        }
+
+        foreach ($parameters as $name => $value) {
+            $this->setPreference($name, $value);
         }
 
         return redirect(route(ModulesAnalytics::class));

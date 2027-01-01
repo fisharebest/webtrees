@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\RequestHandlers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\GuestUser;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
@@ -36,6 +37,16 @@ use function response;
 #[CoversClass(ModuleAction::class)]
 class ModuleActionTest extends TestCase
 {
+    public function testActionMustComeFromTheRoute(): void
+    {
+        $request = self::createRequest(query: ['action' => 'Test'], attributes: ['module' => 'test']);
+        $module_service = $this->createMock(ModuleService::class);
+        $module_service->expects($this->never())->method('findByName');
+
+        $this->expectException(HttpBadRequestException::class);
+        (new ModuleAction($module_service))->handle($request);
+    }
+
     public function testModuleAction(): void
     {
         $module_service = $this->createMock(ModuleService::class);

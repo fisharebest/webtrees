@@ -37,7 +37,7 @@ use Fisharebest\Webtrees\Webtrees;
     <div class="wt-sortable-list" data-wt-sortable-list>
         <?php foreach ($record->facts([], false, null, true) as $fact) : ?>
             <div class="card my-2 wt-sortable-item">
-                <input type="hidden" name="fact_id[]" value="<?= e($fact->id()) ?>">
+                <input type="hidden" name="fact_ids[]" value="<?= e($fact->id()) ?>">
                 <div class="card-header">
                     <?= view('edit/reorder-card-header', ['title' => $fact->summary()]) ?>
                 </div>
@@ -50,7 +50,7 @@ use Fisharebest\Webtrees\Webtrees;
                     </div>
                 <?php endif ?>
 
-                <textarea class="card-body form-control py-1 px-2" data-wt-pattern="<?= e(Gedcom::REGEX_FACT) ?>" dir="ltr" id="fact-<?= e($fact->id()) ?>" name="fact[]" rows="<?= 1 + preg_match_all('/\n/', $fact->gedcom()) ?>"><?= e($fact->gedcom()) ?></textarea>
+                <textarea class="card-body form-control py-1 px-2" data-wt-pattern="<?= e(Gedcom::REGEX_FACT) ?>" dir="ltr" id="fact-<?= e($fact->id()) ?>" name="facts[]" rows="<?= 1 + preg_match_all('/\n/', $fact->gedcom()) ?>"><?= e($fact->gedcom()) ?></textarea>
             </div>
         <?php endforeach ?>
 
@@ -58,8 +58,8 @@ use Fisharebest\Webtrees\Webtrees;
             <label class="card-header py-1 px-2" for="fact-add">
                 <?= I18N::translate('Add a fact') ?>
             </label>
-            <input type="hidden" name="fact_id[]" value="">
-            <textarea class="card-body form-control py-1 px-2" dir="ltr" id="fact-add" name="fact[]" rows="5" data-wt-pattern="<?= e(Gedcom::REGEX_FACT) ?>"></textarea>
+            <input type="hidden" name="fact_ids[]" value="">
+            <textarea class="card-body form-control py-1 px-2" dir="ltr" id="fact-add" name="facts[]" rows="5" data-wt-pattern="<?= e(Gedcom::REGEX_FACT) ?>"></textarea>
         </div>
     </div>
 

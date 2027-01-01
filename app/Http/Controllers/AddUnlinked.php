@@ -20,29 +20,19 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\Sex;
-use Fisharebest\Webtrees\Http\ViewResponseTrait;
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
 
-final class AddUnlinked
+final class AddUnlinked extends AbstractGedcomEdit
 {
-    use ViewResponseTrait;
-
-    public function __construct(
-        private GedcomEditService $gedcom_edit_service
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, LocalUrl|null $url = null): ResponseInterface
     {
         $name = Registry::elementFactory()->make('INDI:NAME')->default($tree);
 
@@ -50,29 +40,31 @@ final class AddUnlinked
             'i' => $this->gedcom_edit_service->newIndividualFacts($tree, Sex::Unknown, ['1 NAME ' . $name]),
         ];
 
-        $url = route(ManageTrees::class, ['tree' => $tree]);
-
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
             'post_url'            => route(AddUnlinked::class, ['tree' => $tree]),
             'tree'                => $tree,
             'title'               => I18N::translate('Create an individual'),
-            'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $url),
+            'url'                 => $url->value ?? route(ManageTrees::class, ['tree' => $tree]),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $levels = Validator::parsedBody($request)->list('ilevels');
-        $tags   = Validator::parsedBody($request)->list('itags');
-        $values = Validator::parsedBody($request)->list('ivalues');
-        $gedcom = $this->gedcom_edit_service->editLinesToGedcom(Individual::RECORD_TYPE, $levels, $tags, $values);
-
+    /**
+     * @param array<mixed> $ilevels
+     * @param array<mixed> $itags
+     * @param array<mixed> $ivalues
+     */
+    public function post(
+        Tree $tree,
+        array $ilevels,
+        array $itags,
+        array $ivalues,
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
+        $gedcom     = $this->formGedcom(Individual::RECORD_TYPE, $ilevels, $itags, $ivalues, 'i');
         $individual = $tree->createIndividual('0 @@ INDI' . $gedcom);
 
-        $url = Validator::parsedBody($request)->isLocalUrl()->string('url', $individual->url());
-
-        return redirect($url);
+        return redirect($url->value ?? $individual->url());
     }
 }

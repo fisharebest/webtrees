@@ -35,7 +35,7 @@ use Fisharebest\Collection\Collection;
 <?php endforeach ?>
 
 <form method="post" class="dropdown-item" action="<?= e(route(EmptyClipboard::class)) ?>">
-    <input type="hidden" value="<?= e($record->url()) ?>">
+    <input type="hidden" name="url" value="<?= e($record->url()) ?>">
 
     <?= view('icons/delete') ?>
 

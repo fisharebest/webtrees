@@ -19,15 +19,67 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
+use Fisharebest\Webtrees\Contracts\ImageFactoryInterface;
+use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\GuestUser;
 use Fisharebest\Webtrees\Http\Controllers\MediaFileDownload;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Http\Server\RequestHandlerInterface;
+
+use function parse_str;
+use function parse_url;
+
+use const PHP_URL_QUERY;
 
 #[CoversClass(MediaFileDownload::class)]
 class MediaFileDownloadTest extends TestCase
 {
-    public function testClass(): void
+    #[TestWith(['inline', ''])]
+    #[TestWith(['attachment', 'attachment; filename="photo.jpg"'])]
+    public function testDownloadDisposition(string $disposition, string $header): void
     {
-        self::assertTrue(class_exists(MediaFileDownload::class));
+        self::createDatabase();
+        Registry::container()->set(UserInterface::class, new GuestUser());
+        $tree  = Registry::container()->get(TreeService::class)->create('test', 'Test');
+        $media = Registry::mediaFactory()->make('M1', $tree, "0 @M1@ OBJE\n1 FILE folder/photo.jpg");
+        self::assertNotNull($media);
+        $file = $media->firstImageFile();
+        self::assertNotNull($file);
+        parse_str((string) parse_url($file->downloadUrl($disposition), PHP_URL_QUERY), $query);
+
+        $request = self::createRequest(query: $query, attributes: ['tree' => $tree])
+            ->withAttribute('route', new Route('/', MediaFileDownload::class));
+        $images = self::createStub(ImageFactoryInterface::class);
+        $images->method('mediaFileContents')->willReturn('image bytes');
+        $original = Registry::imageFactory();
+        Registry::imageFactory($images);
+        try {
+            $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+        } finally {
+            Registry::imageFactory($original);
+        }
+
+        self::assertSame($header, $response->getHeaderLine('Content-Disposition'));
+        self::assertSame('image/jpeg', $response->getHeaderLine('Content-Type'));
+        self::assertSame('image bytes', (string) $response->getBody());
+    }
+
+    public function testInvalidDispositionIsRejected(): void
+    {
+        self::createDatabase();
+        Registry::container()->set(UserInterface::class, new GuestUser());
+        $tree  = Registry::container()->get(TreeService::class)->create('test', 'Test');
+        $media = Registry::mediaFactory()->make('M1', $tree, "0 @M1@ OBJE\n1 FILE photo.jpg");
+        self::assertNotNull($media);
+
+        $this->expectException(HttpBadRequestException::class);
+        Registry::container()->get(MediaFileDownload::class)->get($tree, $media, 'file', 'other');
     }
 }

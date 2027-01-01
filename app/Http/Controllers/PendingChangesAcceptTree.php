@@ -23,9 +23,7 @@ use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
 use function response;
@@ -37,10 +35,8 @@ final class PendingChangesAcceptTree
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(Tree $tree, int $n): ResponseInterface
     {
-        $n    = Validator::queryParams($request)->integer('n');
-
         $this->pending_changes_service->acceptTree($tree, $n);
 
         FlashMessages::addMessage(I18N::translate('The changes to “%s” have been accepted.', e($tree->title())));

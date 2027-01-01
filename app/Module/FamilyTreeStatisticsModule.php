@@ -20,19 +20,19 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Statistics;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ServerRequestInterface;
 
-use function extract;
 use function view;
 
-use const EXTR_OVERWRITE;
+use const PHP_INT_MAX;
 
 class FamilyTreeStatisticsModule extends AbstractModule implements ModuleBlockInterface
 {
@@ -40,6 +40,27 @@ class FamilyTreeStatisticsModule extends AbstractModule implements ModuleBlockIn
 
     /** Show this number of surnames by default */
     private const string DEFAULT_NUMBER_OF_SURNAMES = '10';
+
+    private const array CHECKBOXES = [
+        'show_last_update',
+        'show_common_surnames',
+        'stat_indi',
+        'stat_fam',
+        'stat_sour',
+        'stat_media',
+        'stat_repo',
+        'stat_surname',
+        'stat_events',
+        'stat_users',
+        'stat_first_birth',
+        'stat_last_birth',
+        'stat_first_death',
+        'stat_last_death',
+        'stat_long_life',
+        'stat_avg_life',
+        'stat_most_chil',
+        'stat_avg_chil',
+    ];
 
     public function __construct(
         private ModuleService $module_service,
@@ -67,31 +88,10 @@ class FamilyTreeStatisticsModule extends AbstractModule implements ModuleBlockIn
     public function getBlock(Tree $tree, int $block_id, string $context, array $config = []): string
     {
         $statistics = Registry::container()->get(Statistics::class);
+        $settings   = $this->settings($block_id, $config);
 
-        $show_last_update     = $this->getBlockSetting($block_id, 'show_last_update', '1');
-        $show_common_surnames = $this->getBlockSetting($block_id, 'show_common_surnames', '1');
-        $number_of_surnames   = (int) $this->getBlockSetting($block_id, 'number_of_surnames', self::DEFAULT_NUMBER_OF_SURNAMES);
-        $stat_indi            = $this->getBlockSetting($block_id, 'stat_indi', '1');
-        $stat_fam             = $this->getBlockSetting($block_id, 'stat_fam', '1');
-        $stat_sour            = $this->getBlockSetting($block_id, 'stat_sour', '1');
-        $stat_media           = $this->getBlockSetting($block_id, 'stat_media', '1');
-        $stat_repo            = $this->getBlockSetting($block_id, 'stat_repo', '1');
-        $stat_surname         = $this->getBlockSetting($block_id, 'stat_surname', '1');
-        $stat_events          = $this->getBlockSetting($block_id, 'stat_events', '1');
-        $stat_users           = $this->getBlockSetting($block_id, 'stat_users', '1');
-        $stat_first_birth     = $this->getBlockSetting($block_id, 'stat_first_birth', '1');
-        $stat_last_birth      = $this->getBlockSetting($block_id, 'stat_last_birth', '1');
-        $stat_first_death     = $this->getBlockSetting($block_id, 'stat_first_death', '1');
-        $stat_last_death      = $this->getBlockSetting($block_id, 'stat_last_death', '1');
-        $stat_long_life       = $this->getBlockSetting($block_id, 'stat_long_life', '1');
-        $stat_avg_life        = $this->getBlockSetting($block_id, 'stat_avg_life', '1');
-        $stat_most_chil       = $this->getBlockSetting($block_id, 'stat_most_chil', '1');
-        $stat_avg_chil        = $this->getBlockSetting($block_id, 'stat_avg_chil', '1');
-
-        extract($config, EXTR_OVERWRITE);
-
-        if ($show_common_surnames === '1') {
-            $top_surnames = $this->surname_service->topSurnames($tree, $number_of_surnames);
+        if ($settings['show_common_surnames'] === '1') {
+            $top_surnames = $this->surname_service->topSurnames($tree, (int) $settings['number_of_surnames']);
 
             // Find a module providing individual lists
             $module = $this->module_service
@@ -108,28 +108,7 @@ class FamilyTreeStatisticsModule extends AbstractModule implements ModuleBlockIn
             $surnames = '';
         }
 
-        $content = view('modules/gedcom-stats/statistics', [
-            'show_last_update'     => $show_last_update,
-            'show_common_surnames' => $show_common_surnames,
-            'number_of_surnames'   => $number_of_surnames,
-            'stat_indi'            => $stat_indi,
-            'stat_fam'             => $stat_fam,
-            'stat_sour'            => $stat_sour,
-            'stat_media'           => $stat_media,
-            'stat_repo'            => $stat_repo,
-            'stat_surname'         => $stat_surname,
-            'stat_events'          => $stat_events,
-            'stat_users'           => $stat_users,
-            'stat_first_birth'     => $stat_first_birth,
-            'stat_last_birth'      => $stat_last_birth,
-            'stat_first_death'     => $stat_first_death,
-            'stat_last_death'      => $stat_last_death,
-            'stat_long_life'       => $stat_long_life,
-            'stat_avg_life'        => $stat_avg_life,
-            'stat_most_chil'       => $stat_most_chil,
-            'stat_avg_chil'        => $stat_avg_chil,
-            'surnames'             => $surnames,
-        ]);
+        $content = view('modules/gedcom-stats/statistics', $settings + ['surnames' => $surnames]);
 
         $content = $statistics->embedTags($content);
 
@@ -177,47 +156,18 @@ class FamilyTreeStatisticsModule extends AbstractModule implements ModuleBlockIn
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $show_last_update     = Validator::parsedBody($request)->boolean('show_last_update', false);
-        $show_common_surnames = Validator::parsedBody($request)->boolean('show_common_surnames', false);
-        $number_of_surnames   = Validator::parsedBody($request)->integer('number_of_surnames');
-        $stat_indi            = Validator::parsedBody($request)->boolean('stat_indi', false);
-        $stat_fam             = Validator::parsedBody($request)->boolean('stat_fam', false);
-        $stat_sour            = Validator::parsedBody($request)->boolean('stat_sour', false);
-        $stat_other           = Validator::parsedBody($request)->boolean('stat_other', false);
-        $stat_media           = Validator::parsedBody($request)->boolean('stat_media', false);
-        $stat_repo            = Validator::parsedBody($request)->boolean('stat_repo', false);
-        $stat_surname         = Validator::parsedBody($request)->boolean('stat_surname', false);
-        $stat_events          = Validator::parsedBody($request)->boolean('stat_events', false);
-        $stat_users           = Validator::parsedBody($request)->boolean('stat_users', false);
-        $stat_first_birth     = Validator::parsedBody($request)->boolean('stat_first_birth', false);
-        $stat_last_birth      = Validator::parsedBody($request)->boolean('stat_last_birth', false);
-        $stat_first_death     = Validator::parsedBody($request)->boolean('stat_first_death', false);
-        $stat_last_death      = Validator::parsedBody($request)->boolean('stat_last_death', false);
-        $stat_long_life       = Validator::parsedBody($request)->boolean('stat_long_life', false);
-        $stat_avg_life        = Validator::parsedBody($request)->boolean('stat_avg_life', false);
-        $stat_most_chil       = Validator::parsedBody($request)->boolean('stat_most_chil', false);
-        $stat_avg_chil        = Validator::parsedBody($request)->boolean('stat_avg_chil', false);
+        $fields   = new RequestBody($request);
+        $number   = $fields->integer('number_of_surnames');
+        (new Validate())->between($number, 1, PHP_INT_MAX, 'number_of_surnames');
 
-        $this->setBlockSetting($block_id, 'show_last_update', (string) $show_last_update);
-        $this->setBlockSetting($block_id, 'show_common_surnames', (string) $show_common_surnames);
-        $this->setBlockSetting($block_id, 'number_of_surnames', (string) $number_of_surnames);
-        $this->setBlockSetting($block_id, 'stat_indi', (string) $stat_indi);
-        $this->setBlockSetting($block_id, 'stat_fam', (string) $stat_fam);
-        $this->setBlockSetting($block_id, 'stat_sour', (string) $stat_sour);
-        $this->setBlockSetting($block_id, 'stat_other', (string) $stat_other);
-        $this->setBlockSetting($block_id, 'stat_media', (string) $stat_media);
-        $this->setBlockSetting($block_id, 'stat_repo', (string) $stat_repo);
-        $this->setBlockSetting($block_id, 'stat_surname', (string) $stat_surname);
-        $this->setBlockSetting($block_id, 'stat_events', (string) $stat_events);
-        $this->setBlockSetting($block_id, 'stat_users', (string) $stat_users);
-        $this->setBlockSetting($block_id, 'stat_first_birth', (string) $stat_first_birth);
-        $this->setBlockSetting($block_id, 'stat_last_birth', (string) $stat_last_birth);
-        $this->setBlockSetting($block_id, 'stat_first_death', (string) $stat_first_death);
-        $this->setBlockSetting($block_id, 'stat_last_death', (string) $stat_last_death);
-        $this->setBlockSetting($block_id, 'stat_long_life', (string) $stat_long_life);
-        $this->setBlockSetting($block_id, 'stat_avg_life', (string) $stat_avg_life);
-        $this->setBlockSetting($block_id, 'stat_most_chil', (string) $stat_most_chil);
-        $this->setBlockSetting($block_id, 'stat_avg_chil', (string) $stat_avg_chil);
+        $settings = ['number_of_surnames' => (string) $number];
+        foreach (self::CHECKBOXES as $name) {
+            $settings[$name] = (string) $fields->boolean($name, false);
+        }
+
+        foreach ($settings as $name => $value) {
+            $this->setBlockSetting($block_id, $name, $value);
+        }
     }
 
     /**
@@ -225,46 +175,22 @@ class FamilyTreeStatisticsModule extends AbstractModule implements ModuleBlockIn
      */
     public function editBlockConfiguration(Tree $tree, int $block_id): string
     {
-        $show_last_update     = $this->getBlockSetting($block_id, 'show_last_update', '1');
-        $show_common_surnames = $this->getBlockSetting($block_id, 'show_common_surnames', '1');
-        $number_of_surnames   = $this->getBlockSetting($block_id, 'number_of_surnames', self::DEFAULT_NUMBER_OF_SURNAMES);
-        $stat_indi            = $this->getBlockSetting($block_id, 'stat_indi', '1');
-        $stat_fam             = $this->getBlockSetting($block_id, 'stat_fam', '1');
-        $stat_sour            = $this->getBlockSetting($block_id, 'stat_sour', '1');
-        $stat_media           = $this->getBlockSetting($block_id, 'stat_media', '1');
-        $stat_repo            = $this->getBlockSetting($block_id, 'stat_repo', '1');
-        $stat_surname         = $this->getBlockSetting($block_id, 'stat_surname', '1');
-        $stat_events          = $this->getBlockSetting($block_id, 'stat_events', '1');
-        $stat_users           = $this->getBlockSetting($block_id, 'stat_users', '1');
-        $stat_first_birth     = $this->getBlockSetting($block_id, 'stat_first_birth', '1');
-        $stat_last_birth      = $this->getBlockSetting($block_id, 'stat_last_birth', '1');
-        $stat_first_death     = $this->getBlockSetting($block_id, 'stat_first_death', '1');
-        $stat_last_death      = $this->getBlockSetting($block_id, 'stat_last_death', '1');
-        $stat_long_life       = $this->getBlockSetting($block_id, 'stat_long_life', '1');
-        $stat_avg_life        = $this->getBlockSetting($block_id, 'stat_avg_life', '1');
-        $stat_most_chil       = $this->getBlockSetting($block_id, 'stat_most_chil', '1');
-        $stat_avg_chil        = $this->getBlockSetting($block_id, 'stat_avg_chil', '1');
+        return view('modules/gedcom-stats/config', $this->settings($block_id));
+    }
 
-        return view('modules/gedcom-stats/config', [
-            'show_last_update'     => $show_last_update,
-            'show_common_surnames' => $show_common_surnames,
-            'number_of_surnames'   => $number_of_surnames,
-            'stat_indi'            => $stat_indi,
-            'stat_fam'             => $stat_fam,
-            'stat_sour'            => $stat_sour,
-            'stat_media'           => $stat_media,
-            'stat_repo'            => $stat_repo,
-            'stat_surname'         => $stat_surname,
-            'stat_events'          => $stat_events,
-            'stat_users'           => $stat_users,
-            'stat_first_birth'     => $stat_first_birth,
-            'stat_last_birth'      => $stat_last_birth,
-            'stat_first_death'     => $stat_first_death,
-            'stat_last_death'      => $stat_last_death,
-            'stat_long_life'       => $stat_long_life,
-            'stat_avg_life'        => $stat_avg_life,
-            'stat_most_chil'       => $stat_most_chil,
-            'stat_avg_chil'        => $stat_avg_chil,
-        ]);
+    /**
+     * @param array<string,string> $config
+     * @return array<string,string>
+     */
+    private function settings(int $block_id, array $config = []): array
+    {
+        $settings = [
+            'number_of_surnames' => $config['number_of_surnames'] ?? $this->getBlockSetting($block_id, 'number_of_surnames', self::DEFAULT_NUMBER_OF_SURNAMES),
+        ];
+        foreach (self::CHECKBOXES as $name) {
+            $settings[$name] = $config[$name] ?? $this->getBlockSetting($block_id, $name, '1');
+        }
+
+        return $settings;
     }
 }

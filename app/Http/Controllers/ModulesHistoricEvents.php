@@ -19,33 +19,21 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleHistoricEventsInterface;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function redirect;
-use function route;
 use function view;
 
 final class ModulesHistoricEvents extends AbstractModuleComponent
 {
+    protected const string COMPONENT = ModuleHistoricEventsInterface::class;
+
     public function get(): ResponseInterface
     {
         return $this->listComponents(
-            ModuleHistoricEventsInterface::class,
             view('icons/history') . ' ' . I18N::translate('Historic events'),
             ''
         );
-    }
-
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $this->updateStatus(ModuleHistoricEventsInterface::class, $request);
-
-        FlashMessages::addMessage(I18N::translate('The website preferences have been updated.'), 'success');
-
-        return redirect(route(self::class));
     }
 }

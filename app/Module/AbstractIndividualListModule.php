@@ -23,9 +23,11 @@ use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Database\Query\Value;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
@@ -34,7 +36,7 @@ use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Surname;
 use Fisharebest\Webtrees\SurnameIndexEntry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -89,7 +91,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
     public function listUrl(Tree $tree, array $parameters = []): string
     {
         $request = Registry::container()->get(ServerRequestInterface::class);
-        $xref    = Validator::attributes($request)->isXref()->string('xref', '');
+        $xref    = (new RequestAttributes($request))->optionalXref();
 
         if ($xref !== '') {
             $individual = Registry::individualFactory()->make($xref, $tree);
@@ -114,35 +116,27 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
         return [];
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
-
+    public function get(
+        Tree $tree,
+        UserInterface $user,
+        string $surname = '',
+        string $alpha = '',
+        string $falpha = '',
+        string $show = 'surn',
+        string $show_all = '',
+        string $show_marnm = '',
+        string $show_all_firstnames = '',
+    ): ResponseInterface {
         Auth::checkComponentAccess($this, ModuleListInterface::class, $tree, $user);
 
-        // All individuals with this surname
-        $surname_param = Validator::queryParams($request)->string('surname', '');
-        $surname       = Surname::indexKey($surname_param);
+        $validate = new Validate();
+        $validate->inArray($show, ['', 'surn', 'indi', 'none'], 'show');
+        $validate->inArray($show_all, ['', 'yes', 'no'], 'show_all');
+        $validate->inArray($show_marnm, ['', 'yes', 'no'], 'show_marnm');
+        $validate->inArray($show_all_firstnames, ['', 'yes', 'no'], 'show_all_firstnames');
 
-        // All surnames beginning with this letter, where "@" is unknown and "," is none
-        $alpha = Validator::queryParams($request)->string('alpha', '');
-
-        // All first names beginning with this letter where "@" is unknown
-        $falpha = Validator::queryParams($request)->string('falpha', '');
-
-        // What type of list to display, if any
-        $show = Validator::queryParams($request)->string('show', 'surn');
-
-        // All individuals
-        $show_all = Validator::queryParams($request)->string('show_all', '');
-
-        // Include/exclude married names
-        $show_marnm = Validator::queryParams($request)->string('show_marnm', '');
-
-        // Break long lists down by given name
-        $show_all_firstnames = Validator::queryParams($request)->string('show_all_firstnames', '');
-
+        $surname_param = $surname;
+        $surname       = Surname::indexKey($surname);
         $params = [
             'alpha'               => $alpha,
             'falpha'              => $falpha,

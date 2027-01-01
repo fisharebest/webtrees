@@ -20,15 +20,15 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\Module\ModuleDataFixInterface;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-use function assert;
 use function response;
 
 final class DataFixUpdate
@@ -38,19 +38,19 @@ final class DataFixUpdate
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, string $data_fix): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, string $data_fix, GedcomRecord $xref): ResponseInterface
     {
         $module = $this->module_service->findByName($data_fix);
-        assert($module instanceof ModuleDataFixInterface);
 
-        $xref   = Validator::queryParams($request)->isXref()->string('xref');
-        $params = $request->getQueryParams();
+        if (!$module instanceof ModuleDataFixInterface) {
+            throw new HttpNotFoundException();
+        }
 
-        $record = Registry::gedcomRecordFactory()->make($xref, $tree);
-        Auth::checkEditAccess($record);
+        Auth::checkEditAccess($xref);
+        $params = ['xref' => $xref->xref()] + (new RequestQuery($request))->all();
 
-        if (!$record->isPendingDeletion() && $module->doesRecordNeedUpdate($record, $params)) {
-            $module->updateRecord($record, $params);
+        if (!$xref->isPendingDeletion() && $module->doesRecordNeedUpdate($xref, $params)) {
+            $module->updateRecord($xref, $params);
         }
 
         return response();

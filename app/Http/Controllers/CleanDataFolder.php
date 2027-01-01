@@ -20,52 +20,29 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Database\Driver;
-use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Services\DataFolderService;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemReader;
 use League\Flysystem\StorageAttributes;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
-
-use function explode;
 
 final class CleanDataFolder
 {
     use ViewResponseTrait;
 
     public function __construct(
-        private TreeService $tree_service,
+        private DataFolderService $data_folder_service,
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(string $dbname, Driver $dbtype = Driver::MySQL): ResponseInterface
     {
         $data_filesystem = Registry::filesystem()->data();
 
         $this->layout = 'layouts/administration';
-
-        $protected = [
-            '.htaccess',
-            '.gitignore',
-            'index.php',
-            'config.ini.php',
-        ];
-
-        if (Validator::attributes($request)->string('dbtype', Driver::MySQL->value) === Driver::SQLite->value) {
-            $protected[] = Validator::attributes($request)->string('dbname') . '.sqlite';
-        }
-
-        // Protect the media folders
-        foreach ($this->tree_service->all() as $tree) {
-            [$folder] = explode('/', $tree->mediaFolder());
-
-            $protected[] = $folder . '/';
-        }
 
         // List the top-level contents of the data folder
         try {
@@ -85,7 +62,7 @@ final class CleanDataFolder
         return $this->viewResponse('admin/clean-data', [
             'title'     => I18N::translate('Clean up data folder'),
             'entries'   => $entries,
-            'protected' => $protected,
+            'protected' => $this->data_folder_service->protectedPaths($dbtype, $dbname),
         ]);
     }
 }

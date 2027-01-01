@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Middleware;
 
+use Fisharebest\Webtrees\Http\BaseUrlFactory;
 use Fisharebest\Webtrees\Http\RequestHandlers\SetupWizard;
 use Fisharebest\Webtrees\Webtrees;
 use LogicException;
@@ -28,12 +29,14 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
 use function file_exists;
+use function is_string;
 use function parse_ini_file;
 
 class ReadConfigIni implements MiddlewareInterface
 {
     public function __construct(
         private SetupWizard $setup_wizard,
+        private BaseUrlFactory $base_url_factory,
     ) {
     }
 
@@ -42,15 +45,24 @@ class ReadConfigIni implements MiddlewareInterface
         // Read the configuration settings.
         if (file_exists(Webtrees::CONFIG_FILE)) {
             $config = parse_ini_file(Webtrees::CONFIG_FILE);
+            if ($config === false) {
+                throw new LogicException('Cannot parse data/config.ini.php');
+            }
+
+            $base_url = $config['base_url'] ?? '';
+            if ($base_url === '') {
+                throw new LogicException('data/config.ini.php does not define base_url');
+            }
+
+            if (!is_string($base_url)) {
+                throw new LogicException('data/config.ini.php defines an invalid base_url');
+            }
+
+            $config['base_url'] = $this->base_url_factory->create($base_url);
 
             // Store the configuration settings as request attributes.
             foreach ($config as $key => $value) {
                 $request = $request->withAttribute($key, $value);
-            }
-
-            $base_url = (string) $request->getAttribute('base_url');
-            if ($base_url === '') {
-                throw new LogicException('data/config.ini.php does not define base_url');
             }
         } else {
             // No configuration file? Run the setup wizard to create one.

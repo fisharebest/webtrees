@@ -29,14 +29,14 @@ use Fisharebest\Webtrees\Individual;
     data-wt-census-household-label="<?= e(I18N::translate('Household')) ?>"
     data-wt-census-individual-name="<?= e(strip_tags($individual->fullName())) ?>"
 >
-    <input type="hidden" name="ca_census" class="census-assistant-class">
+    <input type="hidden" name="census[class]" class="census-assistant-class">
     <div class="mb-3">
         <div class="input-group">
             <label class="input-group-text" for="census-assistant-title">
                 <?= I18N::translate('Title') ?>
             </label>
 
-            <input class="form-control" id="census-assistant-title" name="ca_title" value="">
+            <input class="form-control" id="census-assistant-title" name="census[title]" value="">
         </div>
     </div>
 
@@ -47,7 +47,7 @@ use Fisharebest\Webtrees\Individual;
                     <?= I18N::translate('Citation') ?>
                 </label>
 
-                <input class="form-control" id="census-assistant-citation" name="ca_citation">
+                <input class="form-control" id="census-assistant-citation" name="census[citation]">
             </div>
         </div>
 
@@ -60,7 +60,7 @@ use Fisharebest\Webtrees\Individual;
                 <input
                     class="form-control"
                     id="census-assistant-place"
-                    name="ca_place"
+                    name="census[place]"
                     autocomplete="off"
                     data-wt-autocomplete-url="<?= e(route(AutoCompletePlace::class, ['tree' => $individual->tree()])) ?>"
                 >
@@ -95,7 +95,7 @@ use Fisharebest\Webtrees\Individual;
                 <?= I18N::translate('Comments') ?>
             </label>
 
-            <textarea class="form-control" id="census-assistant-notes" name="ca_notes" rows="3"></textarea>
+            <textarea class="form-control" id="census-assistant-notes" name="census[notes]" rows="3"></textarea>
         </div>
     </div>
 </div>

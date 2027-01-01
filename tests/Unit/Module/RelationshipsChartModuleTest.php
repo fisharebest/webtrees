@@ -19,11 +19,14 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Fisharebest\Webtrees\Module\RelationshipsChartModule;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ModuleService;
+use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,9 +37,28 @@ use function view;
 #[CoversClass(RelationshipsChartModule::class)]
 class RelationshipsChartModuleTest extends TestCase
 {
-    public function testClassExists(): void
+    public function testAllTreeSettingsAreValidatedBeforeSaving(): void
     {
-        self::assertTrue(class_exists(RelationshipsChartModule::class));
+        self::createDatabase();
+        $service = new TreeService(new GedcomImportService());
+        $first   = $service->create('first', 'First');
+        $second  = $service->create('second', 'Second');
+        $first->setPreference('RELATIONSHIP_ANCESTORS', '0');
+
+        $trees = self::createStub(TreeService::class);
+        $trees->method('all')->willReturn(new Collection([$first, $second]));
+        $module = new RelationshipsChartModule(Registry::container()->get(RelationshipService::class), $trees);
+        $request = self::createRequest('POST', params: [
+            'relationship-ancestors-' . $first->id()  => '1',
+            'relationship-ancestors-' . $second->id() => '2',
+        ]);
+
+        $this->expectException(HttpBadRequestException::class);
+        try {
+            $module->postAdminAction($request);
+        } finally {
+            self::assertSame('0', $first->getPreference('RELATIONSHIP_ANCESTORS'));
+        }
     }
 
     public function testConnectorDirections(): void

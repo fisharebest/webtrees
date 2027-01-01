@@ -23,9 +23,7 @@ use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -36,11 +34,10 @@ final class PasteFact
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
+    public function post(Tree $tree, GedcomRecord $record, string $fact_id): ResponseInterface
     {
         Auth::checkEditAccess($record);
 
-        $fact_id = Validator::parsedBody($request)->string('fact_id');
         $this->clipboard_service->pasteFact($fact_id, $record);
 
         return redirect($record->url());

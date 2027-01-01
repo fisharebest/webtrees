@@ -19,15 +19,17 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\HtmlService;
 use Fisharebest\Webtrees\Statistics;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function implode;
 use function in_array;
 
 class HtmlBlockModule extends AbstractModule implements ModuleBlockInterface
@@ -132,10 +134,17 @@ class HtmlBlockModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $title          = Validator::parsedBody($request)->string('title');
-        $html           = Validator::parsedBody($request)->string('html');
-        $show_timestamp = Validator::parsedBody($request)->boolean('show_timestamp');
-        $languages      = Validator::parsedBody($request)->list('languages');
+        $fields         = new RequestBody($request);
+        $validate       = new Validate();
+        $title          = $fields->string('title');
+        $html           = $fields->string('html');
+        $show_timestamp = $fields->boolean('show_timestamp');
+        $languages      = $fields->array('languages', []);
+        $validate->stringList($languages, 'languages');
+        $active_languages = I18N::activeLanguages();
+        foreach ($languages as $language) {
+            $validate->inArrayKeys($language, $active_languages, 'languages');
+        }
 
         $this->setBlockSetting($block_id, 'title', $title);
         $this->setBlockSetting($block_id, 'html', $this->html_service->sanitize($html));

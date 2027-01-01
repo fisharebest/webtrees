@@ -21,10 +21,10 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\LogDateRange;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SiteLogsService;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function implode;
 use function array_map;
@@ -37,9 +37,16 @@ final class SiteLogsDownload
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $content = $this->site_logs_service->logsQuery($request)
+    public function get(
+        string $tree,
+        string $from,
+        string $to,
+        string $type,
+        string $text,
+        string $ip,
+        string $username,
+    ): ResponseInterface {
+        $content = $this->site_logs_service->logsQuery($tree, new LogDateRange($from, $to), $type, $text, $ip, $username)
             ->orderBy(DB::ascending('log_id'))
             ->get();
 

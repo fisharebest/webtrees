@@ -23,15 +23,13 @@ use Fisharebest\Database\Query\Value;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\Gedcom;
+use Fisharebest\Webtrees\Http\DatatablesRequest;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function addcslashes;
 use function e;
 use function in_array;
 use function preg_match;
@@ -45,8 +43,17 @@ final class FixLevel0MediaData
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $search
+     * @param array<mixed> $order
+     */
+    public function post(
+        int $draw = 0,
+        int $start = 0,
+        int $length = -1,
+        array $search = [],
+        array $order = [],
+    ): ResponseInterface {
         $ignore_facts = [
             'INDI:NAME',
             'INDI:SEX',
@@ -56,8 +63,6 @@ final class FixLevel0MediaData
             'INDI:SUBM',
             'INDI:RESN',
         ];
-
-        $search = Validator::parsedBody($request)->array('search')['value'] ?? '';
 
         $query = DB::query()
             ->select('media.m_file', 'media.m_id', 'media.m_gedcom', 'individuals.i_id', 'individuals.i_gedcom')
@@ -69,13 +74,12 @@ final class FixLevel0MediaData
                 'link.l_type' => new Value('OBJE'),
             ])
             ->join('individuals', ['individuals.i_file' => 'link.l_file', 'individuals.i_id' => 'link.l_from'])
-            ->whereLike('i_gedcom', DB::concat(DB::value('%\n1 OBJE @'), DB::column('media.m_id'), DB::value('@%')))
-            ->whereLike('descriptive_title', '%' . addcslashes($search, '\\%_') . '%');
+            ->whereLike('i_gedcom', DB::concat(DB::value("%\n1 OBJE @"), DB::column('media.m_id'), DB::value('@%')));
 
         return $this->datatables_service->handleQuery(
-            $request,
+            new DatatablesRequest($draw, $start, $length, $search, $order),
             $query,
-            [],
+            ['descriptive_title'],
             [],
             function (object $datum) use ($ignore_facts): array {
                 $tree       = $this->tree_service->find((int) $datum->m_file);

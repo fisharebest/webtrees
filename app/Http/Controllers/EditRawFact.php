@@ -24,12 +24,11 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function preg_replace;
 use function redirect;
@@ -39,8 +38,13 @@ final class EditRawFact
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user, string $fact_id): ResponseInterface
-    {
+    public function get(
+        Tree $tree,
+        GedcomRecord $record,
+        UserInterface $user,
+        string $fact_id,
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
         }
@@ -57,22 +61,26 @@ final class EditRawFact
                 'fact'  => $fact,
                 'title' => $title,
                 'tree'  => $tree,
-                'url'   => Validator::queryParams($request)->isLocalUrl()->string('url', $fact->record()->url()),
+                'url'   => $url->value ?? $record->url(),
             ]);
         }
 
         return redirect($record->url());
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user, string $fact_id): ResponseInterface
-    {
+    public function post(
+        Tree $tree,
+        GedcomRecord $record,
+        UserInterface $user,
+        string $fact_id,
+        string $gedcom,
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
         }
 
         Auth::checkEditAccess($record);
-
-        $gedcom = Validator::parsedBody($request)->string('gedcom');
 
         // Cleanup the client’s bad editing?
         $gedcom = preg_replace('/[\r\n]+/', "\n", $gedcom); // Empty lines
@@ -85,8 +93,6 @@ final class EditRawFact
             }
         }
 
-        $url = Validator::parsedBody($request)->isLocalUrl()->string('url', $record->url());
-
-        return redirect($url);
+        return redirect($url->value ?? $record->url());
     }
 }

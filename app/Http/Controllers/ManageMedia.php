@@ -19,13 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\MediaFileService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
@@ -34,30 +34,31 @@ final class ManageMedia
 {
     use ViewResponseTrait;
 
+    public const array FILES = ['local', 'external', 'unused'];
+    public const array SUBFOLDERS = ['include', 'exclude'];
+
     public function __construct(
         private MediaFileService $media_file_service,
+        private Validate $validate,
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
+    public function get(
+        string $files = 'local',
+        string|null $media_folder = null,
+        string $subfolders = 'exclude',
+    ): ResponseInterface {
         $this->layout = 'layouts/administration';
 
-        $data_filesystem      = Registry::filesystem()->data();
-        $data_filesystem_name = Registry::filesystem()->dataName();
-
-        $files         = Validator::queryParams($request)->isInArray(['local', 'external', 'unused'])->string('files', 'local');
-        $subfolders    = Validator::queryParams($request)->isInArray(['include', 'exclude'])->string('subfolders', 'exclude');
-        $media_folders = $this->media_file_service->allMediaFolders($data_filesystem);
-        $media_folder  = Validator::queryParams($request)->string('media_folder', $media_folders->first() ?? '');
+        $media_folders = $this->validateFilters($files, $media_folder, $subfolders);
         $media_types   = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->values();
 
         $title = I18N::translate('Manage media');
 
         return $this->viewResponse('admin/media', [
-            'data_folder'   => $data_filesystem_name,
+            'data_folder'   => Registry::filesystem()->dataName(),
             'files'         => $files,
-            'media_folder'  => $media_folder,
+            'media_folder'  => $media_folder ?? $media_folders->first() ?? '',
             'media_folders' => $media_folders,
             'media_types'   => $media_types,
             'subfolders'    => $subfolders,
@@ -65,15 +66,28 @@ final class ManageMedia
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(string $files, string $media_folder, string $subfolders): ResponseInterface
     {
-        $data_filesystem = Registry::filesystem()->data();
-        $media_folders   = $this->media_file_service->allMediaFolders($data_filesystem)->array();
+        $this->validateFilters($files, $media_folder, $subfolders);
 
         return redirect(route(self::class, [
-            'files'        => Validator::parsedBody($request)->string('files'),
-            'media_folder' => Validator::parsedBody($request)->isInArray($media_folders)->string('media_folder'),
-            'subfolders'   => Validator::parsedBody($request)->string('subfolders'),
+            'files'        => $files,
+            'media_folder' => $media_folder,
+            'subfolders'   => $subfolders,
         ]));
+    }
+
+    /** @return Collection<string> */
+    private function validateFilters(string $files, string|null $media_folder, string $subfolders): Collection
+    {
+        $this->validate->inArray($files, self::FILES, 'files');
+        $this->validate->inArray($subfolders, self::SUBFOLDERS, 'subfolders');
+
+        $media_folders = $this->media_file_service->allMediaFolders(Registry::filesystem()->data());
+        if ($media_folder !== null) {
+            $this->validate->inArray($media_folder, $media_folders->array(), 'media_folder');
+        }
+
+        return $media_folders;
     }
 }

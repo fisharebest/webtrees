@@ -48,8 +48,8 @@ use Fisharebest\Webtrees\Tree;
     <div>
         <?= I18N::translate(/* I18N: Copy all the records from [family tree 1] into [family tree 2] */
             'Copy all the records from %1$s into %2$s.',
-            view('components/select', ['name' => 'tree1_name', 'selected' => $tree1 instanceof Tree ? $tree1->name() : '', 'options' => $tree_list]),
-            view('components/select', ['name' => 'tree2_name', 'selected' => $tree2 instanceof Tree ? $tree2->name() : '', 'options' => $tree_list])
+            view('components/select', ['name' => 'tree1', 'selected' => $tree1?->name() ?? '', 'options' => $tree_list]),
+            view('components/select', ['name' => 'tree2', 'selected' => $tree2?->name() ?? '', 'options' => $tree_list])
         ) ?>
     </div>
 

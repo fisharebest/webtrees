@@ -23,15 +23,19 @@ use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
+use function strtr;
 use function view;
 
 final class CreateLocation
 {
+    public function __construct(private Validate $validate)
+    {
+    }
+
     public function get(Tree $tree): ResponseInterface
     {
         return response(view('modals/create-location', [
@@ -39,11 +43,11 @@ final class CreateLocation
         ]));
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(Tree $tree, string $location_name): ResponseInterface
     {
-        $name = Validator::parsedBody($request)->isNotEmpty()->string('location_name');
+        $this->validate->notEmpty($location_name, 'location_name');
 
-        $name = Registry::elementFactory()->make('_LOC:NAME')->canonical($name);
+        $name = Registry::elementFactory()->make('_LOC:NAME')->canonical($location_name);
 
         $gedcom = "0 @@ _LOC\n1 NAME " . strtr($name, ["\n" => "\n2 CONT "]);
 

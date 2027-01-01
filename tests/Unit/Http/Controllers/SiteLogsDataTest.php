@@ -20,17 +20,17 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\GuestUser;
 use Fisharebest\Webtrees\Http\Controllers\SiteLogsData;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Log;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Services\SiteLogsService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 
 use function json_decode;
 use function str_repeat;
@@ -54,14 +54,8 @@ class SiteLogsDataTest extends TestCase
         Log::addErrorLog("Error <message>\r\n#0 <first>\r\n#1 second");
         Log::addErrorLog($long_message);
 
-        $request = self::createRequest(HttpRequestMethod::POST->value, [
-            'tree' => '', 'from' => '', 'to' => '', 'type' => 'error', 'text' => '', 'ip' => '', 'username' => '',
-        ])->withParsedBody([
-            'order' => [['column' => '0', 'dir' => 'asc']],
-        ]);
-
         $controller = new SiteLogsData(new GuestUser(), new DatatablesService(), new SiteLogsService());
-        $response   = $controller->post($request);
+        $response   = $controller->post('', '', '', 'error', '', '', '', order: [['column' => '0', 'dir' => 'asc']]);
         $rows       = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR)['data'];
 
         self::assertSame('<span class="ut">Short &lt;message&gt;</span>', $rows[0][3]);
@@ -71,27 +65,20 @@ class SiteLogsDataTest extends TestCase
         self::assertSame($long_message, strip_tags($rows[2][3]));
     }
 
-    public function testResponse(): void
+    public function testQueryFiltersAndPostedTableParameters(): void
     {
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['tree' => 'a', 'from' => 'b', 'to' => 'c', 'type' => 'd', 'text' => 'e', 'ip' => 'f', 'username' => 'g'],
-        );
+        Registry::container()->set(UserInterface::class, new GuestUser());
+        Log::addErrorLog('First');
+        Log::addErrorLog('Second');
+        $request = self::createRequest('POST', [
+            'tree' => '<--->', 'from' => '', 'to' => '', 'type' => 'error', 'text' => 'First', 'ip' => '', 'username' => '',
+        ], ['draw' => '3'])->withAttribute('route', new Route('/', SiteLogsData::class));
 
-        $query = DB::query()->select('*')->from('log');
+        $response = Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+        $data     = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
-        $site_logs_service = self::createStub(SiteLogsService::class);
-        $site_logs_service->method('logsQuery')->willReturn($query);
-
-        $response = self::createStub(ResponseInterface::class);
-        $response->method('getStatusCode')->willReturn(HttpStatusCode::OK->value);
-
-        $data_tables_service = self::createStub(DatatablesService::class);
-        $data_tables_service->method('handleQuery')->willReturn($response);
-
-        $controller = new SiteLogsData(self::createStub(UserInterface::class), $data_tables_service, $site_logs_service);
-        $response   = $controller->post($request);
-
-        self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
+        self::assertSame(3, $data['draw']);
+        self::assertSame(1, $data['recordsTotal']);
+        self::assertStringContainsString('First', $data['data'][0][3]);
     }
 }

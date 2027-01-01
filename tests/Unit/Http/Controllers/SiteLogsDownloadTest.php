@@ -19,8 +19,10 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\GuestUser;
 use Fisharebest\Webtrees\Http\Controllers\SiteLogsDownload;
 use Fisharebest\Webtrees\Services\SiteLogsService;
 use Fisharebest\Webtrees\Tests\TestCase;
@@ -37,10 +39,38 @@ class SiteLogsDownloadTest extends TestCase
         self::createDatabase();
     }
 
+    public function testDownloadUsesLocalMidnightsAcrossDaylightSaving(): void
+    {
+        (new GuestUser())->setPreference(UserInterface::PREF_TIME_ZONE, 'America/New_York');
+
+        $messages = [
+            '2024-03-10 04:59:59' => 'before',
+            '2024-03-10 05:00:00' => 'first',
+            '2024-03-11 03:59:59' => 'last',
+            '2024-03-11 04:00:00' => 'after',
+        ];
+
+        foreach ($messages as $time => $message) {
+            DB::query(table: 'log')->insert([
+                'log_time'    => $time,
+                'log_type'    => 'edit',
+                'log_message' => $message,
+                'ip_address'  => '127.0.0.1',
+            ]);
+        }
+
+        $controller = new SiteLogsDownload(new SiteLogsService());
+        $response   = $controller->get('', '2024-03-10', '2024-03-10', 'edit', '', '', '');
+        $content    = (string) $response->getBody();
+
+        self::assertStringNotContainsString('"before"', $content);
+        self::assertStringContainsString('"first"', $content);
+        self::assertStringContainsString('"last"', $content);
+        self::assertStringNotContainsString('"after"', $content);
+    }
+
     public function testResponse(): void
     {
-        $request = self::createRequest();
-
         DB::query(table: 'log')->insert([
             'log_time'    => date('Y-m-d H:i:s'),
             'log_type'    => 'edit',
@@ -48,11 +78,8 @@ class SiteLogsDownloadTest extends TestCase
             'ip_address'  => '127.0.0.1',
         ]);
 
-        $site_logs_service = self::createStub(SiteLogsService::class);
-        $site_logs_service->method('logsQuery')->willReturn(DB::query()->select('log.*', 'log_message AS user_name', 'log_message AS gedcom_name')->from('log'));
-
-        $controller = new SiteLogsDownload($site_logs_service);
-        $response   = $controller->get($request);
+        $controller = new SiteLogsDownload(new SiteLogsService());
+        $response   = $controller->get('<--->', '', '', 'edit', 'foo', '127.', '<--->');
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
         self::assertSame('text/csv; charset=UTF-8', $response->getHeaderLine('content-type'));

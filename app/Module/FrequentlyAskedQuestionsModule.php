@@ -23,6 +23,8 @@ use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Controllers\ControlPanel;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\Http\RequestHandlers\ModuleAction;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Menu;
@@ -30,19 +32,24 @@ use Fisharebest\Webtrees\Services\HtmlService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use UnexpectedValueException;
 
+use function explode;
 use function in_array;
 use function is_string;
 use function redirect;
+use function response;
 use function route;
+
+use const PHP_INT_MAX;
 
 class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleConfigInterface, ModuleMenuInterface
 {
+    use EditContentBlockTrait;
     use ModuleConfigTrait;
     use ModuleMenuTrait;
 
@@ -97,7 +104,7 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
         $this->layout = 'layouts/administration';
 
         // This module can't run without a tree
-        $tree = Validator::attributes($request)->treeOptional();
+        $tree = (new RequestAttributes($request))->optionalTree();
 
         if (!$tree instanceof Tree) {
             $trees = $this->tree_service->all();
@@ -113,21 +120,11 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
 
         $faqs = $this->faqsForTree($tree)->array();
 
-        $min_block_order = (int) DB::query()
-            ->from('block')
-            ->whereEqual('module_name', $this->name())
-            ->whereNested(static fn (QueryBuilder $query): QueryBuilder => $query
-                ->whereNull('gedcom_id')
-                ->orWhereEqual('gedcom_id', $tree->id()))
+        $min_block_order = (int) $this->faqBlocks($tree)
             ->orderBy(DB::ascending('block_order'))
             ->value('block_order');
 
-        $max_block_order = (int) DB::query()
-            ->from('block')
-            ->whereEqual('module_name', $this->name())
-            ->whereNested(static fn (QueryBuilder $query): QueryBuilder => $query
-                ->whereNull('gedcom_id')
-                ->orWhereEqual('gedcom_id', $tree->id()))
+        $max_block_order = (int) $this->faqBlocks($tree)
             ->orderBy(DB::descending('block_order'))
             ->value('block_order');
 
@@ -145,30 +142,27 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
         ]);
     }
 
-    public function postAdminAction(ServerRequestInterface $request): ResponseInterface
+    private function faqBlocks(Tree|null $tree): QueryBuilder
     {
-        return redirect(route(ModuleAction::class, [
-            'module' => $this->name(),
-            'action' => 'Admin',
-            'tree'   => Validator::parsedBody($request)->string('tree'),
-        ]));
+        $blocks = DB::query(table: 'block')->whereEqual('module_name', $this->name());
+        if ($tree === null) {
+            return $blocks;
+        }
+
+        return $blocks->whereNested(static fn (QueryBuilder $query): QueryBuilder => $query
+            ->whereNull('gedcom_id')
+            ->orWhereEqual('gedcom_id', $tree->id()));
     }
 
     public function postAdminDeleteAction(ServerRequestInterface $request): ResponseInterface
     {
-        $block_id = Validator::queryParams($request)->integer('block_id');
-
-        DB::query(table: 'block_setting')
-            ->whereEqual('block_id', $block_id)
-            ->delete();
-
-        DB::query(table: 'block')
-            ->whereEqual('block_id', $block_id)
-            ->delete();
+        $tree = (new RequestAttributes($request))->optionalTree();
+        $this->deleteContentBlock($this->faqBlocks($tree), $this->blockId($request));
 
         $url = route(ModuleAction::class, [
             'module' => $this->name(),
             'action' => 'Admin',
+            'tree'   => $tree,
         ]);
 
         return redirect($url);
@@ -176,75 +170,28 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
 
     public function postAdminMoveDownAction(ServerRequestInterface $request): ResponseInterface
     {
-        $block_id = Validator::queryParams($request)->integer('block_id');
-
-        $block_order = DB::query()
-            ->from('block')
-            ->whereEqual('block_id', $block_id)
-            ->value('block_order');
-
-        if ($block_order === null) {
-            return response();
-        }
-
-        $swap_block = DB::query()
-            ->select('*')
-            ->from('block')
-            ->whereEqual('module_name', $this->name())
-            ->whereGreaterThan('block_order', (int) $block_order)
-            ->orderBy(DB::ascending('block_order'))
-            ->first();
-
-        if ($swap_block !== null) {
-            DB::query(table: 'block')
-                ->whereEqual('block_id', $block_id)
-                ->update([
-                    'block_order' => $swap_block->block_order,
-                ]);
-
-            DB::query(table: 'block')
-                ->whereEqual('block_id', $swap_block->block_id)
-                ->update([
-                    'block_order' => $block_order,
-                ]);
-        }
-
-        return response();
+        return $this->moveFaq($request, down: true);
     }
 
     public function postAdminMoveUpAction(ServerRequestInterface $request): ResponseInterface
     {
-        $block_id = Validator::queryParams($request)->integer('block_id');
+        return $this->moveFaq($request, down: false);
+    }
 
-        $block_order = DB::query()
-            ->from('block')
-            ->whereEqual('block_id', $block_id)
-            ->value('block_order');
-
-        if ($block_order === null) {
-            return response();
-        }
-
-        $swap_block = DB::query()
-            ->select('*')
-            ->from('block')
-            ->whereEqual('module_name', $this->name())
-            ->whereLessThan('block_order', (int) $block_order)
-            ->orderBy(DB::descending('block_order'))
-            ->first();
+    private function moveFaq(ServerRequestInterface $request, bool $down): ResponseInterface
+    {
+        $tree        = (new RequestAttributes($request))->optionalTree();
+        $blocks      = $this->faqBlocks($tree);
+        $block_id    = $this->blockId($request);
+        $block_order = (int) $this->contentBlock($blocks->forUpdate(), $block_id)->block_order;
+        $neighbor    = $down
+            ? $blocks->whereGreaterThan('block_order', $block_order)->orderBy(DB::ascending('block_order'))
+            : $blocks->whereLessThan('block_order', $block_order)->orderBy(DB::descending('block_order'));
+        $swap_block = $neighbor->select('block_id', 'block_order')->forUpdate()->first();
 
         if ($swap_block !== null) {
-            DB::query(table: 'block')
-                ->whereEqual('block_id', $block_id)
-                ->update([
-                    'block_order' => $swap_block->block_order,
-                ]);
-
-            DB::query(table: 'block')
-                ->whereEqual('block_id', $swap_block->block_id)
-                ->update([
-                    'block_order' => $block_order,
-                ]);
+            $blocks->whereEqual('block_id', $block_id)->update(['block_order' => $swap_block->block_order]);
+            $blocks->whereEqual('block_id', $swap_block->block_id)->update(['block_order' => $block_order]);
         }
 
         return response();
@@ -254,7 +201,7 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
     {
         $this->layout = 'layouts/administration';
 
-        $block_id = Validator::queryParams($request)->integer('block_id', 0);
+        $block_id = $this->blockId($request, allow_new: true);
 
         if ($block_id === 0) {
             // Creating a new faq
@@ -272,27 +219,17 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
             $title = I18N::translate('Add an FAQ');
         } else {
             // Editing an existing faq
+            $tree        = (new RequestAttributes($request))->optionalTree();
+            $block       = $this->contentBlock($this->faqBlocks($tree), $block_id);
             $header      = $this->getBlockSetting($block_id, 'header');
             $body        = $this->getBlockSetting($block_id, 'faqbody');
-            $gedcom_id = DB::query()
-                ->from('block')
-                ->whereEqual('block_id', $block_id)
-                ->value('gedcom_id');
-            $block_order = DB::query()
-                ->from('block')
-                ->whereEqual('block_id', $block_id)
-                ->value('block_order');
+            $gedcom_id   = $block->gedcom_id;
+            $block_order = $block->block_order;
 
             $languages = explode(',', $this->getBlockSetting($block_id, 'languages'));
 
             $title = I18N::translate('Edit the FAQ');
         }
-
-        $gedcom_ids = $this->tree_service->all()
-            ->mapWithKeys(static fn (Tree $tree): array => [$tree->id() => $tree->title()])
-            ->array();
-
-        $gedcom_ids = ['' => I18N::translate('All')] + $gedcom_ids;
 
         return $this->viewResponse('modules/faq/edit', [
             'block_id'    => $block_id,
@@ -302,28 +239,42 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
             'languages'   => $languages,
             'title'       => $title,
             'gedcom_id'   => $gedcom_id,
-            'gedcom_ids'  => $gedcom_ids,
+            'gedcom_ids'  => ['' => I18N::translate('All')] + $this->treeOptions(),
         ]);
+    }
+
+    /** @return array<int,string> */
+    private function treeOptions(): array
+    {
+        return $this->tree_service->all()
+            ->mapWithKeys(static fn (Tree $tree): array => [$tree->id() => $tree->title()])
+            ->array();
     }
 
     public function postAdminEditAction(ServerRequestInterface $request): ResponseInterface
     {
-        $block_id    = Validator::queryParams($request)->integer('block_id', 0);
-        $body        = Validator::parsedBody($request)->string('body');
-        $header      = Validator::parsedBody($request)->string('header');
-        $languages   = Validator::parsedBody($request)->list('languages');
-        $gedcom_id   = Validator::parsedBody($request)->string('gedcom_id');
-        $block_order = Validator::parsedBody($request)->integer('block_order');
+        $tree        = (new RequestAttributes($request))->optionalTree();
+        $block_id    = $this->blockId($request, allow_new: true);
+        $fields      = new RequestBody($request);
+        $validate    = new Validate();
+        $body        = $this->html_service->sanitize($fields->string('body'));
+        $header      = $this->html_service->sanitize($fields->string('header'));
+        $languages   = $this->blockLanguages($fields->array('languages', []));
+        $gedcom_id   = $fields->string('gedcom_id');
+        $block_order = $fields->integer('block_order');
+        $validate->between($block_order, 1, PHP_INT_MAX, 'block_order');
 
         if ($gedcom_id === '') {
             $gedcom_id = null;
+        } else {
+            $gedcom_id = $fields->integer('gedcom_id');
+            $validate->inArrayKeys($gedcom_id, $this->treeOptions(), 'gedcom_id');
         }
 
-        $body    = $this->html_service->sanitize($body);
-        $header  = $this->html_service->sanitize($header);
-
         if ($block_id !== 0) {
-            DB::query(table: 'block')
+            $blocks = $this->faqBlocks($tree);
+            $this->contentBlock($blocks->forUpdate(), $block_id);
+            $blocks
                 ->whereEqual('block_id', $block_id)
                 ->update([
                     'gedcom_id'   => $gedcom_id,
@@ -339,11 +290,12 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
 
         $this->setBlockSetting($block_id, 'faqbody', $body);
         $this->setBlockSetting($block_id, 'header', $header);
-        $this->setBlockSetting($block_id, 'languages', implode(',', $languages));
+        $this->setBlockSetting($block_id, 'languages', $languages);
 
         $url = route(ModuleAction::class, [
             'module' => $this->name(),
             'action' => 'Admin',
+            'tree'   => $tree,
         ]);
 
         return redirect($url);
@@ -351,8 +303,9 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
 
     public function getShowAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->tree();
+        $user       = $attributes->user();
 
         // Filter foreign languages.
         $faqs = $this->faqsForTree($tree)

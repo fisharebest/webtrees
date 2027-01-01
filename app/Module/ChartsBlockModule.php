@@ -21,13 +21,14 @@ namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\InteractiveTree\TreeView;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function extract;
@@ -185,8 +186,11 @@ class ChartsBlockModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $type = Validator::parsedBody($request)->string('type');
-        $xref = Validator::parsedBody($request)->isXref()->string('xref');
+        $fields   = new RequestBody($request);
+        $validate = new Validate();
+        $type     = $fields->string('type');
+        $validate->inArrayKeys($type, $this->charts(), 'type');
+        $xref = $validate->xref($fields->string('xref'), 'xref');
 
         $this->setBlockSetting($block_id, 'type', $type);
         $this->setBlockSetting($block_id, 'pid', $xref);
@@ -204,12 +208,7 @@ class ChartsBlockModule extends AbstractModule implements ModuleBlockInterface
         $type = $this->getBlockSetting($block_id, 'type', 'pedigree');
         $xref = $this->getBlockSetting($block_id, 'pid', $default_xref);
 
-        $charts = [
-            'pedigree'    => I18N::translate('Pedigree'),
-            'descendants' => I18N::translate('Descendants'),
-            'hourglass'   => I18N::translate('Hourglass chart'),
-            'treenav'     => I18N::translate('Interactive tree'),
-        ];
+        $charts = $this->charts();
         uasort($charts, I18N::compare(...));
 
         $individual = Registry::individualFactory()->make($xref, $tree);
@@ -220,5 +219,16 @@ class ChartsBlockModule extends AbstractModule implements ModuleBlockInterface
             'tree'       => $tree,
             'type'       => $type,
         ]);
+    }
+
+    /** @return array<string,string> */
+    private function charts(): array
+    {
+        return [
+            'pedigree'    => I18N::translate('Pedigree'),
+            'descendants' => I18N::translate('Descendants'),
+            'hourglass'   => I18N::translate('Hourglass chart'),
+            'treenav'     => I18N::translate('Interactive tree'),
+        ];
     }
 }

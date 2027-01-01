@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\RequestHandlers;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\RequestHandlers\SetupWizard;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Schema\WebtreesSchema;
@@ -31,6 +32,7 @@ use Fisharebest\Webtrees\Webtrees;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 
 use function bin2hex;
 use function file_exists;
@@ -42,9 +44,41 @@ use function view;
 #[CoversClass(SetupWizard::class)]
 class SetupWizardTest extends TestCase
 {
-    public function testClass(): void
+    public function testFirstStepIgnoresQueryParameters(): void
     {
-        self::assertTrue(class_exists(SetupWizard::class));
+        $request = self::createRequest(query: ['step' => '3', 'dbtype' => 'sqlite']);
+        $html    = (string) Registry::container()->get(SetupWizard::class)->handle($request)->getBody();
+
+        self::assertStringContainsString('id="lang"', $html);
+        self::assertStringContainsString('name="dbtype" type="hidden" value="mysql"', $html);
+    }
+
+    /** @param array<string,mixed> $fields */
+    #[TestWith([['step' => '7']])]
+    #[TestWith([['step' => '4', 'dbtype' => 'unknown']])]
+    #[TestWith([['step' => '5', 'dbpass' => ['unexpected']]])]
+    #[TestWith([['step' => '5', 'dbverify' => 'invalid']])]
+    #[TestWith([['dbname' => "\xff"]])]
+    public function testInvalidWizardFieldsAreRejected(array $fields): void
+    {
+        $request = self::createRequest('POST')->withParsedBody($fields);
+        $wizard  = Registry::container()->get(SetupWizard::class);
+
+        $this->expectException(HttpBadRequestException::class);
+        $wizard->handle($request);
+    }
+
+    public function testMariaDbConnectionErrorsPreserveTheSelectedDriver(): void
+    {
+        $request = self::createRequest('POST', params: [
+            'step'   => '5',
+            'dbtype' => 'mariadb',
+            'dbkey'  => 'missing-' . bin2hex(random_bytes(8)),
+        ]);
+        $html = (string) Registry::container()->get(SetupWizard::class)->handle($request)->getBody();
+
+        self::assertStringContainsString('data-wt-setup-mysql-connection', $html);
+        self::assertStringContainsString('name="dbtype" type="hidden" value="mariadb"', $html);
     }
 
     public function testFirebirdConnectionView(): void

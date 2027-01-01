@@ -56,8 +56,7 @@ class MapDataExportGeoJsonTest extends TestCase
 
         $map_data_service = new MapDataService();
         $controller       = new MapDataExportGeoJson($map_data_service);
-        $request          = self::createRequest();
-        $response         = $controller->get($request);
+        $response         = $controller->get();
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
         self::assertSame($response->getHeaderLine('content-type'), 'application/vnd.geo+json');
@@ -76,5 +75,6 @@ class MapDataExportGeoJsonTest extends TestCase
                 ],
             ],
         ], json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR));
+        self::assertStringContainsString('Country.geojson', $controller->get($parent_id)->getHeaderLine('content-disposition'));
     }
 }

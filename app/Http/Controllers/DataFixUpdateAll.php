@@ -20,19 +20,21 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleDataFixInterface;
 use Fisharebest\Webtrees\Services\DataFixService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-use function assert;
 use function json_encode;
 use function response;
+use function route;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -41,34 +43,43 @@ final class DataFixUpdateAll
     // Process this number of records in each HTTP request
     private const int CHUNK_SIZE = 250;
 
-    private DataFixService $data_fix_service;
-
-    private ModuleService $module_service;
-
     public function __construct(
-        DataFixService $data_fix_service,
-        ModuleService $module_service
+        private DataFixService $data_fix_service,
+        private ModuleService $module_service,
+        private Validate $validate,
     ) {
-        $this->data_fix_service = $data_fix_service;
-        $this->module_service   = $module_service;
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, string $data_fix): ResponseInterface
-    {
+    public function post(
+        ServerRequestInterface $request,
+        Tree $tree,
+        string $data_fix,
+        string $start = '',
+        string $end = '',
+    ): ResponseInterface {
         $module = $this->module_service->findByName($data_fix);
-        assert($module instanceof ModuleDataFixInterface);
 
-        $params = $request->getQueryParams();
-        $rows   = $module->recordsToFix($tree, $params);
+        if (!$module instanceof ModuleDataFixInterface) {
+            throw new HttpNotFoundException();
+        }
+
+        $params = (new RequestQuery($request))->all();
+        if ($start !== '' || $end !== '') {
+            $this->validate->xref($start, 'start');
+            $this->validate->xref($end, 'end');
+            $params['start'] = $start;
+            $params['end']   = $end;
+        } else {
+            unset($params['start'], $params['end']);
+        }
+
+        $rows = $module->recordsToFix($tree, $params);
 
         if ($rows->isEmpty()) {
             return response([]);
         }
 
-        $start = Validator::queryParams($request)->string('start', '');
-        $end   = Validator::queryParams($request)->string('end', '');
-
-        if ($start === '' || $end === '') {
+        if ($start === '') {
             return $this->createUpdateRanges($tree, $module, $rows, $params);
         }
 

@@ -19,16 +19,16 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Database\Driver;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Services\DataFolderService;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToDeleteDirectory;
 use League\Flysystem\UnableToDeleteFile;
 use League\Flysystem\WhitespacePathNormalizer;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
 use function in_array;
@@ -37,26 +37,19 @@ use function str_ends_with;
 
 final class DeletePath
 {
-    private const array PROTECTED_PATHS = [
-        'config.ini.php',
-        'index.php',
-        '.htaccess',
-    ];
-
     public function __construct(
+        private DataFolderService $data_folder_service,
         private WhitespacePathNormalizer $whitespace_path_normalizer,
     ) {
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(string $path, string $dbname, Driver $dbtype = Driver::MySQL): ResponseInterface
     {
         $data_filesystem = Registry::filesystem()->data();
 
-        $path = Validator::queryParams($request)->string('path');
-
         $normalized_path = $this->whitespace_path_normalizer->normalizePath($path);
 
-        if (in_array($normalized_path, self::PROTECTED_PATHS, true)) {
+        if ($normalized_path === '' || in_array($normalized_path, $this->data_folder_service->protectedPaths($dbtype, $dbname), true)) {
             FlashMessages::addMessage(I18N::translate('The file “%s” could not be deleted.', e($path)), 'danger');
             return response();
         }

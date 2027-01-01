@@ -26,11 +26,11 @@ use Fisharebest\Webtrees\Log;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function array_diff;
 use function array_fill_keys;
 use function array_filter;
 use function array_key_exists;
@@ -38,6 +38,12 @@ use function array_keys;
 use function array_map;
 use function array_merge;
 use function implode;
+use function preg_replace;
+use function redirect;
+use function route;
+use function str_ends_with;
+use function strcmp;
+use function strval;
 use function strtr;
 
 final class SearchAdvanced
@@ -126,25 +132,32 @@ final class SearchAdvanced
     ];
 
     public function __construct(
-        private SearchService $search_service
+        private SearchService $search_service,
+        private Validate $validate,
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    /**
+     * @param array<mixed> $fields
+     * @param array<mixed> $modifiers
+     */
+    public function get(Tree $tree, array $fields = [], array $modifiers = [], bool $add_field = false): ResponseInterface
     {
-        $default_fields = array_fill_keys(self::DEFAULT_ADVANCED_FIELDS, '');
-        $fields         = Validator::queryParams($request)->array('fields');
-        $fields         = $fields !== [] ? $fields : $default_fields;
-        $modifiers      = Validator::queryParams($request)->array('modifiers');
-        $other_fields   = $this->otherFields($fields);
-        $date_options   = $this->dateOptions();
-        $name_options   = $this->nameOptions();
+        if ($fields === []) {
+            $fields = array_fill_keys(self::DEFAULT_ADVANCED_FIELDS, '');
+        }
+
+        $this->validateFields($fields, $modifiers);
+
+        $other_fields = $this->otherFields($fields);
+        $date_options = $this->dateOptions();
+        $name_options = $this->nameOptions();
 
         $fields = array_map(static fn (string $x): string => preg_replace('/^\s+|\s+$/uD', '', $x), $fields);
 
         $search_fields = array_filter($fields, static fn (string $x): bool => $x !== '');
 
-        if ($search_fields !== [] && !Validator::queryParams($request)->boolean('add_field', false)) {
+        if ($search_fields !== [] && !$add_field) {
             // Log search requests for visitors
             if (Auth::id() === null) {
                 $fn      = static fn (string $x, string $y): string => $x . '=' . $y;
@@ -172,11 +185,18 @@ final class SearchAdvanced
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $fields      = Validator::parsedBody($request)->array('fields');
-        $modifiers   = Validator::parsedBody($request)->array('modifiers');
-        $other_field = Validator::parsedBody($request)->string('other_field');
+    /**
+     * @param array<mixed> $fields
+     * @param array<mixed> $modifiers
+     */
+    public function post(
+        Tree $tree,
+        string $other_field,
+        array $fields = [],
+        array $modifiers = [],
+        bool $add_field = false,
+    ): ResponseInterface {
+        $this->validateFields($fields, $modifiers);
 
         $parameters = [
             'fields'    => $fields,
@@ -185,8 +205,9 @@ final class SearchAdvanced
         ];
 
         if ($other_field !== '') {
+            $this->validate->inArray($other_field, array_diff(self::OTHER_ADVANCED_FIELDS, array_keys($fields)), 'other_field');
             $parameters['fields'][$other_field] = '';
-            if (Validator::parsedBody($request)->boolean('add_field', false)) {
+            if ($add_field) {
                 $parameters['add_field'] = 1;
             }
         }
@@ -270,5 +291,39 @@ final class SearchAdvanced
             'CONTAINS' => I18N::translate('Contains'),
             'SDX'      => I18N::translate('Sounds like'),
         ];
+    }
+
+    /**
+     * @param array<mixed> $fields
+     * @param array<mixed> $modifiers
+     * @phpstan-assert array<string,string> $fields
+     * @phpstan-assert array<string,string> $modifiers
+     */
+    private function validateFields(array $fields, array $modifiers): void
+    {
+        $this->validate->stringArray($fields, 'fields');
+        $this->validate->stringArray($modifiers, 'modifiers');
+
+        $allowed = array_merge(self::DEFAULT_ADVANCED_FIELDS, self::OTHER_ADVANCED_FIELDS);
+        $dates   = array_map(strval(...), array_keys($this->dateOptions()));
+        $names   = array_keys($this->nameOptions());
+        $options = [];
+
+        foreach ($fields as $field => $value) {
+            $this->validate->inArray($field, $allowed, 'fields');
+
+            if (str_ends_with($field, ':GIVN') || str_ends_with($field, ':SURN')) {
+                $options[$field] = $names;
+                if ($value !== '') {
+                    $this->validate->inArrayKeys($field, $modifiers, 'modifiers');
+                }
+            } elseif (str_ends_with($field, ':DATE')) {
+                $options[$field] = $dates;
+            }
+        }
+
+        foreach ($modifiers as $field => $modifier) {
+            $this->validate->inArray($modifier, $options[$field] ?? [], 'modifiers');
+        }
     }
 }

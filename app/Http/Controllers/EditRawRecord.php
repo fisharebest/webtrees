@@ -24,14 +24,15 @@ use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Header;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function count;
 use function explode;
 use function in_array;
 use function preg_replace;
@@ -41,6 +42,10 @@ use function trim;
 final class EditRawRecord
 {
     use ViewResponseTrait;
+
+    public function __construct(private Validate $validate)
+    {
+    }
 
     public function get(Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
     {
@@ -63,17 +68,30 @@ final class EditRawRecord
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $facts
+     * @param array<mixed> $fact_ids
+     */
+    public function post(
+        Tree $tree,
+        GedcomRecord $record,
+        UserInterface $user,
+        string $level0,
+        array $facts,
+        array $fact_ids,
+    ): ResponseInterface {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
         }
 
-        Auth::checkEditAccess($record);
+        $this->validate->stringList($facts, 'facts');
+        $this->validate->stringList($fact_ids, 'fact_ids');
 
-        $level0   = Validator::parsedBody($request)->string('level0');
-        $facts    = Validator::parsedBody($request)->list('fact');
-        $fact_ids = Validator::parsedBody($request)->list('fact_id');
+        if (count($facts) !== count($fact_ids)) {
+            throw new HttpBadRequestException('Each fact requires a corresponding fact ID.');
+        }
+
+        Auth::checkEditAccess($record);
 
         // Generate the level-0 line for the record.
         switch ($record->tag()) {

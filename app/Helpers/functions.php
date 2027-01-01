@@ -18,9 +18,9 @@
 declare(strict_types=1);
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Session as WebtreesSession;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Webtrees\View as WebtreesView;
 use Fisharebest\Webtrees\Webtrees;
 use Psr\Http\Message\ResponseFactoryInterface;
@@ -77,7 +77,7 @@ function asset(string $path): string
     }
 
     $request  = Registry::container()->get(ServerRequestInterface::class);
-    $base_url = Validator::attributes($request)->string('base_url');
+    $base_url = (new RequestAttributes($request))->baseUrl();
 
     return $base_url . '/public/' . $path . $version;
 }

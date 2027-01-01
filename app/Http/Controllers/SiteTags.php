@@ -25,20 +25,24 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_keys;
 use function explode;
 use function implode;
+use function in_array;
 use function redirect;
 use function route;
 
 final class SiteTags
 {
     use ViewResponseTrait;
+
+    public function __construct(private Validate $validate)
+    {
+    }
 
     public function get(): ResponseInterface
     {
@@ -81,20 +85,40 @@ final class SiteTags
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        foreach (array_keys(Gedcom::HIDDEN_TAGS) as $setting) {
-            $value = Validator::parsedBody($request)->boolean('HIDE_' . $setting, false);
-            Site::setPreference('HIDE_' . $setting, (string) $value);
+    /**
+     * @param array<mixed> $hidden_tags
+     * @param array<mixed> $custom_family_tags
+     * @param array<mixed> $custom_individual_tags
+     */
+    public function post(
+        array $hidden_tags = [],
+        array $custom_family_tags = [],
+        array $custom_individual_tags = [],
+        bool $custom_gedcom_l_tags = false,
+        bool $custom_fam_fact = false,
+        bool $custom_fam_nchi = false,
+        bool $custom_resi_value = false,
+        bool $custom_time_tags = false,
+    ): ResponseInterface {
+        $this->validate->stringList($hidden_tags, 'hidden_tags');
+        $this->validate->stringList($custom_family_tags, 'custom_family_tags');
+        $this->validate->stringList($custom_individual_tags, 'custom_individual_tags');
+
+        foreach ($hidden_tags as $tag) {
+            $this->validate->inArrayKeys($tag, Gedcom::HIDDEN_TAGS, 'hidden_tags');
         }
 
-        $custom_family_tags     = Validator::parsedBody($request)->list('custom_family_tags');
-        $custom_individual_tags = Validator::parsedBody($request)->list('custom_individual_tags');
-        $custom_gedcom_l_tags   = Validator::parsedBody($request)->boolean('custom_gedcom_l_tags', false);
-        $custom_fam_fact        = Validator::parsedBody($request)->boolean('custom_fam_fact', false);
-        $custom_fam_nchi        = Validator::parsedBody($request)->boolean('custom_fam_nchi', false);
-        $custom_resi_value      = Validator::parsedBody($request)->boolean('custom_resi_value', false);
-        $custom_time_tags       = Validator::parsedBody($request)->boolean('custom_time_tags', false);
+        foreach ($custom_family_tags as $tag) {
+            $this->validate->inArray($tag, Gedcom::CUSTOM_FAMILY_TAGS, 'custom_family_tags');
+        }
+
+        foreach ($custom_individual_tags as $tag) {
+            $this->validate->inArray($tag, Gedcom::CUSTOM_INDIVIDUAL_TAGS, 'custom_individual_tags');
+        }
+
+        foreach (array_keys(Gedcom::HIDDEN_TAGS) as $setting) {
+            Site::setPreference('HIDE_' . $setting, (string) in_array($setting, $hidden_tags, true));
+        }
 
         Site::setPreference('CUSTOM_FAMILY_TAGS', implode(',', $custom_family_tags));
         Site::setPreference('CUSTOM_INDIVIDUAL_TAGS', implode(',', $custom_individual_tags));

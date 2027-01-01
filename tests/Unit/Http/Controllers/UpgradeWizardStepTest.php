@@ -22,59 +22,65 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 use Exception;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Clock\SystemClock;
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
+use Fisharebest\Webtrees\Contracts\FilesystemFactoryInterface;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Controllers\UpgradeWizardStep;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpInternalServerErrorException;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomExportService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\MaintenanceModeService;
 use Fisharebest\Webtrees\Services\PendingChangesService;
-use Fisharebest\Webtrees\Services\PhpService;
-use Fisharebest\Webtrees\Services\TimeoutService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UpgradeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Collection\Collection;
+use League\Flysystem\Filesystem;
+use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Psr\Http\Client\ClientInterface;
-use Psr\Http\Message\RequestFactoryInterface;
 
 #[CoversClass(UpgradeWizardStep::class)]
 class UpgradeWizardStepTest extends TestCase
 {
+    private FilesystemFactoryInterface $original_filesystem;
+    private Filesystem $storage;
+
     protected function setUp(): void
     {
         parent::setUp();
         self::createDatabase();
+
+        $this->original_filesystem = Registry::filesystem();
+        $this->storage             = new Filesystem(new InMemoryFilesystemAdapter());
+        $factory                   = self::createStub(FilesystemFactoryInterface::class);
+        $factory->method('root')->willReturn($this->storage);
+        $factory->method('data')->willReturn($this->storage);
+        Registry::filesystem($factory);
     }
 
-    private function upgradeService(): UpgradeService
+    protected function tearDown(): void
     {
-        return new UpgradeService(
-            self::createStub(ClientInterface::class),
-            self::createStub(RequestFactoryInterface::class),
-            new TimeoutService(php_service: new PhpService(), clock: new SystemClock()),
+        Registry::filesystem($this->original_filesystem);
+        parent::tearDown();
+    }
+
+    private function controller(UpgradeService|null $upgrade_service = null): UpgradeWizardStep
+    {
+        return new UpgradeWizardStep(
+            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
+            new MaintenanceModeService(__DIR__ . '/../../../data/'),
+            new PendingChangesService(new GedcomImportService()),
+            $upgrade_service ?? self::createStub(UpgradeService::class),
             new SystemClock(),
         );
     }
 
     public function testIgnoreStepInvalid(): void
     {
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            new TreeService(new GedcomImportService()),
-            $this->upgradeService(),
-            new SystemClock(),
-        );
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['step' => 'Invalid']);
-
-        $response = $controller->get($request);
+        $response = $this->controller()->get('Invalid');
 
         self::assertSame(HttpStatusCode::NoContent->value, $response->getStatusCode());
     }
@@ -83,17 +89,7 @@ class UpgradeWizardStepTest extends TestCase
     {
         $mock_upgrade_service = self::createStub(UpgradeService::class);
         $mock_upgrade_service->method('latestVersion')->willReturn('999.999.999');
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            new TreeService(new GedcomImportService()),
-            $mock_upgrade_service,
-            new SystemClock(),
-        );
-
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['step' => 'Check']);
-        $response = $controller->get($request);
+        $response = $this->controller($mock_upgrade_service)->get();
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
     }
@@ -104,17 +100,7 @@ class UpgradeWizardStepTest extends TestCase
 
         $mock_upgrade_service = self::createStub(UpgradeService::class);
         $mock_upgrade_service->method('latestVersion')->willReturn('');
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            new TreeService(new GedcomImportService()),
-            $mock_upgrade_service,
-            new SystemClock(),
-        );
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['step' => 'Check']);
-        $controller->get($request);
+        $this->controller($mock_upgrade_service)->get('Check');
     }
 
     public function testStepCheckFail(): void
@@ -123,49 +109,22 @@ class UpgradeWizardStepTest extends TestCase
 
         $mock_upgrade_service = self::createStub(UpgradeService::class);
         $mock_upgrade_service->method('latestVersion')->willReturn('0.0.0');
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            new TreeService(new GedcomImportService()),
-            $mock_upgrade_service,
-            new SystemClock(),
-        );
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['step' => 'Check']);
-        $controller->get($request);
+        $this->controller($mock_upgrade_service)->get('Check');
     }
 
     public function testStepPrepare(): void
     {
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            new TreeService(new GedcomImportService()),
-            $this->upgradeService(),
-            new SystemClock(),
-        );
-
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['step' => 'Prepare']);
-        $response = $controller->get($request);
+        $this->storage->write('data/tmp/upgrade/old.txt', 'old');
+        $response = $this->controller()->get('Prepare');
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
+        self::assertTrue($this->storage->directoryExists('data/tmp/upgrade'));
+        self::assertFalse($this->storage->fileExists('data/tmp/upgrade/old.txt'));
     }
 
     public function testStepPending(): void
     {
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            new TreeService(new GedcomImportService()),
-            $this->upgradeService(),
-            new SystemClock(),
-        );
-
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['step' => 'Pending']);
-        $response = $controller->get($request);
+        $response = $this->controller()->get('Pending');
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
     }
@@ -179,46 +138,32 @@ class UpgradeWizardStepTest extends TestCase
         Auth::login($user);
         $tree->createIndividual("0 @@ INDI\n1 NAME Joe Bloggs");
 
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            new TreeService(new GedcomImportService()),
-            $this->upgradeService(),
-            new SystemClock(),
-        );
-
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['step' => 'Pending']);
-        $response = $controller->get($request);
+        $response = $this->controller()->get('Pending');
 
         self::assertSame(HttpStatusCode::InternalServerError->value, $response->getStatusCode());
     }
 
     public function testStepExport(): void
     {
-        $tree         = $this->importTree('demo.ged');
-        $all_trees    = new Collection([$tree->name() => $tree]);
-        $tree_service = self::createStub(TreeService::class);
-        $tree_service->method('all')->willReturn($all_trees);
-
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            $tree_service,
-            $this->upgradeService(),
-            new SystemClock(),
-        );
-
-        $request  = self::createRequest()->withQueryParams(['step' => 'Export', 'tree' => $tree->name()]);
-        $response = $controller->get($request);
+        $tree       = $this->importTree('demo.ged');
+        $controller = $this->controller();
+        $response   = $controller->get('Export', $tree);
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
 
         // Now overwrite the file we just created
-        $response = $controller->get($request);
+        $response = $controller->get('Export', $tree);
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
+        $files = $this->storage->listContents('')->toArray();
+        self::assertCount(1, $files);
+        self::assertStringContainsString('0 HEAD', $this->storage->read($files[0]->path()));
+    }
+
+    public function testStepExportRequiresTree(): void
+    {
+        $this->expectException(HttpBadRequestException::class);
+        $this->controller()->get('Export');
     }
 
     public function testStepDownloadFails(): void
@@ -227,34 +172,14 @@ class UpgradeWizardStepTest extends TestCase
 
         $mock_upgrade_service = self::createStub(UpgradeService::class);
         $mock_upgrade_service->method('downloadFile')->will($this->throwException(new Exception()));
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            new TreeService(new GedcomImportService()),
-            $mock_upgrade_service,
-            new SystemClock(),
-        );
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['step' => 'Download']);
-        $controller->get($request);
+        $this->controller($mock_upgrade_service)->get('Download');
     }
 
     public function testStepDownload(): void
     {
         $mock_upgrade_service = self::createStub(UpgradeService::class);
         $mock_upgrade_service->method('downloadFile')->willReturn(123456);
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            new TreeService(new GedcomImportService()),
-            $mock_upgrade_service,
-            new SystemClock(),
-        );
-
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['step' => 'Download']);
-        $response = $controller->get($request);
+        $response = $this->controller($mock_upgrade_service)->get('Download');
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
     }
@@ -263,17 +188,7 @@ class UpgradeWizardStepTest extends TestCase
     {
         $mock_upgrade_service = self::createStub(UpgradeService::class);
         $mock_upgrade_service->method('webtreesZipContents')->willReturn(new Collection());
-        $controller = new UpgradeWizardStep(
-            new GedcomExportService(new Psr17Factory(), new Psr17Factory()),
-            new MaintenanceModeService(__DIR__ . '/../../../data/'),
-            new PendingChangesService(new GedcomImportService()),
-            new TreeService(new GedcomImportService()),
-            $mock_upgrade_service,
-            new SystemClock(),
-        );
-
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['step' => 'Unzip']);
-        $response = $controller->get($request);
+        $response = $this->controller($mock_upgrade_service)->get('Unzip');
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
     }

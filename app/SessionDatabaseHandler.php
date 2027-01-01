@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use SessionHandlerInterface;
@@ -59,7 +60,7 @@ class SessionDatabaseHandler implements SessionHandlerInterface
 
     public function write(string $id, string $data): bool
     {
-        $ip_address = Validator::attributes($this->request)->string('client-ip');
+        $ip_address = (new RequestAttributes($this->request))->string('client-ip');
         $user_id    = (int) Auth::id();
         $now        = $this->clock->now()->format('Y-m-d H:i:s');
 

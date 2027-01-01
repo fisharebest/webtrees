@@ -19,10 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Routing;
 
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
 
 use function is_a;
+use function mb_check_encoding;
 
 /**
  * Resolves Tree parameters: serializes to tree name, deserializes from tree name.
@@ -48,8 +51,17 @@ final readonly class TreeParameterResolver implements ParameterResolverInterface
         return null;
     }
 
-    public function deserialize(string $value, string $type_name, array $context = []): Tree|null
+    public function deserialize(string $value, string $type_name, array $context = []): Tree
     {
-        return $this->tree_service->all()->get($value);
+        if ($value === '' || !mb_check_encoding($value, 'UTF-8')) {
+            throw new HttpBadRequestException();
+        }
+
+        $tree = $this->tree_service->all()->get($value);
+        if (!$tree instanceof $type_name) {
+            throw new HttpNotFoundException();
+        }
+
+        return $tree;
     }
 }

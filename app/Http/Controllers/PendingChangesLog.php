@@ -26,14 +26,15 @@ use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\LogDateRange;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function date;
+use function redirect;
+use function route;
 
 final class PendingChangesLog
 {
@@ -46,8 +47,16 @@ final class PendingChangesLog
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
+    public function get(
+        Tree $tree,
+        string $from = '',
+        string $to = '',
+        ChangeStatus|null $type = null,
+        string $oldged = '',
+        string $newged = '',
+        string $xref = '',
+        string $username = '',
+    ): ResponseInterface {
         $this->layout = 'layouts/administration';
 
         $trees = $this->tree_service->titles();
@@ -73,43 +82,47 @@ final class PendingChangesLog
         $earliest = (new DateTimeImmutable($earliest, $utc))->setTimezone($timezone)->format('Y-m-d');
         $latest   = (new DateTimeImmutable($latest, $utc))->setTimezone($timezone)->format('Y-m-d');
 
-        $from     = Validator::queryParams($request)->string('from', $earliest);
-        $to       = Validator::queryParams($request)->string('to', $latest);
-        $type     = Validator::queryParams($request)->string('type', '');
-        $oldged   = Validator::queryParams($request)->string('oldged', '');
-        $newged   = Validator::queryParams($request)->string('newged', '');
-        $xref     = Validator::queryParams($request)->string('xref', '');
-        $username = Validator::queryParams($request)->string('username', '');
+        $dates = new LogDateRange($from, $to);
 
         return $this->viewResponse('admin/changes-log', [
             'earliest' => $earliest,
-            'from'     => $from,
+            'from'     => $dates->from === '' ? $earliest : $dates->from,
             'latest'   => $latest,
             'newged'   => $newged,
             'oldged'   => $oldged,
             'statuses' => $this->changeStatuses(),
             'title'    => I18N::translate('Changes log'),
-            'to'       => $to,
+            'to'       => $dates->to === '' ? $latest : $dates->to,
             'tree'     => $tree,
             'trees'    => $trees,
-            'type'     => $type,
+            'type'     => $type->value ?? '',
             'username' => $username,
             'users'    => $users,
             'xref'     => $xref,
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
+    public function post(
+        Tree $selected_tree,
+        string $from,
+        string $to,
+        ChangeStatus|null $type,
+        string $oldged,
+        string $newged,
+        string $xref,
+        string $username,
+    ): ResponseInterface {
+        $dates = new LogDateRange($from, $to);
+
         return redirect(route(self::class, [
-            'tree'     => Validator::parsedBody($request)->string('tree'),
-            'from'     => Validator::parsedBody($request)->string('from'),
-            'to'       => Validator::parsedBody($request)->string('to'),
-            'type'     => Validator::parsedBody($request)->string('type'),
-            'oldged'   => Validator::parsedBody($request)->string('oldged'),
-            'newged'   => Validator::parsedBody($request)->string('newged'),
-            'xref'     => Validator::parsedBody($request)->string('xref'),
-            'username' => Validator::parsedBody($request)->string('username'),
+            'tree'     => $selected_tree,
+            'from'     => $dates->from,
+            'to'       => $dates->to,
+            'type'     => $type->value ?? '',
+            'oldged'   => $oldged,
+            'newged'   => $newged,
+            'xref'     => $xref,
+            'username' => $username,
         ]));
     }
 

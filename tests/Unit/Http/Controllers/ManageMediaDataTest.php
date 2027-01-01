@@ -20,30 +20,40 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\Http\Controllers\ManageMedia;
 use Fisharebest\Webtrees\Http\Controllers\ManageMediaData;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Services\MediaFileService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\MockObject\Stub;
 
 use function json_decode;
+use function route;
 use function substr_count;
 
 use const JSON_THROW_ON_ERROR;
 
+#[CoversClass(ManageMedia::class)]
 #[CoversClass(ManageMediaData::class)]
 class ManageMediaDataTest extends TestCase
 {
+    private MediaFileService&Stub $media_file_service;
+
     protected function setUp(): void
     {
         parent::setUp();
         self::createDatabase();
+        $this->media_file_service = self::createStub(MediaFileService::class);
+        $this->media_file_service->method('allMediaFolders')->willReturn(new Collection(['media/']));
     }
 
     public function testDataLocal(): void
@@ -51,19 +61,9 @@ class ManageMediaDataTest extends TestCase
         $datatables_service    = new DatatablesService();
         $gedcom_import_service = new GedcomImportService();
         $linked_record_service = new LinkedRecordService();
-        $media_file_service    = self::createStub(MediaFileService::class);
-        $media_file_service->method('allMediaFolders')->willReturn(new Collection(['media/']));
-        $tree_service = new TreeService($gedcom_import_service);
-        $controller   = new ManageMediaData($datatables_service, $linked_record_service, $media_file_service, $tree_service);
-        $request      = self::createRequest(HttpRequestMethod::GET->value, [
-            'files'        => 'local',
-            'media_folder' => 'media/',
-            'subfolders'   => 'include',
-            'search'       => ['value' => ''],
-            'start'        => '0',
-            'length'       => '10',
-        ]);
-        $response     = $controller->post($request);
+        $tree_service          = new TreeService($gedcom_import_service);
+        $controller            = new ManageMediaData($datatables_service, $linked_record_service, $this->media_file_service, $tree_service);
+        $response              = $controller->post('local', 'media/', 'include', length: 10);
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
     }
@@ -73,19 +73,9 @@ class ManageMediaDataTest extends TestCase
         $datatables_service    = new DatatablesService();
         $gedcom_import_service = new GedcomImportService();
         $linked_record_service = new LinkedRecordService();
-        $media_file_service    = self::createStub(MediaFileService::class);
-        $media_file_service->method('allMediaFolders')->willReturn(new Collection(['media/']));
-        $tree_service = new TreeService($gedcom_import_service);
-        $controller   = new ManageMediaData($datatables_service, $linked_record_service, $media_file_service, $tree_service);
-        $request      = self::createRequest(HttpRequestMethod::GET->value, [
-            'files'        => 'external',
-            'media_folder' => 'media/',
-            'subfolders'   => 'include',
-            'search'       => ['value' => ''],
-            'start'        => '0',
-            'length'       => '10',
-        ]);
-        $response     = $controller->post($request);
+        $tree_service          = new TreeService($gedcom_import_service);
+        $controller            = new ManageMediaData($datatables_service, $linked_record_service, $this->media_file_service, $tree_service);
+        $response              = $controller->post('external', 'media/', 'include', length: 10);
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
     }
@@ -95,25 +85,15 @@ class ManageMediaDataTest extends TestCase
         $datatables_service    = new DatatablesService();
         $gedcom_import_service = new GedcomImportService();
         $linked_record_service = new LinkedRecordService();
-        $media_file_service    = self::createStub(MediaFileService::class);
-        $media_file_service->method('allMediaFolders')->willReturn(new Collection(['media/']));
-        $media_file_service->method('allFilesOnDisk')->willReturn(new Collection(['media/one.jpg', 'media/shared/two.jpg']));
-        $media_file_service->method('allFilesInDatabase')->willReturn(new Collection());
+        $this->media_file_service->method('allFilesOnDisk')->willReturn(new Collection(['media/one.jpg', 'media/shared/two.jpg']));
+        $this->media_file_service->method('allFilesInDatabase')->willReturn(new Collection());
         $tree_service = new TreeService($gedcom_import_service);
         $tree_service->create('name', 'title');
         $other = $tree_service->create('other', 'Smith & Jones');
         DB::query(table: 'gedcom')->whereEqual('gedcom_id', $other->id())->update(['media_folder' => 'media/shared/']);
 
-        $controller   = new ManageMediaData($datatables_service, $linked_record_service, $media_file_service, $tree_service);
-        $request      = self::createRequest(HttpRequestMethod::GET->value, [
-            'files'        => 'unused',
-            'media_folder' => 'media/',
-            'subfolders'   => 'include',
-            'search'       => ['value' => ''],
-            'start'        => '0',
-            'length'       => '10',
-        ]);
-        $response     = $controller->post($request);
+        $controller   = new ManageMediaData($datatables_service, $linked_record_service, $this->media_file_service, $tree_service);
+        $response     = $controller->post('unused', 'media/', 'include', length: 10);
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
         $rows = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR)['data'];
@@ -129,5 +109,39 @@ class ManageMediaDataTest extends TestCase
         self::assertStringContainsString('data-wt-create-media-file="shared/two.jpg"', $rows[1][2]);
         self::assertStringContainsString('data-wt-create-media-file="two.jpg"', $rows[1][2]);
         self::assertStringContainsString('data-wt-tree-title="Smith &amp; Jones"', $rows[1][2]);
+    }
+
+    public function testFilterDefaultsAndRedirect(): void
+    {
+        $controller = new ManageMedia($this->media_file_service, new Validate());
+        $html       = (string) $controller->get()->getBody();
+
+        self::assertStringContainsString('name="files" value="local" checked', $html);
+        self::assertStringContainsString('name="media_folder" value="media/"', $html);
+        self::assertMatchesRegularExpression('/name="subfolders" value="exclude"\s+checked/', $html);
+
+        $response = $controller->post('unused', 'media/', 'include');
+        self::assertSame(route(ManageMedia::class, [
+            'files' => 'unused', 'media_folder' => 'media/', 'subfolders' => 'include',
+        ]), $response->getHeaderLine('Location'));
+    }
+
+    #[TestWith(['local', 'missing/', 'include'])]
+    #[TestWith(['unknown', 'media/', 'include'])]
+    #[TestWith(['external', 'media/', 'unknown'])]
+    public function testInvalidFilters(string $files, string $media_folder, string $subfolders): void
+    {
+        $controller = new ManageMedia($this->media_file_service, new Validate());
+
+        $this->expectException(HttpBadRequestException::class);
+        $controller->post($files, $media_folder, $subfolders);
+    }
+
+    public function testUnknownFolderDoesNotUseDefault(): void
+    {
+        $controller = new ManageMedia($this->media_file_service, new Validate());
+
+        $this->expectException(HttpBadRequestException::class);
+        $controller->get(media_folder: 'missing/');
     }
 }

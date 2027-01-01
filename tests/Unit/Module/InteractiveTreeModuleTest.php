@@ -45,6 +45,14 @@ class InteractiveTreeModuleTest extends TestCase
         (new InteractiveTreeModule())->getIndividualsAction($request);
     }
 
+    public function testInvalidDetailsXrefIsRejected(): void
+    {
+        $request = self::createRequest(query: ['pid' => 'not an xref'], attributes: ['tree' => self::createUnrestrictedTreeStub()]);
+
+        $this->expectException(HttpBadRequestException::class);
+        (new InteractiveTreeModule())->getDetailsAction($request);
+    }
+
     public function testParentConnectorsAreReturnedAsJson(): void
     {
         self::createDatabase();

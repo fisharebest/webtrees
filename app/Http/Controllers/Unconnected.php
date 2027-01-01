@@ -29,14 +29,16 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_map;
 use function count;
+use function e;
 use function in_array;
+use function redirect;
+use function route;
 use function strval;
+use function usort;
 
 final class Unconnected
 {
@@ -47,11 +49,8 @@ final class Unconnected
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, bool $aliases = false, bool $associates = false): ResponseInterface
     {
-        $aliases    = Validator::queryParams($request)->boolean('aliases', false);
-        $associates = Validator::queryParams($request)->boolean('associates', false);
-
         // Connect individuals using these links.
         $links = ['FAMS', 'FAMC'];
 
@@ -124,11 +123,11 @@ final class Unconnected
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(Tree $tree, bool $aliases = false, bool $associates = false): ResponseInterface
     {
         return redirect(route(self::class, [
-            'aliases'    => Validator::parsedBody($request)->boolean('aliases', false),
-            'associates' => Validator::parsedBody($request)->boolean('associates', false),
+            'aliases'    => $aliases,
+            'associates' => $associates,
             'tree'       => $tree,
         ]));
     }

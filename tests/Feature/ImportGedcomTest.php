@@ -35,6 +35,7 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\Validate;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -86,16 +87,10 @@ class ImportGedcomTest extends TestCase
         $service->importRecord('0 @N1@ NOTE original', $tree, false);
         $note = Registry::noteFactory()->make('N1', $tree);
         self::assertNotNull($note);
-        $request = self::createRequest('POST', params: [
-            'levels' => ['1'],
-            'tags'   => ['CONC'],
-            'values' => ["first\r\nsecond"],
-        ], attributes: ['tree' => $tree]);
-        (new EditRecord(new GedcomEditService()))->post($request, $tree, $note);
+        (new EditRecord(new GedcomEditService(), new Validate()))->post($tree, $note, ['1'], ['CONC'], ["first\r\nsecond"]);
         self::assertStringStartsWith("0 @N1@ NOTE first\n1 CONT second", $this->storedRecord($tree));
 
-        $request = self::createRequest('POST', params: ['NOTE' => "\r\nthird"], attributes: ['tree' => $tree]);
-        (new EditNote())->post($request, $tree, $note);
+        (new EditNote())->post($tree, $note, "\r\nthird");
         self::assertStringStartsWith("0 @N1@ NOTE\n1 CONT third", $this->storedRecord($tree));
     }
 

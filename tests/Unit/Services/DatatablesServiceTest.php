@@ -20,11 +20,13 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Services;
 
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
+use Fisharebest\Webtrees\Http\DatatablesRequest;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function date;
 use function json_decode;
@@ -32,6 +34,7 @@ use function json_decode;
 use const JSON_THROW_ON_ERROR;
 
 #[CoversClass(DatatablesService::class)]
+#[CoversClass(DatatablesRequest::class)]
 class DatatablesServiceTest extends TestCase
 {
     protected function setUp(): void
@@ -51,14 +54,7 @@ class DatatablesServiceTest extends TestCase
             ]);
         }
 
-        $request = self::createRequest(HttpRequestMethod::POST->value)
-            ->withParsedBody([
-                'draw'   => '7',
-                'start'  => '1',
-                'length' => '1',
-                'search' => ['value' => 'John'],
-                'order'  => [['column' => '0', 'dir' => 'desc']],
-            ]);
+        $request = new DatatablesRequest(7, 1, 1, ['value' => 'John'], [['column' => '0', 'dir' => 'desc']]);
 
         $response = (new DatatablesService())->handleQuery(
             $request,
@@ -88,8 +84,7 @@ class DatatablesServiceTest extends TestCase
             ]);
         }
 
-        $request = self::createRequest(HttpRequestMethod::POST->value)
-            ->withParsedBody(['order' => [['column' => '0', 'dir' => 'asc']]]);
+        $request = new DatatablesRequest(order: [['column' => '0', 'dir' => 'asc']]);
 
         $response = (new DatatablesService())->handleQuery(
             $request,
@@ -123,11 +118,10 @@ class DatatablesServiceTest extends TestCase
             ]);
         }
 
-        $request = self::createRequest(HttpRequestMethod::POST->value)
-            ->withParsedBody(['order' => [
-                ['column' => '0', 'dir' => 'asc'],
-                ['column' => '1', 'dir' => 'desc'],
-            ]]);
+        $request = new DatatablesRequest(order: [
+            ['column' => '0', 'dir' => 'asc'],
+            ['column' => '1', 'dir' => 'desc'],
+        ]);
 
         $response = (new DatatablesService())->handleQuery(
             $request,
@@ -165,8 +159,7 @@ class DatatablesServiceTest extends TestCase
             ['edit', 'Fourth'],
         ], $data['data']);
 
-        $request = self::createRequest(HttpRequestMethod::POST->value)
-            ->withParsedBody(['order' => [['column' => '0', 'dir' => 'desc']]]);
+        $request = new DatatablesRequest(order: [['column' => '0', 'dir' => 'desc']]);
 
         $response = (new DatatablesService())->handleQuery(
             $request,
@@ -197,7 +190,7 @@ class DatatablesServiceTest extends TestCase
         ]);
 
         $response = (new DatatablesService())->handleQuery(
-            self::createRequest(params: ['search' => ['value' => 'nomatch']]),
+            new DatatablesRequest(search: ['value' => 'nomatch']),
             DB::query()->select('log_message')->from('log')->whereEqual('log_type', 'edit'),
             [],
             [],
@@ -229,8 +222,7 @@ class DatatablesServiceTest extends TestCase
             ]);
         }
 
-        $request = self::createRequest(HttpRequestMethod::POST->value)
-            ->withParsedBody(['search' => ['value' => 'John']]);
+        $request = new DatatablesRequest(search: ['value' => 'John']);
 
         $response = (new DatatablesService())->handleQuery(
             $request,
@@ -248,23 +240,17 @@ class DatatablesServiceTest extends TestCase
         self::assertSame([['auth', 'John'], ['john', 'Jane']], $data['data']);
     }
 
-    public function testHandleCollectionUsesPostParameters(): void
+    public function testHandleCollectionFiltersSortsAndPaginates(): void
     {
         $service = new DatatablesService();
 
         $collection = new Collection([
             ['name' => 'John Doe'],
             ['name' => 'Jane Doe'],
+            ['name' => 'Jane Smith'],
         ]);
 
-        $request = self::createRequest(
-            HttpRequestMethod::POST->value,
-            ['draw' => '1'],
-            [
-                'draw'   => '7',
-                'search' => ['value' => 'Jane'],
-            ]
-        );
+        $request = new DatatablesRequest(7, 1, 1, ['value' => 'Jane'], [['column' => '0', 'dir' => 'desc']]);
 
         $response = $service->handleCollection(
             $request,
@@ -277,7 +263,71 @@ class DatatablesServiceTest extends TestCase
         $data = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame(7, $data['draw']);
-        self::assertSame(1, $data['recordsFiltered']);
+        self::assertSame(2, $data['recordsFiltered']);
         self::assertSame([['Jane Doe']], $data['data']);
+    }
+
+    /** @return array<string,array{array<mixed>}> */
+    public static function invalidOrders(): array
+    {
+        return [
+            'not a list'      => [[1 => ['column' => '0', 'dir' => 'asc']]],
+            'missing column'  => [[['dir' => 'asc']]],
+            'missing dir'     => [[['column' => '0']]],
+            'invalid dir'     => [[['column' => '0', 'dir' => 'up']]],
+            'negative column' => [[['column' => '-1', 'dir' => 'asc']]],
+            'invalid integer' => [[['column' => '01', 'dir' => 'asc']]],
+            'nested column'   => [[['column' => ['0'], 'dir' => 'asc']]],
+        ];
+    }
+
+    /** @param array<mixed> $order */
+    #[DataProvider('invalidOrders')]
+    public function testInvalidOrder(array $order): void
+    {
+        $this->expectException(HttpBadRequestException::class);
+
+        new DatatablesRequest(order: $order);
+    }
+
+    public function testInvalidSearch(): void
+    {
+        $this->expectException(HttpBadRequestException::class);
+
+        new DatatablesRequest(search: ['value' => ['nested']]);
+    }
+
+    public function testNegativeOffset(): void
+    {
+        $this->expectException(HttpBadRequestException::class);
+
+        new DatatablesRequest(start: -1);
+    }
+
+    public function testUnknownCollectionColumn(): void
+    {
+        $this->expectException(HttpBadRequestException::class);
+
+        (new DatatablesService())->handleCollection(
+            new DatatablesRequest(order: [['column' => '1', 'dir' => 'asc']]),
+            new Collection(),
+            [],
+            ['name'],
+            static fn (array $row): array => $row,
+        );
+    }
+
+    public function testUnknownQueryColumn(): void
+    {
+        $this->expectException(HttpBadRequestException::class);
+
+        (new DatatablesService())->handleQuery(
+            new DatatablesRequest(order: [['column' => '1', 'dir' => 'asc']]),
+            DB::query()->select('log_message')->from('log'),
+            [],
+            [],
+            static fn (object $row): array => [$row->log_message],
+            [],
+        );
     }
 }

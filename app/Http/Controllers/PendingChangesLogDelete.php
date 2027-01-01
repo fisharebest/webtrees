@@ -20,10 +20,11 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Enums\ChangeStatus;
+use Fisharebest\Webtrees\LogDateRange;
 use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
 
@@ -34,12 +35,17 @@ final class PendingChangesLogDelete
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $params         = $request->getQueryParams();
-        $params['tree'] = $tree->name();
-
-        $matching_changes = $this->pending_changes_service->changesQuery($params);
+    public function post(
+        Tree $tree,
+        string $from = '',
+        string $to = '',
+        ChangeStatus|null $type = null,
+        string $oldged = '',
+        string $newged = '',
+        string $xref = '',
+        string $username = '',
+    ): ResponseInterface {
+        $matching_changes = $this->pending_changes_service->changesQuery($tree, new LogDateRange($from, $to), $type, $oldged, $newged, $xref, $username);
 
         DB::query(table: 'change')
             ->whereInSubquery('change_id', DB::query()->select('change_id')->fromSub($matching_changes, 'matching_changes'))

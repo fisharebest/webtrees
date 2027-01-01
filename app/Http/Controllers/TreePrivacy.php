@@ -19,8 +19,11 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Elements\UnknownElement;
+use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\GedcomRecord;
@@ -29,24 +32,25 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
-use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 use stdClass;
 
+use function array_merge;
+use function count;
 use function e;
+use function in_array;
 use function redirect;
 use function route;
+use function uasort;
 
 final class TreePrivacy
 {
     use ViewResponseTrait;
 
     public function __construct(
-        private TreeService $tree_service,
+        private Validate $validate,
     ) {
     }
 
@@ -58,129 +62,109 @@ final class TreePrivacy
 
         return $this->viewResponse('admin/trees-privacy', [
             'all_tags'             => $this->tagsForPrivacy(),
-            'count_trees'          => $this->tree_service->all()->count(),
-            'privacy_constants'    => $this->privacyConstants(),
+            'privacy_constants'    => Auth::privacyRuleNames(),
             'privacy_restrictions' => $this->privacyRestrictions(tree: $tree),
             'title'                => $title,
             'tree'                 => $tree,
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $delete_default_resn_id = Validator::parsedBody($request)->list('delete');
+    /**
+     * @param array<mixed> $delete
+     * @param array<mixed> $xref
+     * @param array<mixed> $tag_type
+     * @param array<mixed> $resn
+     */
+    public function post(
+        Tree $tree,
+        int $hide_live_people,
+        int|null $keep_alive_years_birth,
+        int|null $keep_alive_years_death,
+        int $max_alive_age,
+        int $require_authentication,
+        AccessLevel $show_dead_people,
+        AccessLevel $show_living_names,
+        int $show_private_relationships,
+        bool $include_in_sitemap = false,
+        array $delete = [],
+        array $resn = [],
+        array $tag_type = [],
+        array $xref = [],
+    ): ResponseInterface {
+        $keep_alive_years_birth ??= 0;
+        $keep_alive_years_death ??= 0;
+        $this->validate->between($hide_live_people, 0, 1, 'hide_live_people');
+        $this->validate->between($keep_alive_years_birth, 0, 999, 'keep_alive_years_birth');
+        $this->validate->between($keep_alive_years_death, 0, 999, 'keep_alive_years_death');
+        $this->validate->between($max_alive_age, 1, 9999, 'max_alive_age');
+        $this->validate->between($require_authentication, 0, 1, 'require_authentication');
+        $this->validate->between($show_dead_people->value, AccessLevel::Member->value, AccessLevel::Public->value, 'show_dead_people');
+        $this->validate->between($show_living_names->value, AccessLevel::Manager->value, AccessLevel::Public->value, 'show_living_names');
+        $this->validate->between($show_private_relationships, 0, 1, 'show_private_relationships');
+        $this->validate->stringList($delete, 'delete');
+        $this->validate->stringList($xref, 'xref');
+        $this->validate->stringList($tag_type, 'tag_type');
+        $this->validate->stringList($resn, 'resn');
 
-        DB::query(table: 'default_resn')
-            ->whereIn('default_resn_id', $delete_default_resn_id)
-            ->delete();
-
-        $xrefs     = Validator::parsedBody($request)->list('xref');
-        $tag_types = Validator::parsedBody($request)->list('tag_type');
-        $resns     = Validator::parsedBody($request)->list('resn');
-
-        $count_xrefs     = count($xrefs);
-        $count_tag_types = count($tag_types);
-        $count_resns     = count($resns);
-
-        if ($count_xrefs !== $count_tag_types || $count_xrefs !== $count_resns) {
-            $message = 'Bad parameter count: ' . $count_xrefs . '/' . $count_tag_types . '/' . $count_resns;
-            throw new HttpBadRequestException($message);
+        if (count($xref) !== count($tag_type) || count($xref) !== count($resn)) {
+            throw new HttpBadRequestException('Mismatched privacy rules.');
         }
 
-        foreach ($xrefs as $n => $xref) {
-            $tag_type = $tag_types[$n];
-            $resn     = $resns[$n];
-
-            // Delete any existing data
-            if ($tag_type !== '' && $xref !== '') {
-                DB::query(table: 'default_resn')
-                    ->whereEqual('gedcom_id', $tree->id())
-                    ->whereEqual('tag_type', $tag_type)
-                    ->whereEqual('xref', $xref)
-                    ->delete();
-            }
-
-            if ($tag_type !== '' && $xref === '') {
-                DB::query(table: 'default_resn')
-                    ->whereEqual('gedcom_id', $tree->id())
-                    ->whereEqual('tag_type', $tag_type)
-                    ->whereNull('xref')
-                    ->delete();
-            }
-
-            if ($tag_type === '' && $xref !== '') {
-                DB::query(table: 'default_resn')
-                    ->whereEqual('gedcom_id', $tree->id())
-                    ->whereNull('tag_type')
-                    ->whereEqual('xref', $xref)
-                    ->delete();
-            }
-
-            // Add (or update) the new data
-            if ($tag_type !== '' || $xref !== '') {
-                DB::query(table: 'default_resn')->insert(values: [
-                    'gedcom_id' => $tree->id(),
-                    'xref'      => $xref === '' ? null : $xref,
-                    'tag_type'  => $tag_type === '' ? null : $tag_type,
-                    'resn'      => $resn,
-                    'updated'   => DB::now(),
-                ]);
+        foreach ($delete as $id) {
+            if ((string) (int) $id !== $id || (int) $id < 1) {
+                throw new HttpBadRequestException('Invalid privacy rule ID.');
             }
         }
 
-        $hide_live_people           = Validator::parsedBody($request)->string('HIDE_LIVE_PEOPLE');
-        $keep_alive_years_birth     = Validator::parsedBody($request)->integer('KEEP_ALIVE_YEARS_BIRTH', 0);
-        $keep_alive_years_death     = Validator::parsedBody($request)->integer('KEEP_ALIVE_YEARS_DEATH', 0);
-        $max_alive_age              = Validator::parsedBody($request)->integer('MAX_ALIVE_AGE');
-        $require_authentication     = Validator::parsedBody($request)->string('REQUIRE_AUTHENTICATION');
-        $show_dead_people           = Validator::parsedBody($request)->string('SHOW_DEAD_PEOPLE');
-        $show_living_names          = Validator::parsedBody($request)->string('SHOW_LIVING_NAMES');
-        $show_private_relationships = Validator::parsedBody($request)->string('SHOW_PRIVATE_RELATIONSHIPS');
-        $include_in_sitemap         = Validator::parsedBody($request)->boolean('include_in_sitemap', false);
+        $tags  = $this->tagsForPrivacy();
+        $rules = Auth::privacyRuleNames();
+        foreach ($xref as $index => $record) {
+            if ($record !== '') {
+                $this->validate->xref($record, 'xref');
+            }
+            $this->validate->inArrayKeys($tag_type[$index], $tags, 'tag_type');
+            $this->validate->inArrayKeys($resn[$index], $rules, 'resn');
+        }
+
+        $restrictions = DB::query(table: 'default_resn')->whereEqual('gedcom_id', $tree->id());
+        $restrictions->whereIn('default_resn_id', $delete)->delete();
+
+        foreach ($xref as $index => $record) {
+            $tag = $tag_type[$index];
+            if ($record === '' && $tag === '') {
+                continue;
+            }
+
+            $existing = $record === '' ? $restrictions->whereNull('xref') : $restrictions->whereEqual('xref', $record);
+            $existing = $tag === '' ? $existing->whereNull('tag_type') : $existing->whereEqual('tag_type', $tag);
+            $existing->delete();
+
+            DB::query(table: 'default_resn')->insert([
+                'gedcom_id' => $tree->id(),
+                'xref'      => $record === '' ? null : $record,
+                'tag_type'  => $tag === '' ? null : $tag,
+                'resn'      => $resn[$index],
+                'updated'   => DB::now(),
+            ]);
+        }
 
         DB::query(table: 'gedcom')
             ->whereEqual('gedcom_id', $tree->id())
             ->update([
-                'private' => (int) $require_authentication,
+                'private' => $require_authentication,
             ]);
 
-        $tree->setPreference('HIDE_LIVE_PEOPLE', $hide_live_people);
+        $tree->setPreference('HIDE_LIVE_PEOPLE', (string) $hide_live_people);
         $tree->setPreference('KEEP_ALIVE_YEARS_BIRTH', (string) $keep_alive_years_birth);
         $tree->setPreference('KEEP_ALIVE_YEARS_DEATH', (string) $keep_alive_years_death);
         $tree->setPreference('MAX_ALIVE_AGE', (string) $max_alive_age);
-        $tree->setPreference('SHOW_DEAD_PEOPLE', $show_dead_people);
-        $tree->setPreference('SHOW_LIVING_NAMES', $show_living_names);
-        $tree->setPreference('SHOW_PRIVATE_RELATIONSHIPS', $show_private_relationships);
+        $tree->setPreference('SHOW_DEAD_PEOPLE', (string) $show_dead_people->value);
+        $tree->setPreference('SHOW_LIVING_NAMES', (string) $show_living_names->value);
+        $tree->setPreference('SHOW_PRIVATE_RELATIONSHIPS', (string) $show_private_relationships);
         $tree->setPreference('include_in_sitemap', (string) $include_in_sitemap);
         FlashMessages::addMessage(I18N::translate('The preferences for the family tree “%s” have been updated.', e($tree->title())), 'success');
 
-        // Coming soon...
-        $all_trees = Validator::parsedBody($request)->boolean('all_trees', false);
-        $new_trees = Validator::parsedBody($request)->boolean('new_trees', false);
-
-        if ($all_trees) {
-            FlashMessages::addMessage(I18N::translate('The preferences for all family trees have been updated.', e($tree->title())), 'success');
-        }
-        if ($new_trees) {
-            FlashMessages::addMessage(I18N::translate('The preferences for new family trees have been updated.', e($tree->title())), 'success');
-        }
-
         return redirect(route(ManageTrees::class, ['tree' => $tree]));
-    }
-
-    /**
-     * Names of our privacy levels
-     *
-     * @return array<string,string>
-     */
-    private function privacyConstants(): array
-    {
-        return [
-            'none'         => I18N::translate('Show to visitors'),
-            'privacy'      => I18N::translate('Show to members'),
-            'confidential' => I18N::translate('Show to managers'),
-            'hidden'       => I18N::translate('Hide from everyone'),
-        ];
     }
 
     /**
@@ -252,7 +236,7 @@ final class TreePrivacy
         $include = ['REPO', 'SOUR', 'SUBN'];
 
         foreach ($include as $tag) {
-            $tags[$tag] = Registry::elementFactory()->make($tag) -> label();
+            $tags[$tag] = Registry::elementFactory()->make($tag)->label();
         }
 
         uasort($tags, I18N::compare(...));

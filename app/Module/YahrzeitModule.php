@@ -23,11 +23,12 @@ use Fisharebest\ExtCalendar\JewishCalendar;
 use Fisharebest\Webtrees\Date;
 use Fisharebest\Webtrees\Date\GregorianDate;
 use Fisharebest\Webtrees\Date\JewishDate;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\CalendarService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -201,11 +202,17 @@ class YahrzeitModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $days       = Validator::parsedBody($request)->string('days', self::DEFAULT_DAYS);
-        $info_style = Validator::parsedBody($request)->string('infoStyle', self::DEFAULT_STYLE);
-        $calendar   = Validator::parsedBody($request)->string('calendar', self::DEFAULT_CALENDAR);
+        $fields     = new RequestBody($request);
+        $validate   = new Validate();
+        $days       = $fields->integer('days', (int) self::DEFAULT_DAYS);
+        $info_style = $fields->string('infoStyle', self::DEFAULT_STYLE);
+        $calendar   = $fields->string('calendar', self::DEFAULT_CALENDAR);
 
-        $this->setBlockSetting($block_id, 'days', $days);
+        $validate->between($days, 1, self::MAX_DAYS, 'days');
+        $validate->inArrayKeys($info_style, $this->styles(), 'infoStyle');
+        $validate->inArrayKeys($calendar, $this->calendars(), 'calendar');
+
+        $this->setBlockSetting($block_id, 'days', (string) $days);
         $this->setBlockSetting($block_id, 'infoStyle', $info_style);
         $this->setBlockSetting($block_id, 'calendar', $calendar);
     }
@@ -215,29 +222,37 @@ class YahrzeitModule extends AbstractModule implements ModuleBlockInterface
      */
     public function editBlockConfiguration(Tree $tree, int $block_id): string
     {
-        $calendar   = $this->getBlockSetting($block_id, 'calendar', 'jewish');
+        $calendar   = $this->getBlockSetting($block_id, 'calendar', self::DEFAULT_CALENDAR);
         $days       = $this->getBlockSetting($block_id, 'days', self::DEFAULT_DAYS);
-        $info_style = $this->getBlockSetting($block_id, 'infoStyle', 'table');
+        $info_style = $this->getBlockSetting($block_id, 'infoStyle', self::DEFAULT_STYLE);
 
-        $styles = [
+        return view('modules/yahrzeit/config', [
+            'calendar'   => $calendar,
+            'calendars'  => $this->calendars(),
+            'days'       => $days,
+            'info_style' => $info_style,
+            'max_days'   => self::MAX_DAYS,
+            'styles'     => $this->styles(),
+        ]);
+    }
+
+    /** @return array<string,string> */
+    private function calendars(): array
+    {
+        return [
+            'jewish'    => I18N::translate('Jewish'),
+            'gregorian' => I18N::translate('Gregorian'),
+        ];
+    }
+
+    /** @return array<string,string> */
+    private function styles(): array
+    {
+        return [
             /* I18N: An option in a list-box */
             'list'  => I18N::translate('list'),
             /* I18N: An option in a list-box */
             'table' => I18N::translate('table'),
         ];
-
-        $calendars = [
-            'jewish'    => I18N::translate('Jewish'),
-            'gregorian' => I18N::translate('Gregorian'),
-        ];
-
-        return view('modules/yahrzeit/config', [
-            'calendar'   => $calendar,
-            'calendars'  => $calendars,
-            'days'       => $days,
-            'info_style' => $info_style,
-            'max_days'   => self::MAX_DAYS,
-            'styles'     => $styles,
-        ]);
     }
 }

@@ -20,11 +20,12 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function count;
@@ -33,6 +34,7 @@ use function uksort;
 use function view;
 
 use const EXTR_OVERWRITE;
+use const PHP_INT_MAX;
 
 class TopSurnamesModule extends AbstractModule implements ModuleBlockInterface
 {
@@ -178,8 +180,13 @@ class TopSurnamesModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $num        = Validator::parsedBody($request)->integer('num');
-        $info_style = Validator::parsedBody($request)->string('infoStyle');
+        $fields     = new RequestBody($request);
+        $validate   = new Validate();
+        $num        = $fields->integer('num');
+        $info_style = $fields->string('infoStyle');
+
+        $validate->between($num, 1, PHP_INT_MAX, 'num');
+        $validate->inArrayKeys($info_style, $this->infoStyles(), 'infoStyle');
 
         $this->setBlockSetting($block_id, 'num', (string) $num);
         $this->setBlockSetting($block_id, 'infoStyle', $info_style);
@@ -193,7 +200,17 @@ class TopSurnamesModule extends AbstractModule implements ModuleBlockInterface
         $num        = $this->getBlockSetting($block_id, 'num', self::DEFAULT_NUMBER);
         $info_style = $this->getBlockSetting($block_id, 'infoStyle', self::DEFAULT_STYLE);
 
-        $info_styles = [
+        return view('modules/top10-surnames/config', [
+            'num'         => $num,
+            'info_style'  => $info_style,
+            'info_styles' => $this->infoStyles(),
+        ]);
+    }
+
+    /** @return array<string,string> */
+    private function infoStyles(): array
+    {
+        return [
             /* I18N: An option in a list-box */
             'list'     => I18N::translate('bullet list'),
             /* I18N: An option in a list-box */
@@ -203,11 +220,5 @@ class TopSurnamesModule extends AbstractModule implements ModuleBlockInterface
             /* I18N: An option in a list-box */
             'tagcloud' => I18N::translate('tag cloud'),
         ];
-
-        return view('modules/top10-surnames/config', [
-            'num'         => $num,
-            'info_style'  => $info_style,
-            'info_styles' => $info_styles,
-        ]);
     }
 }

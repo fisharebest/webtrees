@@ -21,14 +21,14 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Http\DatatablesRequest;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Services\MessageService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function view;
 
@@ -41,13 +41,23 @@ final class MessagesData
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $message_id = Validator::queryParams($request)->integer('message_id', 0);
-        Validator::parsedBody($request)->isBetween(1, 100)->integer('length');
+    /**
+     * @param array<mixed> $search
+     * @param array<mixed> $order
+     */
+    public function post(
+        Tree $tree,
+        int $length,
+        int $message_id = 0,
+        int $draw = 0,
+        int $start = 0,
+        array $search = [],
+        array $order = [],
+    ): ResponseInterface {
+        (new Validate())->between($length, 1, 100, 'length');
 
         return $this->datatables_service->handleQuery(
-            $request,
+            new DatatablesRequest($draw, $start, $length, $search, $order),
             $this->message_service->messagesQuery($this->user),
             ['sender', 'u.real_name', 'legacy.real_name', 'legacy.email', 'subject', 'body'],
             ['subject', 'created', DB::coalesce(DB::column('u.real_name'), DB::column('legacy.real_name'), DB::column('sender'))],

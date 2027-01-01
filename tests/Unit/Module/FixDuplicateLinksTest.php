@@ -148,6 +148,9 @@ class FixDuplicateLinksTest extends TestCase
         self::assertTrue($records->contains(static fn (object $record): bool => $record->xref === 'I4' && $record->type === 'INDI'));
         self::assertFalse($records->contains(static fn (object $record): bool => $record->xref === 'I4' && $record->type === 'FAM'));
         self::assertFalse($records->contains(static fn (object $record): bool => $record->xref === 'F5'));
+
+        $batch = $this->fixDuplicateLinks->recordsToFix($this->tree, ['start' => 'F3', 'end' => 'I4']);
+        self::assertSame(['F3', 'I4'], $batch->map(static fn (object $record): string => $record->xref)->array());
     }
 
     public function testDoesRecordNeedUpdate(): void

@@ -21,8 +21,8 @@ namespace Fisharebest\Webtrees\Http\Middleware;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -31,13 +31,10 @@ use Psr\Http\Server\RequestHandlerInterface;
 use function array_key_first;
 use function http_build_query;
 use function is_string;
-use function parse_url;
 use function str_ends_with;
 use function str_starts_with;
 use function strlen;
 use function substr;
-
-use const PHP_URL_PATH;
 
 final readonly class PrettyUrls implements MiddlewareInterface
 {
@@ -45,9 +42,10 @@ final readonly class PrettyUrls implements MiddlewareInterface
     {
         // For sites that do not support URL rewriting, we store the path of the "pretty" URL in
         // a query parameter "route".  This path includes any subfolder.
-        $uri   = $request->getUri();
-        $query = $request->getQueryParams();
-        $route = $query['route'] ?? null;
+        $attributes = new RequestAttributes($request);
+        $uri        = $request->getUri();
+        $query      = $request->getQueryParams();
+        $route      = $query['route'] ?? null;
 
         // We don't generate an empty route parameter, but a third-party might.
         if (is_string($route) && $route !== '') {
@@ -60,7 +58,7 @@ final readonly class PrettyUrls implements MiddlewareInterface
             $pretty_url = $uri->withPath($route);
             $path       = $pretty_url->getPath();
 
-            if ((bool) $request->getAttribute('rewrite_urls', false)) {
+            if ($attributes->boolean('rewrite_urls', false)) {
                 // We are creating pretty URLs, but received an ugly one. Probably an old bookmark. Redirect it.
                 unset($query['route']);
                 $uri = $pretty_url->withQuery(http_build_query($query));
@@ -86,10 +84,9 @@ final readonly class PrettyUrls implements MiddlewareInterface
         }
 
         // Keep the installation directory in the public URI, but not in the route path.
-        $base_url  = Validator::attributes($request)->string('base_url');
-        $base_path = parse_url($base_url, PHP_URL_PATH);
+        $base_path = $attributes->baseUrl()->getPath();
 
-        if (is_string($base_path) && str_starts_with($path, $base_path)) {
+        if (str_starts_with($path, $base_path)) {
             $path = substr($path, strlen($base_path));
         }
 

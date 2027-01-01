@@ -27,11 +27,13 @@ use Fisharebest\Webtrees\Enums\Role;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\Controllers\EditRawFact;
 use Fisharebest\Webtrees\Http\Controllers\EditRawRecord;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Validate;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -53,8 +55,7 @@ class EditRawGedcomTest extends TestCase
         $tree->setPreference('SHOW_GEDCOM_RECORD', '0');
         Auth::login($user);
 
-        $request = self::createRequest($method->value, attributes: ['tree' => $tree])->withAttribute('user', $user);
-        $handler = $controller === EditRawFact::class ? new EditRawFact() : new EditRawRecord();
+        $handler = $controller === EditRawFact::class ? new EditRawFact() : new EditRawRecord(new Validate());
         $record  = self::createStub(GedcomRecord::class);
 
         $this->expectException(HttpForbiddenException::class);
@@ -62,11 +63,24 @@ class EditRawGedcomTest extends TestCase
         if ($method === HttpRequestMethod::GET && $handler instanceof EditRawRecord) {
             $handler->get($tree, $record, $user);
         } elseif ($method === HttpRequestMethod::GET) {
-            $handler->get($request, $tree, $record, $user, 'fact-id');
+            $handler->get($tree, $record, $user, 'fact-id');
         } elseif ($handler instanceof EditRawFact) {
-            $handler->post($request, $tree, $record, $user, 'fact-id');
+            $handler->post($tree, $record, $user, 'fact-id', '1 NOTE test');
         } else {
-            $handler->post($request, $tree, $record, $user);
+            $handler->post($tree, $record, $user, '0 @I1@ INDI', [''], ['']);
         }
+    }
+
+    public function testMismatchedFactsAndIdsAreRejected(): void
+    {
+        self::createDatabase();
+        $tree = (new TreeService(new GedcomImportService()))->create('test', 'Test');
+        $user = (new UserService(new SystemClock()))->create('admin', 'Admin', 'admin@example.com', 'secret');
+        $user->setPreference(UserInterface::PREF_IS_ADMINISTRATOR, '1');
+        Auth::login($user);
+        $record = $tree->significantIndividual($user);
+
+        $this->expectException(HttpBadRequestException::class);
+        (new EditRawRecord(new Validate()))->post($tree, $record, $user, '', ['1 NOTE test'], ['', '']);
     }
 }

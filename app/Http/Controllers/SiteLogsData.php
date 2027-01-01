@@ -22,10 +22,11 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use DateTimeImmutable;
 use DateTimeZone;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Http\DatatablesRequest;
+use Fisharebest\Webtrees\LogDateRange;
 use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Services\SiteLogsService;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
 use function explode;
@@ -70,15 +71,31 @@ final class SiteLogsData
             nl2br(e(substr($message, $offset))) . '</details>';
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $query = $this->site_logs_service->logsQuery($request);
+    /**
+     * @param array<mixed> $search
+     * @param array<mixed> $order
+     */
+    public function post(
+        string $tree,
+        string $from,
+        string $to,
+        string $type,
+        string $text,
+        string $ip,
+        string $username,
+        int $draw = 0,
+        int $start = 0,
+        int $length = -1,
+        array $search = [],
+        array $order = [],
+    ): ResponseInterface {
+        $query = $this->site_logs_service->logsQuery($tree, new LogDateRange($from, $to), $type, $text, $ip, $username);
 
         return $this->datatables_service->handleQuery(
-            $request,
+            new DatatablesRequest($draw, $start, $length, $search, $order),
             $query,
             [],
-            [],
+            ['log_id', 'log_time', 'log_type', 'log_message', 'ip_address', 'user_name', 'gedcom_name'],
             function (object $row): array {
                 $log_time = (new DateTimeImmutable($row->log_time, new DateTimeZone('UTC')))
                     ->setTimezone(new DateTimeZone($this->user->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC')))

@@ -22,7 +22,7 @@ namespace Fisharebest\Webtrees\Http\Middleware;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\NetworkService;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use IPLib\Address\AddressInterface;
 use IPLib\Factory;
 use IPLib\Range\RangeInterface;
@@ -38,6 +38,7 @@ use function count;
 use function gethostbyaddr;
 use function gethostbyname;
 use function in_array;
+use function is_string;
 use function preg_match_all;
 use function random_int;
 use function response;
@@ -1534,24 +1535,25 @@ class BadBotBlocker implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $path = Validator::attributes($request)->string('route_path');
+        $attributes = new RequestAttributes($request);
+        $path       = $attributes->string('route_path');
 
         // Some pages are designed for robots. Let them through.
         if (in_array($path, self::ALLOWED_PATHS, true)) {
             return $handler->handle($request);
         }
 
-        $ua      = Validator::serverParams($request)->string('HTTP_USER_AGENT', '');
-        $ip      = Validator::attributes($request)->string('client-ip');
-        $address = Factory::parseAddressString($ip);
+        $user_agent = $request->getServerParams()['HTTP_USER_AGENT'] ?? '';
+        $ip         = $attributes->string('client-ip');
+        $address    = Factory::parseAddressString($ip);
         assert($address instanceof AddressInterface);
 
-        if ($ua === '') {
+        if (!is_string($user_agent) || $user_agent === '') {
             return $this->response('Not acceptable: no-ua');
         }
 
         foreach (self::BAD_ROBOTS as $robot) {
-            if (str_contains($ua, $robot)) {
+            if (str_contains($user_agent, $robot)) {
                 return $this->response('Not acceptable: bad-ua');
             }
         }
@@ -1559,7 +1561,7 @@ class BadBotBlocker implements MiddlewareInterface
         $validated_bot =  false;
 
         foreach (self::ROBOT_REV_FWD_DNS as $robot => $valid_domains) {
-            if (str_contains($ua, $robot)) {
+            if (str_contains($user_agent, $robot)) {
                 if ($this->checkRobotDNS($ip, $valid_domains, false)) {
                     $validated_bot = true;
                 } else {
@@ -1569,7 +1571,7 @@ class BadBotBlocker implements MiddlewareInterface
         }
 
         foreach (self::ROBOT_REV_ONLY_DNS as $robot => $valid_domains) {
-            if (str_contains($ua, $robot)) {
+            if (str_contains($user_agent, $robot)) {
                 if ($this->checkRobotDNS($ip, $valid_domains, true)) {
                     $validated_bot = true;
                 } else {
@@ -1582,7 +1584,7 @@ class BadBotBlocker implements MiddlewareInterface
 
         foreach (self::ROBOT_ASNS as $robot => $asns) {
             foreach ($asns as $asn) {
-                if (str_contains($ua, $robot)) {
+                if (str_contains($user_agent, $robot)) {
                     foreach ($this->fetchIpRangesForAsn($asn) as $range) {
                         if ($range->contains($address)) {
                             $validated_bot = true;
@@ -1596,7 +1598,7 @@ class BadBotBlocker implements MiddlewareInterface
         }
 
         // Allow sites to block access from entire networks.
-        $block_asn = Validator::attributes($request)->string('block_asn', '');
+        $block_asn = $attributes->string('block_asn', '');
         preg_match_all('/(AS\d+)/', $block_asn, $matches);
 
         foreach ($matches[1] as $asn) {
@@ -1614,10 +1616,10 @@ class BadBotBlocker implements MiddlewareInterface
 
         // Robots often claim to be a browser.
         $claims_to_be_human =
-            str_contains($ua, 'Chrome/') ||
-            str_contains($ua, 'Firefox/') ||
-            str_contains($ua, 'Opera/') ||
-            str_contains($ua, 'Safari/')
+            str_contains($user_agent, 'Chrome/') ||
+            str_contains($user_agent, 'Firefox/') ||
+            str_contains($user_agent, 'Opera/') ||
+            str_contains($user_agent, 'Safari/')
         ;
 
         // Validated bots (such as google and bing) use headless browsers.  This is OK.

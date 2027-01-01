@@ -19,11 +19,10 @@ use Fisharebest\Webtrees\Tree;
 <h2 class="wt-page-title"><?= $title ?></h2>
 
 <form method="post" action="<?= e(route(ChangeFamilyMembers::class, ['tree' => $tree])) ?>" class="wt-page-content" name="changefamform">
-    <input type="hidden" name="tree" value="<?= e($tree->name()) ?>">
-    <input type="hidden" name="xref" value="<?= e($family->xref()) ?>">
+    <input type="hidden" name="family" value="<?= e($family->xref()) ?>">
 
     <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="HUSB">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="husband">
             <?= match($family->husband()?->sex()) {
                 Sex::Male => I18N::translate('Husband'),
                 Sex::Female => I18N::translate('Wife'),
@@ -31,12 +30,12 @@ use Fisharebest\Webtrees\Tree;
             } ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-individual', ['name' => 'HUSB', 'individual' => $family->husband(), 'tree' => $tree]) ?>
+            <?= view('components/select-individual', ['name' => 'husband', 'individual' => $family->husband(), 'tree' => $tree]) ?>
         </div>
     </div>
 
     <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="WIFE">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="wife">
             <?= match($family->wife()?->sex()) {
                 Sex::Male => I18N::translate('Husband'),
                 Sex::Female => I18N::translate('Wife'),
@@ -44,7 +43,7 @@ use Fisharebest\Webtrees\Tree;
             } ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-individual', ['name' => 'WIFE', 'individual' => $family->wife(), 'tree' => $tree]) ?>
+            <?= view('components/select-individual', ['name' => 'wife', 'individual' => $family->wife(), 'tree' => $tree]) ?>
         </div>
     </div>
 
@@ -58,7 +57,7 @@ use Fisharebest\Webtrees\Tree;
                 } ?>
             </label>
             <div class="col-sm-9 wt-page-options-value">
-                <?= view('components/select-individual', ['name' => 'CHIL[]', 'id' => 'CHIL' . $n, 'individual' => $child, 'tree' => $tree]) ?>
+                <?= view('components/select-individual', ['name' => 'children[]', 'id' => 'CHIL' . $n, 'individual' => $child, 'tree' => $tree]) ?>
             </div>
         </div>
     <?php endforeach ?>
@@ -68,7 +67,7 @@ use Fisharebest\Webtrees\Tree;
             <?= I18N::translate('Child') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-individual', ['name' => 'CHIL[]', 'id' => 'CHIL' . (count($family->children()) + 1), 'tree' => $tree]) ?>
+            <?= view('components/select-individual', ['name' => 'children[]', 'id' => 'CHIL' . (count($family->children()) + 1), 'tree' => $tree]) ?>
         </div>
     </div>
 

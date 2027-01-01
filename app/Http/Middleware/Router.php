@@ -24,11 +24,11 @@ use Fisharebest\Webtrees\Http\MiddlewarePipeline;
 use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Http\Routing\RouteCollection;
 use Fisharebest\Webtrees\Http\Routing\RouteMatcher;
+use Fisharebest\Webtrees\Http\Routing\TreeParameterResolver;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
-use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -46,14 +46,14 @@ readonly class Router implements MiddlewareInterface
     public function __construct(
         private ModuleService $module_service,
         private RouteCollection $route_collection,
-        private TreeService $tree_service,
+        private TreeParameterResolver $tree_parameter_resolver,
     ) {
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         // Match the request to a route.
-        $path    = Validator::attributes($request)->string('route_path');
+        $path    = (new RequestAttributes($request))->string('route_path');
         $matcher = new RouteMatcher($this->route_collection, Registry::container());
         $result  = $matcher->match($path);
 
@@ -78,26 +78,20 @@ readonly class Router implements MiddlewareInterface
 
         // Add the matched attributes to the request.
         foreach ($result->attributes as $key => $value) {
+            // Route middleware and controllers share the same resolved tree.
+            if ($key === 'tree') {
+                $tree    = $this->tree_parameter_resolver->deserialize($value, Tree::class);
+                $request = $request->withAttribute('tree', $tree);
+                Registry::container()->set(Tree::class, $tree);
+                continue;
+            }
+
             $request = $request->withAttribute($key, $value);
 
             // Menus, hit counters and other modules use the primary record regardless of its type.
             if (in_array($key, self::RECORD_PARAMETERS, true)) {
                 $request = $request->withAttribute('xref', $value);
             }
-        }
-
-        // Some older code expects the tree attribute to be a Tree object.
-        $tree = $request->getAttribute('tree');
-        if ($tree !== null) {
-            $tree = $this->tree_service->all()->get($tree);
-        }
-
-        $request = $request->withAttribute('tree', $tree);
-
-        // Some older code expects to find these in the container, for dependency-injection.
-        // For example, the Statistics class.
-        if ($tree instanceof Tree) {
-            Registry::container()->set(Tree::class, $tree);
         }
 
         // Save this updated request.  We'll need it in the exception handler.

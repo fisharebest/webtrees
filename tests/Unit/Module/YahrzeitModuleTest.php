@@ -19,9 +19,11 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Module;
 
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Module\YahrzeitModule;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Fisharebest\Webtrees\Module\YahrzeitModule;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[CoversClass(YahrzeitModule::class)]
 class YahrzeitModuleTest extends TestCase
@@ -29,5 +31,16 @@ class YahrzeitModuleTest extends TestCase
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(YahrzeitModule::class));
+    }
+
+    #[TestWith(['0'])]
+    #[TestWith(['31'])]
+    #[TestWith(['7 days'])]
+    public function testInvalidDayCountIsRejected(string $days): void
+    {
+        $request = self::createRequest('POST', params: ['days' => $days]);
+
+        $this->expectException(HttpBadRequestException::class);
+        (new YahrzeitModule())->saveBlockConfiguration($request, 1);
     }
 }

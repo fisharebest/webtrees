@@ -25,29 +25,29 @@ use Fisharebest\Webtrees\Tree;
 
 <form method="post" class="wt-page-options wt-page-options-hourglass-chart d-print-none">
     <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="individual">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="new_individual">
             <?= I18N::translate('Individual') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-individual', ['name' => 'individual', 'individual' => $individual, 'tree' => $tree, 'required' => true]) ?>
+            <?= view('components/select-individual', ['name' => 'new_individual', 'individual' => $individual, 'tree' => $tree, 'required' => true]) ?>
         </div>
     </div>
 
     <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="generations">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="new_generations">
             <?= I18N::translate('Generations') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <input class="form-control" id="generations" name="generations" type="number" min="<?= e($minimum_generations) ?>" max="<?= e($maximum_generations) ?>" value="<?= e($generations) ?>" required="required">
+            <input class="form-control" id="new_generations" name="new_generations" type="number" min="<?= e($minimum_generations) ?>" max="<?= e($maximum_generations) ?>" value="<?= e($generations) ?>" required="required">
         </div>
     </div>
 
     <div class="row mb-3">
-        <label class="col-form-label col-sm-3 wt-page-options-label" for="spouses-1">
+        <label class="col-form-label col-sm-3 wt-page-options-label" for="new_spouses-1">
             <?= I18N::translate('Layout') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/checkbox', ['label' => I18N::translate('Show spouses'), 'name' => 'spouses', 'checked' => $spouses]) ?>
+            <?= view('components/checkbox', ['label' => I18N::translate('Show spouses'), 'name' => 'new_spouses', 'checked' => $spouses]) ?>
         </div>
     </div>
 

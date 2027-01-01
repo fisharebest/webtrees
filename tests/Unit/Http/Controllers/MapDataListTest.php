@@ -20,14 +20,20 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Http\Controllers\MapDataList;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+
+use function route;
 
 #[CoversClass(MapDataList::class)]
 class MapDataListTest extends TestCase
 {
-    public function testClass(): void
+    public function testMissingParentRedirectsToWorld(): void
     {
-        self::assertTrue(class_exists(MapDataList::class));
+        self::createDatabase();
+        $response = Registry::container()->get(MapDataList::class)->get(123);
+
+        self::assertSame(route(MapDataList::class), $response->getHeaderLine('Location'));
     }
 }

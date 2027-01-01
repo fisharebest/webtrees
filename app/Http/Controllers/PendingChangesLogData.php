@@ -24,20 +24,23 @@ use DateTimeZone;
 use Fisharebest\Diff\Action;
 use Fisharebest\Diff\MyersDiff;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\DatatablesRequest;
 use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\LogDateRange;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
 use function explode;
 use function implode;
 use function preg_replace_callback;
+use function strip_tags;
 
 final class PendingChangesLogData
 {
@@ -58,12 +61,26 @@ final class PendingChangesLogData
         $this->pending_changes_service = $pending_changes_service;
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $params         = (array) $request->getParsedBody();
-        $params['tree'] = $tree->name();
-
-        $query = $this->pending_changes_service->changesQuery($params);
+    /**
+     * @param array<mixed> $search
+     * @param array<mixed> $order
+     */
+    public function post(
+        Tree $tree,
+        string $from = '',
+        string $to = '',
+        ChangeStatus|null $type = null,
+        string $oldged = '',
+        string $newged = '',
+        string $xref = '',
+        string $username = '',
+        int $draw = 0,
+        int $start = 0,
+        int $length = -1,
+        array $search = [],
+        array $order = [],
+    ): ResponseInterface {
+        $query = $this->pending_changes_service->changesQuery($tree, new LogDateRange($from, $to), $type, $oldged, $newged, $xref, $username);
 
         $callback = function (object $row) use ($tree): array {
             $old_lines = $row->old_gedcom === '' ? [] : explode("\n", $row->old_gedcom);
@@ -112,6 +129,13 @@ final class PendingChangesLogData
             ];
         };
 
-        return $this->datatables_service->handleQuery($request, $query, [], [], $callback, []);
+        return $this->datatables_service->handleQuery(
+            new DatatablesRequest($draw, $start, $length, $search, $order),
+            $query,
+            [],
+            [0 => 'change_id', 1 => 'change_time', 2 => 'status', 3 => 'xref', 5 => 'user_name', 6 => 'gedcom_name'],
+            $callback,
+            [],
+        );
     }
 }

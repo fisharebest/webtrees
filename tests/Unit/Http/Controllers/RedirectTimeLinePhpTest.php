@@ -19,126 +19,75 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Factories\IndividualFactory;
 use Fisharebest\Webtrees\GuestUser;
 use Fisharebest\Webtrees\Http\Controllers\RedirectTimeLinePhp;
-use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Individual;
-use Fisharebest\Webtrees\Module\ModuleChartInterface;
 use Fisharebest\Webtrees\Module\TimelineChartModule;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Collection\Collection;
+use Fisharebest\Webtrees\Validate;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(RedirectTimeLinePhp::class)]
-class RedirectTimeLinePhpTest extends TestCase
+class RedirectTimeLinePhpTest extends AbstractChartRedirectTestCase
 {
-    protected function setUp(): void
+    protected function controller(): string
     {
-        parent::setUp();
-        self::createDatabase();
+        return RedirectTimeLinePhp::class;
+    }
+
+    /** @return array<string,array{array<mixed>}> */
+    public static function invalidLists(): array
+    {
+        return [
+            'missing first index' => [[1 => 'X123']],
+            'invalid second xref' => [['X123', 'not an xref']],
+        ];
+    }
+
+    /** @param array<mixed> $pids */
+    #[DataProvider('invalidLists')]
+    public function testInvalidList(array $pids): void
+    {
+        $controller = new RedirectTimeLinePhp(
+            new GuestUser(),
+            self::createStub(ModuleService::class),
+            self::createStub(TreeService::class),
+            new Validate(),
+        );
+
+        $this->expectException(HttpBadRequestException::class);
+
+        $controller->get('tree1', $pids);
     }
 
     public function testRedirect(): void
     {
         $tree = self::createStub(Tree::class);
-        $tree
-            ->method('name')
-            ->willReturn('tree1');
-
-        $tree_service = $this->createMock(TreeService::class);
-        $tree_service
-            ->expects($this->once())
-            ->method('all')
-            ->willReturn(new Collection(['tree1' => $tree]));
+        $tree->method('name')->willReturn('tree1');
 
         $individual = self::createStub(Individual::class);
+        $individual->method('tree')->willReturn($tree);
+        $individual->method('xref')->willReturn('X123');
 
-        $individual_factory = $this->createMock(IndividualFactory::class);
-        $individual_factory
-            ->expects($this->once())
-            ->method('make')
-            ->with('X123', $tree)
-            ->willReturn($individual);
+        $factory = $this->createMock(IndividualFactory::class);
+        $factory->expects($this->once())->method('make')->with('X123', $tree)->willReturn($individual);
+        Registry::individualFactory($factory);
 
-        Registry::individualFactory($individual_factory);
-
-        $module = $this->createMock(TimelineChartModule::class);
-        $module
-            ->expects($this->once())
-            ->method('chartUrl')
-            ->willReturn('https://www.example.com');
-
-        $module_service = $this->createMock(ModuleService::class);
-        $module_service
-            ->expects($this->once())
-            ->method('findByComponent')
-            ->with(ModuleChartInterface::class)
-            ->willReturn(new Collection([$module]));
-
-        $controller = new RedirectTimeLinePhp(new GuestUser(), $module_service, $tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'pids' => ['X123']]);
-
-        $response = $controller->get($request);
+        $module = new TimelineChartModule();
+        $module->boot();
+        $response = $this->redirect(['tree1' => $tree], [$module], ['pids' => ['X123', 'X456']]);
 
         self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
-        self::assertSame('https://www.example.com', $response->getHeaderLine('Location'));
-    }
-
-    public function testModuleDisabled(): void
-    {
-        $tree = self::createStub(Tree::class);
-        $tree
-            ->method('name')
-            ->willReturn('tree1');
-
-        $tree_service = $this->createMock(TreeService::class);
-        $tree_service
-            ->expects($this->once())
-            ->method('all')
-            ->willReturn(new Collection(['tree1' => $tree]));
-
-        $module_service = $this->createMock(ModuleService::class);
-        $module_service
-            ->method('findByComponent')
-            ->with(ModuleChartInterface::class, $tree, new GuestUser())
-            ->willReturn(new Collection());
-
-        $controller = new RedirectTimeLinePhp(new GuestUser(), $module_service, $tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'pids' => ['X123']]);
-
-        $this->expectException(HttpGoneException::class);
-
-        $controller->get($request);
-    }
-
-    public function testNoSuchTree(): void
-    {
-        $module_service = self::createStub(ModuleService::class);
-
-        $tree_service = $this->createMock(TreeService::class);
-        $tree_service
-            ->expects($this->once())
-            ->method('all')
-            ->willReturn(new Collection([]));
-
-        $controller = new RedirectTimeLinePhp(new GuestUser(), $module_service, $tree_service);
-
-        $request = self::createRequest(
-            HttpRequestMethod::GET->value,
-            ['ged' => 'tree1', 'pids' => ['X123']],
+        self::assertSame(
+            'https://webtrees.test/index.php?route=%2Ftree1%2Ftimeline-10&xrefs%5B0%5D=X123&xrefs%5B1%5D=X456',
+            $response->getHeaderLine('Location'),
         );
-
-        $this->expectException(HttpGoneException::class);
-
-        $controller->get($request);
     }
 }

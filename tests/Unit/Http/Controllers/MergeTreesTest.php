@@ -21,13 +21,15 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Controllers\MergeTrees;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\Place;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\AdminService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Server\RequestHandlerInterface;
 
 #[CoversClass(MergeTrees::class)]
 class MergeTreesTest extends TestCase
@@ -85,8 +87,9 @@ class MergeTreesTest extends TestCase
         $london = new Place('Richmond, London, England', $target);
 
         Registry::cache()->array()->forget('all-trees');
-        $request = self::createRequest(params: ['tree1_name' => 'source', 'tree2_name' => 'target']);
-        (new MergeTrees(new AdminService(), $tree_service))->post($request);
+        $request = self::createRequest('POST', params: ['tree1' => 'source', 'tree2' => 'target'])
+            ->withAttribute('route', new Route('/', MergeTrees::class));
+        Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
 
         foreach (
             [

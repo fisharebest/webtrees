@@ -54,10 +54,8 @@ use Fisharebest\Webtrees\Source;
 use Fisharebest\Webtrees\Submission;
 use Fisharebest\Webtrees\Submitter;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_key_exists;
 use function array_slice;
@@ -86,11 +84,9 @@ final class CheckTree
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, string $skip_to = ''): ResponseInterface
     {
         $this->layout = 'layouts/administration';
-
-        $skip_to = Validator::queryParams($request)->string('skip_to', '');
 
         // We need to work with raw GEDCOM data, as we are looking for errors
         // which may prevent the GedcomRecord objects from working.

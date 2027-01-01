@@ -19,10 +19,11 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Feature;
 
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\IndividualListModule;
@@ -36,6 +37,8 @@ use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 
 use function array_map;
 use function preg_match_all;
@@ -65,10 +68,18 @@ class IndividualListTest extends TestCase
         $john_doe->deleteRecord();
     }
 
+    /** @param array<string,string> $query */
+    private function page(array $query): ResponseInterface
+    {
+        $request = self::createRequest(query: $query, attributes: ['tree' => $this->tree])
+            ->withAttribute('user', $this->user)
+            ->withAttribute('route', new Route('/', IndividualListModule::class));
+
+        return Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class));
+    }
+
     public function testCollationOfInitials(): void
     {
-        $module = new IndividualListModule();
-
         $this->tree->createIndividual("0 @@ INDI\n1 NAME /Âaa/");
         $this->tree->createIndividual("0 @@ INDI\n1 NAME /aaa/");
         $this->tree->createIndividual("0 @@ INDI\n1 NAME /Ååå/");
@@ -78,22 +89,19 @@ class IndividualListTest extends TestCase
         $this->tree->createIndividual("0 @@ INDI\n1 NAME /Dza/");
 
         I18N::init('en-US');
-        $request  = self::createRequest(HttpRequestMethod::GET->value, [], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page([]);
         $html     = $response->getBody()->getContents();
         preg_match_all('/%2Findividual-list&amp;alpha=([^"&]+)/', $html, $matches);
         self::assertEquals(['A', 'C', 'D', 'Æ'], array_map(rawurldecode(...), $matches[1]));
 
         I18N::init('sv');
-        $request  = self::createRequest(HttpRequestMethod::GET->value, [], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page([]);
         $html     = $response->getBody()->getContents();
         preg_match_all('/%2Findividual-list&amp;alpha=([^"&]+)/', $html, $matches);
         self::assertEquals(['A', 'C', 'D', 'Å', 'Æ'], array_map(rawurldecode(...), $matches[1]));
 
         I18N::init('hu');
-        $request  = self::createRequest(HttpRequestMethod::GET->value, [], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page([]);
         $html     = $response->getBody()->getContents();
         preg_match_all('/%2Findividual-list&amp;alpha=([^"&]+)/', $html, $matches);
         self::assertEquals(['A', 'C', 'CS', 'DZ', 'Æ'], array_map(rawurldecode(...), $matches[1]));
@@ -101,50 +109,40 @@ class IndividualListTest extends TestCase
 
     public function xtestRedirectToCanonicalSurname(): void
     {
-        $module = new IndividualListModule();
-
         I18N::init('en-US');
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['surname' => 'Muller'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['surname' => 'Muller']);
         self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
         self::assertStringContainsString('surname=MULLER', $response->getHeaderLine('Location'));
 
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['surname' => 'MÜLLER'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['surname' => 'MÜLLER']);
         self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
         self::assertStringContainsString('surname=MULLER', $response->getHeaderLine('Location'));
 
         I18N::init('de');
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['surname' => 'MÜLLER'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['surname' => 'MÜLLER']);
         self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
         self::assertStringContainsString('surname=MUELLER', $response->getHeaderLine('Location'));
     }
 
     public function testCollationOfSurnames(): void
     {
-        $module = new IndividualListModule();
-
         $i1 = $this->tree->createIndividual("0 @@ INDI\n1 NAME /Muller/");
         $i2 = $this->tree->createIndividual("0 @@ INDI\n1 NAME /Müller/");
         $i3 = $this->tree->createIndividual("0 @@ INDI\n1 NAME /Mueller/");
 
         I18N::init('en-US');
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['surname' => 'MULLER'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['surname' => 'MULLER']);
         $html     = $response->getBody()->getContents();
         preg_match_all('/%2Fname%2Findividual%2F(X\d+)%2F/', $html, $matches);
         self::assertEqualsCanonicalizing([$i1->xref(), $i2->xref()], $matches[1], 'English, so U should match U and Ü');
 
         I18N::init('de');
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['surname' => 'MULLER'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['surname' => 'MULLER']);
         $html     = $response->getBody()->getContents();
         preg_match_all('/%2Fname%2Findividual%2F(X\d+)%2F/', $html, $matches);
         self::assertEqualsCanonicalizing([$i1->xref()], $matches[1], 'German, so U should only match U');
 
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['surname' => 'MUELLER'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['surname' => 'MUELLER']);
         $html     = $response->getBody()->getContents();
         preg_match_all('/%2Fname%2Findividual%2F(X\d+)%2F/', $html, $matches);
         self::assertEqualsCanonicalizing([$i2->xref(), $i3->xref()], $matches[1], 'German, so UE should also match Ü');
@@ -152,19 +150,15 @@ class IndividualListTest extends TestCase
 
     public function xtestUnknownVersusMissingSurname(): void
     {
-        $module = new IndividualListModule();
-
         $i1 = $this->tree->createIndividual("0 @@ INDI\n1 NAME John //");
         $i2 = $this->tree->createIndividual("0 @@ INDI\n1 NAME John");
 
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['alpha' => '@'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['alpha' => '@']);
         $html     = $response->getBody()->getContents();
         preg_match_all('/%2Fname%2Findividual%2F(X\d+)%2F/', $html, $matches);
         self::assertEqualsCanonicalizing([$i1->xref()], $matches[1]);
 
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['alpha' => ','], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['alpha' => ',']);
         $html     = $response->getBody()->getContents();
         preg_match_all('/%2Fname%2Findividual%2F(X\d+)%2F/', $html, $matches);
         self::assertEqualsCanonicalizing([$i2->xref()], $matches[1]);
@@ -172,21 +166,17 @@ class IndividualListTest extends TestCase
 
     public function xtestAllSurnamesExcludesUnknownAndMissing(): void
     {
-        $module = new IndividualListModule();
-
         $i1 = $this->tree->createIndividual("0 @@ INDI\n1 NAME John /Black/");
         $i2 = $this->tree->createIndividual("0 @@ INDI\n1 NAME Mary /White/");
         $this->tree->createIndividual("0 @@ INDI\n1 NAME Peter //");
         $this->tree->createIndividual("0 @@ INDI\n1 NAME Paul");
 
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['show_all' => 'yes'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['show_all' => 'yes']);
         $html     = $response->getBody()->getContents();
         preg_match_all('/individual-list&amp;surname=([A-Z]+)/', $html, $matches);
         self::assertEqualsCanonicalizing(['BLACK', 'WHITE'], $matches[1]);
 
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['show_all' => 'yes', 'show' => 'indi'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['show_all' => 'yes', 'show' => 'indi']);
         $html     = $response->getBody()->getContents();
         preg_match_all('/%2Fname%2Findividual%2F(X\d+)%2F/', $html, $matches);
         self::assertEqualsCanonicalizing([$i1->xref(), $i2->xref()], $matches[1]);
@@ -194,21 +184,17 @@ class IndividualListTest extends TestCase
 
     public function xtestSurnameInitial(): void
     {
-        $module = new IndividualListModule();
-
         $i1 = $this->tree->createIndividual("0 @@ INDI\n1 NAME John /Black/");
         $i2 = $this->tree->createIndividual("0 @@ INDI\n1 NAME Mary /Brown/");
         $this->tree->createIndividual("0 @@ INDI\n1 NAME Peter /White/");
         $this->tree->createIndividual("0 @@ INDI\n1 NAME Paul /Green/");
 
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['alpha' => 'B'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['alpha' => 'B']);
         $html     = $response->getBody()->getContents();
         preg_match_all('/individual-list&amp;surname=([A-Z]+)/', $html, $matches);
         self::assertEqualsCanonicalizing(['BLACK', 'BROWN'], $matches[1]);
 
-        $request  = self::createRequest(HttpRequestMethod::GET->value, ['alpha' => 'B', 'show' => 'indi'], [], [], ['tree' => $this->tree]);
-        $response = $module->get($request);
+        $response = $this->page(['alpha' => 'B', 'show' => 'indi']);
         $html     = $response->getBody()->getContents();
         preg_match_all('/%2Fname%2Findividual%2F(X\d+)%2F/', $html, $matches);
         self::assertEqualsCanonicalizing([$i1->xref(), $i2->xref()], $matches[1]);

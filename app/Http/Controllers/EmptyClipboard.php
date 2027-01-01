@@ -19,10 +19,9 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Services\ClipboardService;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -33,13 +32,10 @@ final class EmptyClipboard
     ) {
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(LocalUrl $url): ResponseInterface
     {
         $this->clipboard_service->emptyClipboard();
 
-        $default_url = $request->getHeaderLine('Referer');
-        $url         = Validator::parsedBody($request)->isLocalUrl()->string('url', $default_url);
-
-        return redirect($url);
+        return redirect($url->value);
     }
 }

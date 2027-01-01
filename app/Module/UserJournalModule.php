@@ -19,27 +19,27 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use Fisharebest\Webtrees\Auth;
-use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Http\Controllers\UserPage;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\HtmlService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
+use function route;
+use function view;
 
 class UserJournalModule extends AbstractModule implements ModuleBlockInterface
 {
+    use EditNewsTrait;
     use ModuleBlockTrait;
 
     private HtmlService $html_service;
@@ -117,16 +117,13 @@ class UserJournalModule extends AbstractModule implements ModuleBlockInterface
 
     public function getEditJournalAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
+        $tree = (new RequestAttributes($request))->tree();
 
         if (!Auth::check()) {
             throw new HttpForbiddenException();
         }
 
-        $news_id = Validator::queryParams($request)->integer('news_id', 0);
-
-        $timezone = new DateTimeZone(Auth::user()->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC'));
-        $utc      = new DateTimeZone('UTC');
+        $news_id = $this->newsId($request, allow_new: true);
 
         if ($news_id !== 0) {
             $row = DB::query()
@@ -143,8 +140,7 @@ class UserJournalModule extends AbstractModule implements ModuleBlockInterface
 
             $body    = $row->body;
             $subject = $row->subject;
-            $updated = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $row->updated, $utc)
-                ->setTimezone($timezone);
+            $updated = Registry::timestampFactory()->fromString($row->updated);
         } else {
             $body    = '';
             $subject = '';
@@ -157,53 +153,28 @@ class UserJournalModule extends AbstractModule implements ModuleBlockInterface
             'subject' => $subject,
             'title'   => $this->title(),
             'tree'    => $tree,
-            'updated' => $updated->format('Y-m-d H:i:s'),
+            'updated' => $updated->format('Y-m-d\TH:i:s'),
         ]);
     }
 
     public function postEditJournalAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
+        $tree = (new RequestAttributes($request))->tree();
 
         if (!Auth::check()) {
             throw new HttpForbiddenException();
         }
 
-        $news_id = Validator::queryParams($request)->integer('news_id', 0);
-        $subject = Validator::parsedBody($request)->string('subject');
-        $body    = Validator::parsedBody($request)->string('body');
-
-        $subject = $this->html_service->sanitize($subject);
-        $body    = $this->html_service->sanitize($body);
-
-        $use_current_timestamp = Validator::parsedBody($request)->boolean('use-current-timestamp', false);
-
-        if ($use_current_timestamp) {
-            $updated = Registry::timestampFactory()->now();
-        } else {
-            $timestamp = Validator::parsedBody($request)->string('timestamp');
-            $timezone  = new DateTimeZone(Auth::user()->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC'));
-            $utc       = new DateTimeZone('UTC');
-            $updated   = DateTimeImmutable::createFromFormat('Y-m-d\\TH:i:s', $timestamp, $timezone)
-                ->setTimezone($utc);
-        }
+        $news_id = $this->newsId($request, allow_new: true);
+        $fields  = $this->newsFields($request);
 
         if ($news_id !== 0) {
             DB::query(table: 'news')
                 ->whereEqual('news_id', $news_id)
-                ->whereEqual('user_id', Auth::id()) // Check this is our own page - validates news_id
-                ->update([
-                    'body'    => $body,
-                    'subject' => $subject,
-                    'updated' => $updated->format('Y-m-d H:i:s'),
-                ]);
+                ->whereEqual('user_id', Auth::id())
+                ->update($fields);
         } else {
-            DB::query(table: 'news')->insert(values: [
-                'body'    => $body,
-                'subject' => $subject,
-                'user_id' => Auth::id(),
-                'updated' => $updated->format('Y-m-d H:i:s'),
-            ]);
+            DB::query(table: 'news')->insert($fields + ['user_id' => Auth::id()]);
         }
 
         $url = route(UserPage::class, ['tree' => $tree]);
@@ -213,8 +184,12 @@ class UserJournalModule extends AbstractModule implements ModuleBlockInterface
 
     public function postDeleteJournalAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree    = Validator::attributes($request)->tree();
-        $news_id = Validator::queryParams($request)->integer('news_id');
+        if (!Auth::check()) {
+            throw new HttpForbiddenException();
+        }
+
+        $tree    = (new RequestAttributes($request))->tree();
+        $news_id = $this->newsId($request);
 
         DB::query(table: 'news')
             ->whereEqual('news_id', $news_id)

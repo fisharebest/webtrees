@@ -52,12 +52,12 @@ class MapDataExportCSVTest extends TestCase
 
         $map_data_service = new MapDataService();
         $controller       = new MapDataExportCSV($map_data_service);
-        $request          = self::createRequest();
-        $response         = $controller->get($request);
+        $response         = $controller->get();
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
         self::assertSame($response->getHeaderLine('content-type'), 'text/csv; charset=UTF-8');
         self::assertStringContainsString('0;Country;;E2;N1;;', (string) $response->getBody());
         self::assertStringContainsString('1;Country;Town;E4;N3;;', (string) $response->getBody());
+        self::assertStringContainsString('Country.csv', $controller->get($parent_id)->getHeaderLine('content-disposition'));
     }
 }

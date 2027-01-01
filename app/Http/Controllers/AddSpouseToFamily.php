@@ -22,29 +22,19 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Family;
-use Fisharebest\Webtrees\Http\ViewResponseTrait;
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
-use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
 
-final class AddSpouseToFamily
+final class AddSpouseToFamily extends AbstractGedcomEdit
 {
-    use ViewResponseTrait;
-
-    public function __construct(
-        private GedcomEditService $gedcom_edit_service
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request, Tree $tree, Family $family, Sex $sex): ResponseInterface
+    public function get(Tree $tree, Family $family, Sex $sex, LocalUrl|null $url = null): ResponseInterface
     {
         Auth::checkEditAccess($family);
 
@@ -77,19 +67,35 @@ final class AddSpouseToFamily
             'post_url'            => route(AddSpouseToFamily::class, ['tree' => $tree, 'family' => $family, 'sex' => $sex]),
             'title'               => $title,
             'tree'                => $tree,
-            'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $family->url()),
+            'url'                 => $url->value ?? $family->url(),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $ilevels
+     * @param array<mixed> $itags
+     * @param array<mixed> $ivalues
+     * @param array<mixed> $flevels
+     * @param array<mixed> $ftags
+     * @param array<mixed> $fvalues
+     */
+    public function post(
+        Tree $tree,
+        Family $family,
+        array $ilevels,
+        array $itags,
+        array $ivalues,
+        array $flevels = [],
+        array $ftags = [],
+        array $fvalues = [],
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
         Auth::checkEditAccess($family);
 
+        $gedcom        = $this->formGedcom(Individual::RECORD_TYPE, $ilevels, $itags, $ivalues, 'i');
+        $family_gedcom = $this->formGedcom(Family::RECORD_TYPE, $flevels, $ftags, $fvalues, 'f', false);
+
         // Create the new spouse
-        $levels = Validator::parsedBody($request)->list('ilevels');
-        $tags   = Validator::parsedBody($request)->list('itags');
-        $values = Validator::parsedBody($request)->list('ivalues');
-        $gedcom = $this->gedcom_edit_service->editLinesToGedcom(Individual::RECORD_TYPE, $levels, $tags, $values);
         $spouse = $tree->createIndividual("0 @@ INDI\n1 FAMS @" . $family->xref() . '@' . $gedcom);
 
         // Link the spouse to the family
@@ -113,17 +119,10 @@ final class AddSpouseToFamily
         $family->createFact('1 ' . $link . ' @' . $spouse->xref() . '@', false);
 
         // Add any family facts
-        $levels = Validator::parsedBody($request)->list('flevels');
-        $tags   = Validator::parsedBody($request)->list('ftags');
-        $values = Validator::parsedBody($request)->list('fvalues');
-        $gedcom = $this->gedcom_edit_service->editLinesToGedcom(Family::RECORD_TYPE, $levels, $tags, $values, false);
-
-        if ($gedcom !== '') {
-            $family->createFact($gedcom, false);
+        if ($family_gedcom !== '') {
+            $family->createFact($family_gedcom, false);
         }
 
-        $url = Validator::parsedBody($request)->isLocalUrl()->string('url', $spouse->url());
-
-        return redirect($url);
+        return redirect($url->value ?? $spouse->url());
     }
 }

@@ -19,17 +19,13 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees;
 
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-use function array_map;
-use function explode;
-use function implode;
 use function is_string;
 use function md5;
-use function parse_url;
 use function random_string;
-use function rawurlencode;
 use function session_name;
 use function session_regenerate_id;
 use function session_register_shutdown;
@@ -41,8 +37,6 @@ use function session_write_close;
 use function substr;
 
 use const PHP_SESSION_ACTIVE;
-use const PHP_URL_PATH;
-use const PHP_URL_SCHEME;
 
 /**
  * Session handling
@@ -60,23 +54,19 @@ class Session
         // Store sessions in the database
         session_set_save_handler(new SessionDatabaseHandler($request, $clock));
 
-        $url    = Validator::attributes($request)->string('base_url');
-        $secure = parse_url($url, PHP_URL_SCHEME) === 'https';
-        $path   = (string) parse_url($url, PHP_URL_PATH);
-
-        // Paths containing UTF-8 characters need special handling.
-        $path = implode('/', array_map(static fn (string $x): string => rawurlencode($x), explode('/', $path)));
+        $base_url = (new RequestAttributes($request))->baseUrl();
+        $secure   = $base_url->getScheme() === 'https';
 
         // Create a session cookie name based on the url, so cookies can distinguish
         // installations in the root folder from those in a sub-folder.
         $prefix = $secure ? '__Secure-' : '';
-        $suffix = '-' . substr(md5($url), 0, 16);
+        $suffix = '-' . substr(md5((string) $base_url), 0, 16);
 
         session_name($prefix . self::SESSION_NAME . $suffix);
         session_register_shutdown();
         session_set_cookie_params([
             'lifetime' => 0,
-            'path'     => $path . '/',
+            'path'     => $base_url->getPath() . '/',
             'secure'   => $secure,
             'httponly' => true,
             'samesite' => 'Lax',

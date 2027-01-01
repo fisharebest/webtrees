@@ -22,14 +22,16 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Database\Query\Value;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
+use Fisharebest\Webtrees\Http\DatatablesRequest;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Services\UserService;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
+use function date;
 use function e;
+use function view;
 
 final class UserListData
 {
@@ -40,8 +42,17 @@ final class UserListData
     ) {
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
+    /**
+     * @param array<mixed> $search
+     * @param array<mixed> $order
+     */
+    public function post(
+        int $draw = 0,
+        int $start = 0,
+        int $length = -1,
+        array $search = [],
+        array $order = [],
+    ): ResponseInterface {
         $query = DB::query()
             ->select(
                 'user.user_id AS edit_menu', // Hidden column
@@ -96,7 +107,7 @@ final class UserListData
         };
 
         return $this->datatables_service->handleQuery(
-            $request,
+            new DatatablesRequest($draw, $start, $length, $search, $order),
             $query,
             $search_columns,
             $sort_columns,

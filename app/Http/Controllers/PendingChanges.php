@@ -19,15 +19,17 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function route;
+
+use const PHP_INT_MAX;
 
 final class PendingChanges
 {
@@ -38,24 +40,24 @@ final class PendingChanges
 
     public function __construct(
         private PendingChangesService $pending_changes_service,
+        private Validate $validate,
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, int $n = self::MAX_CHANGES, LocalUrl|null $url = null): ResponseInterface
     {
-        $n           = Validator::queryParams($request)->integer('n', self::MAX_CHANGES);
-        $default_url = route(TreePage::class, ['tree' => $tree]);
-        $url         = Validator::queryParams($request)->isLocalUrl()->string('url', $default_url);
-        $xrefs       = $this->pending_changes_service->pendingXrefs($tree);
-        $changes     = $this->pending_changes_service->pendingChanges($tree, $n);
-        $title       = I18N::translate('Pending changes');
+        $this->validate->between($n, 1, PHP_INT_MAX, 'n');
+
+        $xrefs   = $this->pending_changes_service->pendingXrefs($tree);
+        $changes = $this->pending_changes_service->pendingChanges($tree, $n);
+        $title   = I18N::translate('Pending changes');
 
         return $this->viewResponse('pending-changes-page', [
             'changes' => $changes,
             'count'   => $xrefs->count(),
             'title'   => $title,
             'tree'    => $tree,
-            'url'     => $url,
+            'url'     => $url->value ?? route(TreePage::class, ['tree' => $tree]),
         ]);
     }
 }

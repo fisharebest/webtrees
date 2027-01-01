@@ -20,53 +20,30 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
-use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Log;
-use Fisharebest\Webtrees\Services\SearchService;
-use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
-use function in_array;
+use function redirect;
+use function route;
 
-final class SearchPhonetic
+final class SearchPhonetic extends AbstractMultiTreeSearch
 {
-    use ViewResponseTrait;
+    private const array SOUNDEX_OPTIONS = ['DaitchM', 'Russell'];
 
-    public function __construct(
-        private SearchService $search_service,
-        private TreeService $tree_service
-    ) {
-    }
-
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
-        $firstname = Validator::queryParams($request)->string('firstname', '');
-        $lastname  = Validator::queryParams($request)->string('lastname', '');
-        $place     = Validator::queryParams($request)->string('place', '');
-        $soundex   = Validator::queryParams($request)->isInArray(['DaitchM', 'Russell'])->string('soundex', 'Russell');
-
-        // Where to search
-        $search_tree_names = Validator::queryParams($request)->list('search_trees');
-
-        // What trees to search?
-        if (Site::getPreference('ALLOW_CHANGE_GEDCOM') === '1') {
-            $all_trees = $this->tree_service->all();
-        } else {
-            $all_trees = new Collection([$tree]);
-        }
-
-        $search_trees = $all_trees
-            ->filter(static fn (Tree $tree): bool => in_array($tree->name(), $search_tree_names, true));
-
-        if ($search_trees->isEmpty()) {
-            $search_trees->push($tree);
-        }
+    /** @param array<mixed> $search_trees */
+    public function get(
+        Tree $tree,
+        string $firstname = '',
+        string $lastname = '',
+        string $place = '',
+        string $soundex = 'Russell',
+        array $search_trees = [],
+    ): ResponseInterface {
+        $this->validate->inArray($soundex, self::SOUNDEX_OPTIONS, 'soundex');
+        [$all_trees, $search_trees] = $this->searchTrees($tree, $search_trees);
 
         $individuals = new Collection();
 
@@ -95,14 +72,24 @@ final class SearchPhonetic
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
+    /** @param array<mixed> $search_trees */
+    public function post(
+        Tree $tree,
+        string $firstname,
+        string $lastname,
+        string $place,
+        string $soundex,
+        array $search_trees = [],
+    ): ResponseInterface {
+        $this->validate->inArray($soundex, self::SOUNDEX_OPTIONS, 'soundex');
+        $this->searchTrees($tree, $search_trees);
+
         return redirect(route(SearchPhonetic::class, [
-            'firstname'    => Validator::parsedBody($request)->string('firstname'),
-            'lastname'     => Validator::parsedBody($request)->string('lastname'),
-            'place'        => Validator::parsedBody($request)->string('place'),
-            'search_trees' => Validator::parsedBody($request)->list('search_trees'),
-            'soundex'      => Validator::parsedBody($request)->string('soundex'),
+            'firstname'    => $firstname,
+            'lastname'     => $lastname,
+            'place'        => $place,
+            'search_trees' => $search_trees,
+            'soundex'      => $soundex,
             'tree'         => $tree,
         ]));
     }

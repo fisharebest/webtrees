@@ -19,17 +19,16 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleDataFixInterface;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-
-use function assert;
 
 final class DataFixPreview
 {
@@ -40,27 +39,26 @@ final class DataFixPreview
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, string $data_fix): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, string $data_fix, GedcomRecord $xref): ResponseInterface
     {
         $module = $this->module_service->findByName($data_fix);
-        assert($module instanceof ModuleDataFixInterface);
 
-        $params = $request->getQueryParams();
-        $xref   = $params['xref'] ?? '';
-        $record = Registry::gedcomRecordFactory()->make($xref, $tree);
-        Auth::checkRecordAccess($record);
+        if (!$module instanceof ModuleDataFixInterface) {
+            throw new HttpNotFoundException();
+        }
 
         $this->layout = 'layouts/ajax';
+        $params       = ['xref' => $xref->xref()] + (new RequestQuery($request))->all();
 
-        if (!$record->isPendingDeletion() && $module->doesRecordNeedUpdate($record, $params)) {
-            $preview = $module->previewUpdate($record, $params);
+        if (!$xref->isPendingDeletion() && $module->doesRecordNeedUpdate($xref, $params)) {
+            $preview = $module->previewUpdate($xref, $params);
         } else {
             $preview = '';
         }
 
         return $this->viewResponse('modals/data-fix-preview', [
             'preview' => $preview,
-            'title'   => I18N::translate('Preview') . ' — ' . $record->fullName(),
+            'title'   => I18N::translate('Preview') . ' — ' . $xref->fullName(),
         ]);
     }
 }

@@ -29,7 +29,7 @@ function suggestRelatives(select, url) {
       return;
     }
 
-    const inputs = household?.querySelectorAll('input[name="ca_individuals[xref][]"]') ?? [];
+    const inputs = household?.querySelectorAll('input[name="census[xrefs][]"]') ?? [];
     const members = new Set(Array.from(inputs, input => input.value));
     select.clearPagination();
     select.clearOptions();

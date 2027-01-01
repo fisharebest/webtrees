@@ -43,10 +43,9 @@ class SiteLogsTest extends TestCase
             new TreeService(new GedcomImportService()),
             new UserService(new SystemClock()),
         );
-        $request = self::createRequest();
 
         DB::query(table: 'log')->delete();
-        $empty_response = $controller->get($request);
+        $empty_response = $controller->get();
         $today          = date('Y-m-d');
         self::assertStringContainsString('max="' . $today . '" min="' . $today . '"', (string) $empty_response->getBody());
 
@@ -56,10 +55,14 @@ class SiteLogsTest extends TestCase
             ['log_time' => '2020-03-10 09:00:00.000000', 'log_type' => 'debug', 'log_message' => 'Earlier', 'ip_address' => '127.0.0.1'],
         ]);
 
-        $response = $controller->get($request);
+        $response = $controller->get();
 
         self::assertStringContainsString('max="2024-06-15" min="2020-03-10"', (string) $response->getBody());
         self::assertStringContainsString('name="from" value="2020-03-10"', (string) $response->getBody());
+        self::assertStringContainsString('name="to" value="2024-06-15"', (string) $response->getBody());
+
+        $response = $controller->get(from: '2025-01-01', to: '2025-02-01');
+        self::assertStringContainsString('name="from" value="2024-06-15"', (string) $response->getBody());
         self::assertStringContainsString('name="to" value="2024-06-15"', (string) $response->getBody());
     }
 }

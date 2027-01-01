@@ -28,9 +28,7 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\AdminService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
@@ -45,15 +43,9 @@ final class MergeTrees
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(Tree|null $tree1 = null, Tree|null $tree2 = null): ResponseInterface
     {
         $this->layout = 'layouts/administration';
-
-        $tree1_name = Validator::queryParams($request)->string('tree1_name', '');
-        $tree2_name = Validator::queryParams($request)->string('tree2_name', '');
-
-        $tree1 = $this->tree_service->all()->get($tree1_name);
-        $tree2 = $this->tree_service->all()->get($tree2_name);
 
         if ($tree1 !== null && $tree2 !== null && $tree1->id() !== $tree2->id()) {
             $xrefs = $this->admin_service->countCommonXrefs($tree1, $tree2);
@@ -61,7 +53,7 @@ final class MergeTrees
             $xrefs = 0;
         }
 
-        $title = I18N::translate(I18N::translate('Merge family trees'));
+        $title = I18N::translate('Merge family trees');
 
         return $this->viewResponse('admin/trees-merge', [
             'tree_list' => $this->tree_service->titles(),
@@ -134,15 +126,9 @@ final class MergeTrees
             ->whereEqual('pl_file', $source->id()));
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(Tree $tree1, Tree $tree2): ResponseInterface
     {
-        $tree1_name = Validator::parsedBody($request)->string('tree1_name');
-        $tree2_name = Validator::parsedBody($request)->string('tree2_name');
-
-        $tree1 = $this->tree_service->all()->get($tree1_name);
-        $tree2 = $this->tree_service->all()->get($tree2_name);
-
-        if ($tree1 instanceof Tree && $tree2 instanceof Tree && $tree1 !== $tree2 && $this->admin_service->countCommonXrefs($tree1, $tree2) === 0) {
+        if ($tree1->id() !== $tree2->id() && $this->admin_service->countCommonXrefs($tree1, $tree2) === 0) {
             DB::query(table: 'individuals')->insertFrom([
                 'i_file',
                 'i_id',
@@ -293,8 +279,8 @@ final class MergeTrees
             $url = route(ManageTrees::class, ['tree' => $tree2]);
         } else {
             $url = route(self::class, [
-                'tree1_name' => $tree1->name(),
-                'tree2_name' => $tree2->name(),
+                'tree1' => $tree1,
+                'tree2' => $tree2,
             ]);
         }
 

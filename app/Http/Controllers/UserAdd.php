@@ -27,10 +27,12 @@ use Fisharebest\Webtrees\Log;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
+use SensitiveParameter;
 
+use function date;
+use function redirect;
 use function route;
 
 final class UserAdd
@@ -39,32 +41,32 @@ final class UserAdd
 
     public function __construct(
         private UserService $user_service,
+        private Validate $validate,
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(string $email = '', string $real_name = '', string $username = ''): ResponseInterface
     {
         $this->layout = 'layouts/administration';
-
-        $email     = Validator::queryParams($request)->string('email', '');
-        $real_name = Validator::queryParams($request)->string('real_name', '');
-        $username  = Validator::queryParams($request)->string('username', '');
-        $title     = I18N::translate('Add a user');
 
         return $this->viewResponse('admin/users-create', [
             'email'     => $email,
             'real_name' => $real_name,
-            'title'     => $title,
+            'title'     => I18N::translate('Add a user'),
             'username'  => $username,
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
-    {
-        $username  = Validator::parsedBody($request)->string('username');
-        $real_name = Validator::parsedBody($request)->string('real_name');
-        $email     = Validator::parsedBody($request)->string('email');
-        $password  = Validator::parsedBody($request)->string('password');
+    public function post(
+        #[SensitiveParameter] string $username,
+        string $real_name,
+        string $email,
+        #[SensitiveParameter] string $password,
+    ): ResponseInterface {
+        $this->validate->notEmpty($username, 'username');
+        $this->validate->notEmpty($real_name, 'real_name');
+        $this->validate->notEmpty($email, 'email');
+        $this->validate->notEmpty($password, 'password');
 
         $errors = false;
 

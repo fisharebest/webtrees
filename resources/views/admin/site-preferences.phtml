@@ -2,17 +2,15 @@
 
 declare(strict_types=1);
 
-use Fisharebest\Webtrees\Factories\LanguageFactory;
 use Fisharebest\Webtrees\Http\Controllers\ControlPanel;
 use Fisharebest\Webtrees\Http\Controllers\SitePreferences;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Site;
 
 /**
- * @var array<string>   $all_themes
- * @var string          $data_folder
- * @var LanguageFactory $language_factory
- * @var string          $title
+ * @var array<string> $all_themes
+ * @var string        $data_folder
+ * @var string        $title
  */
 
 ?>
@@ -24,12 +22,12 @@ use Fisharebest\Webtrees\Site;
 <form method="post" action="<?= e(route(SitePreferences::class)) ?>" class="form-horizontal">
     <!-- INDEX_DIRECTORY -->
     <div class="row mb-3">
-        <label for="INDEX_DIRECTORY" class="col-sm-3 col-form-label">
+        <label for="index_directory" class="col-sm-3 col-form-label">
             <?= /* I18N: A configuration setting */
             I18N::translate('Data folder') ?>
         </label>
         <div class="col-sm-9">
-            <input type="text" class="form-control" dir="ltr" id="INDEX_DIRECTORY" name="INDEX_DIRECTORY" value="<?= e($data_folder) ?>" maxlength="255" placeholder="data/" required="required">
+            <input type="text" class="form-control" dir="ltr" id="index_directory" name="index_directory" value="<?= e($data_folder) ?>" maxlength="255" placeholder="data/" required="required">
             <div class="form-text">
                 <?= /* I18N: Help text for the "Data folder" site configuration setting */
                 I18N::translate('This folder will be used by webtrees to store media files, GEDCOM files, temporary files, etc. These files may contain private data, and should not be made available over the internet.') ?>
@@ -49,11 +47,11 @@ use Fisharebest\Webtrees\Site;
 
     <!-- TIMEZONE -->
     <div class="row mb-3">
-        <label for="TIMEZONE" class="col-sm-3 col-form-label">
+        <label for="timezone" class="col-sm-3 col-form-label">
             <?= I18N::translate('Time zone') ?>
         </label>
         <div class="col-sm-9">
-            <?= view('components/select', ['name' => 'TIMEZONE', 'selected' => Site::getPreference('TIMEZONE'), 'options' => array_combine(DateTimeZone::listIdentifiers(), DateTimeZone::listIdentifiers())]) ?>
+            <?= view('components/select', ['name' => 'timezone', 'selected' => Site::getPreference('TIMEZONE'), 'options' => array_combine(DateTimeZone::listIdentifiers(), DateTimeZone::listIdentifiers())]) ?>
             <div class="form-text">
                 <?= I18N::translate('The time zone is required for date calculations, such as knowing today’s date.') ?>
             </div>
@@ -62,12 +60,12 @@ use Fisharebest\Webtrees\Site;
 
     <!-- THEME_DIR -->
     <div class="row mb-3">
-        <label for="THEME_DIR" class="col-sm-3 col-form-label">
+        <label for="theme_dir" class="col-sm-3 col-form-label">
             <?= /* I18N: A configuration setting */
             I18N::translate('Default theme') ?>
         </label>
         <div class="col-sm-9">
-            <?= view('components/select', ['name' => 'THEME_DIR', 'selected' => Site::getPreference('THEME_DIR'), 'options' => $all_themes]) ?>
+            <?= view('components/select', ['name' => 'theme_dir', 'selected' => Site::getPreference('THEME_DIR'), 'options' => $all_themes]) ?>
             <div class="form-text">
                 <?= /* I18N: Help text for the "Default theme" site configuration setting */
                 I18N::translate('You can change the appearance of webtrees using “themes”. Each theme has a different style, layout, color scheme, etc.') ?>
@@ -77,11 +75,11 @@ use Fisharebest\Webtrees\Site;
 
     <!-- LANGUAGE -->
     <div class="row mb-3">
-        <label class="col-sm-3 col-form-label" for="LANGUAGE">
+        <label class="col-sm-3 col-form-label" for="language">
             <?= /* I18N: A configuration setting */ I18N::translate('Language') ?>
         </label>
         <div class="col-sm-9">
-            <select id="LANGUAGE" name="LANGUAGE" class="form-select">
+            <select id="language" name="language" class="form-select">
                 <?php foreach (I18N::allLanguages() as $language_tag => $endoynm) : ?>
                     <option value="<?= $language_tag ?>" <?= Site::getPreference('LANGUAGE') === $language_tag ? 'selected' : '' ?>>
                         <?= $endoynm ?>
@@ -98,7 +96,7 @@ use Fisharebest\Webtrees\Site;
     <fieldset class="row mb-3">
         <?= view('components/legend', ['label' => /* I18N: A configuration setting */ I18N::translate('Show list of family trees'), 'class' => 'col-form-label col-sm-3']) ?>
         <div class="col-sm-9">
-            <?= view('components/radios-inline', ['name' => 'ALLOW_CHANGE_GEDCOM', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) Site::getPreference('ALLOW_CHANGE_GEDCOM')]) ?>
+            <?= view('components/radios-inline', ['name' => 'allow_change_gedcom', 'options' => [I18N::translate('no'), I18N::translate('yes')], 'selected' => (int) Site::getPreference('ALLOW_CHANGE_GEDCOM')]) ?>
             <div class="form-text">
                 <?= /* I18N: Help text for the “Show list of family trees” site configuration setting */
                 I18N::translate('For websites with more than one family tree, this option will show the list of family trees in the main menu, the search pages, etc.') ?>

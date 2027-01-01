@@ -24,9 +24,8 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function array_merge;
 use function array_search;
@@ -38,6 +37,10 @@ use function uksort;
 final class ReorderMediaFiles
 {
     use ViewResponseTrait;
+
+    public function __construct(private Validate $validate)
+    {
+    }
 
     public function get(Tree $tree, Media $media): ResponseInterface
     {
@@ -59,9 +62,10 @@ final class ReorderMediaFiles
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
+    /** @param array<mixed> $order */
+    public function post(Tree $tree, Media $media, array $order = []): ResponseInterface
     {
-        $order = Validator::parsedBody($request)->list('order');
+        $this->validate->stringList($order, 'order');
 
         Auth::checkEditAccess($media);
 

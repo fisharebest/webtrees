@@ -19,9 +19,14 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Middleware;
 
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\ClientIp;
 use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Fisharebest\Webtrees\Http\Middleware\ClientIp;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Http\Server\RequestHandlerInterface;
+
+use function class_exists;
 
 #[CoversClass(ClientIp::class)]
 class ClientIpTest extends TestCase
@@ -29,5 +34,15 @@ class ClientIpTest extends TestCase
     public function testClass(): void
     {
         self::assertTrue(class_exists(ClientIp::class));
+    }
+
+    #[TestWith(['trusted_headers', ['X-Forwarded-For']])]
+    #[TestWith(['trusted_proxies', "\xff"])]
+    public function testMalformedProxySettingsAreRejected(string $name, mixed $value): void
+    {
+        $request = self::createRequest()->withAttribute($name, $value);
+
+        $this->expectException(HttpBadRequestException::class);
+        (new ClientIp())->process($request, self::createStub(RequestHandlerInterface::class));
     }
 }

@@ -29,10 +29,10 @@ use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Enums\Role;
 use Fisharebest\Webtrees\Http\Controllers\Contact;
 use Fisharebest\Webtrees\Http\Controllers\Message;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -365,8 +365,9 @@ readonly class UserService
 
     public function contactLink(User $contact_user, ServerRequestInterface $request): string
     {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->tree();
+        $user       = $attributes->user();
 
         if ($user instanceof User) {
             // Logged-in users send direct messages

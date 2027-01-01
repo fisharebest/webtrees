@@ -21,7 +21,6 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Place;
-use Fisharebest\Webtrees\Services\SearchService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 
@@ -29,11 +28,6 @@ use function view;
 
 final class TomSelectPlace extends AbstractTomSelectHandler
 {
-    public function __construct(
-        private SearchService $search_service,
-    ) {
-    }
-
     /**
      * Perform the search
      *

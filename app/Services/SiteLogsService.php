@@ -19,15 +19,9 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
-use DateInterval;
-use DateTimeImmutable;
-use DateTimeZone;
 use Fisharebest\Database\Query\QueryBuilder;
-use Fisharebest\Webtrees\Auth;
-use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Validator;
-use Psr\Http\Message\ServerRequestInterface;
+use Fisharebest\Webtrees\LogDateRange;
 
 use function addcslashes;
 
@@ -36,48 +30,27 @@ use function addcslashes;
  */
 class SiteLogsService
 {
-    /**
-     * Generate a query for filtering the changes log.
-     */
-    public function logsQuery(ServerRequestInterface $request): QueryBuilder
-    {
-        $tree     = Validator::queryParams($request)->string('tree');
-        $from     = Validator::queryParams($request)->string('from');
-        $to       = Validator::queryParams($request)->string('to');
-        $type     = Validator::queryParams($request)->string('type');
-        $text     = Validator::queryParams($request)->string('text');
-        $ip       = Validator::queryParams($request)->string('ip');
-        $username = Validator::queryParams($request)->string('username');
+    public const string NO_ASSOCIATION = '<--->';
 
+    public function logsQuery(
+        string $tree,
+        LogDateRange $dates,
+        string $type,
+        string $text,
+        string $ip,
+        string $username,
+    ): QueryBuilder {
         $query = DB::query()
             ->select(
                 'log.*',
-                DB::alias(DB::coalesce(DB::column('user_name'), DB::value('<--->')), 'user_name'),
-                DB::alias(DB::coalesce(DB::column('gedcom_name'), DB::value('<--->')), 'gedcom_name'),
+                DB::alias(DB::coalesce(DB::column('user_name'), DB::value(self::NO_ASSOCIATION)), 'user_name'),
+                DB::alias(DB::coalesce(DB::column('gedcom_name'), DB::value(self::NO_ASSOCIATION)), 'gedcom_name'),
             )
             ->from('log')
             ->leftJoin('user', ['user.user_id' => 'log.user_id'])
             ->leftJoin('gedcom', ['gedcom.gedcom_id' => 'log.gedcom_id']);
 
-        $tz  = new DateTimeZone(Auth::user()->getPreference(UserInterface::PREF_TIME_ZONE, 'UTC'));
-        $utc = new DateTimeZone('UTC');
-
-        if ($from !== '') {
-            $from_time = DateTimeImmutable::createFromFormat('!Y-m-d', $from, $tz)
-                ->setTimezone($utc)
-                ->format('Y-m-d H:i:s');
-
-            $query = $query->whereGreaterThanOrEqual('log_time', $from_time);
-        }
-
-        if ($to !== '') {
-            $to_time = DateTimeImmutable::createFromFormat('!Y-m-d', $to, $tz)
-                ->add(new DateInterval('P1D'))
-                ->setTimezone($utc)
-                ->format('Y-m-d H:i:s');
-
-            $query = $query->whereLessThan('log_time', $to_time);
-        }
+        $query = $dates->applyTo($query, 'log_time');
 
         if ($type !== '') {
             $query = $query->whereEqual('log_type', $type);
@@ -91,13 +64,13 @@ class SiteLogsService
             $query = $query->whereLike('ip_address', addcslashes($ip, '\\%_') . '%');
         }
 
-        if ($username === '<--->') {
+        if ($username === self::NO_ASSOCIATION) {
             $query = $query->whereNull('user.user_id');
         } elseif ($username !== '') {
             $query = $query->whereEqual('user_name', $username);
         }
 
-        if ($tree === '<-->') {
+        if ($tree === self::NO_ASSOCIATION) {
             $query = $query->whereNull('gedcom.gedcom_id');
         } elseif ($tree !== '') {
             $query = $query->whereEqual('gedcom_name', $tree);

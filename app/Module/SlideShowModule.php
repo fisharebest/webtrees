@@ -21,31 +21,57 @@ namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Elements\SourceMediaType;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
+use Fisharebest\Webtrees\Http\Parameters\RequestQuery;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function array_filter;
+use function array_keys;
 use function in_array;
 use function str_contains;
 use function strtolower;
+use function view;
 
 class SlideShowModule extends AbstractModule implements ModuleBlockInterface
 {
     use ModuleBlockTrait;
 
     // Show media linked to events or individuals.
-    private const string LINK_ALL   = 'all';
+    private const string LINK_ALL        = 'all';
     private const string LINK_EVENT      = 'event';
     private const string LINK_INDIVIDUAL = 'indi';
 
     // How long to show each slide (seconds)
     private const string DEFAULT_DELAY = '6';
+
+    private const array FILTER_DEFAULTS = [
+        SourceMediaType::VALUE_AUDIO       => '0',
+        SourceMediaType::VALUE_BOOK        => '1',
+        SourceMediaType::VALUE_CARD        => '1',
+        SourceMediaType::VALUE_CERTIFICATE => '1',
+        SourceMediaType::VALUE_COAT        => '1',
+        SourceMediaType::VALUE_DOCUMENT    => '1',
+        SourceMediaType::VALUE_ELECTRONIC  => '1',
+        SourceMediaType::VALUE_FICHE       => '1',
+        SourceMediaType::VALUE_FILM        => '1',
+        SourceMediaType::VALUE_MAGAZINE    => '1',
+        SourceMediaType::VALUE_MANUSCRIPT  => '1',
+        SourceMediaType::VALUE_MAP         => '1',
+        SourceMediaType::VALUE_NEWSPAPER   => '1',
+        SourceMediaType::VALUE_OTHER       => '1',
+        SourceMediaType::VALUE_PAINTING    => '1',
+        SourceMediaType::VALUE_PHOTO       => '1',
+        SourceMediaType::VALUE_TOMBSTONE   => '1',
+        SourceMediaType::VALUE_VIDEO       => '0',
+    ];
 
     // New data is normalized.  Old data may contain jpg/jpeg, tif/tiff.
     private const array SUPPORTED_FORMATS = ['BMP', 'GIF', 'JPEG', 'JPG', 'PNG', 'TIF', 'TIFF', 'WEBP'];
@@ -74,32 +100,24 @@ class SlideShowModule extends AbstractModule implements ModuleBlockInterface
         $default_start = (bool) $this->getBlockSetting($block_id, 'start');
         $default_delay = (int) $this->getBlockSetting($block_id, 'delay', self::DEFAULT_DELAY);
         $filter_links  = $this->getBlockSetting($block_id, 'filter', self::LINK_ALL);
-        $controls      = $this->getBlockSetting($block_id, 'controls', '1');
-        $start         = Validator::queryParams($request)->boolean('start', $default_start);
-        $delay         = Validator::queryParams($request)->isBetween(1, 999)->integer('delay', $default_delay);
+        $controls      = (bool) $this->getBlockSetting($block_id, 'controls', '1');
+        $query         = new RequestQuery($request);
 
-        $filter_types = [
-            $this->getBlockSetting($block_id, 'filter_audio', '0') === '1' ? SourceMediaType::VALUE_AUDIO : null,
-            $this->getBlockSetting($block_id, 'filter_book', '1') === '1' ? SourceMediaType::VALUE_BOOK : null,
-            $this->getBlockSetting($block_id, 'filter_card', '1') === '1' ? SourceMediaType::VALUE_CARD : null,
-            $this->getBlockSetting($block_id, 'filter_certificate', '1') === '1' ? SourceMediaType::VALUE_CERTIFICATE : null,
-            $this->getBlockSetting($block_id, 'filter_coat', '1') === '1' ? SourceMediaType::VALUE_COAT : null,
-            $this->getBlockSetting($block_id, 'filter_document', '1') === '1' ? SourceMediaType::VALUE_DOCUMENT : null,
-            $this->getBlockSetting($block_id, 'filter_electronic', '1') === '1' ? SourceMediaType::VALUE_ELECTRONIC : null,
-            $this->getBlockSetting($block_id, 'filter_fiche', '1') === '1' ? SourceMediaType::VALUE_FICHE : null,
-            $this->getBlockSetting($block_id, 'filter_film', '1') === '1' ? SourceMediaType::VALUE_FILM : null,
-            $this->getBlockSetting($block_id, 'filter_magazine', '1') === '1' ? SourceMediaType::VALUE_MAGAZINE : null,
-            $this->getBlockSetting($block_id, 'filter_manuscript', '1') === '1' ? SourceMediaType::VALUE_MANUSCRIPT : null,
-            $this->getBlockSetting($block_id, 'filter_map', '1') === '1' ? SourceMediaType::VALUE_MAP : null,
-            $this->getBlockSetting($block_id, 'filter_newspaper', '1') === '1' ? SourceMediaType::VALUE_NEWSPAPER : null,
-            $this->getBlockSetting($block_id, 'filter_other', '1') === '1' ? SourceMediaType::VALUE_OTHER : null,
-            $this->getBlockSetting($block_id, 'filter_painting', '1') === '1' ? SourceMediaType::VALUE_PAINTING : null,
-            $this->getBlockSetting($block_id, 'filter_photo', '1') === '1' ? SourceMediaType::VALUE_PHOTO : null,
-            $this->getBlockSetting($block_id, 'filter_tombstone', '1') === '1' ? SourceMediaType::VALUE_TOMBSTONE : null,
-            $this->getBlockSetting($block_id, 'filter_video', '0') === '1' ? SourceMediaType::VALUE_VIDEO : null,
-        ];
+        // Other blocks on the same page may use these query parameters.
+        try {
+            $start = $query->boolean('start', $default_start);
+        } catch (HttpBadRequestException) {
+            $start = $default_start;
+        }
 
-        $filter_types = array_filter($filter_types);
+        try {
+            $delay = $query->integer('delay', $default_delay);
+            (new Validate())->between($delay, 1, 999, 'delay');
+        } catch (HttpBadRequestException) {
+            $delay = $default_delay;
+        }
+
+        $filter_types = array_keys(array_filter($this->filters($block_id), static fn (string $enabled): bool => $enabled === '1'));
 
         // The type "other" includes media without a type.
         if (in_array(SourceMediaType::VALUE_OTHER, $filter_types, true)) {
@@ -212,28 +230,26 @@ class SlideShowModule extends AbstractModule implements ModuleBlockInterface
      */
     public function saveBlockConfiguration(ServerRequestInterface $request, int $block_id): void
     {
-        $this->setBlockSetting($block_id, 'filter', Validator::parsedBody($request)->string('filter'));
-        $this->setBlockSetting($block_id, 'controls', Validator::parsedBody($request)->string('controls'));
-        $this->setBlockSetting($block_id, 'start', Validator::parsedBody($request)->string('start'));
-        $this->setBlockSetting($block_id, 'delay', (string) Validator::parsedBody($request)->isBetween(1, 999)->integer('delay'));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_AUDIO), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_AUDIO, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_BOOK), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_BOOK, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_CARD), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_CARD, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_CERTIFICATE), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_CERTIFICATE, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_COAT), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_COAT, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_DOCUMENT), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_DOCUMENT, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_ELECTRONIC), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_ELECTRONIC, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_FICHE), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_FICHE, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_FILM), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_FILM, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_MAGAZINE), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_MAGAZINE, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_MANUSCRIPT), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_MANUSCRIPT, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_MAP), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_MAP, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_NEWSPAPER), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_NEWSPAPER, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_OTHER), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_OTHER, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_PAINTING), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_PAINTING, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_PHOTO), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_PHOTO, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_TOMBSTONE), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_TOMBSTONE, false));
-        $this->setBlockSetting($block_id, 'filter_' . strtolower(SourceMediaType::VALUE_VIDEO), (string) Validator::parsedBody($request)->boolean(SourceMediaType::VALUE_VIDEO, false));
+        $fields   = new RequestBody($request);
+        $validate = new Validate();
+        $filter   = $fields->string('filter');
+        $delay    = $fields->integer('delay');
+        $validate->inArray($filter, [self::LINK_ALL, self::LINK_EVENT, self::LINK_INDIVIDUAL], 'filter');
+        $validate->between($delay, 1, 999, 'delay');
+
+        $settings = [
+            'filter'   => $filter,
+            'controls' => (string) (int) $fields->boolean('controls'),
+            'start'    => (string) (int) $fields->boolean('start'),
+            'delay'    => (string) $delay,
+        ];
+        foreach (array_keys(self::FILTER_DEFAULTS) as $type) {
+            $settings['filter_' . strtolower($type)] = (string) $fields->boolean($type, false);
+        }
+
+        foreach ($settings as $name => $value) {
+            $this->setBlockSetting($block_id, $name, $value);
+        }
     }
 
     /**
@@ -246,36 +262,26 @@ class SlideShowModule extends AbstractModule implements ModuleBlockInterface
         $start    = $this->getBlockSetting($block_id, 'start', '0');
         $delay    = (int) $this->getBlockSetting($block_id, 'delay', self::DEFAULT_DELAY);
 
-        $filters = [
-            SourceMediaType::VALUE_AUDIO       => $this->getBlockSetting($block_id, 'filter_audio', '0'),
-            SourceMediaType::VALUE_BOOK        => $this->getBlockSetting($block_id, 'filter_book', '1'),
-            SourceMediaType::VALUE_CARD        => $this->getBlockSetting($block_id, 'filter_card', '1'),
-            SourceMediaType::VALUE_CERTIFICATE => $this->getBlockSetting($block_id, 'filter_certificate', '1'),
-            SourceMediaType::VALUE_COAT        => $this->getBlockSetting($block_id, 'filter_coat', '1'),
-            SourceMediaType::VALUE_DOCUMENT    => $this->getBlockSetting($block_id, 'filter_document', '1'),
-            SourceMediaType::VALUE_ELECTRONIC  => $this->getBlockSetting($block_id, 'filter_electronic', '1'),
-            SourceMediaType::VALUE_FICHE       => $this->getBlockSetting($block_id, 'filter_fiche', '1'),
-            SourceMediaType::VALUE_FILM        => $this->getBlockSetting($block_id, 'filter_film', '1'),
-            SourceMediaType::VALUE_MAGAZINE    => $this->getBlockSetting($block_id, 'filter_magazine', '1'),
-            SourceMediaType::VALUE_MANUSCRIPT  => $this->getBlockSetting($block_id, 'filter_manuscript', '1'),
-            SourceMediaType::VALUE_MAP         => $this->getBlockSetting($block_id, 'filter_map', '1'),
-            SourceMediaType::VALUE_NEWSPAPER   => $this->getBlockSetting($block_id, 'filter_newspaper', '1'),
-            SourceMediaType::VALUE_OTHER       => $this->getBlockSetting($block_id, 'filter_other', '1'),
-            SourceMediaType::VALUE_PAINTING    => $this->getBlockSetting($block_id, 'filter_painting', '1'),
-            SourceMediaType::VALUE_PHOTO       => $this->getBlockSetting($block_id, 'filter_photo', '1'),
-            SourceMediaType::VALUE_TOMBSTONE   => $this->getBlockSetting($block_id, 'filter_tombstone', '1'),
-            SourceMediaType::VALUE_VIDEO       => $this->getBlockSetting($block_id, 'filter_video', '0'),
-        ];
-
         $formats = array_filter(Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->values(), static fn (string $value): bool => $value !== '');
 
         return view('modules/random-media/config', [
             'controls' => $controls,
             'filter'   => $filter,
-            'filters'  => $filters,
+            'filters'  => $this->filters($block_id),
             'formats'  => $formats,
             'start'    => $start,
             'delay'    => $delay,
         ]);
+    }
+
+    /** @return array<string,string> */
+    private function filters(int $block_id): array
+    {
+        $filters = [];
+        foreach (self::FILTER_DEFAULTS as $type => $default) {
+            $filters[$type] = $this->getBlockSetting($block_id, 'filter_' . strtolower($type), $default);
+        }
+
+        return $filters;
     }
 }

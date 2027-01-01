@@ -21,16 +21,19 @@ namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
+use Fisharebest\Webtrees\Http\Parameters\RequestBody;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Validate;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function explode;
 use function implode;
+use function in_array;
 use function redirect;
 use function view;
 
@@ -304,13 +307,14 @@ class PrivacyPolicy extends AbstractModule implements ModuleFooterInterface, Mod
      */
     public function getFooter(ServerRequestInterface $request): string
     {
-        $tree = Validator::attributes($request)->treeOptional();
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->optionalTree();
 
         if ($tree === null) {
             return '';
         }
 
-        $user      = Validator::attributes($request)->user();
+        $user      = $attributes->user();
         $analytics = $this->analyticsModules($tree, $user);
         $needs_consent = $analytics->filter(
             static fn (ModuleAnalyticsInterface $module): bool => $module->analyticsNeedsConsent()
@@ -328,8 +332,9 @@ class PrivacyPolicy extends AbstractModule implements ModuleFooterInterface, Mod
      */
     public function getPageAction(ServerRequestInterface $request): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
+        $attributes = new RequestAttributes($request);
+        $tree       = $attributes->tree();
+        $user       = $attributes->user();
 
         $enabled_keys = $this->enabledStatementKeys();
         $all          = self::allStatements();
@@ -390,33 +395,21 @@ class PrivacyPolicy extends AbstractModule implements ModuleFooterInterface, Mod
     {
         $this->layout = 'layouts/administration';
 
+        $available   = self::allStatements();
+        $preferences = [];
+        foreach ($available as $statement) {
+            foreach ($statement['fields'] as $name) {
+                $preferences[$name] = $this->getPreference($name, $name === 'children_age' ? '16' : '');
+            }
+        }
+
         return $this->viewResponse('modules/privacy-policy/admin', [
-            'title'              => $this->title(),
-            'jurisdictions'      => self::jurisdictions(),
-            'all_statements'     => self::allStatements(),
-            'jurisdiction'       => $this->getPreference('jurisdiction', ''),
-            'enabled'            => $this->enabledStatementKeys(),
-            'controller_name'    => $this->getPreference('controller_name', ''),
-            'controller_email'   => $this->getPreference('controller_email', ''),
-            'controller_address' => $this->getPreference('controller_address', ''),
-            'impressum_name'     => $this->getPreference('impressum_name', ''),
-            'impressum_email'    => $this->getPreference('impressum_email', ''),
-            'impressum_address'  => $this->getPreference('impressum_address', ''),
-            'impressum_phone'    => $this->getPreference('impressum_phone', ''),
-            'ml_name'            => $this->getPreference('ml_name', ''),
-            'ml_email'           => $this->getPreference('ml_email', ''),
-            'ml_address'         => $this->getPreference('ml_address', ''),
-            'ml_phone'           => $this->getPreference('ml_phone', ''),
-            'ml_hosting'         => $this->getPreference('ml_hosting', ''),
-            'dpo_name'           => $this->getPreference('dpo_name', ''),
-            'dpo_email'          => $this->getPreference('dpo_email', ''),
-            'children_age'       => $this->getPreference('children_age', '16'),
-            'authority_name'     => $this->getPreference('authority_name', ''),
-            'authority_url'      => $this->getPreference('authority_url', ''),
-            'server_country'     => $this->getPreference('server_country', ''),
-            'custom_title'       => $this->getPreference('custom_title', ''),
-            'custom_body'        => $this->getPreference('custom_body', ''),
-        ]);
+            'title'          => $this->title(),
+            'jurisdictions'  => self::jurisdictions(),
+            'all_statements' => $available,
+            'jurisdiction'   => $this->getPreference('jurisdiction', ''),
+            'enabled'        => $this->enabledStatementKeys(),
+        ] + $preferences);
     }
 
     /**
@@ -424,31 +417,38 @@ class PrivacyPolicy extends AbstractModule implements ModuleFooterInterface, Mod
      */
     public function postAdminAction(ServerRequestInterface $request): ResponseInterface
     {
-        $jurisdiction = Validator::parsedBody($request)->string('jurisdiction');
-        $statements   = Validator::parsedBody($request)->array('statements');
+        $fields       = new RequestBody($request);
+        $validate     = new Validate();
+        $jurisdiction = $fields->string('jurisdiction');
+        $statements   = $fields->array('statements', []);
 
-        $this->setPreference('jurisdiction', $jurisdiction);
-        $this->setPreference('statements', implode(',', $statements));
-        $this->setPreference('controller_name', Validator::parsedBody($request)->string('controller_name'));
-        $this->setPreference('controller_email', Validator::parsedBody($request)->string('controller_email'));
-        $this->setPreference('controller_address', Validator::parsedBody($request)->string('controller_address'));
-        $this->setPreference('impressum_name', Validator::parsedBody($request)->string('impressum_name'));
-        $this->setPreference('impressum_email', Validator::parsedBody($request)->string('impressum_email'));
-        $this->setPreference('impressum_address', Validator::parsedBody($request)->string('impressum_address'));
-        $this->setPreference('impressum_phone', Validator::parsedBody($request)->string('impressum_phone'));
-        $this->setPreference('ml_name', Validator::parsedBody($request)->string('ml_name'));
-        $this->setPreference('ml_email', Validator::parsedBody($request)->string('ml_email'));
-        $this->setPreference('ml_address', Validator::parsedBody($request)->string('ml_address'));
-        $this->setPreference('ml_phone', Validator::parsedBody($request)->string('ml_phone'));
-        $this->setPreference('ml_hosting', Validator::parsedBody($request)->string('ml_hosting'));
-        $this->setPreference('dpo_name', Validator::parsedBody($request)->string('dpo_name'));
-        $this->setPreference('dpo_email', Validator::parsedBody($request)->string('dpo_email'));
-        $this->setPreference('children_age', Validator::parsedBody($request)->string('children_age'));
-        $this->setPreference('authority_name', Validator::parsedBody($request)->string('authority_name'));
-        $this->setPreference('authority_url', Validator::parsedBody($request)->string('authority_url'));
-        $this->setPreference('server_country', Validator::parsedBody($request)->string('server_country'));
-        $this->setPreference('custom_title', Validator::parsedBody($request)->string('custom_title'));
-        $this->setPreference('custom_body', Validator::parsedBody($request)->string('custom_body'));
+        if ($jurisdiction !== '') {
+            $validate->inArrayKeys($jurisdiction, self::jurisdictions(), 'jurisdiction');
+        }
+
+        $validate->stringList($statements, 'statements');
+        $available = self::allStatements();
+        foreach ($statements as $statement) {
+            $validate->inArrayKeys($statement, $available, 'statements');
+        }
+
+        $preferences = [
+            'jurisdiction' => $jurisdiction,
+            'statements'   => implode(',', $statements),
+        ];
+        foreach ($available as $statement) {
+            foreach ($statement['fields'] as $name) {
+                $preferences[$name] = $fields->string($name);
+            }
+        }
+
+        if ($preferences['children_age'] !== '' || in_array('children', $statements, true)) {
+            $validate->between($fields->integer('children_age'), 13, 18, 'children_age');
+        }
+
+        foreach ($preferences as $name => $value) {
+            $this->setPreference($name, $value);
+        }
 
         $message = I18N::translate('The preferences for the module “%s” have been updated.', $this->title());
         FlashMessages::addMessage($message, 'success');

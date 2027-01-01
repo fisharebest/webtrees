@@ -146,7 +146,8 @@ use Fisharebest\Collection\Collection;
                         <?php endif ?>
                     </th>
                     <td class="text-center" data-sort="<?= $module->isEnabled() ?>">
-                        <?= view('components/checkbox', ['label' => '', 'name' => 'status-' . $module->name(), 'checked' => $module->isEnabled()]) ?>
+                        <?= view('components/checkbox', ['label' => '', 'name' => 'enabled[]', 'value' => $module->name(), 'checked' => $module->isEnabled()]) ?>
+                        <input type="hidden" name="modules[]" value="<?= e($module->name()) ?>">
                     </td>
                     <td>
                         <?= $module instanceof ModuleCustomInterface ? $module->customTranslations(I18N::languageTag())[$module->description()] ?? $module->description() : $module->description() ?>

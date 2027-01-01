@@ -29,39 +29,39 @@ use Fisharebest\Webtrees\Tree;
 
 <form method="post" class="wt-page-options wt-page-options-fan-chart d-print-none">
     <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="individual">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="new_individual">
             <?= I18N::translate('Individual') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-individual', ['name' => 'individual', 'individual' => $individual, 'tree' => $tree, 'required' => true]) ?>
+            <?= view('components/select-individual', ['name' => 'new_individual', 'individual' => $individual, 'tree' => $tree, 'required' => true]) ?>
         </div>
     </div>
 
     <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="style">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="new_style">
             <?= I18N::translate('Layout') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select', ['name' => 'style', 'selected' => $style, 'options' => $styles]) ?>
+            <?= view('components/select', ['name' => 'new_style', 'selected' => $style, 'options' => $styles]) ?>
         </div>
     </div>
 
     <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="generations">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="new_generations">
             <?= I18N::translate('Generations') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-number', ['name' => 'generations', 'selected' => $generations, 'options' => range($minimum_generations, $maximum_generations)]) ?>
+            <?= view('components/select-number', ['name' => 'new_generations', 'selected' => $generations, 'options' => range($minimum_generations, $maximum_generations)]) ?>
         </div>
     </div>
 
     <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="width">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="new_width">
             <?= I18N::translate('Zoom') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
             <div class="input-group">
-                <input class="form-control" id="width" max="<?= $maximum_width ?>" min="<?= $minimum_width ?>" name="width" required="required" type="number" value="<?= $width ?>">
+                <input class="form-control" id="new_width" max="<?= $maximum_width ?>" min="<?= $minimum_width ?>" name="new_width" required="required" type="number" value="<?= $width ?>">
                 <span class="input-group-text">%</span>
             </div>
         </div>

@@ -20,14 +20,60 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
 use Fisharebest\Webtrees\Http\Controllers\PendingChanges;
+use Fisharebest\Webtrees\Http\Controllers\TreePage;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
+use Fisharebest\Webtrees\Http\Middleware\InvokeController;
+use Fisharebest\Webtrees\Http\Routing\Route;
+use Fisharebest\Webtrees\Module\ModuleThemeInterface;
+use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
+use Psr\Http\Server\RequestHandlerInterface;
+
+use function e;
+use function route;
 
 #[CoversClass(PendingChanges::class)]
 class PendingChangesTest extends TestCase
 {
-    public function testClass(): void
+    private Tree $tree;
+
+    /** @param array<string,string> $query */
+    private function get(array $query = []): string
     {
-        self::assertTrue(class_exists(PendingChanges::class));
+        $request = self::createRequest(query: $query, attributes: ['tree' => $this->tree])
+            ->withAttribute('route', new Route('/', PendingChanges::class));
+
+        return (string) Registry::container()->get(InvokeController::class)->process($request, self::createStub(RequestHandlerInterface::class))->getBody();
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        self::createDatabase();
+        $this->tree = Registry::container()->get(TreeService::class)->create('family', 'Family');
+    }
+
+    public function testContinueLink(): void
+    {
+        Registry::container()->set(ModuleThemeInterface::class, self::createStub(ModuleThemeInterface::class));
+        $default = route(TreePage::class, ['tree' => $this->tree]);
+        $url     = 'https://webtrees.test/previous';
+
+        self::assertStringContainsString('href="' . e($default) . '"', $this->get());
+        self::assertStringContainsString('href="' . $url . '"', $this->get(['url' => $url]));
+    }
+
+    /** @param array<string,string> $query */
+    #[TestWith([['n' => '0']])]
+    #[TestWith([['n' => '-1']])]
+    #[TestWith([['url' => 'https://other.example/']])]
+    public function testInvalidFilters(array $query): void
+    {
+        $this->expectException(HttpBadRequestException::class);
+        $this->get($query);
     }
 }

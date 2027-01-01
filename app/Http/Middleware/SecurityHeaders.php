@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Middleware;
 
-use Fisharebest\Webtrees\Validator;
+use Fisharebest\Webtrees\Http\Parameters\RequestAttributes;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -46,9 +46,9 @@ class SecurityHeaders implements MiddlewareInterface
             }
         }
 
-        $base_url = Validator::attributes($request)->string('base_url');
+        $base_url = (new RequestAttributes($request))->baseUrl();
 
-        if (str_starts_with($base_url, 'https://') && $response->getHeader('Strict-Transport-Security') === []) {
+        if ($base_url->getScheme() === 'https' && $response->getHeader('Strict-Transport-Security') === []) {
             $response = $response->withHeader('Strict-Transport-Security', 'max-age=31536000');
         }
 

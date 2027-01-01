@@ -20,16 +20,15 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Module;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 class SourceListModule extends AbstractModule implements ModuleListInterface
 {
@@ -94,11 +93,8 @@ class SourceListModule extends AbstractModule implements ModuleListInterface
             ->exists();
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(Tree $tree, UserInterface $user): ResponseInterface
     {
-        $tree = Validator::attributes($request)->tree();
-        $user = Validator::attributes($request)->user();
-
         Auth::checkComponentAccess($this, ModuleListInterface::class, $tree, $user);
 
         $sources = DB::query()

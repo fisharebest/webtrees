@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit\Http\Controllers;
 
-use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Factories\FamilyFactory;
 use Fisharebest\Webtrees\Family;
@@ -28,20 +27,13 @@ use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\TreeService;
-use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(RedirectFamilyPhp::class)]
-class RedirectFamilyPhpTest extends TestCase
+class RedirectFamilyPhpTest extends AbstractRecordRedirectTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-        self::createDatabase();
-    }
-
     public function testRedirect(): void
     {
         $tree = self::createStub(Tree::class);
@@ -69,11 +61,7 @@ class RedirectFamilyPhpTest extends TestCase
 
         Registry::familyFactory($family_factory);
 
-        $controller = new RedirectFamilyPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'famid' => 'X123']);
-
-        $response = $controller->get($request);
+        $response = $this->redirect(RedirectFamilyPhp::class, $tree_service, ['ged' => 'tree1', 'famid' => 'X123']);
 
         self::assertSame(HttpStatusCode::MovedPermanently->value, $response->getStatusCode());
         self::assertSame('https://www.example.com', $response->getHeaderLine('Location'));
@@ -89,25 +77,27 @@ class RedirectFamilyPhpTest extends TestCase
             ->method('all')
             ->willReturn(new Collection(['tree1' => $tree]));
 
-        $controller = new RedirectFamilyPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1', 'famid' => 'X123']);
-
         $this->expectException(HttpGoneException::class);
 
-        $controller->get($request);
+        $this->redirect(RedirectFamilyPhp::class, $tree_service, ['ged' => 'tree1', 'famid' => 'X123']);
+    }
+
+    public function testInvalidXrefParameter(): void
+    {
+        $tree_service = $this->createMock(TreeService::class);
+        $tree_service->expects($this->never())->method('all');
+
+        $this->expectException(HttpBadRequestException::class);
+
+        $this->redirect(RedirectFamilyPhp::class, $tree_service, ['famid' => 'not an xref']);
     }
 
     public function testMissingXrefParameter(): void
     {
         $tree_service = self::createStub(TreeService::class);
 
-        $controller = new RedirectFamilyPhp($tree_service);
-
-        $request = self::createRequest(HttpRequestMethod::GET->value, ['ged' => 'tree1']);
-
         $this->expectException(HttpBadRequestException::class);
 
-        $controller->get($request);
+        $this->redirect(RedirectFamilyPhp::class, $tree_service, ['ged' => 'tree1']);
     }
 }

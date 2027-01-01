@@ -265,6 +265,7 @@ use InvalidArgumentException;
 use Psr\Http\Server\MiddlewareInterface;
 use Throwable;
 
+use function array_keys;
 use function basename;
 use function dirname;
 use function glob;
@@ -315,10 +316,10 @@ class ModuleService
 
     // Components that are displayed in a particular order
     private const array COMPONENTS_WITH_SORT = [
-        ModuleFooterInterface::class,
-        ModuleMenuInterface::class,
-        ModuleSidebarInterface::class,
-        ModuleTabInterface::class,
+        ModuleFooterInterface::class  => 'footer_order',
+        ModuleMenuInterface::class    => 'menu_order',
+        ModuleSidebarInterface::class => 'sidebar_order',
+        ModuleTabInterface::class     => 'tab_order',
     ];
 
     // Array keys are module names, and should match module names from earlier versions of webtrees.
@@ -898,11 +899,16 @@ class ModuleService
         return new Collection(self::COMPONENTS_WITH_ACCESS);
     }
 
+    public function componentOrderColumn(string $interface): string|null
+    {
+        return self::COMPONENTS_WITH_SORT[$interface] ?? null;
+    }
+
     /**
      * @return Collection<string>
      */
     public function componentsWithOrder(): Collection
     {
-        return new Collection(self::COMPONENTS_WITH_SORT);
+        return new Collection(array_keys(self::COMPONENTS_WITH_SORT));
     }
 }

@@ -22,15 +22,16 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Exceptions\HttpGoneException;
 use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Report\ReportDestination;
+use Fisharebest\Webtrees\Report\ReportFormat;
+use Fisharebest\Webtrees\Report\ReportOptions;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Site;
-use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function basename;
 use function dirname;
+use function route;
 
 final class RedirectReportEnginePhp
 {
@@ -39,28 +40,33 @@ final class RedirectReportEnginePhp
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $ged    = Validator::queryParams($request)->string('ged', Site::getPreference('DEFAULT_GEDCOM'));
-        $action = Validator::queryParams($request)->string('action', '');
-        $report = Validator::queryParams($request)->string('report');
-        $tree   = $this->tree_service->all()->get($ged);
-
-        if ($tree instanceof Tree && $action === 'run') {
-            $params = [
-                'report'   => basename(dirname($report)),
-                'tree'     => $tree,
-                'varnames' => Validator::queryParams($request)->list('varnames'),
-                'vars'     => Validator::queryParams($request)->array('vars'),
-            ];
-
-            $url = route(ReportGenerate::class, $params);
-
-            return Registry::responseFactory()
-                ->redirectUrl($url, HttpStatusCode::MovedPermanently)
-                ->withHeader('Link', '<' . $url . '>; rel="canonical"');
+    /**
+     * @param array<mixed> $varnames
+     * @param array<mixed> $vars
+     */
+    public function get(
+        string $report,
+        string|null $ged = null,
+        string $action = '',
+        ReportFormat $format = ReportFormat::Pdf,
+        ReportDestination $destination = ReportDestination::View,
+        array $varnames = [],
+        array $vars = [],
+    ): ResponseInterface {
+        if ($action !== 'run') {
+            throw new HttpGoneException();
         }
 
-        throw new HttpGoneException();
+        $tree    = $this->tree_service->all()->get($ged ?? Site::getPreference('DEFAULT_GEDCOM')) ?? throw new HttpGoneException();
+        $options = new ReportOptions($format, $destination, $varnames, $vars);
+
+        $url = route(ReportGenerate::class, [
+            'report' => basename(dirname($report)),
+            'tree'   => $tree,
+        ] + $options->parameters());
+
+        return Registry::responseFactory()
+            ->redirectUrl($url, HttpStatusCode::MovedPermanently)
+            ->withHeader('Link', '<' . $url . '>; rel="canonical"');
     }
 }

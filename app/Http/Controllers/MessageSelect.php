@@ -19,21 +19,28 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\Http\LocalUrl;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
+
+use function redirect;
+use function route;
 
 final class MessageSelect
 {
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
-    {
+    public function post(
+        Tree $tree,
+        string $to,
+        string $body = '',
+        string $subject = '',
+        LocalUrl|null $url = null,
+    ): ResponseInterface {
         return redirect(route(Message::class, [
-            'body'    => Validator::parsedBody($request)->string('body', ''),
-            'subject' => Validator::parsedBody($request)->string('subject', ''),
-            'to'      => Validator::parsedBody($request)->string('to', ''),
+            'body'    => $body,
+            'subject' => $subject,
+            'to'      => $to,
             'tree'    => $tree,
-            'url'     => Validator::parsedBody($request)->string('url', ''),
+            'url'     => $url,
         ]));
     }
 }
