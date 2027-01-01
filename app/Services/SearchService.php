@@ -542,11 +542,11 @@ class SearchService
         }
 
         foreach (array_unique($indi_dates) as $indi_date) {
-            $query = $query->join('date_' . $indi_date, ['date_' . $indi_date . '.d_file' => 'i_file', 'date_' . $indi_date . '.d_gid' => 'i_id']);
+            $query = $query->join('dates AS date_' . $indi_date, ['date_' . $indi_date . '.d_file' => 'i_file', 'date_' . $indi_date . '.d_gid' => 'i_id']);
         }
 
         foreach (array_unique($fam_dates) as $fam_date) {
-            $query = $query->join('date_' . $fam_date, ['date_' . $fam_date . '.d_file' => 'f_file', 'date_' . $fam_date . '.d_gid' => 'f_id']);
+            $query = $query->join('dates AS date_' . $fam_date, ['date_' . $fam_date . '.d_file' => 'f_file', 'date_' . $fam_date . '.d_gid' => 'f_id']);
         }
 
         foreach ($fields as $field_name => $field_value) {
