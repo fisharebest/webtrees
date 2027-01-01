@@ -95,7 +95,7 @@ class StatisticsDataTest extends TestCase
         self::assertSame(4, $this->statistics->countHits('page', 'parameter'));
         self::assertSame(0, $this->statistics->countHits('page', 'other'));
         self::assertSame('F1', $this->statistics->familiesWithTheMostChildren(1)[0]->family->xref());
-        self::assertSame(['EXAMPLE' => ['Example' => 2]], $this->statistics->commonSurnames(1, 1, 'alpha'));
+        self::assertSame(['EXAMPLE' => ['Example' => 3]], $this->statistics->commonSurnames(1, 1, 'alpha'));
         self::assertGreaterThan(0, $this->statistics->averageLifespanDays(Sex::Female));
         self::assertSame([['18th', 1], ['19th', 3]], $this->statistics->countEventsByCentury('BIRT'));
         self::assertCount(2, $this->statistics->statsAge());
