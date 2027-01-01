@@ -24,10 +24,8 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Submission;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -35,10 +33,8 @@ final class SubmissionPage
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree, Submission $submission): ResponseInterface
+    public function get(Tree $tree, Submission $submission, string $slug = ''): ResponseInterface
     {
-        $slug = Validator::attributes($request)->string('slug', '');
-
         if (Registry::slugFactory()->make($submission) !== $slug) {
             return redirect($submission->url(), HttpStatusCode::MovedPermanently);
         }

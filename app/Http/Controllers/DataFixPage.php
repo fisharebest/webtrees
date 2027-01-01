@@ -24,9 +24,7 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Module\ModuleDataFixInterface;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function e;
 use function redirect;
@@ -41,7 +39,7 @@ final class DataFixPage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, string $data_fix): ResponseInterface
     {
         $data_fixes = $this->module_service->findByInterface(ModuleDataFixInterface::class, false, true);
 
@@ -49,8 +47,7 @@ final class DataFixPage
             return redirect(route('control-panel'));
         }
 
-        $data_fix = Validator::attributes($request)->string('data_fix', '');
-        $module   = $this->module_service->findByName($data_fix);
+        $module = $this->module_service->findByName($data_fix);
 
         $this->layout = 'layouts/administration';
 

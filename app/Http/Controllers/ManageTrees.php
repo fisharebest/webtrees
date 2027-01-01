@@ -26,9 +26,7 @@ use Fisharebest\Webtrees\Services\AdminService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 final class ManageTrees
 {
@@ -40,11 +38,9 @@ final class ManageTrees
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(Tree|null $tree): ResponseInterface
     {
         $this->layout = 'layouts/administration';
-
-        $tree = Validator::attributes($request)->treeOptional();
 
         $multiple_tree_threshold = $this->admin_service->multipleTreeThreshold();
         $gedcom_file_count       = $this->admin_service->gedcomFiles(Registry::filesystem()->data())->count();

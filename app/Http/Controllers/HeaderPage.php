@@ -24,10 +24,8 @@ use Fisharebest\Webtrees\Header;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -35,10 +33,8 @@ final class HeaderPage
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree, Header $header): ResponseInterface
+    public function get(Tree $tree, Header $header, string $slug = ''): ResponseInterface
     {
-        $slug = Validator::attributes($request)->string('slug', '');
-
         if (Registry::slugFactory()->make($header) !== $slug) {
             return redirect($header->url(), HttpStatusCode::MovedPermanently);
         }

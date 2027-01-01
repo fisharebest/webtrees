@@ -39,7 +39,7 @@ final class EditRawFact
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user, string $fact_id): ResponseInterface
     {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
@@ -47,8 +47,7 @@ final class EditRawFact
 
         Auth::checkEditAccess($record);
 
-        $fact_id = Validator::attributes($request)->string('fact_id');
-        $title   = I18N::translate('Edit the raw GEDCOM') . ' - ' . $record->fullName();
+        $title = I18N::translate('Edit the raw GEDCOM') . ' - ' . $record->fullName();
 
         $fact = $record->facts([], false, null, true)
             ->first(static fn (Fact $fact): bool => $fact->id() === $fact_id);
@@ -65,7 +64,7 @@ final class EditRawFact
         return redirect($record->url());
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user, string $fact_id): ResponseInterface
     {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
@@ -73,8 +72,7 @@ final class EditRawFact
 
         Auth::checkEditAccess($record);
 
-        $fact_id = Validator::attributes($request)->string('fact_id');
-        $gedcom  = Validator::parsedBody($request)->string('gedcom');
+        $gedcom = Validator::parsedBody($request)->string('gedcom');
 
         // Cleanup the client’s bad editing?
         $gedcom = preg_replace('/[\r\n]+/', "\n", $gedcom); // Empty lines

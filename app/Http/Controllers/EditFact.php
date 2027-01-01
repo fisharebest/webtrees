@@ -46,10 +46,8 @@ final class EditFact
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user, string $fact_id): ResponseInterface
     {
-        $fact_id = Validator::attributes($request)->string('fact_id');
-
         Auth::checkEditAccess($record);
 
         // Find the fact to edit
@@ -74,10 +72,8 @@ final class EditFact
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, string $fact_id): ResponseInterface
     {
-        $fact_id = Validator::attributes($request)->string('fact_id');
-
         Auth::checkEditAccess($record);
 
         $keep_chan = Validator::parsedBody($request)->boolean('keep_chan', false);

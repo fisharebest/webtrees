@@ -51,9 +51,8 @@ final class Account
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(Tree|null $tree): ResponseInterface
     {
-        $tree = Validator::attributes($request)->treeOptional();
         if ($tree instanceof Tree) {
             $my_individual_record = Registry::individualFactory()->make($tree->getUserPreference($this->user, UserInterface::PREF_TREE_ACCOUNT_XREF), $tree);
             $default_individual   = Registry::individualFactory()->make($tree->getUserPreference($this->user, UserInterface::PREF_TREE_DEFAULT_XREF), $tree);
@@ -80,9 +79,8 @@ final class Account
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree|null $tree): ResponseInterface
     {
-        $tree = Validator::attributes($request)->treeOptional();
         assert($this->user instanceof User);
 
         $contact_method = Validator::parsedBody($request)->string('contact-method');

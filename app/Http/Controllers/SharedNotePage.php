@@ -26,9 +26,7 @@ use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\SharedNote;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -42,10 +40,8 @@ final class SharedNotePage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, SharedNote $shared_note): ResponseInterface
+    public function get(Tree $tree, SharedNote $shared_note, string $slug = ''): ResponseInterface
     {
-        $slug = Validator::attributes($request)->string('slug', '');
-
         if (Registry::slugFactory()->make($shared_note) !== $slug) {
             return redirect($shared_note->url(), HttpStatusCode::MovedPermanently);
         }

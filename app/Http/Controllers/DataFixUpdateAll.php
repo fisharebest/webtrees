@@ -53,10 +53,9 @@ final class DataFixUpdateAll
         $this->module_service   = $module_service;
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, string $data_fix): ResponseInterface
     {
-        $data_fix = Validator::attributes($request)->string('data_fix', '');
-        $module   = $this->module_service->findByName($data_fix);
+        $module = $this->module_service->findByName($data_fix);
         assert($module instanceof ModuleDataFixInterface);
 
         $params = $request->getQueryParams();

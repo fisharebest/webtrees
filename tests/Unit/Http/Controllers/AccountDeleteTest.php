@@ -34,10 +34,8 @@ class AccountDeleteTest extends TestCase
         $user         = self::createStub(UserInterface::class);
         $user_service = self::createStub(UserService::class);
 
-        $request = self::createRequest();
-
         $controller = new AccountDelete($user, $user_service);
-        $response   = $controller->post($request);
+        $response   = $controller->post(null);
 
         self::assertSame(HttpStatusCode::Found->value, $response->getStatusCode());
     }

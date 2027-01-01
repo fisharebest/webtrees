@@ -62,7 +62,9 @@ class EditRawGedcomTest extends TestCase
         if ($method === HttpRequestMethod::GET && $handler instanceof EditRawRecord) {
             $handler->get($tree, $record, $user);
         } elseif ($method === HttpRequestMethod::GET) {
-            $handler->get($request, $tree, $record, $user);
+            $handler->get($request, $tree, $record, $user, 'fact-id');
+        } elseif ($handler instanceof EditRawFact) {
+            $handler->post($request, $tree, $record, $user, 'fact-id');
         } else {
             $handler->post($request, $tree, $record, $user);
         }

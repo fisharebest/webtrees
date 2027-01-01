@@ -66,11 +66,9 @@ class DataFixDataTest extends TestCase
             'search-for' => 'DOE',
             'method'     => 'exact',
             'case'       => '',
-        ])
-            ->withAttribute('tree', $tree)
-            ->withAttribute('data_fix', 'fix-search-and-replace');
+        ])->withAttribute('tree', $tree);
 
-        $response = $controller->post($request, $tree);
+        $response = $controller->post($request, $tree, 'fix-search-and-replace');
 
         self::assertSame(HttpStatusCode::OK->value, $response->getStatusCode());
 

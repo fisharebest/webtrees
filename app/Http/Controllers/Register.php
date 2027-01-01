@@ -36,6 +36,7 @@ use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Site;
 use Fisharebest\Webtrees\SiteUser;
+use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -59,11 +60,9 @@ final class Register
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(Tree|null $tree): ResponseInterface
     {
         $this->checkRegistrationAllowed();
-
-        $tree = Validator::attributes($request)->treeOptional();
 
         $comments = Session::get('register_comments');
         $comments = is_string($comments) ? $comments : '';
@@ -93,11 +92,10 @@ final class Register
         ]);
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree|null $tree): ResponseInterface
     {
         $this->checkRegistrationAllowed();
 
-        $tree     = Validator::attributes($request)->treeOptional();
         $comments = Validator::parsedBody($request)->string('comments');
         $email    = Validator::parsedBody($request)->string('email');
         $password = Validator::parsedBody($request)->string('password');

@@ -26,9 +26,7 @@ use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Module\ModuleBlockInterface;
 use Fisharebest\Webtrees\Module\ModuleInterface;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Fisharebest\Collection\Collection;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function is_numeric;
 use function is_object;
@@ -47,11 +45,8 @@ class HomePageService
     /**
      * Load a tree block.
      */
-    public function treeBlock(ServerRequestInterface $request): ModuleBlockInterface
+    public function treeBlock(Tree $tree, int $block_id): ModuleBlockInterface
     {
-        $tree     = Validator::attributes($request)->tree();
-        $block_id = Validator::attributes($request)->integer('block_id');
-
         $block = DB::query()
             ->select('*')
             ->from('block')
@@ -74,10 +69,8 @@ class HomePageService
     /**
      * Load a user block.
      */
-    public function userBlock(ServerRequestInterface $request, UserInterface $user): ModuleBlockInterface
+    public function userBlock(UserInterface $user, int $block_id): ModuleBlockInterface
     {
-        $block_id = Validator::attributes($request)->integer('block_id');
-
         $block = DB::query()
             ->select('*')
             ->from('block')

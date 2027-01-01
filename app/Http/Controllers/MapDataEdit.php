@@ -41,11 +41,10 @@ final class MapDataEdit
     ) {
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(ServerRequestInterface $request, int $location_id): ResponseInterface
     {
         $this->layout = 'layouts/administration';
 
-        $location_id = Validator::attributes($request)->integer('location_id');
         $location    = $this->map_data_service->findById($location_id);
         $default_url = route(MapDataList::class, ['parent_id' => $location->parent()->id()]);
         $url         = Validator::queryParams($request)->isLocalUrl()->string('url', $default_url);

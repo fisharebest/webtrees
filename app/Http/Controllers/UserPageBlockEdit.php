@@ -24,7 +24,6 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\HomePageService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -41,11 +40,9 @@ final class UserPageBlockEdit
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, int $block_id): ResponseInterface
     {
-        $block_id = Validator::attributes($request)->integer('block_id');
-
-        $block = $this->home_page_service->userBlock($request, $this->user);
+        $block = $this->home_page_service->userBlock($this->user, $block_id);
         $title = $block->title() . ' — ' . I18N::translate('Preferences');
 
         return $this->viewResponse('modules/edit-block-config', [
@@ -58,11 +55,9 @@ final class UserPageBlockEdit
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, int $block_id): ResponseInterface
     {
-        $block_id = Validator::attributes($request)->integer('block_id');
-
-        $block = $this->home_page_service->userBlock($request, $this->user);
+        $block = $this->home_page_service->userBlock($this->user, $block_id);
         $block->saveBlockConfiguration($request, $block_id);
 
         return redirect(route(UserPage::class, ['tree' => $tree]));

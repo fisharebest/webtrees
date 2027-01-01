@@ -51,10 +51,8 @@ final class EditMediaFile
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
+    public function get(Tree $tree, Media $media, string $fact_id): ResponseInterface
     {
-        $fact_id = Validator::attributes($request)->string('fact_id');
-
         foreach ($media->mediaFiles() as $media_file) {
             if ($media_file->factId() === $fact_id) {
                 $media_types = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->values();
@@ -73,11 +71,10 @@ final class EditMediaFile
         return response('', HttpStatusCode::NotFound);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Media $media, string $fact_id): ResponseInterface
     {
         Auth::checkEditAccess($media);
 
-        $fact_id  = Validator::attributes($request)->string('fact_id');
         $folder   = Validator::parsedBody($request)->string('folder');
         $new_file = Validator::parsedBody($request)->string('new_file');
         $remote   = Validator::parsedBody($request)->string('remote');

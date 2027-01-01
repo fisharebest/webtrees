@@ -26,7 +26,6 @@ use Fisharebest\Webtrees\Services\DataFixService;
 use Fisharebest\Webtrees\Services\DatatablesService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -53,10 +52,9 @@ final class DataFixData
         $this->datatables_service = $datatables_service;
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, string $data_fix): ResponseInterface
     {
-        $data_fix = Validator::attributes($request)->string('data_fix', '');
-        $module   = $this->module_service->findByName($data_fix);
+        $module = $this->module_service->findByName($data_fix);
         assert($module instanceof ModuleDataFixInterface);
 
         $params  = (array) $request->getParsedBody();

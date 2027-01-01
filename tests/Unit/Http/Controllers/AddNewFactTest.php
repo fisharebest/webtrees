@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Http\Controllers\AddNewFact;
 use Fisharebest\Webtrees\Http\Controllers\EditFact;
+use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Module\ModuleTabInterface;
 use Fisharebest\Webtrees\Module\WebtreesTheme;
 use Fisharebest\Webtrees\Services\GedcomEditService;
@@ -66,14 +67,14 @@ class AddNewFactTest extends TestCase
         $individual = $tree->createIndividual("0 @@ INDI\n1 NAME Jane /Smith/");
         $attributes = ['tree' => $tree, 'record' => $individual->xref()];
         $url        = $individual->url() . '#tab-notes';
-        $request    = self::createRequest(query: ['url' => $url], attributes: $attributes + ['fact' => 'NOTE']);
+        $request    = self::createRequest(query: ['url' => $url], attributes: $attributes);
         $tab        = $this->modules->findByName('notes');
         self::assertInstanceOf(ModuleTabInterface::class, $tab);
         $link = route(AddNewFact::class, ['tree' => $tree, 'record' => $individual, 'fact' => 'NOTE', 'url' => $url]);
         self::assertStringContainsString(e($link), $tab->getTabContent($individual));
 
         $service = new GedcomEditService();
-        $html    = (string) (new AddNewFact($this->user, $service))->get($request, $tree, $individual)->getBody();
+        $html    = (string) (new AddNewFact($this->user, $service))->get($request, $tree, $individual, 'NOTE')->getBody();
         self::assertStringContainsString('name="url" value="' . e($url) . '"', $html);
         self::assertStringContainsString('href="' . e($url) . '"', $html);
 
@@ -82,8 +83,8 @@ class AddNewFactTest extends TestCase
             'tags'   => ['NOTE'],
             'values' => ['A note'],
             'url'    => $url,
-        ], attributes: $attributes + ['fact_id' => 'new']);
-        $response = (new EditFact($service, $this->modules))->post($request, $tree, $individual);
+        ], attributes: $attributes);
+        $response = (new EditFact($service, $this->modules))->post($request, $tree, $individual, 'new');
         self::assertSame($url, $response->getHeaderLine('Location'));
     }
 
@@ -103,6 +104,15 @@ class AddNewFactTest extends TestCase
         }
     }
 
+    public function testInvalidFactTagIsRejected(): void
+    {
+        $individual = $this->tree->createIndividual("0 @@ INDI\n1 NAME Jane /Smith/");
+        $controller = new AddNewFact($this->user, new GedcomEditService());
+
+        $this->expectException(HttpBadRequestException::class);
+        $controller->get(self::createRequest(), $this->tree, $individual, 'NOT A TAG');
+    }
+
     public function testOccupationGroupsOnlyEmptyOptionalFields(): void
     {
         Site::setPreference('HIDE_ADDR_EMAIL', '1');
@@ -110,8 +120,8 @@ class AddNewFactTest extends TestCase
         $individual = $tree->createIndividual("0 @@ INDI\n1 NAME Jane /Smith/\n1 OCCU Weaver\n2 ADDR\n3 CITY Leeds\n2 EMAIL jane@example.com");
         $attributes = ['tree' => $tree, 'record' => $individual->xref()];
         $service    = new GedcomEditService();
-        $request    = self::createRequest(attributes: $attributes + ['fact' => 'OCCU']);
-        $html       = (string) (new AddNewFact($this->user, $service))->get($request, $tree, $individual)->getBody();
+        $request    = self::createRequest(attributes: $attributes);
+        $html       = (string) (new AddNewFact($this->user, $service))->get($request, $tree, $individual, 'OCCU')->getBody();
 
         self::assertStringNotContainsString('Edit with all GEDCOM tags', $html);
         self::assertStringNotContainsString('name="tags[]" value="EMAIL"', $html);
@@ -121,8 +131,7 @@ class AddNewFactTest extends TestCase
 
         $fact = $individual->facts(['OCCU'])->first();
         self::assertNotNull($fact);
-        $request = self::createRequest(attributes: $attributes + ['fact_id' => $fact->id()]);
-        $html    = (string) (new EditFact($service, $this->modules))->get($request, $tree, $individual, $this->user)->getBody();
+        $html = (string) (new EditFact($service, $this->modules))->get($request, $tree, $individual, $this->user, $fact->id())->getBody();
 
         self::assertStringNotContainsString('-OCCU-ADDR" hidden disabled>', $html);
         self::assertStringNotContainsString('-OCCU-ADDR-CITY" hidden disabled>', $html);
@@ -136,10 +145,10 @@ class AddNewFactTest extends TestCase
         $individual = $this->tree->createIndividual("0 @@ INDI\n1 NAME Jane /Smith/");
         $request    = self::createRequest(
             query: ['include_hidden' => '1'],
-            attributes: ['tree' => $this->tree, 'record' => $individual->xref(), 'fact' => 'OCCU'],
+            attributes: ['tree' => $this->tree, 'record' => $individual->xref()],
         );
 
-        $html = (string) (new AddNewFact($this->user, new GedcomEditService()))->get($request, $this->tree, $individual)->getBody();
+        $html = (string) (new AddNewFact($this->user, new GedcomEditService()))->get($request, $this->tree, $individual, 'OCCU')->getBody();
 
         self::assertStringNotContainsString('data-wt-optional-fields', $html);
         self::assertStringContainsString('name="tags[]" value="ADDR"', $html);

@@ -62,7 +62,7 @@ class RegisterTest extends TestCase
             'username' => 'new-user',
         ]);
 
-        $controller->post($request);
+        $controller->post($request, null);
 
         self::assertSame('Please enter a valid email address.', FlashMessages::getMessages()[0]->text);
         self::assertNull($user_service->findByUserName('new-user'));
@@ -117,7 +117,7 @@ class RegisterTest extends TestCase
             ['tree' => $tree],
         );
 
-        $controller->post($request);
+        $controller->post($request, $tree);
     }
 
     public function testStoredEmailIsEscapedInRegistrationAndMessages(): void

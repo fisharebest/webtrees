@@ -61,12 +61,12 @@ class HomePageServiceTest extends TestCase
             'block_id' => 102, 'user_id' => $user->id(), 'block_order' => 1, 'module_name' => 'test-block',
         ]);
 
-        self::assertSame($block, $service->treeBlock(self::createRequest(attributes: ['tree' => $tree, 'block_id' => '101'])));
-        self::assertSame($block, $service->userBlock(self::createRequest(attributes: ['block_id' => '102']), $user));
+        self::assertSame($block, $service->treeBlock($tree, 101));
+        self::assertSame($block, $service->userBlock($user, 102));
         self::assertSame($block, $service->getBlockModule($tree, 101));
 
         $this->expectException(HttpNotFoundException::class);
-        $service->treeBlock(self::createRequest(attributes: ['tree' => $tree, 'block_id' => '102']));
+        $service->treeBlock($tree, 102);
     }
 
     public function testListsAndUpdatesOnlyMatchingBlocks(): void

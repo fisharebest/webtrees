@@ -26,9 +26,7 @@ use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Source;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -42,10 +40,8 @@ final class SourcePage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, Source $source): ResponseInterface
+    public function get(Tree $tree, Source $source, string $slug = ''): ResponseInterface
     {
-        $slug = Validator::attributes($request)->string('slug', '');
-
         if (Registry::slugFactory()->make($source) !== $slug) {
             return redirect($source->url(), HttpStatusCode::MovedPermanently);
         }

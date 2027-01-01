@@ -22,10 +22,9 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Services\UserService;
+use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\User;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 use function route;
@@ -38,9 +37,8 @@ final class AccountDelete
     ) {
     }
 
-    public function post(ServerRequestInterface $request): ResponseInterface
+    public function post(Tree|null $tree): ResponseInterface
     {
-        $tree = Validator::attributes($request)->treeOptional();
         // An administrator can only be deleted by another administrator
         if ($this->user instanceof User && $this->user->getPreference(UserInterface::PREF_IS_ADMINISTRATOR) !== '1') {
             $this->user_service->delete($this->user);

@@ -25,9 +25,7 @@ use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Tree;
-use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
 
@@ -38,11 +36,9 @@ final class CopyFact
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
+    public function post(Tree $tree, GedcomRecord $record, string $fact_id): ResponseInterface
     {
         Auth::checkEditAccess($record);
-
-        $fact_id = Validator::attributes($request)->string('fact_id');
 
         foreach ($record->facts() as $fact) {
             if ($fact->id() === $fact_id) {

@@ -49,12 +49,8 @@ class MasqueradeTest extends TestCase
         $user_service = $this->createMock(UserService::class);
         $user_service->expects($this->once())->method('find')->willReturn($user2);
 
-        $request = self::createRequest()
-            ->withAttribute('user', $user1)
-            ->withAttribute('user_id', $user2->id());
-
         $controller = new Masquerade($user1, $user_service);
-        $response   = $controller->post($request);
+        $response   = $controller->post($user2->id());
 
         self::assertSame(HttpStatusCode::NoContent->value, $response->getStatusCode());
         self::assertSame($user2->id(), Auth::id());
@@ -69,12 +65,8 @@ class MasqueradeTest extends TestCase
         $user_service = $this->createMock(UserService::class);
         $user_service->expects($this->once())->method('find')->willReturn($user);
 
-        $request = self::createRequest()
-            ->withAttribute('user', $user)
-            ->withAttribute('user_id', $user->id());
-
         $controller = new Masquerade($user, $user_service);
-        $response   = $controller->post($request);
+        $response   = $controller->post($user->id());
 
         self::assertSame(HttpStatusCode::NoContent->value, $response->getStatusCode());
         self::assertNull(Session::get('masquerade'));
@@ -91,11 +83,7 @@ class MasqueradeTest extends TestCase
         $user_service = $this->createMock(UserService::class);
         $user_service->expects($this->once())->method('find')->willReturn(null);
 
-        $request = self::createRequest()
-            ->withAttribute('user', $user)
-            ->withAttribute('user_id', 2);
-
         $controller = new Masquerade($user, $user_service);
-        $controller->post($request);
+        $controller->post(2);
     }
 }
