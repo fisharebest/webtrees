@@ -56,7 +56,7 @@ readonly class AbstractExceptionHandler
     {
         $trace =
             $exception::class . ': ' . $exception->getMessage() . PHP_EOL .
-            "thrown at " .$exception->getFile() . ':' . $exception->getLine() . PHP_EOL .
+            'thrown at ' . $exception->getFile() . ':' . $exception->getLine() . PHP_EOL .
             $exception->getTraceAsString();
 
         // Redact the path name
