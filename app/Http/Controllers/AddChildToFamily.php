@@ -47,14 +47,11 @@ final class AddChildToFamily
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Sex $sex): ResponseInterface
     {
         $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $sex    = Validator::attributes($request)->string('sex');
         $family = Registry::familyFactory()->make($xref, $tree);
         $family = Auth::checkFamilyAccess($family, true);
-
-        $sex = Sex::from($sex);
 
         // Name facts.
         $surname_tradition = Registry::surnameTraditionFactory()

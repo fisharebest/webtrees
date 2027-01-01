@@ -44,14 +44,11 @@ final class AddSpouseToFamily
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Sex $sex): ResponseInterface
     {
         $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $sex    = Validator::attributes($request)->string('sex');
         $family = Registry::familyFactory()->make($xref, $tree);
         $family = Auth::checkFamilyAccess($family, true);
-
-        $sex = Sex::from($sex);
 
         // Name facts.
         $surname_tradition = Registry::surnameTraditionFactory()
@@ -79,7 +76,7 @@ final class AddSpouseToFamily
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddSpouseToFamily::class, ['tree' => $tree->name(), 'xref' => $xref, 'sex' => $sex->value]),
+            'post_url'            => route(AddSpouseToFamily::class, ['tree' => $tree->name(), 'xref' => $xref, 'sex' => $sex]),
             'title'               => $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $family->url()),

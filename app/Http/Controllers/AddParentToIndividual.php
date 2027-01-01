@@ -43,14 +43,11 @@ final class AddParentToIndividual
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Sex $sex): ResponseInterface
     {
         $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $sex        = Validator::attributes($request)->string('sex');
         $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, true);
-
-        $sex = Sex::from($sex);
 
         // Name facts.
         $surname_tradition = Registry::surnameTraditionFactory()
@@ -71,7 +68,7 @@ final class AddParentToIndividual
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddParentToIndividual::class, ['tree' => $tree->name(), 'xref' => $xref, 'sex' => $sex->value]),
+            'post_url'            => route(AddParentToIndividual::class, ['tree' => $tree->name(), 'xref' => $xref, 'sex' => $sex]),
             'title'               => $individual->fullName() . ' - ' . $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $individual->url()),
