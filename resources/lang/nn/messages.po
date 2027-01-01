@@ -10,15 +10,15 @@ msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-31 16:08+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"PO-Revision-Date: 2027-01-01 21:11+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 4.14.2\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: translate;noop;plural:1,2\n"
@@ -122,7 +122,7 @@ msgstr "%s KB"
 #: resources/views/fact-date.phtml
 #, php-format
 msgid "%s after death"
-msgstr ""
+msgstr "%s etter døden"
 
 #: app/Module/ClippingsCartModule.php
 #, php-format
@@ -188,15 +188,15 @@ msgstr "%s finnast ikkje."
 #, php-format
 msgid "%s event"
 msgid_plural "%s events"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%s hending"
+msgstr[1] "%s hendingar"
 
 #: resources/views/modules/surname-list/families.phtml
 #, php-format
 msgid "%s family"
 msgid_plural "%s families"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%s familie"
+msgstr[1] "%s familiar"
 
 #: app/Http/Controllers/SearchReplace.php
 #, php-format
@@ -240,8 +240,8 @@ msgstr[1] "%s personar har blitt oppdaterte."
 #, php-format
 msgid "%s individual has no surname."
 msgid_plural "%s individuals have no surname."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%s person manglar etternamn."
+msgstr[1] "%s personar manglar etternamn."
 
 #: app/Module/UserMessagesModule.php
 #, php-format
@@ -368,7 +368,7 @@ msgstr "%s, hans ektefellar og etterkomarar"
 
 #. I18N: plural form is based on the second year
 #: app/Age.php
-#, fuzzy, php-format
+#, php-format
 msgid "%s–%s year"
 msgid_plural "%s–%s years"
 msgstr[0] "%s–%s år"
@@ -731,7 +731,7 @@ msgstr "Liste over besøkjande og pålogga medlemer."
 
 #: resources/views/help/media-object.phtml
 msgid "A media object is a record in the family tree which contains information about a media file. This information may include a title, a copyright notice, a transcript, privacy restrictions, etc. The media file, such as the photo or video, can be stored locally (on this webserver) or remotely (on a different webserver)."
-msgstr "Eit «medieobjekt» er ein post i databasen som inneheld informasjon om ei mediefil. Det kan til dømes vere ein tittel, informasjon om opphavsrett, ein transkripsjon, personvernrestriksjonar, osb. Sjølve mediefila, til dømes eit bilete eller ein video, kan liggje lokalt på den same serveren som nettstaden, eller på ein annan server."
+msgstr "Eit \"medieobjekt\" er ein post i databasen som inneheld informasjon om ei mediefil. Det kan til dømes vere ein tittel, informasjon om opphavsrett, ein transkripsjon, personvernrestriksjonar, osb. Sjølve mediefila, til dømes eit bilete eller ein video, kan liggje lokalt på den same serveren som nettstaden, eller på ein annan server."
 
 #. I18N: %1$s is a real-name, %2$s is a username, %3$s is an email address
 #: resources/views/emails/verify-notify-html.phtml
@@ -751,7 +751,7 @@ msgstr "Ein ny versjon av webtrees er tilgjengeleg."
 #: app/Http/Controllers/PasswordRequest.php
 #, php-format
 msgid "A password reset link has been sent to \"%s\"."
-msgstr ""
+msgstr "Ei lenkje for tilbakestilling av passord er send til \"%s\"."
 
 #. I18N: Description of the “Journal” module
 #: app/Module/UserJournalModule.php
@@ -859,7 +859,7 @@ msgstr "Rapport over manglande data om ein person og denne personen sin familie.
 #: app/Module/BirthDeathMarriageReportModule.php
 #: resources/xml/reports/bdm_report.xml
 msgid "A report of vital records for a given date or place."
-msgstr "Oversyn over «livshendingar» (fødsel, vigsel, død) på gitt tidspunkt eller stad."
+msgstr "Oversyn over \"livshendingar\" (fødsel, vigsel, død) på gitt tidspunkt eller stad."
 
 #: resources/views/admin/users-edit.phtml
 msgid "A role is a set of access rights, which give permission to view data, change preferences, etc. Access rights are assigned to roles, and roles are granted to users. Each family tree can assign different access to each role, and users can have a different role in each family tree."
@@ -912,22 +912,22 @@ msgstr "Ei tidslinje som syner personlege hendingar."
 
 #: resources/views/admin/users-edit.phtml
 msgid "A user will not be able to sign in until both “email verified” and “approved by administrator” are selected."
-msgstr "Ein brukar kan ikkje logge inn før både «e-post stadfesta» og «godkjend av administrator» er kryssa av."
+msgstr "Ein brukar kan ikkje logge inn før både \"e-post stadfesta\" og \"godkjend av administrator\" er kryssa av."
 
 #: resources/xml/reports/pedigree_report.xml
 msgctxt "paper size"
 msgid "A0"
-msgstr ""
+msgstr "A0"
 
 #: resources/xml/reports/pedigree_report.xml
 msgctxt "paper size"
 msgid "A1"
-msgstr ""
+msgstr "A1"
 
 #: resources/xml/reports/pedigree_report.xml
 msgctxt "paper size"
 msgid "A2"
-msgstr ""
+msgstr "A2"
 
 #: resources/xml/reports/ahnentafel_report.xml
 #: resources/xml/reports/bdm_report.xml resources/xml/reports/birth_report.xml
@@ -1105,7 +1105,6 @@ msgid "Add a note"
 msgstr "Legg til nytt notat"
 
 #: app/Http/Controllers/AddParentToIndividual.php
-#, fuzzy
 msgid "Add a parent"
 msgstr "Legg til ein forelder"
 
@@ -1134,9 +1133,8 @@ msgid "Add a spouse"
 msgstr "Legg til ektefelle"
 
 #: resources/views/modules/relatives/tab.phtml
-#, fuzzy
 msgid "Add a spouse using an existing individual"
-msgstr "Legg til ein ektefelle med ein eksisterande person"
+msgstr "Legg til ein ektefelle ved å bruke ein eksisterande person"
 
 #: app/Module/StoriesModule.php resources/views/modules/stories/config.phtml
 #: resources/views/modules/stories/tab.phtml
@@ -1421,11 +1419,11 @@ msgstr "Etter å ha oppretta slektstreet, vil du kunne importere data frå ei GE
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "After the migration, allow the GEDCOM import to complete and review each tree’s privacy settings."
-msgstr ""
+msgstr "Etter migreringa må du la GEDCOM-importen bli ferdig og gå gjennom personverninnstillingane for kvart tre."
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. If you use a different media folder for a tree, move it into the webtrees data folder, keeping its subfolder structure. Media files are not moved automatically."
-msgstr ""
+msgstr "Etter oppgraderinga må du kanskje flytte mediamappa di frå media/ til data/media/. Desse filbanene er relative til installasjonsmappa. Dersom du brukar ei anna mediemappe for eit tre, må du flytte ho inn i data-mappa til webtrees og ta vare på undermappestrukturen. Mediafiler blir ikkje flytta automatisk."
 
 #: app/Gedcom.php app/Statistics.php resources/views/fact-date.phtml
 #: resources/views/lists/families-table.phtml
@@ -1510,11 +1508,10 @@ msgstr "I live"
 
 #: resources/views/lists/individuals-table.phtml
 msgid "Alive in year"
-msgstr ""
+msgstr "I live i år"
 
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
-#, fuzzy
 msgid "Alive or dead"
 msgstr "Levande eller død"
 
@@ -1553,7 +1550,7 @@ msgstr "Alle postar"
 #. I18N: Description of the “TinyMCE” module. WYSIWYG = “what you see is what you get”
 #: app/Module/TinymceModule.php
 msgid "Allow other modules to edit text using a “WYSIWYG” editor, instead of using HTML codes."
-msgstr "Tillat andre modular å redigere tekst med ein «WYSIWYG» editor i stadenfor å nytte HTML-koder."
+msgstr "Tillat andre modular å redigere tekst med ein \"WYSIWYG\" editor i stadenfor å nytte HTML-koder."
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-registration.phtml
@@ -1610,7 +1607,7 @@ msgstr "Ein alternativ måte å logge inn eller ut på."
 
 #: resources/views/setup/step-5-webtrees.phtml
 msgid "An existing webtrees installation was found in this database. All data will be preserved."
-msgstr ""
+msgstr "Det vart funne ein eksisterande webtrees-installasjon i denne databasen. Alle data blir tekne vare på."
 
 #. I18N: Description of the “HourglassChart” module
 #: app/Module/HourglassChartModule.php
@@ -1789,7 +1786,7 @@ msgstr "Er du sikker på at du vil slette denne meldinga? Når den er sletta, ka
 #: resources/views/record-page-menu.phtml
 #, php-format
 msgid "Are you sure you want to delete “%s”?"
-msgstr "Er du sikker på at du vil slette «%s»?"
+msgstr "Er du sikker på at du vil slette \"%s\"?"
 
 #: resources/views/pending-changes-page.phtml
 msgid "Are you sure you want to reject all the changes to this family tree?"
@@ -1805,7 +1802,7 @@ msgstr "Argentina"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Argentina, Colombia, Mexico, Chile, Uruguay, Peru, Israel"
-msgstr ""
+msgstr "Argentina, Colombia, Mexico, Chile, Uruguay, Peru, Israel"
 
 #: app/StatisticsData.php
 msgid "Armenia"
@@ -1897,7 +1894,7 @@ msgstr "Australia"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Australia / New Zealand"
-msgstr ""
+msgstr "Australia / New Zealand"
 
 #: app/StatisticsData.php
 msgid "Austria"
@@ -2297,7 +2294,7 @@ msgstr "Fødslar etter hundreår"
 
 #: resources/views/modules/surname-list/geography.phtml
 msgid "Births, marriages and deaths by decade"
-msgstr ""
+msgstr "Fødslar, vigsle og dødsfall per tiår"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -2330,7 +2327,7 @@ msgstr "Blå marine"
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Body"
-msgstr ""
+msgstr "Tekst"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -2347,7 +2344,6 @@ msgid "Bolivia"
 msgstr "Bolivia"
 
 #: app/StatisticsData.php
-#, fuzzy
 msgid "Bonaire, Sint Eustatius and Saba"
 msgstr "Karibisk Nederland"
 
@@ -2410,7 +2406,7 @@ msgstr "Brasil"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Breach notification"
-msgstr ""
+msgstr "Melding om brot på personvern"
 
 #: app/Elements/RelationIsDescriptor.php
 msgid "Bridesmaid"
@@ -2555,7 +2551,7 @@ msgstr "Gravlegging av forelder"
 
 #: app/Services/IndividualFactsService.php
 msgid "Burial of a partner"
-msgstr ""
+msgstr "Gravlegging av partnar"
 
 #: app/Services/IndividualFactsService.php
 msgid "Burial of a paternal grandfather"
@@ -2779,11 +2775,11 @@ msgstr "Byt familiemedlemer"
 
 #: app/Http/Controllers/TreePageEdit.php
 msgid "Change the \"Home page\" blocks"
-msgstr ""
+msgstr "Endre blokkene på \"Heimeside\""
 
 #: app/Http/Controllers/UserPageEdit.php
 msgid "Change the “My page” blocks"
-msgstr "Endre blokkene på «Mi side»"
+msgstr "Endre blokkene på \"Mi side\""
 
 #. I18N: [a record was] Changed by <user>
 #: resources/views/modules/recent-changes/changes-list.phtml
@@ -2944,7 +2940,7 @@ msgstr "Borna får mors etternamn."
 
 #: app/Module/PrivacyPolicy.php
 msgid "Children's data"
-msgstr ""
+msgstr "Opplysningar om barn"
 
 #: app/StatisticsData.php
 msgid "Chile"
@@ -2960,7 +2956,7 @@ msgstr "Vel type rapport"
 
 #: app/Http/RequestHandlers/SetupWizard.php
 msgid "Choose a valid PhpGedView table prefix and index folder"
-msgstr ""
+msgstr "Vel eit gyldig tabellprefiks og ei gyldig indeksmappe for PhpGedView"
 
 #: resources/xml/reports/individual_ext_report.xml
 #: resources/xml/reports/missing_facts_report.xml
@@ -3224,7 +3220,7 @@ msgstr "Type tilkopling"
 
 #: resources/views/modules/surname-list/surname.phtml
 msgid "Connections"
-msgstr ""
+msgstr "Relasjonar"
 
 #. I18N: Name of a module
 #: app/Module/ContactsFooterModule.php
@@ -3397,25 +3393,25 @@ msgstr "Opprett ein stad"
 #: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/create-media-object.phtml
 msgid "Create a media object"
-msgstr "Opprett nytt medieobjekt"
+msgstr "Opprett eit nytt medieobjekt"
 
 #: resources/views/modules/relatives/tab.phtml
 msgid "Create a new family"
-msgstr ""
+msgstr "Opprett ein ny familie"
 
 #: app/Elements/XrefRepository.php
 #: resources/views/modals/create-repository.phtml
 msgid "Create a repository"
-msgstr "Opprett Arkiv"
+msgstr "Opprett eit arkiv"
 
 #: app/Elements/XrefNote.php app/Elements/XrefSharedNote.php
 #: resources/views/modals/create-note-object.phtml
 msgid "Create a shared note"
-msgstr "Opprett eit nytt Delt Notat"
+msgstr "Opprett eit nytt delt notat"
 
 #: resources/views/modules/census-assistant.phtml
 msgid "Create a shared note using the census assistant"
-msgstr "Opprett eit nytt Delt Notat ved bruk av assistent"
+msgstr "Opprett eit nytt delt notat ved bruk av assistent"
 
 #: app/Elements/XrefSource.php resources/views/modals/create-source.phtml
 msgid "Create a source"
@@ -3477,127 +3473,127 @@ msgstr "Kremering"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a brother"
-msgstr "Kremering av ein bror"
+msgstr "Kremasjon av ein bror"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a child"
-msgstr "Kremering av eit barn"
+msgstr "Kremasjon av eit barn"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a daughter"
-msgstr "Kremering av ei dotter"
+msgstr "Kremasjon av ei dotter"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a father"
-msgstr "Kremering av far"
+msgstr "Kremasjon av far"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a grandchild"
-msgstr "Kremering av eit barnebarn"
+msgstr "Kremasjon av eit barnebarn"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a granddaughter"
-msgstr "Kremering av eit barnebarn"
+msgstr "Kremasjon av eit barnebarn"
 
 #: app/Services/IndividualFactsService.php
 msgctxt "daughter’s daughter"
 msgid "Cremation of a granddaughter"
-msgstr "Kremering av ei dotterdotter"
+msgstr "Kremasjon av ei dotterdotter"
 
 #: app/Services/IndividualFactsService.php
 msgctxt "son’s daughter"
 msgid "Cremation of a granddaughter"
-msgstr "Kremering av ei sonedotter"
+msgstr "Kremasjon av ei sonedotter"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a grandfather"
-msgstr "Kremering av ein bestefar"
+msgstr "Kremasjon av ein bestefar"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a grandmother"
-msgstr "Kremering av ei bestemor"
+msgstr "Kremasjon av ei bestemor"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a grandparent"
-msgstr "Kremering av ein besteforelder"
+msgstr "Kremasjon av ein besteforelder"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a grandson"
-msgstr "Kremering av eit barnebarn"
+msgstr "Kremasjon av eit barnebarn"
 
 #: app/Services/IndividualFactsService.php
 msgctxt "daughter’s son"
 msgid "Cremation of a grandson"
-msgstr "Kremering av ein dotterson"
+msgstr "Kremasjon av ein dotterson"
 
 #: app/Services/IndividualFactsService.php
 msgctxt "son’s son"
 msgid "Cremation of a grandson"
-msgstr "Kremering av ein soneson"
+msgstr "Kremasjon av ein soneson"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a half-brother"
-msgstr "Kremering av ein halvbror"
+msgstr "Kremasjon av ein halvbror"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a half-sibling"
-msgstr "Kremering av eit halvsysken"
+msgstr "Kremasjon av eit halvsysken"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a half-sister"
-msgstr "Kremering av ei halvsyster"
+msgstr "Kremasjon av ei halvsyster"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a husband"
-msgstr "Kremering av ektemann"
+msgstr "Kremasjon av ektemann"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a maternal grandfather"
-msgstr "Kremering av morfar"
+msgstr "Kremasjon av morfar"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a maternal grandmother"
-msgstr "Kremering av mormor"
+msgstr "Kremasjon av mormor"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a mother"
-msgstr "Kremering av mor"
+msgstr "Kremasjon av mor"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a parent"
-msgstr "Kremering av ein forelder"
+msgstr "Kremasjon av ein forelder"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a partner"
-msgstr ""
+msgstr "Kremasjon av partnar"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a paternal grandfather"
-msgstr "Kremering av farfar"
+msgstr "Kremasjon av farfar"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a paternal grandmother"
-msgstr "Kremering av farmor"
+msgstr "Kremasjon av farmor"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a sibling"
-msgstr "Kremering av eit sysken"
+msgstr "Kremasjon av eit sysken"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a sister"
-msgstr "Kremering av ei syster"
+msgstr "Kremasjon av ei syster"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a son"
-msgstr "Kremering av ein son"
+msgstr "Kremasjon av ein son"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a spouse"
-msgstr "Kremering av ein ektefelle"
+msgstr "Kremasjon av ein ektefelle"
 
 #: app/Services/IndividualFactsService.php
 msgid "Cremation of a wife"
-msgstr "Kremering av ei hustru"
+msgstr "Kremasjon av ei hustru"
 
 #: app/StatisticsData.php
 msgid "Croatia"
@@ -3634,11 +3630,11 @@ msgstr "Eigentilpassa modul"
 
 #: resources/views/admin/control-panel.phtml
 msgid "Custom modules"
-msgstr ""
+msgstr "Eigentilpassa modular"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Custom statement"
-msgstr ""
+msgstr "Eigendefinert erklæring"
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-registration.phtml
@@ -3693,7 +3689,7 @@ msgstr "Data"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Data collected"
-msgstr ""
+msgstr "Innsamla data"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Data controller"
@@ -3724,15 +3720,15 @@ msgstr "Datamappe"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Data protection officer"
-msgstr ""
+msgstr "Ansvarshavande for personvern"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Data retention"
-msgstr ""
+msgstr "Oppbevaring av data"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Data storage location"
-msgstr ""
+msgstr "Lagringsstad for data"
 
 #: resources/views/setup/step-4-database-firebird.phtml
 #: resources/views/setup/step-4-database-mysql.phtml
@@ -3745,7 +3741,7 @@ msgstr "Databasetilknyting"
 #: app/Http/Controllers/DatabaseInformation.php
 #: resources/views/admin/control-panel.phtml
 msgid "Database information"
-msgstr ""
+msgstr "Databaseinformasjon"
 
 #: app/CustomTags/PhpGedView.php
 #: resources/views/setup/step-4-database-firebird.phtml
@@ -3766,7 +3762,7 @@ msgstr "Passord for database"
 
 #: resources/views/admin/database-information.phtml
 msgid "Database tables"
-msgstr ""
+msgstr "Databasetabellar"
 
 #: resources/views/admin/database-information.phtml
 #: resources/views/setup/step-3-database-type.phtml
@@ -4115,7 +4111,7 @@ msgstr "Forelder sin død"
 
 #: app/Services/IndividualFactsService.php
 msgid "Death of a partner"
-msgstr ""
+msgstr "Partnar sin død"
 
 #: app/Services/IndividualFactsService.php
 msgid "Death of a paternal grandfather"
@@ -4243,9 +4239,8 @@ msgid "Deleting…"
 msgstr "Slettar…"
 
 #: app/StatisticsData.php
-#, fuzzy
 msgid "Democratic Republic of the Congo"
-msgstr "Kongo-Kinshasa"
+msgstr "Den demokratiske republikken Kongo"
 
 #: app/CustomTags/GedcomL.php
 msgid "Demographic data"
@@ -4359,7 +4354,7 @@ msgstr "Anar i direkte linje og deira familier"
 
 #: resources/views/admin/control-panel.phtml
 msgid "Disabled"
-msgstr ""
+msgstr "Deaktivert"
 
 #: resources/views/lists/datatables-attributes.phtml
 #, php-format
@@ -4378,7 +4373,7 @@ msgstr "Syne og administrere ein brukar sine favorittsider."
 
 #: resources/views/modules/surname-list/surname.phtml
 msgid "Distribution"
-msgstr ""
+msgstr "Utbreiing"
 
 #: app/Gedcom.php resources/views/lists/families-table.phtml
 msgid "Divorce"
@@ -4411,7 +4406,7 @@ msgstr "Ikke besegl: uautorisert (mormon)"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Do not sell or share"
-msgstr ""
+msgstr "Ikkje sel eller del"
 
 #. I18N: Type of media object
 #: app/Elements/SourceMediaType.php
@@ -4468,11 +4463,11 @@ msgstr "Brukarnamnet er allereie nytta. Vel eit anna brukarnamn."
 
 #: resources/views/help/source-events.phtml
 msgid "Each source records specific events, generally for a given date range and for a place jurisdiction. For example a Census records census events and church records record birth, marriage, and death events.<br><br>Select the events that are recorded by this source from the list of events provided. The date should be specified in a range format such as <i>FROM 1900 TO 1910</i>. The place jurisdiction is the name of the lowest jurisdiction that encompasses all lower-level places named in this source. For example, “Oneida, Idaho, USA” would be used as a source jurisdiction place for events occurring in the various towns within Oneida County. “Idaho, USA” would be the source jurisdiction place if the events recorded took place not only in Oneida County but also in other counties in Idaho."
-msgstr "Alle kjelder registrerar bestemte hendingar, vanlegvis for eit gitt tidsrom og eit jurisdiksjonsområde. Ei Folketeljing registrerar til dømes hendingar knytt folketeljing, og ei kyrkjebok registrerar hendingar som fødsel/dåp, vigsel og død/gravlegging.<br><br>Vel frå lista over tilgjengelege typar hendingar kva hendingar som vert registrert av denne kjelda. Datoen bør gjevast som ein tidsperiode, som til dømes <i>FROM 1900 TO 1910</i>. Jurisdiksjonsområdet er namnet på den lågaste myndigheit som omfattar alle stadnamn som fins i kjelda. Til dømes vil «Tranøy, Troms, NOR» nyttast som jurisdiksjonsområde for hendingar som finn stad ein eller annan stad i Tranøy sogn i Troms, medan jurisdiksjonsområdet vil vere «Troms, NOR» dersom kjelda registrerar hendingar ikkje berre frå Tranøy men òg frå andre stadar i Troms fylke."
+msgstr "Alle kjelder registrerar bestemte hendingar, vanlegvis for eit gitt tidsrom og eit jurisdiksjonsområde. Ei Folketeljing registrerar til dømes hendingar knytt folketeljing, og ei kyrkjebok registrerar hendingar som fødsel/dåp, vigsel og død/gravlegging.<br><br>Vel frå lista over tilgjengelege typar hendingar kva hendingar som vert registrert av denne kjelda. Datoen bør gjevast som ein tidsperiode, som til dømes <i>FROM 1900 TO 1910</i>. Jurisdiksjonsområdet er namnet på den lågaste myndigheit som omfattar alle stadnamn som fins i kjelda. Til dømes vil \"Tranøy, Troms, NOR\" nyttast som jurisdiksjonsområde for hendingar som finn stad ein eller annan stad i Tranøy sogn i Troms, medan jurisdiksjonsområdet vil vere \"Troms, NOR\" dersom kjelda registrerar hendingar ikkje berre frå Tranøy men òg frå andre stadar i Troms fylke."
 
 #: resources/views/help/pending-changes.phtml
 msgid "Each user account has an option to “automatically accept changes”. When this is enabled, any changes made by that user are saved immediately. Many administrators enable this for their own user account."
-msgstr "For kvar brukarkonto er det ein innstilling for å «automatisk godkjenne endringar». Om denne er aktivert, vil endringar denne brukaren gjer verte lagra med ein gong, utan handsaming. Mange administratorar aktiverer denne for sin eigen brukarkonto."
+msgstr "For kvar brukarkonto er det ein innstilling for å \"automatisk godkjenne endringar\". Om denne er aktivert, vil endringar denne brukaren gjer verte lagra med ein gong, utan handsaming. Mange administratorar aktiverer denne for sin eigen brukarkonto."
 
 #: resources/views/modules/gedcom-stats/config.phtml
 #: resources/views/modules/gedcom-stats/statistics.phtml
@@ -4613,7 +4608,6 @@ msgid "Email address"
 msgstr "E-postadresse"
 
 #: app/Enums/ContactMethod.php
-#, fuzzy
 msgid "Email only"
 msgstr "Berre e-post"
 
@@ -4672,7 +4666,7 @@ msgstr "Ved å angi dette valet, MÅ alle besøkjande logge seg inn for å få t
 
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "Encrypted connection"
-msgstr ""
+msgstr "Kryptert tilkopling"
 
 #: resources/views/modules/lifespans-chart/page.phtml
 msgid "End year"
@@ -4697,11 +4691,11 @@ msgstr "England"
 
 #: app/Elements/PlaceLatitude.php
 msgid "Enter a latitude between 90° S and 90° N."
-msgstr ""
+msgstr "Skriv inn ei breiddegrad mellom 90° S og 90° N."
 
 #: app/Elements/PlaceLongtitude.php
 msgid "Enter a longitude between 180° W and 180° E."
-msgstr ""
+msgstr "Skriv inn ei lengdegrad mellom 180° V og 180° A."
 
 #: resources/views/modules/favorites/favorites.phtml
 msgid "Enter an optional note about this favorite"
@@ -4714,7 +4708,7 @@ msgstr "Opne i full skjerm"
 
 #: resources/views/setup/step-4-database-firebird.phtml
 msgid "Enter the database file path or alias on the database server."
-msgstr ""
+msgstr "Skriv inn filbanen eller aliaset til databasen på databasetenaren."
 
 #: resources/views/search-replace-page.phtml
 msgid "Entire record"
@@ -4761,7 +4755,7 @@ msgstr "Europa"
 
 #: app/Module/PrivacyPolicy.php
 msgid "European Union / EEA / United Kingdom"
-msgstr ""
+msgstr "EU / EØS / Storbritannia"
 
 #: app/CustomTags/GedcomL.php app/Gedcom.php
 #: resources/views/lists/anniversaries-table.phtml
@@ -4806,7 +4800,7 @@ msgstr "Eksakt dato"
 #: app/Module/AbstractIndividualListModule.php
 #, php-format
 msgid "Exclude individuals with “%s” as a married name"
-msgstr "Utelat personar med namnet «%s» som gifte"
+msgstr "Utelat personar med namnet “%s” som gifte"
 
 #: resources/views/admin/media.phtml
 msgid "Exclude subfolders"
@@ -4822,7 +4816,7 @@ msgstr "Utelat frå denne innsendinga"
 
 #: resources/views/layouts/administration.phtml
 msgid "Exit control panel"
-msgstr ""
+msgstr "Gå ut av kontrollpanelet"
 
 #: app/Services/LeafletJsService.php
 #: resources/views/modules/interactive-tree/chart.phtml
@@ -4836,7 +4830,7 @@ msgstr "Forklar kvifor du ynskjer ein brukarkonto."
 
 #: app/Module/SurnameListModule.php
 msgid "Explore surnames and their recorded forms."
-msgstr ""
+msgstr "Utforsk etternamn og dei registrerte formene deira."
 
 #: resources/views/admin/trees.phtml
 msgid "Export"
@@ -5025,7 +5019,7 @@ msgstr "Familiar"
 #: app/Module/SurnameListModule.php
 #, php-format
 msgid "Families connecting %1$s and %2$s"
-msgstr ""
+msgstr "Familiar som knyter saman %1$s og %2$s"
 
 #: app/Statistics.php
 #: resources/views/modules/statistics-chart/chart-sources.phtml
@@ -5068,7 +5062,7 @@ msgstr "Familiebok for %s"
 
 #: resources/views/modules/surname-list/surname.phtml
 msgid "Family branches"
-msgstr ""
+msgstr "Familiegreiner"
 
 #: app/Gedcom.php
 msgid "Family census"
@@ -5306,22 +5300,22 @@ msgstr "Filnamn på server"
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "Filenames are not allowed to contain the character \"%s\"."
-msgstr ""
+msgstr "Filnamn kan ikkje innehalde teiknet \"%s\"."
 
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to contain the character “%s”."
-msgstr "Filnamn kan ikkje innehalde teiknet «%s»."
+msgstr "Filnamn kan ikkje innehalde teiknet \"%s\"."
 
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "Filenames are not allowed to have the extension \"%s\"."
-msgstr ""
+msgstr "Filnamn kan ikkje ha filendinga \"%s\"."
 
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to have the extension “%s”."
-msgstr "Filnamn kan ikkje ha filendinga «%s»."
+msgstr "Filnamn kan ikkje ha filendinga “%s”."
 
 #: resources/views/admin/control-panel.phtml
 msgid "Files have been found from a previous version of webtrees. Old files can sometimes be a security risk. You should delete them."
@@ -5639,11 +5633,11 @@ msgstr "Gambia"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Genealogical data is retained indefinitely, as the purpose of this website is to preserve historical and family-history research. User account data is retained for as long as the account is active."
-msgstr ""
+msgstr "Slektsdata blir lagra på ubestemt tid, sidan føremålet med denne nettstaden er å ta vare på historisk forsking og slektsgransking. Brukarkontodata blir lagra så lenge kontoen er aktiv."
 
 #: app/Module/PrivacyPolicy.php
 msgid "Genealogical data on this website is typically obtained from publicly accessible sources, including civil registration records, church records, census returns, published directories, gravestones, and contributions from family members. The data subjects may not have provided this data themselves."
-msgstr ""
+msgstr "Slektsdata på denne nettstaden blir vanlegvis henta frå offentleg tilgjengelege kjelder, mellom anna folkeregisteroppføringar, kyrkjebøker, folketeljingar, publiserte adressebøker, gravsteinar og bidrag frå familiemedlemmer. Dei registrerte har kanskje ikkje sjølve gitt frå seg desse opplysningane."
 
 #: resources/views/admin/control-panel.phtml
 msgid "Genealogy"
@@ -5660,7 +5654,6 @@ msgid "Genealogy data"
 msgstr "Slektsdata"
 
 #: resources/views/layouts/default.phtml
-#, fuzzy
 msgid "Genealogy menu"
 msgstr "Slektsforskningsmeny"
 
@@ -5716,7 +5709,7 @@ msgstr "GeoNames"
 
 #: resources/views/modules/privacy-policy/page.phtml
 msgid "Geocoding"
-msgstr ""
+msgstr "Geokoding"
 
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "Geographic area"
@@ -5747,7 +5740,7 @@ msgstr "Tyskland"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Germany / Austria"
-msgstr ""
+msgstr "Tyskland / Austerrike"
 
 #: app/StatisticsData.php
 msgid "Ghana"
@@ -5811,7 +5804,7 @@ msgstr "Gudson"
 
 #: app/Module/GoogleSearchConsole.php
 msgid "Google™ Search Console"
-msgstr ""
+msgstr "Google™ Search Console"
 
 #: app/Module/GoogleAnalyticsModule.php
 msgid "Google™ analytics"
@@ -5838,7 +5831,6 @@ msgid "Greece"
 msgstr "Hellas"
 
 #: app/SurnameTradition/GreekSurnameTradition.php
-#, fuzzy
 msgctxt "Surname tradition"
 msgid "Greek"
 msgstr "Gresk"
@@ -6129,11 +6121,11 @@ msgstr "Hong Kong"
 
 #: resources/views/modules/privacy-policy/page.phtml
 msgid "Hosted by:"
-msgstr ""
+msgstr "Drifta av:"
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Hosting provider"
-msgstr ""
+msgstr "Tenesteleverandør"
 
 #. I18N: Name of a module/chart
 #: app/Module/ChartsBlockModule.php app/Module/HourglassChartModule.php
@@ -6241,7 +6233,7 @@ msgstr "Om etternamnet er ukjent, bruk to skråstrekar utan noko imellom: <%s>Ni
 #. I18N: Help text for the “Age at which to assume an individual is dead” configuration setting
 #: resources/views/admin/trees-privacy.phtml
 msgid "If this individual has any events other than death, burial, or cremation more recent than this number of years, they are considered to be “alive”. Children’s birth dates are considered to be such events for this purpose."
-msgstr "Om denne personen har andre hendingar enn Død, Gravlegging eller Kremering seinare enn dette tal på år, vert personen rekna som «nolevande». Born sine fødselsdatoar vert òg rekna som slike hendingar."
+msgstr "Om denne personen har andre hendingar enn Død, Gravlegging eller Kremering seinare enn dette tal på år, vert personen rekna som \"nolevande\". Born sine fødselsdatoar vert òg rekna som slike hendingar."
 
 #. I18N: Help text for the “Media folder” configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -6287,7 +6279,7 @@ msgstr "Om du gjer endringar i filnamnet, må du også gi nytt namn til fila."
 
 #: resources/views/modules/here-maps/config.phtml
 msgid "If you obtained this key prior to 2024 then it will be necessary to create a new key."
-msgstr ""
+msgstr "Dersom du skaffa deg denne nøkkelen før 2024, må du opprette ein ny nøkkel."
 
 #: resources/views/admin/site-preferences.phtml
 msgid "If you select a different folder, you must also move all files (except config.ini.php, index.php, and .htaccess) from the existing folder to the new folder."
@@ -6305,11 +6297,11 @@ msgstr "Om du vel å syne levande personar til besøkande, vil alle andre restri
 
 #: resources/views/setup/step-2-server-checks.phtml
 msgid "If you try to exceed these limits, you may experience server time-outs and blank pages."
-msgstr "Om du freistar å overstige desse grensene, kan du oppleve «time-outs» frå serveren, og blanke sider."
+msgstr "Om du freistar å overstige desse grensene, kan du oppleve \"time-outs\" frå serveren, og blanke sider."
 
 #: resources/views/setup/step-5-webtrees.phtml
 msgid "If you use a different media folder for a tree or a custom protected folder, you may need to move its media files into the webtrees data folder after the upgrade, keeping the tree’s media subfolder structure. Check each tree’s media folder setting after the upgrade. Media files are not moved automatically."
-msgstr ""
+msgstr "Dersom du brukar ei anna mediamappe for eit tre eller ei eigendefinert verna mappe, må du kanskje flytte mediafilene derifrå inn i data-mappa til webtrees etter oppgraderinga, og ta vare på undermappestrukturen for media i treet. Kontroller innstillinga for mediamappe på kvart tre etter oppgraderinga. Mediafiler blir ikkje flytta automatisk."
 
 #: app/Http/Controllers/ModulesAnalytics.php
 msgid "If you use one of the following tracking and analytics services, webtrees can add the tracking codes automatically."
@@ -6317,11 +6309,11 @@ msgstr "Om du nyttar ei av desse sporings- og analysetenestene, kan webtrees set
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "If you used the PhpGedView media firewall, also move media files from its protected folder. Check each tree’s media folder setting after the upgrade."
-msgstr ""
+msgstr "Dersom du brukte mediamuren i PhpGedView, må du òg flytte mediafiler frå den verna mappa. Kontroller innstillinga for mediamappe på kvart tre etter oppgraderinga."
 
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "If your database uses an encrypted connection, provide the names of the files containing the SSL certificate and key."
-msgstr ""
+msgstr "Dersom databasen din brukar ei kryptert tilkopling, må du oppgi namna på filene som inneheld SSL-sertifikatet og -nøkkelen."
 
 #: app/Http/Controllers/ManageMediaData.php app/MediaFile.php
 msgid "Image dimensions"
@@ -6346,7 +6338,7 @@ msgstr "Importer ei GEDCOM-fil"
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "Import from PhpGedView"
-msgstr ""
+msgstr "Importer frå PhpGedView"
 
 #: app/Http/Controllers/MapDataImport.php
 msgid "Import geographic data"
@@ -6358,22 +6350,21 @@ msgstr "Val for import"
 
 #: resources/views/admin/import-progress.phtml
 #: resources/views/admin/trees.phtml
-#, fuzzy
 msgid "Importing family tree"
 msgstr "Importerer slektstre"
 
 #: resources/views/admin/trees-merge.phtml
 #: resources/views/admin/trees-renumber.phtml
 msgid "In a family tree, each record has an internal reference number (called an “XREF”) such as “F123” or “R14”."
-msgstr "Kvar post i eit slektstre har eit internt referansenummer (ein «XREF»), som t.d. «F123» eller «R14»."
+msgstr "Kvar post i eit slektstre har eit internt referansenummer (ein \"XREF\"), som t.d. \"F123\" eller \"R14\"."
 
 #: resources/views/help/romanized.phtml
 msgid "In many cultures it is customary to have a traditional name spelled in the traditional characters and also a romanized version of the name as it would be spelled or pronounced in languages based on the Latin alphabet, such as English.<br><br>If you prefer to use a non-Latin alphabet such as Hebrew, Greek, Russian, Chinese, or Arabic to enter the name in the standard name fields, then you can use this field to enter the same name using the Latin alphabet. Both versions of the name will appear in lists and charts.<br><br>Although this field is labeled “Romanized”, it is not restricted to containing only characters based on the Latin alphabet. This might be of use with Japanese names, where three different alphabets may occur."
-msgstr "I enkelte språkområde er det vanleg å skrive eit namn både med språket sitt eige alfabet og i latinsk form, dvs. som det ville blitt skrive eller uttala på språk basert på det latinske alfabetet, som til dømes norsk og engelsk.<br><br>Om du føretrekk å nytte eit ikkje-latinsk alfabet, som til dømes hebraisk, gresk, russisk, kinesisk eller arabisk, for å føre inn namn i dei vanlege namnefelta, kan du nytte dette feltet for å skrive inn det same namnet med latinske bokstaver. Begge versjonar av namnet vil synast i lister og diagram.<br><br>Sjølv om feltet kallast «Latinsk», er det sjølvsagt mogeleg å nytte andre alfabet enn det latinske. Dette kan vere aktuelt for japanske namn, der tre ulike alfabet kan førekome."
+msgstr "I enkelte språkområde er det vanleg å skrive eit namn både med språket sitt eige alfabet og i latinsk form, dvs. som det ville blitt skrive eller uttala på språk basert på det latinske alfabetet, som til dømes norsk og engelsk.<br><br>Om du føretrekk å nytte eit ikkje-latinsk alfabet, som til dømes hebraisk, gresk, russisk, kinesisk eller arabisk, for å føre inn namn i dei vanlege namnefelta, kan du nytte dette feltet for å skrive inn det same namnet med latinske bokstaver. Begge versjonar av namnet vil synast i lister og diagram.<br><br>Sjølv om feltet kallast \"Latinsk\", er det sjølvsagt mogeleg å nytte andre alfabet enn det latinske. Dette kan vere aktuelt for japanske namn, der tre ulike alfabet kan førekome."
 
 #: resources/views/help/hebrew.phtml
 msgid "In many cultures it is customary to have a traditional name spelled in the traditional characters and also a romanized version of the name as it would be spelled or pronounced in languages based on the Latin alphabet, such as English.<br><br>If you prefer to use the Latin alphabet to enter the name in the standard name fields, then you can use this field to enter the same name in the non-Latin alphabet such as Greek, Hebrew, Russian, Arabic, or Chinese. Both versions of the name will appear in lists and charts.<br><br>Although this field is labeled “Hebrew”, it is not restricted to containing only Hebrew characters."
-msgstr "I enkelte språkområde er det vanleg å skrive eit namn både med språket sitt eige alfabet og i latinsk form, dvs. som det ville blitt skrive eller uttala på språk basert på det latinske alfabetet, som til dømes norsk og engelsk.<br><br>Om du føretrekk å å nytte det latinske alfabetet i standardfeltet, kan du her føre inn namnet med eit ikkje-latinsk alfabet som til dømes hebraisk, gresk, russisk, kinesisk eller arabisk. Begge versjonar av namnet vil synast i lister og diagram.<br><br>Sjølv om feltet kallast «Hebraisk», er det sjølvsagt mogeleg å nytte andre alfabet enn det hebraiske."
+msgstr "I enkelte språkområde er det vanleg å skrive eit namn både med språket sitt eige alfabet og i latinsk form, dvs. som det ville blitt skrive eller uttala på språk basert på det latinske alfabetet, som til dømes norsk og engelsk.<br><br>Om du føretrekk å å nytte det latinske alfabetet i standardfeltet, kan du her føre inn namnet med eit ikkje-latinsk alfabet som til dømes hebraisk, gresk, russisk, kinesisk eller arabisk. Begge versjonar av namnet vil synast i lister og diagram.<br><br>Sjølv om feltet kallast \"Hebraisk\", er det sjølvsagt mogeleg å nytte andre alfabet enn det hebraiske."
 
 #. I18N: Help text for the “Calendar conversion” configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -6387,15 +6378,13 @@ msgstr "I enkelte land gjeld lov om personvern ikkje berre for nolevande persona
 
 #: app/Module/PrivacyPolicy.php
 msgid "In the event of a personal data breach that poses a risk to your rights, we will notify the relevant supervisory authority and, where required, the affected individuals."
-msgstr ""
+msgstr "Ved eit brot på personvernet som utgjer ein risiko for rettane dine, vil vi varsle den relevante tilsynsstyresmakta og, der det er påkravd, dei råka personane."
 
 #: app/Enums/ContactMethod.php
-#, fuzzy
 msgid "Inbox and email"
 msgstr "Innboks og e-post"
 
 #: app/Enums/ContactMethod.php
-#, fuzzy
 msgid "Inbox only"
 msgstr "Berre innboks"
 
@@ -6410,12 +6399,12 @@ msgstr "Tak med tilslutta personar"
 #: app/Module/AbstractIndividualListModule.php
 #, php-format
 msgid "Include individuals with “%s” as a married name"
-msgstr "Ta med personar med namnet «%s» som gifte"
+msgstr "Ta med personar med namnet “%s” som gifte"
 
 #: resources/views/lists/individuals-table.phtml
 #: resources/views/modules/surname-list/page.phtml
 msgid "Include married names"
-msgstr ""
+msgstr "Inkluder namn som gift"
 
 #. I18N: Label for check-box
 #: resources/views/admin/media.phtml
@@ -6592,7 +6581,7 @@ msgstr "Jordfesting"
 
 #: app/Module/PrivacyPolicy.php
 msgid "International transfers"
-msgstr ""
+msgstr "Internasjonale overføringar"
 
 #: app/Http/Controllers/GedcomLoad.php
 msgid "Invalid GEDCOM file - no header record found."
@@ -6646,8 +6635,8 @@ msgstr "Israel"
 #, php-format
 msgid "It appears in %s form."
 msgid_plural "It appears in %s different forms."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Det opptrer i %s form."
+msgstr[1] "Det opptrer i %s ulike former."
 
 #: resources/views/admin/upgrade/steps.phtml
 msgid "It can take several minutes to download and install the upgrade. Be patient."
@@ -6681,7 +6670,6 @@ msgid "Japan"
 msgstr "Japan"
 
 #: app/StatisticsData.php
-#, fuzzy
 msgid "Jersey"
 msgstr "Jersey"
 
@@ -6734,7 +6722,7 @@ msgstr "juni"
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Jurisdiction"
-msgstr ""
+msgstr "Jurisdiksjon"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -6961,7 +6949,7 @@ msgstr "Latvia"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Lawful basis"
-msgstr ""
+msgstr "Rettsleg grunnlag"
 
 #: resources/views/modules/ancestors-chart/page.phtml
 #: resources/views/modules/descendancy-chart/page.phtml
@@ -7001,11 +6989,11 @@ msgstr "Vidareføring av URL"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Legal notice (Impressum)"
-msgstr ""
+msgstr "Juridisk informasjon (Impressum)"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Legal notice (Mentions légales)"
-msgstr ""
+msgstr "Juridisk informasjon (Mentions légales)"
 
 #: app/CustomTags/Reunion.php
 msgid "Legatee"
@@ -7090,7 +7078,7 @@ msgstr "Knyt brukarkontoen til ein person."
 #: app/Http/Controllers/LinkChildToFamily.php
 #: resources/views/modules/relatives/tab.phtml
 msgid "Link this individual to an existing family as a child, or change their pedigree"
-msgstr ""
+msgstr "Kople denne personen til ein eksisterande familie som barn, eller endre slektslinja"
 
 #: resources/views/media-page-menu.phtml
 #: resources/views/modals/link-media-to-family.phtml
@@ -7377,7 +7365,7 @@ msgstr "Karttilbydarar"
 
 #: resources/views/modules/privacy-policy/page.phtml
 msgid "Map tiles"
-msgstr ""
+msgstr "Kartlag"
 
 #. I18N: mapbox.com
 #: app/Module/MapBox.php
@@ -7386,7 +7374,7 @@ msgstr "Mapbox"
 
 #: resources/views/modules/surname-list/geography.phtml
 msgid "Maps"
-msgstr ""
+msgstr "Kart"
 
 #: app/Module/StatisticsChartModule.php
 #: resources/views/edit/initialize-calendar-popup.phtml
@@ -7643,7 +7631,7 @@ msgstr "Media"
 
 #: app/Statistics.php
 msgid "Media by type"
-msgstr ""
+msgstr "Media etter type"
 
 #: resources/views/admin/media-upload.phtml resources/views/admin/media.phtml
 #: resources/views/media-page-details.phtml
@@ -7829,15 +7817,15 @@ msgstr "Militærteneste"
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Minimum age for consent"
-msgstr ""
+msgstr "Minstealder for samtykke"
 
 #: app/ResearchTasks.php
 msgid "Missing birth date"
-msgstr ""
+msgstr "Manglande fødselsdato"
 
 #: app/ResearchTasks.php
 msgid "Missing birthplace"
-msgstr ""
+msgstr "Manglande fødestad"
 
 #. I18N: Name of a module/report
 #: app/Module/MissingFactsReportModule.php
@@ -7847,19 +7835,19 @@ msgstr "Manglande data"
 
 #: app/ResearchTasks.php
 msgid "Missing death date"
-msgstr ""
+msgstr "Manglande dødsdato"
 
 #: app/ResearchTasks.php
 msgid "Missing marriage date"
-msgstr ""
+msgstr "Manglande vigselsdato"
 
 #: app/ResearchTasks.php
 msgid "Missing place of death"
-msgstr ""
+msgstr "Manglande dødsstad"
 
 #: app/ResearchTasks.php
 msgid "Missing place of marriage"
-msgstr ""
+msgstr "Manglande vigselsstad"
 
 #: app/Enums/Role.php resources/views/admin/users-edit.phtml
 msgid "Moderator"
@@ -7961,7 +7949,7 @@ msgstr "Månad:"
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Monticello, Utah, United States"
-msgstr "Monticello, Utah, United States"
+msgstr "Monticello, Utah, USA"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -8017,7 +8005,7 @@ msgstr "Dei fleste nettstadar er konfigurerte til å bruke standardporten 1433."
 
 #: resources/views/setup/step-4-database-firebird.phtml
 msgid "Most sites are configured to use the default value of 3050."
-msgstr ""
+msgstr "Dei fleste nettstader er sette opp til å bruke standardporten 3050."
 
 #: resources/views/setup/step-4-database-pgsql.phtml
 msgid "Most sites are configured to use the default value of 5432."
@@ -8207,7 +8195,7 @@ msgstr "Nauru"
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
 msgid "Nauvoo (new), Illinois, United States"
-msgstr "Nauvoo, Illinois (ny)"
+msgstr "Nauvoo (ny), Illinois, USA"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -8402,7 +8390,7 @@ msgstr "Ingen førhandsdefinert tekst"
 
 #: resources/views/modules/privacy-policy/page.phtml
 msgid "No privacy policy has been configured for this website."
-msgstr ""
+msgstr "Ingen personvernerklæring er konfigurert for denne nettstaden."
 
 #: app/Module/FixSearchAndReplace.php
 #: resources/views/lists/datatables-attributes.phtml
@@ -8426,7 +8414,7 @@ msgstr "Ingen brukarar er logga på"
 
 #: app/ResearchTasks.php
 msgid "No source citations"
-msgstr ""
+msgstr "Ingen kjeldetilvisingar"
 
 #: app/Module/AbstractIndividualListModule.php app/SurnameIndexEntry.php
 msgid "No surname"
@@ -8659,7 +8647,7 @@ msgstr "Pleiar"
 
 #: resources/js/webtrees/confirm.js
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -8814,7 +8802,6 @@ msgid "Other"
 msgstr "Andre"
 
 #: app/Enums/Sex.php
-#, fuzzy
 msgctxt "SEX"
 msgid "Other"
 msgstr "Anna"
@@ -8829,15 +8816,15 @@ msgstr "Andre innstillingar"
 
 #: resources/views/modules/surname-list/surname.phtml
 msgid "Other surnames of partners"
-msgstr ""
+msgstr "Andre etternamn til partnarar"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Our data protection officer can be contacted at:"
-msgstr ""
+msgstr "Ansvarleg for personvern kan kontaktast på:"
 
 #: resources/views/modules/surname-list/surname.phtml
 msgid "Overview"
-msgstr ""
+msgstr "Oversyn"
 
 #: app/Elements/RelationIsDescriptor.php
 msgid "Owner"
@@ -8891,7 +8878,7 @@ msgstr "Side %s av %s"
 
 #: resources/xml/reports/pedigree_report.xml
 msgid "Page setup"
-msgstr ""
+msgstr "Sideoppsett"
 
 #: resources/xml/reports/ahnentafel_report.xml
 #: resources/xml/reports/bdm_report.xml resources/xml/reports/birth_report.xml
@@ -8911,7 +8898,6 @@ msgid "Page size"
 msgstr "Sidestorleik"
 
 #: resources/views/modules/media-list/pagination.phtml
-#, fuzzy
 msgid "Pagination"
 msgstr "Sidenummerering"
 
@@ -8984,7 +8970,7 @@ msgstr "Forelder sin alder"
 
 #: resources/views/modules/surname-list/frequencies.phtml
 msgid "Partners"
-msgstr ""
+msgstr "Partnarar"
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
@@ -9004,11 +8990,11 @@ msgstr "Passord"
 #: resources/views/password-reset-page.phtml
 #: resources/views/register-page.phtml
 msgid "Passwords must be at least 8 characters long and are case-sensitive, so that “secret” is different from “SECRET”."
-msgstr "Passord må innehalde minst 8 teikn. Det skiljast mellom store og små bokstavar, slik at «hemmeleg» er ikkje det same som «HEMMELEG»."
+msgstr "Passord må innehalde minst 8 teikn. Det skiljast mellom store og små bokstavar, slik at \"hemmeleg\" er ikkje det same som \"HEMMELEG\"."
 
 #: resources/views/modules/surname-list/distribution.phtml
 msgid "Pause"
-msgstr ""
+msgstr "Pause"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -9064,7 +9050,7 @@ msgstr "Slett desse postane permanent?"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Personal data is stored on servers located in:"
-msgstr ""
+msgstr "Personopplysningar blir lagra på servarar i:"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -9081,7 +9067,7 @@ msgstr "Filippinane"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Philippines, Kenya, Nigeria, Ghana, Egypt"
-msgstr ""
+msgstr "Filippinane, Kenya, Nigeria, Ghana, Egypt"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -9128,15 +9114,15 @@ msgstr "Fotografi"
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "PhpGedView index folder"
-msgstr ""
+msgstr "Indeksmappe for PhpGedView"
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "PhpGedView table prefix"
-msgstr ""
+msgstr "Tabellprefiks for PhpGedView"
 
 #: resources/views/setup/step-5-phpgedview.phtml
 msgid "PhpGedView tables were found in this database. webtrees will be installed into new tables, and the data will be migrated across."
-msgstr ""
+msgstr "Det vart funne PhpGedView-tabellar i denne databasen. webtrees blir installert i nye tabellar, og alle data blir migrerte over."
 
 #: app/CustomTags/Gedcom7.php
 msgid "Phrase"
@@ -9318,7 +9304,7 @@ msgstr "Stadar"
 
 #: resources/views/modules/surname-list/geography.phtml
 msgid "Places not shown on the map"
-msgstr ""
+msgstr "Stader som ikkje er viste på kartet"
 
 #: resources/views/modules/random-media/slide-show.phtml
 #: resources/views/modules/surname-list/distribution.phtml
@@ -9345,7 +9331,7 @@ msgstr "Polsk"
 
 #: resources/views/modules/surname-list/geography.phtml
 msgid "Population"
-msgstr ""
+msgstr "Befolkning"
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
@@ -9384,7 +9370,7 @@ msgstr "Portugisisk"
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Postal address"
-msgstr ""
+msgstr "Postadresse"
 
 #: app/CustomTags/GedcomL.php app/CustomTags/PersonalAncestralFile.php
 #: app/Gedcom.php
@@ -9420,7 +9406,7 @@ msgstr "Innstillingar"
 #: resources/views/admin/modules.phtml
 #, php-format
 msgid "Preferences exist for the module “%s”, but this module no longer exists."
-msgstr "Det finnast innstillingar for modulen «%s», men modulen eksisterer ikkje lenger."
+msgstr "Det finnast innstillingar for modulen “%s”, men modulen eksisterer ikkje lenger."
 
 #. I18N: A configuration setting
 #: resources/views/admin/users-edit.phtml
@@ -9475,7 +9461,7 @@ msgstr "Personvernrestriksjonar - desse påverkar postar og fakta som ikkje inne
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Privacy statements"
-msgstr ""
+msgstr "Personvernerklæringar"
 
 #: app/CustomTags/Legacy.php app/CustomTags/TheNextGeneration.php
 #: app/GedcomRecord.php app/Report/ParserGenerate.php app/StatisticsData.php
@@ -9492,11 +9478,10 @@ msgstr "Skifte"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Processing of personal data on this website is based on legitimate interest in historical and genealogical research. This is recognized as historical research under data protection law, and certain rights — including the right to erasure and the right to object — may be limited where exercising those rights would render the research impossible or seriously impair it."
-msgstr ""
+msgstr "Behandlinga av personopplysningar på denne nettstaden byggjer på legitim interesse i historisk forsking og slektsgransking. Dette er anerkjent som historisk forsking etter personvernlovgivinga, og visse rettar — mellom anna retten til sletting og retten til å protestere — kan vere avgrensa dersom utøvinga av desse rettane ville gjere forskinga umogleg eller i alvorleg grad hindre ho."
 
 #: resources/views/admin/data-fix-page.phtml
 #: resources/views/components/progress.phtml
-#, fuzzy
 msgid "Progress"
 msgstr "Framdrift"
 
@@ -9530,7 +9515,7 @@ msgstr "Puerto Rico"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Purpose of processing"
-msgstr ""
+msgstr "Føremål med behandling"
 
 #: app/StatisticsData.php
 msgid "Qatar"
@@ -9661,7 +9646,7 @@ msgstr "Postnummer i fil"
 
 #: resources/views/modules/surname-list/surname.phtml
 msgid "Recorded forms"
-msgstr ""
+msgstr "Registrerte former"
 
 #: resources/views/modules/fix-search-and-replace/options.phtml
 #: resources/views/modules/statistics-chart/other-records.phtml
@@ -9901,9 +9886,8 @@ msgid "Repository name"
 msgstr "Arkivnamn"
 
 #: app/StatisticsData.php
-#, fuzzy
 msgid "Republic of the Congo"
-msgstr "Kongo-Brazzaville"
+msgstr "Republikken Kongo"
 
 #: app/Http/Controllers/PasswordRequest.php
 msgid "Request a new password"
@@ -9936,7 +9920,7 @@ msgstr "Granskingsoppgåver er særskilde hendingar knytte til personar i slekts
 
 #: resources/views/modules/todo/config.phtml
 msgid "Research tasks are stored using the custom GEDCOM tag “_TODO”. Other genealogy applications may not recognize this tag."
-msgstr "Granskingsoppgåver vert lagra under koden «_TODO». Sidan denne ikkje finnast i GEDCOM-standarden, er det ikkje sikkert at andre slektsforskningsprogram vil forstå den."
+msgstr "Granskingsoppgåver vert lagra under koden \"_TODO\". Sidan denne ikkje finnast i GEDCOM-standarden, er det ikkje sikkert at andre slektsforskningsprogram vil forstå den."
 
 #: app/CustomTags/Gedcom7.php app/Gedcom.php resources/views/admin/tags.phtml
 msgid "Residence"
@@ -9976,19 +9960,19 @@ msgstr "Rexburg, Idaho, USA"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Right of access and data portability"
-msgstr ""
+msgstr "Rett til innsyn og dataportabilitet"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Right to complain"
-msgstr ""
+msgstr "Klagerett"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Right to correction"
-msgstr ""
+msgstr "Rett til retting"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Right to erasure, objection, and restriction"
-msgstr ""
+msgstr "Rett til sletting, protest og avgrensing"
 
 #: app/CustomTags/Gedcom7.php app/CustomTags/GedcomL.php app/Gedcom.php
 #: resources/views/admin/users-edit.phtml
@@ -10053,15 +10037,15 @@ msgstr "SQLite versjon %s er installert. SQLite versjon %s eller seinare er påk
 
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "SSL certificate"
-msgstr ""
+msgstr "SSL-sertifikat"
 
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "SSL certificate authority"
-msgstr ""
+msgstr "SSL-sertifikatutferdar"
 
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "SSL key"
-msgstr ""
+msgstr "SSL-nøkkel"
 
 #. I18N: Use SMTP over SSL/TLS, or Implicit TLS - a secure communications protocol
 #: app/Services/EmailService.php
@@ -10100,7 +10084,6 @@ msgid "Saint Lucia"
 msgstr "St. Lucia"
 
 #: app/StatisticsData.php
-#, fuzzy
 msgid "Saint Martin"
 msgstr "Saint-Martin"
 
@@ -10328,15 +10311,15 @@ msgstr "Vel to postar som skal slåast saman."
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Select which statements to display on the public privacy policy page."
-msgstr ""
+msgstr "Vel kva erklæringar som skal visast på den offentlege sida for personvernerklæring."
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Select your country or region"
-msgstr ""
+msgstr "Vel land eller region"
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Select your jurisdiction to automatically enable the required privacy statements. You can also enable or disable individual statements."
-msgstr ""
+msgstr "Vel jurisdiksjonen din for å aktivere dei påkravde personvernerklæringane automatisk. Du kan òg aktivere eller deaktivere enkelte erklæringar."
 
 #: resources/views/admin/site-mail.phtml
 msgid "Selector"
@@ -10455,7 +10438,7 @@ msgstr "Serverinformasjon"
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Server location"
-msgstr ""
+msgstr "Servarplassering"
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-mail.phtml
@@ -10468,7 +10451,7 @@ msgstr "Servernamn"
 
 #: resources/views/modules/privacy-policy/page.phtml
 msgid "Service"
-msgstr ""
+msgstr "Teneste"
 
 #: app/Http/Controllers/PasswordReset.php
 msgid "Set a new password"
@@ -10609,7 +10592,7 @@ msgstr "Syn lenke for nedlasting i media viewer"
 #. I18N: Description of the "Privacy policy" module
 #: app/Module/PrivacyPolicy.php
 msgid "Show a privacy/data-protection policy based on your jurisdiction."
-msgstr ""
+msgstr "Vis ei personvernerklæring basert på jurisdiksjonen din."
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-registration.phtml
@@ -10643,7 +10626,7 @@ msgstr "Syn born til anar"
 
 #: resources/views/modules/surname-list/frequency-bar.phtml
 msgid "Show connecting families"
-msgstr ""
+msgstr "Vis tilknytte familiar"
 
 #: resources/views/lists/families-table.phtml
 msgid "Show couples where either partner married more than once."
@@ -10687,7 +10670,7 @@ msgstr "Syn avdøde personar eller par der båe partnarar er døde."
 
 #: resources/views/modules/surname-list/show-more.phtml
 msgid "Show less"
-msgstr ""
+msgstr "Vis mindre"
 
 #. I18N: A configuration setting
 #: resources/views/admin/site-preferences.phtml
@@ -10701,7 +10684,7 @@ msgstr "Syn levande personar"
 
 #: resources/views/modules/surname-list/show-more.phtml
 msgid "Show more"
-msgstr ""
+msgstr "Vis meir"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-privacy.phtml
@@ -10886,17 +10869,17 @@ msgstr "Syn til besøkjande"
 #. I18N: Description of the “Messages” module
 #: app/Module/UserMessagesModule.php
 msgid "Show your most recent private messages."
-msgstr ""
+msgstr "Vis dei nyaste private meldingane dine."
 
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 msgid "Show “leaves” couples or individuals. These are individuals who are alive but have no children recorded in the database."
-msgstr "Syn kun «lauv», dvs. nolevende personar eller par som ikkje har born registrert i dabasen."
+msgstr "Syn kun \"lauv\", dvs. nolevende personar eller par som ikkje har born registrert i dabasen."
 
 #: resources/views/lists/families-table.phtml
 #: resources/views/lists/individuals-table.phtml
 msgid "Show “roots” couples or individuals. These individuals may also be called “patriarchs”. They are individuals who have no parents recorded in the database."
-msgstr "Syn kun «patriarkar», dvs. personar eller par som ikkje har anar registrert i databasen."
+msgstr "Syn kun \"patriarkar\", dvs. personar eller par som ikkje har anar registrert i databasen."
 
 #. I18N: %s are placeholders for numbers
 #: resources/views/lists/datatables-attributes.phtml
@@ -10956,7 +10939,6 @@ msgid "Singapore"
 msgstr "Singapore"
 
 #: app/StatisticsData.php
-#, fuzzy
 msgid "Sint Maarten"
 msgstr "Sint Maarten"
 
@@ -11021,7 +11003,7 @@ msgstr "Biletserie"
 
 #: resources/views/modules/random-media/config.phtml
 msgid "Slide show interval"
-msgstr ""
+msgstr "Intervall for lysbileteframsyning"
 
 #: app/StatisticsData.php
 msgid "Slovakia"
@@ -11185,7 +11167,7 @@ msgstr "Kjelder"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Sources of data"
-msgstr ""
+msgstr "Datakjelder"
 
 #: resources/xml/reports/missing_facts_report.xml
 msgid "Sources to the events"
@@ -11205,7 +11187,7 @@ msgstr "Sør-Georgia og Sør-Sandwichøyane"
 
 #: app/Module/PrivacyPolicy.php
 msgid "South Korea"
-msgstr ""
+msgstr "Sør-Korea"
 
 #: app/StatisticsData.php
 msgid "South Sudan"
@@ -11222,7 +11204,7 @@ msgstr "Spansk"
 
 #: resources/views/modals/media-file-fields.phtml
 msgid "Specify a filename"
-msgstr ""
+msgstr "Oppgi eit filnamn"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -11350,7 +11332,7 @@ msgstr "Tittel på artikkel"
 
 #: resources/views/admin/media.phtml
 msgid "Subfolders"
-msgstr ""
+msgstr "Undermapper"
 
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
@@ -11402,11 +11384,11 @@ msgstr "sun"
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Supervisory authority"
-msgstr ""
+msgstr "Tilsynsorgan"
 
 #: resources/views/admin/control-panel.phtml
 msgid "Support"
-msgstr ""
+msgstr "Støtte"
 
 #. I18N: %s is a URL/link to the project website
 #: resources/views/admin/control-panel.phtml
@@ -11435,7 +11417,7 @@ msgstr "Utbreiing etter etternamn"
 
 #: app/Module/SurnameListModule.php
 msgid "Surname explorer"
-msgstr ""
+msgstr "Etternamnutforskar"
 
 #: resources/views/admin/trees-preferences.phtml
 msgid "Surname list style"
@@ -11471,7 +11453,7 @@ msgstr "Etternamn endrar form i høve til ein persons kjønn."
 
 #: resources/views/modules/surname-list/surname.phtml
 msgid "Surnames recorded together"
-msgstr ""
+msgstr "Etternamn registrerte saman"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -11593,7 +11575,7 @@ msgstr "Tegucigalpa, Honduras"
 
 #: resources/views/modules/privacy-policy/admin.phtml
 msgid "Telephone"
-msgstr ""
+msgstr "Telefon"
 
 #: app/CustomTags/RootsMagic.php
 msgid "Template"
@@ -11634,7 +11616,7 @@ msgstr "<b>Etternamn</b>-feltet inneheld eit namn som vert nytta til sortering o
 #: app/Http/Controllers/SynchronizeTrees.php
 #, php-format
 msgid "The GEDCOM file “%s” has been imported."
-msgstr "GEDCOM-fila «%s» er importert."
+msgstr "GEDCOM-fila \"%s\" er importert."
 
 #: resources/views/admin/tags.phtml
 msgid "The GEDCOM standard provides a large number of data-entry fields, called tags."
@@ -11689,14 +11671,14 @@ msgstr "Administratoren til nettstaden har fått beskjed om søknaden.<br>Så sn
 #: app/Http/Controllers/PendingChangesAcceptTree.php
 #, php-format
 msgid "The changes to “%s” have been accepted."
-msgstr "Endringane i «%s» har vorte godkjende."
+msgstr "Endringane i \"%s\" har vorte godkjende."
 
 #. I18N: %s is the name of a genealogy record
 #: app/Http/Controllers/PendingChangesRejectRecord.php
 #: app/Http/Controllers/PendingChangesRejectTree.php
 #, php-format
 msgid "The changes to “%s” have been rejected."
-msgstr "Endringane i «%s» har vorte avvist."
+msgstr "Endringane i \"%s\" har vorte avvist."
 
 #. I18N: Description of the “Charts” module
 #: app/Module/ChartsMenuModule.php
@@ -11705,11 +11687,11 @@ msgstr "Diagram."
 
 #: resources/views/modules/clippings/show.phtml
 msgid "The clippings cart allows you to take extracts from this family tree and download them as a GEDCOM file."
-msgstr "Utklippsholdaren let deg ta «utklipp» frå slektstreet og laste dei ned som ei GEDCOM-fil."
+msgstr "Utklippsholdaren let deg ta \"utklipp\" frå slektstreet og laste dei ned som ei GEDCOM-fil."
 
 #: resources/views/components/location-editor.phtml
 msgid "The co-ordinates could not be saved."
-msgstr ""
+msgstr "Koordinatane kunne ikkje lagrast."
 
 #: resources/views/admin/trees-preferences.phtml
 msgid "The date and time of the last update"
@@ -11723,52 +11705,52 @@ msgstr "Detaljane for %s har blitt oppdaterte."
 #: resources/views/modules/surname-list/statistics.phtml
 #, php-format
 msgid "The earliest recorded birth was that of %1$s (%2$s)."
-msgstr ""
+msgstr "Den tidlegaste registrerte fødselen tilhøyrde %1$s (%2$s)."
 
 #: resources/views/modules/surname-list/statistics.phtml
 #, php-format
 msgid "The earliest recorded place was %1$s (%2$s)."
-msgstr ""
+msgstr "Den tidlegaste registrerte staden var %1$s (%2$s)."
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
 msgid "The family tree \"%s\" already exists."
-msgstr ""
+msgstr "Slektstreet \"%s\" eksisterer allereie."
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
 msgid "The family tree \"%s\" has been created."
-msgstr ""
+msgstr "Slektstreet \"%s\" har vorte oppretta."
 
 #. I18N: %s is a filename
 #: app/Http/Controllers/ExportGedcomServer.php
 #: app/Http/Controllers/UpgradeWizardStep.php
 #, php-format
 msgid "The family tree has been exported to “%s”."
-msgstr "Slektstre eksportert til «%s»."
+msgstr "Slektstre eksportert til \"%s\"."
 
 #: app/Http/Controllers/TreePreferences.php
 #, php-format
 msgid "The family tree “%s” already exists."
-msgstr "Slektstreet «%s» finnast allereie."
+msgstr "Slektstreet \"%s\" finnast allereie."
 
 #. I18N: %s is the name of a family tree
 #: app/Http/Controllers/DeleteTreeAction.php
 #: app/Http/Controllers/SynchronizeTrees.php
 #, php-format
 msgid "The family tree “%s” has been deleted."
-msgstr "Slektstreet «%s» er sletta."
+msgstr "Slektstreet \"%s\" er sletta."
 
 #: app/Http/Controllers/UpgradeWizardStep.php
 #, php-format
 msgid "The family tree “%s” was not found."
-msgstr ""
+msgstr "Slektstreet “%s” vart ikkje funne."
 
 #. I18N: %s is the name of a family tree
 #: app/Http/Controllers/SelectDefaultTree.php
 #, php-format
 msgid "The family tree “%s” will be shown to visitors when they first arrive at this website."
-msgstr "Slektstreet «%s» vil synast for besøkande når dei vitjar nettstaden."
+msgstr "Slektstreet \"%s\" vil synast for besøkande når dei vitjar nettstaden."
 
 #: app/Http/Controllers/MergeTrees.php
 msgid "The family trees have been merged successfully."
@@ -11783,13 +11765,13 @@ msgstr "Familietre."
 #: app/Http/Controllers/DeleteRecord.php
 #, php-format
 msgid "The family “%s” has been deleted because it only has one member."
-msgstr "Familien «%s» har vorte sletta, sidan den berre har eitt medlem."
+msgstr "Familien \"%s\" har vorte sletta, sidan den berre har eitt medlem."
 
 #. I18N: %s is the name of a family group, e.g. “Husband name + Wife name”
 #: app/Http/Controllers/DeleteRecord.php
 #, php-format
 msgid "The family “%s” has been deleted because the last member has been deleted."
-msgstr ""
+msgstr "Slektstreet “%s” vart sletta fordi det siste familiemedlemmet vart sletta."
 
 #. I18N: PHP internal error message - php.net/manual/en/features.file-upload.errors.php
 #: app/Exceptions/FileUploadException.php
@@ -11799,17 +11781,17 @@ msgstr "Fila blei berre delvis lasta opp, forsøk på ny."
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "The file “%s” already exists. Use another filename."
-msgstr "Fila «%s» fins allereie. Bruk eit anna filnamn."
+msgstr "Fila \"%s\" fins allereie. Bruk eit anna filnamn."
 
 #: app/Http/Controllers/ExportGedcomServer.php
 #, php-format
 msgid "The file “%s” could not be created."
-msgstr "Fila «%s» kunne ikkje opprettast."
+msgstr "Fila \"%s\" kunne ikkje opprettast."
 
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The file “%s” could not be deleted."
-msgstr "Fila «%s» kunne ikkje slettast."
+msgstr "Fila \"%s\" kunne ikkje slettast."
 
 #. I18N: %s is a filename
 #: app/Http/RequestHandlers/SetupWizard.php
@@ -11817,17 +11799,17 @@ msgstr "Fila «%s» kunne ikkje slettast."
 #: resources/views/modules/media-list/page.phtml
 #, php-format
 msgid "The file “%s” does not exist."
-msgstr "Fila «%s» eksisterar ikkje."
+msgstr "Fila \"%s\" eksisterar ikkje."
 
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The file “%s” has been deleted."
-msgstr "Fila «%s» blei sletta."
+msgstr "Fila \"%s\" blei sletta."
 
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
 msgid "The file “%s” has been uploaded."
-msgstr "Fila «%s» blei lasta opp."
+msgstr "Fila \"%s\" blei lasta opp."
 
 #: resources/views/edit/reorder-families.phtml
 msgid "The first family in the list will be used in charts, lists, reports, etc."
@@ -11840,7 +11822,7 @@ msgstr "Den nye mappa kan spesifiserast fullt ut (t.d /home/user_name/webtrees_d
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The folder “%s” could not be deleted."
-msgstr "Mappa «%s» kunne ikkje slettast."
+msgstr "Mappa \"%s\" kunne ikkje slettast."
 
 #: app/Http/Controllers/SitePreferences.php
 #, php-format
@@ -11850,12 +11832,12 @@ msgstr "Mappa “%s” finnast ikkje."
 #: app/Http/Controllers/UpgradeWizardStep.php
 #, php-format
 msgid "The folder “%s” has been created."
-msgstr "Mappa «%s» blei oppretta."
+msgstr "Mappa \"%s\" blei oppretta."
 
 #: app/Http/Controllers/DeletePath.php
 #, php-format
 msgid "The folder “%s” has been deleted."
-msgstr "Mappa «%s» blei sletta."
+msgstr "Mappa \"%s\" blei sletta."
 
 #: resources/views/admin/merge-records-step-2.phtml
 msgid "The following facts and events were found in both records."
@@ -11881,7 +11863,7 @@ msgstr "Det finnast ikkje noko hjelpetekst for dette punktet."
 
 #: resources/views/modules/surname-list/table.phtml
 msgid "The individual did not have a surname."
-msgstr ""
+msgstr "Personen hadde ikkje etternamn."
 
 #. I18N: Help text for the “Technical help contact” configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -11895,13 +11877,13 @@ msgstr "Den brukaren besøkjande kan kontakte vedrørande slektsmaterialet på n
 
 #: resources/views/modules/surname-list/table.phtml
 msgid "The individual’s surname is not known."
-msgstr ""
+msgstr "Etternamnet til personen er ikkje kjent."
 
 #. I18N: %s are names of records, such as sources, repositories or individuals
 #: app/Http/Controllers/DeleteRecord.php
 #, php-format
 msgid "The link from “%1$s” to “%2$s” has been deleted."
-msgstr "Forbindelsen mellom «%1$s» og «%2$s» har vorte sletta."
+msgstr "Forbindelsen mellom \"%1$s\" og \"%2$s\" har vorte sletta."
 
 #: app/Http/Controllers/MergeFacts.php
 #, php-format
@@ -11924,12 +11906,12 @@ msgstr "Lokalisasjonen til denne staden er ukjend."
 #: app/Http/Controllers/EditMediaFile.php
 #, php-format
 msgid "The media file “%1$s” could not be renamed to “%2$s”."
-msgstr "Mediefila «%1$s» kunne ikkje gjevast det nye namnet «%2$s»."
+msgstr "Mediefila \"%1$s\" kunne ikkje gjevast det nye namnet \"%2$s\"."
 
 #: app/Http/Controllers/EditMediaFile.php
 #, php-format
 msgid "The media file “%1$s” has been renamed to “%2$s”."
-msgstr "Mediefila «%1$s» har skifta namn til «%2$s»."
+msgstr "Mediefila \"%1$s\" har skifta namn til \"%2$s\"."
 
 #: app/Http/Controllers/CreateMediaObject.php
 msgid "The media object has been created"
@@ -11959,18 +11941,18 @@ msgstr "Melding sendt til %s."
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
 msgid "The module \"%s\" has been disabled."
-msgstr ""
+msgstr "Modulen \"%s\" er deaktivert."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
 msgid "The module \"%s\" has been enabled."
-msgstr ""
+msgstr "Modulen \"%s\" er aktivert."
 
 #: app/Module/ChartsBlockModule.php
 #, php-format
 msgid "The module “%s” has been disabled."
-msgstr "Modulen «%s» er deaktivert."
+msgstr "Modulen “%s” er deaktivert."
 
 #. I18N: Help text for the “Quick family facts” configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -12008,7 +11990,7 @@ msgstr "Lenka for å tilbakestille passord er utgått."
 
 #: app/Module/PrivacyPolicy.php
 msgid "The person responsible for this website and for the processing of your personal data is:"
-msgstr ""
+msgstr "Den ansvarlege for denne nettstaden og for behandlinga av personopplysningane dine er:"
 
 #. I18N: Description of the “Place hierarchy” module
 #: app/Module/PlaceHierarchyListModule.php
@@ -12034,7 +12016,7 @@ msgstr "Innstillingane for slektstreet “%s” har blitt oppdaterte."
 #: app/Http/Controllers/ModuleDeleteSettings.php
 #, php-format
 msgid "The preferences for the module “%s” have been deleted."
-msgstr "Innstillingane for modulen «%s» er sletta."
+msgstr "Innstillingane for modulen \"%s\" er sletta."
 
 #: app/Module/CustomCssJsModule.php app/Module/GeonamesAutocomplete.php
 #: app/Module/GoogleMaps.php app/Module/HereMaps.php app/Module/MapBox.php
@@ -12058,8 +12040,8 @@ msgstr "Prefix er valfritt, men tilrådd. Ved å gi tabellane unike prefix , kan
 #, php-format
 msgid "The records show %s family branch."
 msgid_plural "The records show %s family branches."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Oppføringane viser %s slektsgrein."
+msgstr[1] "Oppføringane viser %s slektsgreiner."
 
 #: app/Http/Controllers/MergeFacts.php
 #, php-format
@@ -12094,7 +12076,7 @@ msgstr "Serveren oppfatta ikkje denne spørringa."
 
 #: app/Http/Controllers/CheckTree.php
 msgid "The server’s memory limit has been reached."
-msgstr ""
+msgstr "Minnegrensa til servaren er nådd."
 
 #: app/Services/ServerCheckService.php
 msgid "The server’s temporary folder cannot be accessed."
@@ -12135,8 +12117,8 @@ msgstr "Etternamnet er omgjeve av skråstrekar: <%s>Nils Anders /Olsen/<%s>"
 #, php-format
 msgid "The surname of %s individual is unknown."
 msgid_plural "The surnames of %s individuals are unknown."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Etternamnet til %s person er ukjent."
+msgstr[1] "Etternamna til %s personar er ukjende."
 
 #: resources/views/admin/site-preferences.phtml
 #: resources/views/admin/users-edit.phtml
@@ -12149,8 +12131,8 @@ msgstr "Tidssone er naudsynleg for berekning av datoar, som til dømes dagens da
 #, php-format
 msgid "The two family trees have %1$s record which uses the same “XREF”."
 msgid_plural "The two family trees have %1$s records which use the same “XREF”."
-msgstr[0] "Dei to slektstrea har %1$s post med same «XREF»."
-msgstr[1] "Dei to slektstrea har %1$s postar med same «XREF»."
+msgstr[0] "Dei to slektstrea har %1$s post med same \"XREF\"."
+msgstr[1] "Dei to slektstrea har %1$s postar med same \"XREF\"."
 
 #: app/Http/Controllers/UpgradeWizardStep.php
 msgid "The upgrade is complete."
@@ -12275,8 +12257,8 @@ msgstr[1] "Det er ingen endringar innan dei siste %s dagane."
 #, php-format
 msgid "There was %1$s family, with an average of %2$s children."
 msgid_plural "There were %1$s families, with an average of %2$s children."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Det var %1$s familie, med eit gjennomsnitt på %2$s barn."
+msgstr[1] "Det var %1$s familiar, med eit gjennomsnitt på %2$s barn."
 
 #: resources/views/admin/control-panel.phtml
 msgid "There was an error checking for a new version."
@@ -12295,7 +12277,7 @@ msgstr "Desse grupper av individ har ingen relason til %s."
 
 #: app/Module/PrivacyPolicy.php
 msgid "Third-party services"
-msgstr ""
+msgstr "Tredjepartstenester"
 
 #: app/Http/Controllers/Login.php
 msgid "This account has not been approved. Please wait for an administrator to approve it."
@@ -12311,7 +12293,7 @@ msgstr "Denne blokka vil syne redaktørar ei liste over postar med endringar som
 
 #: resources/views/setup/step-5-webtrees.phtml
 msgid "This database predates webtrees 1.4.0, which replaced the media firewall. After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. Media files already stored in the webtrees data folder do not need to be moved."
-msgstr ""
+msgstr "Denne databasen er eldre enn webtrees 1.4.0, som erstatta mediemuren. Etter oppgraderinga må du kanskje flytte mediamappa di frå media/ til data/media/. Desse filbanane er relative til installasjonsmappa. Mediafiler som allereie er lagra i data-mappa til webtrees, treng ikkje flyttast."
 
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
@@ -12326,7 +12308,7 @@ msgstr "Faktisk hending, men ingen kjende detaljar."
 
 #: app/Auth.php
 msgid "This family does not exist."
-msgstr ""
+msgstr "Denne familien finst ikkje."
 
 #: resources/views/family-page-pending.phtml
 msgid "This family has been deleted. The deletion will need to be reviewed by a moderator."
@@ -12350,14 +12332,14 @@ msgstr "Familien er blitt endra. Sjå over endringane og %1$s eller %2$s dei."
 
 #: app/Auth.php
 msgid "This family is private."
-msgstr ""
+msgstr "Denne familien er privat."
 
 #: resources/views/admin/trees-renumber.phtml
 #, php-format
 msgid "This family tree has %s record which uses the same “XREF” as another family tree."
 msgid_plural "This family tree has %s records which use the same “XREF” as another family tree."
-msgstr[0] "Dei to slektstrea har %s post med same «XREF» som eit anna slektstre."
-msgstr[1] "Dei to slektstrea har %s postar med same «XREF» som eit anna slektstre."
+msgstr[0] "Dei to slektstrea har %s post med same \"XREF\" som eit anna slektstre."
+msgstr[1] "Dei to slektstrea har %s postar med same \"XREF\" som eit anna slektstre."
 
 #: app/Module/SlideShowModule.php
 msgid "This family tree has no images to display."
@@ -12394,7 +12376,7 @@ msgstr "Dette skjemaet er utgått. Prøv igjen."
 
 #: app/Auth.php
 msgid "This individual does not exist."
-msgstr ""
+msgstr "Denne personen finst ikkje."
 
 #: resources/views/individual-page-pending.phtml
 msgid "This individual has been deleted. The deletion will need to be reviewed by a moderator."
@@ -12418,7 +12400,7 @@ msgstr "Personen har blitt endra. Sjå over endringane og %1$s eller %2$s dei."
 
 #: app/Auth.php
 msgid "This individual is private."
-msgstr ""
+msgstr "Denne personen er privat."
 
 #. I18N: Help text for the “Default individual” configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -12463,7 +12445,7 @@ msgstr "Dette er namnet på SMTP-serveren. 'localhost' tyder at mailserveren kø
 
 #: resources/views/modules/user-welcome/welcome.phtml
 msgid "This is your personal home page. Only you can see it. Choose which blocks appear here for quick access to whatever you are working on."
-msgstr ""
+msgstr "Dette er den personlege heimesida di. Berre du kan sjå ho. Vel kva blokker som skal visast her for rask tilgang til det du jobbar med."
 
 #: resources/views/admin/users-create.phtml
 #: resources/views/admin/users-edit.phtml
@@ -12482,7 +12464,7 @@ msgstr "Denne lista vert oppretta ved enkelt (men raskt) søk, og vil derfor inn
 
 #: app/Auth.php
 msgid "This media object does not exist."
-msgstr ""
+msgstr "Dette medieobjektet finst ikkje."
 
 #: resources/views/media-page-pending.phtml
 msgid "This media object has been deleted. The deletion will need to be reviewed by a moderator."
@@ -12506,7 +12488,7 @@ msgstr "Medieobjektet er endra. Sjå over endringane og %1$s eller %2$s dei."
 
 #: app/Auth.php
 msgid "This media object is private."
-msgstr ""
+msgstr "Dette medieobjektet er privat."
 
 #: resources/views/emails/message-copy-html.phtml
 #: resources/views/emails/message-copy-text.phtml
@@ -12522,11 +12504,11 @@ msgstr "Dette skal innehalde minst seks teikn, og er versalkjensleg. (skil mello
 #. I18N: Help text for the “Sender name” site configuration setting
 #: resources/views/admin/site-mail.phtml
 msgid "This name is used in the “From” field, when sending automatic emails from this server."
-msgstr "Dette namnet vert nytta i «Frå»-feltet når e-post sendast automatisk frå denne serveren."
+msgstr "Dette namnet vert nytta i \"Frå\"-feltet når e-post sendast automatisk frå denne serveren."
 
 #: app/Auth.php
 msgid "This note does not exist."
-msgstr ""
+msgstr "Dette notatet finst ikkje."
 
 #: resources/views/note-page-pending.phtml
 msgid "This note has been deleted. The deletion will need to be reviewed by a moderator."
@@ -12550,7 +12532,7 @@ msgstr "Notatet er endra. Sjå over endringane og %1$s eller %2$s dei."
 
 #: app/Auth.php
 msgid "This note is private."
-msgstr ""
+msgstr "Dette notatet er privat."
 
 #. I18N: Help text for the “Automatically expand notes” configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -12580,7 +12562,7 @@ msgstr "Dette valet vil gjere det enklare for brukarar å laste ned bileter."
 #. I18N: Help text for the “Show private relationships” configuration setting
 #: resources/views/admin/trees-privacy.phtml
 msgid "This option will retain family links in private records. This means that you will see empty “private” boxes on the pedigree chart and on other charts with private individuals."
-msgstr "Dette valet vil behalde familieband i private postar. Det tyder at du vil sjå tome «private» bokser i anediagrammet og andre diagram med private personar."
+msgstr "Dette valet vil behalde familieband i private postar. Det tyder at du vil sjå tome \"private\" bokser i anediagrammet og andre diagram med private personar."
 
 #. I18N: Help text for the “Show names of private individuals” configuration setting
 #: resources/views/admin/trees-privacy.phtml
@@ -12633,19 +12615,19 @@ msgstr "Denne posten har blitt endra. Du må kontrollere endringane og %1$s elle
 
 #: app/Auth.php
 msgid "This record is locked."
-msgstr ""
+msgstr "Denne posten er låst."
 
 #: app/Auth.php
 msgid "This record is private."
-msgstr ""
+msgstr "Denne oppføringa er privat."
 
 #: app/Auth.php
 msgid "This repository does not exist."
-msgstr ""
+msgstr "Dette arkivet finst ikkje."
 
 #: app/Auth.php
 msgid "This repository is private."
-msgstr ""
+msgstr "Dette arkivet er privat."
 
 #: resources/views/admin/users-edit.phtml
 msgid "This role has all the permissions of the editor role, plus permission to accept/reject changes made by other users."
@@ -12657,7 +12639,7 @@ msgstr "Denne rolla har same rettar som Forvaltar i alle slektstre, pluss rett t
 
 #: resources/views/admin/users-edit.phtml
 msgid "This role has all the permissions of the member role, plus permission to add/change/delete data. Any changes will need to be reviewed by a moderator, unless the user has the “automatically accept changes” option enabled."
-msgstr "Denne rolla har dei same rettar som Medlem, i tillegg til retten til å leggje til, endre og slette data. Alle endringar må godkjennast av ein moderator, med mindre innstillinga «Godkjenn endringar automatisk» er aktivert for denne brukaren."
+msgstr "Denne rolla har dei same rettar som Medlem, i tillegg til retten til å leggje til, endre og slette data. Alle endringar må godkjennast av ein moderator, med mindre innstillinga \"Godkjenn endringar automatisk\" er aktivert for denne brukaren."
 
 #: resources/views/admin/users-edit.phtml
 msgid "This role has all the permissions of the moderator role, plus any additional access granted by the family tree configuration, plus permission to change the settings/configuration of a family tree."
@@ -12678,18 +12660,18 @@ msgstr "Tenesta krev ein API nøkkel."
 
 #: app/Auth.php
 msgid "This source does not exist."
-msgstr ""
+msgstr "Denne kjelda finst ikkje."
 
 #: app/Auth.php
 msgid "This source is private."
-msgstr ""
+msgstr "Denne kjelda er privat."
 
 #: resources/views/modules/surname-list/statistics.phtml
 #, php-format
 msgid "This surname is recorded for %s individual."
 msgid_plural "This surname is recorded for %s individuals."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Dette etternamnet er registrert for %s person."
+msgstr[1] "Dette etternamnet er registrert for %s personar."
 
 #. I18N: Help text for the “Add to TITLE header tag” configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -12710,11 +12692,11 @@ msgstr "Nettstaden er nede for vedlikehald. <a href=\"index.php\">Prøv att</a> 
 
 #: app/Module/PrivacyPolicy.php
 msgid "This website is operated by the following person, who is also responsible for its content:"
-msgstr ""
+msgstr "Denne nettstaden blir driven av følgjande person, som òg er ansvarleg for innhaldet:"
 
 #: app/Module/PrivacyPolicy.php
 msgid "This website is published by:"
-msgstr ""
+msgstr "Denne nettstaden blir publisert av:"
 
 #: resources/views/layouts/error.phtml resources/views/layouts/offline.phtml
 msgid "This website is temporarily unavailable"
@@ -12722,7 +12704,7 @@ msgstr "Denne nettstaden er for augneblinken ikkje tilgjengeleg"
 
 #: app/Module/PrivacyPolicy.php
 msgid "This website may contain data about minors, derived from public records such as birth registers, for the purpose of historical and genealogical research. We do not collect personal data directly from children."
-msgstr ""
+msgstr "Denne nettstaden kan innehalde opplysningar om mindreårige, henta frå offentlege kjelder som fødselsregister, med føremål om historisk forsking og slektsgransking. Vi samlar ikkje inn personopplysningar direkte frå barn."
 
 #: app/Module/PrivacyPolicy.php
 msgid "This website processes personal data for the purpose of historical and genealogical research."
@@ -12730,22 +12712,22 @@ msgstr "Denne nettsataden handsamar personlege data i samband med historisk og g
 
 #: app/Module/PrivacyPolicy.php
 msgid "This website uses essential cookies for login sessions and to remember your preferences. These cookies are strictly necessary and do not require consent."
-msgstr ""
+msgstr "Denne nettstaden brukar naudsynte informasjonskapslar for innloggingsøkter og for å hugse innstillingane dine. Desse informasjonskapslane er strengt naudsynte og krev ikkje samtykke."
 
 #: app/Module/PrivacyPolicy.php
 msgid "This website uses external services to provide mapping and location features. When you view a map, your browser connects directly to these services, which may receive your IP address and other request data."
-msgstr ""
+msgstr "Denne nettstaden brukar eksterne tenester for å tilby kart- og stadfunksjonar. Når du viser eit kart, koplar nettlesaren din seg direkte til desse tenestene, og kan då ta imot IP-adressa di og andre førespurnadsdata."
 
 #: app/Module/PrivacyPolicy.php
 #: resources/views/modules/privacy-policy/footer.phtml
 msgid "This website uses third-party services to understand visitor behavior. These services may use cookies or similar tracking technology."
-msgstr ""
+msgstr "Denne nettstaden brukar tredjepartstenester for å forstå åtferda til dei besøkjande. Desse tenestene kan bruke informasjonskapslar eller liknande sporingsteknologi."
 
 #. I18N: %s is the name of a family tree
 #: resources/views/admin/trees-import.phtml
 #, php-format
 msgid "This will delete all the genealogy data from “%s” and replace it with data from a GEDCOM file."
-msgstr "Dette vil slette alle slektsdata frå «%s» og erstatte dei med data frå ein annan GEDCOM."
+msgstr "Dette vil slette alle slektsdata frå \"%s\" og erstatte dei med data frå ein annan GEDCOM."
 
 #. I18N: abbreviation for Thursday
 #: resources/views/edit/initialize-calendar-popup.phtml
@@ -12817,7 +12799,7 @@ msgstr "Aust-Timor"
 #. I18N: Name of a module. TinyMCE is a trademark. Do not translate it? https://www.tiny.cloud
 #: app/Module/TinymceModule.php
 msgid "TinyMCE™"
-msgstr ""
+msgstr "TinyMCE™"
 
 #: app/CustomTags/Geneatique.php app/Gedcom.php
 #: resources/views/admin/fix-level-0-media.phtml
@@ -12859,7 +12841,7 @@ msgstr "For å opprette data ved bruk av eigendefinerte GEDCOM-kodar, må desse 
 
 #: resources/views/modules/todo/config.phtml
 msgid "To create new research tasks, you must first add “research task” to the list of facts and events in the family tree’s preferences."
-msgstr "For å opprette nye granskingsoppgåver må først «granskingsoppgåve» leggjast til i lista over fakta og hendingar i innstillingane for slektstreet."
+msgstr "For å opprette nye granskingsoppgåver må først \"granskingsoppgåve\" leggjast til i lista over fakta og hendingar i innstillingane for slektstreet."
 
 #: app/Services/LeafletJsService.php
 msgid "To display a map, you need to enable a map-provider in the control panel."
@@ -13090,7 +13072,7 @@ msgstr "Tyrkia"
 
 #: app/Module/PrivacyPolicy.php
 msgid "Turkey, UAE, Indonesia, Malaysia, Vietnam"
-msgstr ""
+msgstr "Tyrkia, UAE, Indonesia, Malaysia, Vietnam"
 
 #: app/StatisticsData.php
 msgid "Turkmenistan"
@@ -13235,11 +13217,11 @@ msgstr "USA"
 
 #: app/Module/PrivacyPolicy.php
 msgid "United States — CA"
-msgstr ""
+msgstr "USA — CA"
 
 #: app/Module/PrivacyPolicy.php
 msgid "United States — CO, CT, DE, IN, IA, KY, MD, MN, MT, NE, NH, NJ, OR, RI, TN, TX, UT, VA"
-msgstr ""
+msgstr "USA — CO, CT, DE, IN, IA, KY, MD, MN, MT, NE, NH, NJ, OR, RI, TN, TX, UT, VA"
 
 #: app/CustomTags/FamilyTreeMaker.php app/Elements/FamilyStatusText.php
 #: app/Enums/Sex.php app/GedcomRecord.php app/Statistics.php
@@ -13265,7 +13247,7 @@ msgstr "Ukjent"
 
 #: app/SurnameIndexEntry.php
 msgid "Unknown surname"
-msgstr ""
+msgstr "Ukjent etternamn"
 
 #: resources/views/edit/icon-fact-delete.phtml
 msgid "Unlink"
@@ -13282,7 +13264,7 @@ msgstr "Ubrukte filer"
 #: app/Http/Controllers/UpgradeWizard.php
 #, php-format
 msgid "Unzip “%s” to a temporary folder…"
-msgstr "Pakkar ut «%s» til mellombels mappe…"
+msgstr "Pakkar ut \"%s\" til mellombels mappe…"
 
 #. I18N: Name of a module
 #: app/Module/UpcomingAnniversariesModule.php
@@ -13336,11 +13318,11 @@ msgstr "Bruk SMTP til å sende meldingar"
 #: resources/views/modules/gedcom-news/edit.phtml
 #: resources/views/modules/user-blog/edit.phtml
 msgid "Use a custom timestamp"
-msgstr ""
+msgstr "Bruk eigendefinert tidsstempel"
 
 #: app/Module/FixSearchAndReplace.php
 msgid "Use a “?” to match a single character, use “*” to match zero or more characters."
-msgstr "Nytt «?» for å matche eit enkelt teikn, nytt &laquo;*&raquo; for å matche ingen eller fleire teikn."
+msgstr "Nytt \"?\" for å matche eit enkelt teikn, nytt &laquo;*&raquo; for å matche ingen eller fleire teikn."
 
 #: app/Module/ModuleMapGeoLocationTrait.php
 msgid "Use an external service to find locations."
@@ -13370,7 +13352,7 @@ msgstr "Bruk kompakt utsjånad"
 #: resources/views/modules/gedcom-news/edit.phtml
 #: resources/views/modules/user-blog/edit.phtml
 msgid "Use current timestamp"
-msgstr ""
+msgstr "Bruk gjeldande tidsstempel"
 
 #: resources/views/setup/step-4-database-firebird.phtml
 #: resources/views/setup/step-4-database-mysql.phtml
@@ -13463,7 +13445,7 @@ msgstr "Brukarnamn eller e-postadresse"
 #: resources/views/admin/users-edit.phtml
 #: resources/views/edit-account-page.phtml resources/views/register-page.phtml
 msgid "Usernames are case-insensitive and ignore accented letters, so that “chloe”, “chloë”, and “Chloe” are considered to be the same."
-msgstr "Brukarnamn skil ikkje mellom store og små bokstavar, og eventuelle aksentar vert ignorerte, slik at «Olav», «olav» og «ólav» reknast som same namn."
+msgstr "Brukarnamn skil ikkje mellom store og små bokstavar, og eventuelle aksentar vert ignorerte, slik at \"Olav\", \"olav\" og \"ólav\" reknast som same namn."
 
 #: resources/views/admin/control-panel.phtml
 #: resources/views/modules/gedcom-stats/statistics.phtml
@@ -13477,7 +13459,7 @@ msgstr "Brukarkonto har vore inaktiv for lenge: "
 
 #: resources/views/lists/individuals-table.phtml
 msgid "Uses recorded or estimated birth and death dates."
-msgstr ""
+msgstr "Brukar registrerte eller estimerte fødsels- og dødsdatoar."
 
 #: app/StatisticsData.php
 msgid "Uzbekistan"
@@ -13516,7 +13498,7 @@ msgstr "Stadfesta"
 
 #: resources/views/setup/step-4-database-mysql.phtml
 msgid "Verify server certificate"
-msgstr ""
+msgstr "Verifiser tenarsertifikat"
 
 #. I18N: Location of an LDS church temple
 #: app/Elements/TempleCode.php
@@ -13540,7 +13522,7 @@ msgstr "Vietnam"
 
 #: resources/views/modules/user-messages/user-messages.phtml
 msgid "View all messages"
-msgstr ""
+msgstr "Vis alle meldingar"
 
 #: resources/views/modules/place-hierarchy/page.phtml
 #, php-format
@@ -13625,11 +13607,11 @@ msgstr "Vassmerker er valfrie, og synast normalt berre til besøkande."
 
 #: app/Module/PrivacyPolicy.php
 msgid "We collect names, dates, places, family relationships, and other genealogical information. Much of this data is derived from public records such as registers of births, marriages, and deaths. For registered users, we also store email addresses and login credentials."
-msgstr ""
+msgstr "Vi samlar inn namn, datoar, stader, familierelasjonar og andre slektsopplysningar. Mykje av desse opplysningane er henta frå offentlege kjelder som fødsels-, vigsels- og dødsregister. For registrerte brukarar lagrar vi òg e-postadresser og innloggingsopplysningar."
 
 #: app/Module/PrivacyPolicy.php
 msgid "We do not sell or share your personal information."
-msgstr ""
+msgstr "Vi sel eller deler ikkje personopplysningane dine."
 
 #: resources/views/register-success-page.phtml
 #, php-format
@@ -13686,7 +13668,7 @@ msgstr "Når ein post vert endra, vert brukarnamn og tidspunkt registrert. Av og
 
 #: resources/views/admin/users-edit.phtml
 msgid "When a user registers for an account, an email is sent to their email address with a verification link. When they follow this link, we know the email address is correct, and the “email verified” option is selected automatically."
-msgstr "Når ein brukar registrerar seg for å få ein konto, vert ein e-post med ei lenke for stadfesting sendt til den oppgjevne adressa. Når det vert klikka på denne lenka, veit vi at adressa er korrekt, og «E-post stadfesta» vert automatisk angjeve."
+msgstr "Når ein brukar registrerar seg for å få ein konto, vert ein e-post med ei lenke for stadfesting sendt til den oppgjevne adressa. Når det vert klikka på denne lenka, veit vi at adressa er korrekt, og \"E-post stadfesta\" vert automatisk angjeve."
 
 #: resources/views/edit/reorder-families.phtml
 msgid "When an individual has more than one spouse, you should sort the families in date order."
@@ -13708,12 +13690,12 @@ msgstr "Når ein brukar er knytt til ei personregistrering i eit slektstre og ha
 #: resources/views/modules/privacy-policy/page.phtml
 #, php-format
 msgid "Where we operate online services that children may access directly, the minimum age for consent in our jurisdiction is %s years."
-msgstr ""
+msgstr "Der vi driv nettenester som barn kan ha direkte tilgang til, er minstealderen for samtykke i vår jurisdiksjon %s år."
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
 msgid "Who can edit raw GEDCOM data"
-msgstr ""
+msgstr "Kven kan redigere rå GEDCOM-data"
 
 #. I18N: A configuration setting
 #: resources/views/admin/trees-preferences.phtml
@@ -13801,7 +13783,7 @@ msgstr "<i>Yahrzeiten</i>"
 
 #: resources/views/modules/surname-list/distribution.phtml
 msgid "Year"
-msgstr ""
+msgstr "År"
 
 #: resources/views/modules/timeline-chart/chart.phtml
 msgid "Year:"
@@ -13809,11 +13791,11 @@ msgstr "År:"
 
 #: resources/views/admin/trees-privacy.phtml
 msgid "Years since birth"
-msgstr ""
+msgstr "År sidan fødsel"
 
 #: resources/views/admin/trees-privacy.phtml
 msgid "Years since death"
-msgstr ""
+msgstr "År sidan død"
 
 #: app/StatisticsData.php
 msgid "Yemen"
@@ -13846,7 +13828,7 @@ msgstr "Du kan be om brukarkonto gjennom lenka nedanfor."
 #. I18N: Help text for the "Default theme" site configuration setting
 #: resources/views/admin/site-preferences.phtml
 msgid "You can change the appearance of webtrees using “themes”. Each theme has a different style, layout, color scheme, etc."
-msgstr "Du kan endre webtrees sin utsjånad ved å nytte ulike «tema». Kvart tema har sin eigen stil, form, fargeskjema, osb."
+msgstr "Du kan endre webtrees sin utsjånad ved å nytte ulike “tema“. Kvart tema har sin eigen stil, form, fargeskjema, osb."
 
 #: resources/views/admin/users-edit.phtml
 #: resources/views/edit-account-page.phtml
@@ -13904,23 +13886,23 @@ msgstr "Du er logga ut."
 
 #: app/Module/PrivacyPolicy.php
 msgid "You have the right to lodge a complaint with a supervisory authority if you believe your data has been processed unlawfully."
-msgstr ""
+msgstr "Du har rett til å klage til ei tilsynsstyresmakt dersom du meiner at opplysningane dine er behandla ulovleg."
 
 #: app/Module/PrivacyPolicy.php
 msgid "You have the right to request a copy of the personal data we hold about you. This data can be provided in a machine-readable format (GEDCOM)."
-msgstr ""
+msgstr "Du har rett til å be om ein kopi av personopplysningane vi har lagra om deg. Desse opplysningane kan leverast i eit maskinleseleg format (GEDCOM)."
 
 #: app/Module/PrivacyPolicy.php
 msgid "You have the right to request that we correct any inaccurate personal data."
-msgstr ""
+msgstr "Du har rett til å be om at vi rettar eventuelle unøyaktige personopplysningar."
 
 #: app/Auth.php
 msgid "You may need to sign in to see it."
-msgstr ""
+msgstr "Du må kanskje logge inn for å sjå det."
 
 #: app/Module/PrivacyPolicy.php
 msgid "You may request that we delete, restrict, or cease processing your personal data. However, where data is processed for historical research purposes or was obtained from publicly accessible sources, these rights may be limited where compliance would render the research impossible or seriously impair it."
-msgstr ""
+msgstr "Du kan be om at vi slettar, avgrensar eller stansar behandlinga av personopplysningane dine. Men der opplysningar blir behandla for historiske forskingsføremål eller er henta frå offentleg tilgjengelege kjelder, kan desse rettane vere avgrensa dersom etterleving ville gjere forskinga umogleg eller i alvorleg grad hindre ho."
 
 #: resources/views/modules/faq/config.phtml
 msgid "You may use HTML to format the answer and to add links to other websites."
@@ -13944,7 +13926,7 @@ msgstr "Du må angje ein personpost (INDI) før du kan avgrense brukaren til næ
 
 #: app/Http/Controllers/RenumberTree.php
 msgid "You need to accept or reject all pending changes before proceeding."
-msgstr ""
+msgstr "Du må godta eller avvise alle ventande endringar før du går vidare."
 
 #: app/Http/Controllers/Login.php
 msgid "You need to be a family member to access this website."
@@ -13980,7 +13962,7 @@ msgstr "Du må akseptere eller forkaste alle ventande endringar før oppgraderin
 #: app/Http/Controllers/Contact.php app/Http/Controllers/Register.php
 #, php-format
 msgid "You should delete the “%1$s” from “%2$s” and try again."
-msgstr "Fjern «%1$s» frå «%2$s» og prøv igjen."
+msgstr "Fjern \"%1$s\" frå \"%2$s\" og prøv igjen."
 
 #: resources/views/admin/users-edit.phtml
 msgid "You should not approve an account unless you know that the email address is correct."
@@ -14026,7 +14008,7 @@ msgstr "Passordet ditt er oppdatert."
 
 #: app/Module/PrivacyPolicy.php
 msgid "Your personal data may be transferred to, and processed in, countries other than the country in which you reside. We take appropriate safeguards to protect your data during such transfers."
-msgstr ""
+msgstr "Personopplysningane dine kan bli overførte til, og behandla i, andre land enn det landet du bur i. Vi set i verk eigna vernetiltak for å beskytte opplysningane dine ved slike overføringar."
 
 #: app/Http/Controllers/Register.php
 #, php-format
@@ -14074,7 +14056,7 @@ msgstr "_WT_OBJE_SORT kodar blei brukte av eldre versjon av webtrees for å angi
 #: resources/views/modules/privacy-policy/page.phtml
 #: resources/views/pending-changes-page.phtml
 msgid "accept"
-msgstr ""
+msgstr "aksepter"
 
 #. I18N: %1$s is “accept”, %2$s is “reject”. These are links.
 #: resources/views/family-page-pending.phtml
@@ -14100,7 +14082,7 @@ msgstr "godkjenn"
 #: resources/views/modules/privacy-policy/page.phtml
 #: resources/views/pending-changes-page.phtml
 msgid "accept all"
-msgstr ""
+msgstr "aksepter alt"
 
 #. I18N: the status of an edit accepted/rejected/pending
 #: app/Enums/ChangeStatus.php
@@ -14150,7 +14132,6 @@ msgstr "og"
 
 #. I18N: A button label. Apply the selected options.
 #: resources/views/components/apply.phtml
-#, fuzzy
 msgid "apply"
 msgstr "bruk"
 
@@ -14298,7 +14279,6 @@ msgid "continue"
 msgstr "fortsett"
 
 #: resources/views/modules/share-url/share.phtml
-#, fuzzy
 msgid "copy"
 msgstr "kopier"
 
@@ -14330,12 +14310,12 @@ msgstr "dotter av"
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
 msgid "decline"
-msgstr ""
+msgstr "avslå"
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
 msgid "decline all"
-msgstr ""
+msgstr "avslå alt"
 
 #: resources/views/components/location-editor.phtml
 msgid "degrees"
@@ -14354,7 +14334,6 @@ msgid "delete"
 msgstr "slett"
 
 #: resources/views/admin/locations.phtml
-#, fuzzy
 msgid "delete unused locations"
 msgstr "slett unytta stadar"
 
@@ -14496,11 +14475,11 @@ msgstr "importer fil"
 
 #: resources/views/admin/trees-privacy.phtml
 msgid "include"
-msgstr ""
+msgstr "inkluder"
 
 #: app/Elements/AgeAtEvent.php
 msgid "infant"
-msgstr "Spedbarn"
+msgstr "spedbarn"
 
 #: app/Elements/NoteStructure.php
 msgid "inline note"
@@ -14508,9 +14487,8 @@ msgstr "innlema notat"
 
 #. I18N: reverse the selection (of a list of options)
 #: resources/views/search-trees.phtml
-#, fuzzy
 msgid "invert selection"
-msgstr "invertér"
+msgstr "snu utvalet"
 
 #. I18N: A button label, last page
 #: resources/views/admin/trees-preferences.phtml
@@ -14716,7 +14694,6 @@ msgid "political"
 msgstr "politisk"
 
 #: app/Http/Controllers/DataFixData.php
-#, fuzzy
 msgid "preview"
 msgstr "førehandsvising"
 
@@ -14759,7 +14736,6 @@ msgid "records"
 msgstr "postar"
 
 #: resources/views/pending-changes-page.phtml
-#, fuzzy
 msgid "reject"
 msgstr "avvis"
 
@@ -14782,7 +14758,6 @@ msgid "reject"
 msgstr "avslå"
 
 #: resources/views/pending-changes-page.phtml
-#, fuzzy
 msgid "reject all"
 msgstr "avvis alle"
 
@@ -14802,7 +14777,6 @@ msgid "religious name"
 msgstr "religiøst namn"
 
 #: resources/views/message-subject.phtml
-#, fuzzy
 msgid "reply"
 msgstr "svar"
 
@@ -14812,7 +14786,6 @@ msgstr "svar"
 #: resources/views/modules/lifespans-chart/page.phtml
 #: resources/views/modules/media-list/page.phtml
 #: resources/views/modules/timeline-chart/page.phtml
-#, fuzzy
 msgid "reset"
 msgstr "nullstill"
 
@@ -14867,13 +14840,11 @@ msgstr "lagre"
 
 #. I18N: A button label. Return to the previous page after saving.
 #: resources/views/components/save-and-return.phtml
-#, fuzzy
 msgid "save and return"
 msgstr "lagre og gå tilbake"
 
 #. I18N: A button label. View the newly created record after saving.
 #: resources/views/components/save-and-return.phtml
-#, fuzzy
 msgid "save and view"
 msgstr "lagre og vis"
 
@@ -14895,7 +14866,7 @@ msgstr "andrehandskjelde"
 
 #: resources/views/modules/random-media/config.phtml
 msgid "seconds"
-msgstr ""
+msgstr "sekund"
 
 #. I18N: select all (of a list of options)
 #: resources/views/search-trees.phtml
@@ -14910,7 +14881,6 @@ msgstr "vel ingen"
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
 #: resources/views/messages-page.phtml
-#, fuzzy
 msgid "send"
 msgstr "send"
 
@@ -15025,7 +14995,7 @@ msgstr "ektefelle"
 
 #: app/Elements/AgeAtEvent.php
 msgid "stillborn"
-msgstr "Dødfødd"
+msgstr "dødfødd"
 
 #. I18N: Layout option for lists of names
 #. I18N: An option in a list-box
@@ -15040,17 +15010,17 @@ msgstr "tabell"
 #. I18N: An option in a list-box
 #: app/Http/Controllers/TreePreferences.php app/Module/TopSurnamesModule.php
 msgid "tag cloud"
-msgstr "«tag cloud»"
+msgstr "\"tag cloud\""
 
 #. I18N: [you should check that:] ...
 #: resources/views/errors/database-connection.phtml
 msgid "the database connection settings in the file “/data/config.ini.php” are still correct"
-msgstr "tilkoplingsinnstillingane for databasen i fila «/data/config.ini.php» fortsatt er korrekte"
+msgstr "tilkoplingsinnstillingane for databasen i fila \"/data/config.ini.php\" fortsatt er korrekte"
 
 #. I18N: [you should check that:] ...
 #: resources/views/errors/database-connection.phtml
 msgid "the folder “/data” and the file “/data/config.ini.php” have access permissions that allow the webserver to read them"
-msgstr "mappa «/data» og fila «/data/config.ini.php» har rettar som tillet serveren å lese dei"
+msgstr "mappa \"/data\" og fila \"/data/config.ini.php\" har rettar som tillet serveren å lese dei"
 
 #: app/Services/RelationshipService.php
 msgid "themself"
@@ -15086,13 +15056,11 @@ msgstr "opp"
 
 #: app/Http/Controllers/DataFixData.php
 #: resources/views/admin/trees-unconnected.phtml
-#, fuzzy
 msgid "update"
 msgstr "oppdater"
 
 #: resources/views/admin/data-fix-page.phtml
 #: resources/views/search-replace-page.phtml
-#, fuzzy
 msgid "update all"
 msgstr "oppdater alt"
 
@@ -15127,7 +15095,7 @@ msgstr "webtrees"
 
 #: app/Http/RequestHandlers/SetupWizard.php
 msgid "webtrees and PhpGedView must use different table prefixes"
-msgstr ""
+msgstr "webtrees og PhpGedView må bruke ulike tabellprefiks"
 
 #: app/Http/Controllers/CheckTree.php
 msgid "webtrees cannot create thumbnails for this file format."
