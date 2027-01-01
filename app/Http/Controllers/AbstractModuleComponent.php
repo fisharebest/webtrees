@@ -100,9 +100,9 @@ abstract class AbstractModuleComponent
                     ->update(['status' => $enabled ? 'enabled' : 'disabled']);
 
                 if ($enabled) {
-                    $message = I18N::translate('The module "%s" has been enabled.', $module->title());
+                    $message = I18N::translate('The module “%s” has been enabled.', $module->title());
                 } else {
-                    $message = I18N::translate('The module "%s" has been disabled.', $module->title());
+                    $message = I18N::translate('The module “%s” has been disabled.', $module->title());
                 }
 
                 FlashMessages::addMessage($message, 'success');

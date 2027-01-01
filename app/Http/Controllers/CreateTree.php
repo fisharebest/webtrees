@@ -60,14 +60,14 @@ final class CreateTree
         $this->validate->notEmpty($title, 'title');
 
         if ($this->tree_service->all()->get($name) instanceof Tree) {
-            FlashMessages::addMessage(I18N::translate('The family tree "%s" already exists.', e($name)), 'danger');
+            FlashMessages::addMessage(I18N::translate('The family tree “%s” already exists.', e($name)), 'danger');
 
             return redirect(route(self::class, ['title' => $title]));
         }
 
         $tree = $this->tree_service->create($name, $title);
 
-        FlashMessages::addMessage(I18N::translate('The family tree "%s" has been created.', e($name)), 'success');
+        FlashMessages::addMessage(I18N::translate('The family tree “%s” has been created.', e($name)), 'success');
 
         return redirect(route(ManageTrees::class, ['tree' => $tree->name()]));
     }

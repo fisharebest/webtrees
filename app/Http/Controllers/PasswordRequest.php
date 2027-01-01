@@ -104,7 +104,7 @@ final class PasswordRequest
 
         // For security, send a success message even when we fail.
         $message =
-            I18N::translate('A password reset link has been sent to "%s".', e($email)) .
+            I18N::translate('A password reset link has been sent to “%s”.', e($email)) .
             '<br>' .
             I18N::translate('This link is valid for one hour.');
 

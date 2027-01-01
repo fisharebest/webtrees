@@ -49,7 +49,7 @@ final class TreePageEdit
         $side_blocks = $this->home_page_service->treeBlocks($tree, $this->user, ModuleBlockInterface::SIDE_BLOCKS);
 
         $all_blocks = $this->home_page_service->availableTreeBlocks($tree, $this->user);
-        $title      = I18N::translate('Change the "Home page" blocks');
+        $title      = I18N::translate('Change the “Home page” blocks');
         $url_cancel = route(TreePage::class, ['tree' => $tree->name()]);
         $url_save   = route(self::class, ['tree' => $tree->name()]);
 

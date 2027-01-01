@@ -65,9 +65,9 @@ final class ModulesAll
                     ->update(['status' => $new_status ? 'enabled' : 'disabled']);
 
                 if ($new_status) {
-                    $message = I18N::translate('The module "%s" has been enabled.', $module->title());
+                    $message = I18N::translate('The module “%s” has been enabled.', $module->title());
                 } else {
-                    $message = I18N::translate('The module "%s" has been disabled.', $module->title());
+                    $message = I18N::translate('The module “%s” has been disabled.', $module->title());
                 }
 
                 FlashMessages::addMessage($message, 'success');
