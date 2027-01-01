@@ -197,13 +197,13 @@ class PendingChangesService
         }
     }
 
-    public function acceptChange(Tree $tree, string $xref, string $change_id): void
+    public function acceptChange(GedcomRecord $record, string $change_id): void
     {
         $changes = DB::query()
             ->select('*')
             ->from('change')
-            ->whereEqual('gedcom_id', $tree->id())
-            ->whereEqual('xref', $xref)
+            ->whereEqual('gedcom_id', $record->tree()->id())
+            ->whereEqual('xref', $record->xref())
             ->whereLessThanOrEqual('change_id', $change_id)
             ->whereEqual('status', ChangeStatus::Pending->value)
             ->orderBy(DB::ascending('change_id'))
@@ -212,10 +212,10 @@ class PendingChangesService
         foreach ($changes as $change) {
             if ($change->new_gedcom === '') {
                 // delete
-                $this->gedcom_import_service->updateRecord($change->old_gedcom, $tree, true);
+                $this->gedcom_import_service->updateRecord($change->old_gedcom, $record->tree(), true);
             } else {
                 // add/update
-                $this->gedcom_import_service->updateRecord($change->new_gedcom, $tree, false);
+                $this->gedcom_import_service->updateRecord($change->new_gedcom, $record->tree(), false);
             }
 
             DB::query(table: 'change')
@@ -232,11 +232,11 @@ class PendingChangesService
             ->update(['status' => ChangeStatus::Rejected->value]);
     }
 
-    public function rejectChange(Tree $tree, string $xref, string $change_id): void
+    public function rejectChange(GedcomRecord $record, string $change_id): void
     {
         DB::query(table: 'change')
-            ->whereEqual('gedcom_id', $tree->id())
-            ->whereEqual('xref', $xref)
+            ->whereEqual('gedcom_id', $record->tree()->id())
+            ->whereEqual('xref', $record->xref())
             ->whereGreaterThanOrEqual('change_id', $change_id)
             ->whereEqual('status', ChangeStatus::Pending->value)
             ->update(['status' => ChangeStatus::Rejected->value]);

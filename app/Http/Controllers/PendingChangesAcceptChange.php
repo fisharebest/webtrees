@@ -35,7 +35,7 @@ final class PendingChangesAcceptChange
 
     public function post(Tree $tree, GedcomRecord $record, string $change): ResponseInterface
     {
-        $this->pending_changes_service->acceptChange($tree, $record->xref(), $change);
+        $this->pending_changes_service->acceptChange($record, $change);
 
         return response();
     }

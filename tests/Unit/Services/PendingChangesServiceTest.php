@@ -108,7 +108,8 @@ class PendingChangesServiceTest extends TestCase
         $import_service = self::createMock(GedcomImportService::class);
         $import_service->expects(self::exactly(2))->method('updateRecord');
 
-        (new PendingChangesService($import_service))->acceptChange($tree, 'I1', (string) $change_ids[1]);
+        $record = Registry::individualFactory()->new('I1', '0 @I1@ INDI', null, $tree);
+        (new PendingChangesService($import_service))->acceptChange($record, (string) $change_ids[1]);
 
         self::assertSame(
             [
