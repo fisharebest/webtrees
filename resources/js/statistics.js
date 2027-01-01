@@ -62,14 +62,14 @@ const COUNTRY_FEATURE_BY_ID = new Map(COUNTRY_FEATURES.map((country) => [String(
 const CHART_RENDERERS = new Map();
 const CHART_INSTANCES = new WeakMap();
 
-const REGION_PROJECTION_PRESETS = {
-  world: { projection: 'equalEarth', projectionScale: 1.0, projectionOffset: [0, 0] },
-  '002': { projection: 'mercator', projectionScale: 2.1, projectionOffset: [0, -10] },
-  '005': { projection: 'mercator', projectionScale: 2.6, projectionOffset: [40, 10] },
-  '021': { projection: 'mercator', projectionScale: 2.4, projectionOffset: [10, -20] },
-  '142': { projection: 'mercator', projectionScale: 2.1, projectionOffset: [-10, -10] },
-  '145': { projection: 'mercator', projectionScale: 3.4, projectionOffset: [10, -8] },
-  '150': { projection: 'mercator', projectionScale: 3.0, projectionOffset: [15, -55] },
+// UN M49 regions: south-west and north-east corners in [longitude, latitude].
+const REGION_BOUNDS = {
+  '002': [[-26, -36], [53, 39]], // Africa
+  '005': [[-82, -57], [-34, 14]], // South America
+  '021': [[-170, 18], [-52, 74]], // Northern America
+  '142': [[25, -12], [180, 78]], // Asia
+  '145': [[25, 11], [64, 43]], // Middle East
+  '150': [[-25, 34], [60, 72]], // Europe
 };
 
 const THEME_DEFAULT_COLORS = {
@@ -564,16 +564,7 @@ registerChartRenderer('geo', (canvas, rawData, options) => {
   }
 
   const colors = options.colorAxis.colors;
-  const region = typeof options.region === 'string' ? options.region : 'world';
-  const projection = REGION_PROJECTION_PRESETS[region] || REGION_PROJECTION_PRESETS.world;
-  const outline = region === 'world'
-    ? COUNTRY_FEATURES
-    : dataset.map((entry) => entry.feature);
-  const resolvedOutline = outline.length > 0 ? outline : COUNTRY_FEATURES;
-  const outlineFeatureCollection = {
-    type: 'FeatureCollection',
-    features: resolvedOutline,
-  };
+  const bounds = Object.hasOwn(REGION_BOUNDS, options.region) ? REGION_BOUNDS[options.region] : null;
 
   const geoOptions = mergeOptions(options, {
     plugins: {
@@ -585,9 +576,7 @@ registerChartRenderer('geo', (canvas, rawData, options) => {
     scales: {
       projection: {
         axis: 'x',
-        projection: projection.projection,
-        projectionScale: projection.projectionScale,
-        projectionOffset: projection.projectionOffset,
+        projection: bounds ? 'mercator' : 'equalEarth',
       },
       color: {
         axis: 'x',
@@ -598,11 +587,20 @@ registerChartRenderer('geo', (canvas, rawData, options) => {
 
   return new Chart(canvas, {
     type: 'choropleth',
+    plugins: [{
+      id: 'regionBounds',
+      beforeLayout (chart) {
+        // Fit the selected region rather than the full outline drawn behind the data.
+        if (bounds) {
+          chart.scales.projection.computeBounds({ type: 'MultiPoint', coordinates: bounds });
+        }
+      },
+    }],
     data: {
       labels: dataset.map((entry) => entry.label),
       datasets: [
         {
-          outline: outlineFeatureCollection,
+          outline: COUNTRY_FEATURES,
           data: dataset,
         },
       ],

@@ -41,6 +41,28 @@ class SearchServiceTest extends TestCase
         self::createDatabase();
     }
 
+    public function testAdvancedSearchMatchesIndividualAndFamilyDates(): void
+    {
+        $import = new GedcomImportService();
+        $trees  = new TreeService($import);
+        $tree   = $trees->create('dates', 'Dates');
+        $search = new SearchService($trees);
+
+        $import->importRecord("0 @I1@ INDI\n1 BIRT\n2 DATE 1 JAN 1990\n1 DEAT Y\n1 FAMS @F1@", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 BIRT\n2 DATE 2 FEB 1989\n1 DEAT Y\n1 FAMS @F1@", $tree, true);
+        $import->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@\n1 MARR\n2 DATE 3 MAR 2015", $tree, true);
+
+        $birth    = ['INDI:BIRT:DATE' => '1990'];
+        $marriage = ['FAM:MARR:DATE' => '2015'];
+
+        self::assertCount(1, $search->searchIndividualsAdvanced($tree, $birth, []));
+        self::assertCount(2, $search->searchIndividualsAdvanced($tree, $marriage, []));
+        $results = $search->searchIndividualsAdvanced($tree, $birth + $marriage, []);
+        self::assertCount(1, $results);
+        self::assertSame('I1', $results->first()->xref());
+        self::assertCount(0, $search->searchIndividualsAdvanced($tree, $birth + ['FAM:MARR:DATE' => '2016'], []));
+    }
+
     public function testAdvancedSearchMatchesPlacesToTheirEvents(): void
     {
         $import = new GedcomImportService();
