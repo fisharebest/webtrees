@@ -24,10 +24,14 @@ use Psr\Http\Message\ServerRequestInterface;
 
 use function array_filter;
 use function preg_match;
-use function preg_replace_callback;
+use function preg_quote;
+use function preg_split;
 use function rawurldecode;
+use function str_starts_with;
+use function substr;
 
 use const ARRAY_FILTER_USE_KEY;
+use const PREG_SPLIT_DELIM_CAPTURE;
 
 /**
  * Matches a ServerRequestInterface against the RouteCollection by path only.
@@ -83,20 +87,19 @@ final readonly class RouteMatcher
      */
     private function compile(string $path): string
     {
-        $regex = preg_replace_callback(
-            '#\{(/?)(\w+)\}#',
-            static function (array $matches): string {
-                $optional = $matches[1] === '/';
-                $name     = $matches[2];
+        // Escape the literal parts, so that "/sitemap.xml" does not match "/sitemapXxml".
+        $parts = preg_split('#(\{/?\w+\})#', $path, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $regex = '';
 
-                if ($optional) {
-                    return '(?:/(?P<' . $name . '>[^/]+))?';
-                }
-
-                return '(?P<' . $name . '>[^/]+)';
-            },
-            $path,
-        );
+        foreach ($parts as $index => $part) {
+            if ($index % 2 === 0) {
+                $regex .= preg_quote($part, '#');
+            } elseif (str_starts_with($part, '{/')) {
+                $regex .= '(?:/(?P<' . substr($part, 2, -1) . '>[^/]+))?';
+            } else {
+                $regex .= '(?P<' . substr($part, 1, -1) . '>[^/]+)';
+            }
+        }
 
         return '#^' . $regex . '$#';
     }
