@@ -21,8 +21,8 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\FlashMessages;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
@@ -38,11 +38,9 @@ final class CopyFact
     ) {
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
         $fact_id = Validator::attributes($request)->string('fact_id');
-        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
         $record  = Auth::checkRecordAccess($record, true);
 
         foreach ($record->facts() as $fact) {

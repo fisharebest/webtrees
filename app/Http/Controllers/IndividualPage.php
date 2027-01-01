@@ -74,11 +74,10 @@ final class IndividualPage
         $this->user_service      = $user_service;
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
+        $xref       = $request->getAttribute('individual');
         $slug       = Validator::attributes($request)->string('slug', '');
-        $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual);
 
         // Redirect to correct xref/slug

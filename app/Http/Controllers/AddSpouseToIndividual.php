@@ -47,10 +47,8 @@ final class AddSpouseToIndividual
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, true);
 
         $sex = $individual->sex()->opposite();
@@ -75,17 +73,15 @@ final class AddSpouseToIndividual
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddSpouseToIndividual::class, ['tree' => $tree, 'xref' => $xref]),
+            'post_url'            => route(AddSpouseToIndividual::class, ['tree' => $tree, 'individual' => $individual]),
             'title'               => $individual->fullName() . ' - ' . $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $individual->url()),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, true);
 
         // Create the new spouse

@@ -25,6 +25,7 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
+use Fisharebest\Webtrees\SharedNote;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -42,28 +43,27 @@ final class SharedNotePage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, SharedNote $shared_note): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $slug   = Validator::attributes($request)->string('slug', '');
-        $record = Registry::sharedNoteFactory()->make($xref, $tree);
-        $record = Auth::checkSharedNoteAccess($record, false);
+        $xref        = $request->getAttribute('shared_note');
+        $slug        = Validator::attributes($request)->string('slug', '');
+        $shared_note = Auth::checkSharedNoteAccess($shared_note, false);
 
         // Redirect to correct xref/slug
-        if ($record->xref() !== $xref || Registry::slugFactory()->make($record) !== $slug) {
-            return redirect($record->url(), HttpStatusCode::MovedPermanently);
+        if ($shared_note->xref() !== $xref || Registry::slugFactory()->make($shared_note) !== $slug) {
+            return redirect($shared_note->url(), HttpStatusCode::MovedPermanently);
         }
 
-        $linked_families     = $this->linked_record_service->linkedFamilies($record);
-        $linked_individuals  = $this->linked_record_service->linkedIndividuals($record);
-        $linked_locations    = $this->linked_record_service->linkedLocations($record);
-        $linked_media        = $this->linked_record_service->linkedMedia($record);
-        $linked_repositories = $this->linked_record_service->linkedRepositories($record);
-        $linked_sources      = $this->linked_record_service->linkedSources($record);
-        $linked_submitters   = $this->linked_record_service->linkedSubmitters($record);
+        $linked_families     = $this->linked_record_service->linkedFamilies($shared_note);
+        $linked_individuals  = $this->linked_record_service->linkedIndividuals($shared_note);
+        $linked_locations    = $this->linked_record_service->linkedLocations($shared_note);
+        $linked_media        = $this->linked_record_service->linkedMedia($shared_note);
+        $linked_repositories = $this->linked_record_service->linkedRepositories($shared_note);
+        $linked_sources      = $this->linked_record_service->linkedSources($shared_note);
+        $linked_submitters   = $this->linked_record_service->linkedSubmitters($shared_note);
 
         return $this->viewResponse('shared-note-page', [
-            'clipboard_facts'      => $this->clipboard_service->pastableFacts($record),
+            'clipboard_facts'      => $this->clipboard_service->pastableFacts($shared_note),
             'linked_families'      => $linked_families,
             'linked_individuals'   => $linked_individuals,
             'linked_locations'     => $linked_locations->isEmpty() ? null : $linked_locations,
@@ -73,8 +73,8 @@ final class SharedNotePage
             'linked_submitters'    => $linked_submitters,
             'meta_description'     => '',
             'meta_robots'          => 'index,follow',
-            'record'               => $record,
-            'title'                => $record->fullName(),
+            'record'               => $shared_note,
+            'title'                => $shared_note->fullName(),
             'tree'                 => $tree,
         ]);
     }

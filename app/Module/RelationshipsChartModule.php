@@ -63,7 +63,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     private const int PAGE_SIZE = 10;
 
     // Keep the recursion placeholder so bookmarked chart URLs still work.
-    protected const string ROUTE_URL = '/tree/{tree}/relationships-{ancestors}-{recursion}/{xref}{/xref2}';
+    protected const string ROUTE_URL = '/tree/{tree}/relationships-{ancestors}-{recursion}/{individual1}{/individual2}';
 
     /** By default, new trees search for all relationships (not via ancestors) */
     public const string DEFAULT_ANCESTORS  = '0';
@@ -117,7 +117,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
             if ($my_record instanceof Individual) {
                 return new Menu(
                     I18N::translate('Relationship to me'),
-                    $this->chartUrl($my_record, ['xref2' => $individual->xref()]),
+                    $this->chartUrl($my_record, ['individual2' => $individual]),
                     $this->chartMenuClass(),
                     $this->chartUrlAttributes(),
                 );
@@ -149,7 +149,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     /**
      * The URL for a page showing chart options.
      *
-     * @param array<bool|int|string|array<string>|null> $parameters
+     * @param array<bool|int|string|Individual|array<string>|null> $parameters
      */
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
@@ -161,22 +161,20 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
         ];
 
         return route(static::class, [
-                'xref' => $individual->xref(),
-                'tree' => $tree,
+                'individual1' => $individual,
+                'tree'        => $tree,
             ] + $parameters + $default_parameters);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
-    {
-        $tree      = Validator::attributes($request)->tree();
-        $xref      = Validator::attributes($request)->isXref()->string('xref');
-        $xref2     = Validator::attributes($request)->isXref()->string('xref2', '');
+    public function get(
+        ServerRequestInterface $request,
+        Tree $tree,
+        Individual|null $individual1,
+        Individual|null $individual2,
+    ): ResponseInterface {
         $ajax      = Validator::queryParams($request)->boolean('ajax', false);
         $ancestors = Validator::attributes($request)->integer('ancestors');
         $user      = Validator::attributes($request)->user();
-
-        $individual1 = Registry::individualFactory()->make($xref, $tree);
-        $individual2 = Registry::individualFactory()->make($xref2, $tree);
 
         $ancestors_only = (int) $tree->getPreference('RELATIONSHIP_ANCESTORS', static::DEFAULT_ANCESTORS);
         $ancestors      = max($ancestors, $ancestors_only);
@@ -201,9 +199,9 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
             /* I18N: %s are individual’s names */
             $title    = I18N::translate('Relationships between %1$s and %2$s', $individual1->fullName(), $individual2->fullName());
             $ajax_url = $this->chartUrl($individual1, [
-                'ajax'      => true,
-                'ancestors' => $ancestors,
-                'xref2'     => $individual2->xref(),
+                'ajax'        => true,
+                'ancestors'   => $ancestors,
+                'individual2' => $individual2,
             ]);
         } else {
             $title    = I18N::translate('Relationships');
@@ -239,10 +237,10 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
             if ($num_paths === self::PAGE_SIZE) {
                 echo view('modules/relationships-chart/more', [
                     'url' => $this->chartUrl($individual1, [
-                        'ajax'      => true,
-                        'ancestors' => $ancestors,
-                        'xref2'     => $individual2->xref(),
-                        'page'      => $page + 1,
+                        'ajax'        => true,
+                        'ancestors'   => $ancestors,
+                        'individual2' => $individual2,
+                        'page'        => $page + 1,
                     ]),
                 ]);
                 break;
@@ -495,15 +493,15 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
     public function post(
         Tree $tree,
         int $ancestors,
-        Individual $xref,
-        Individual $xref2,
+        Individual $individual1,
+        Individual $individual2,
     ): ResponseInterface {
         return redirect(route(static::class, [
-            'tree'      => $tree,
-            'ancestors' => $ancestors,
-            'recursion' => self::DEFAULT_PARAMETERS['recursion'],
-            'xref'      => $xref->xref(),
-            'xref2'     => $xref2->xref(),
+            'tree'        => $tree,
+            'ancestors'   => $ancestors,
+            'recursion'   => self::DEFAULT_PARAMETERS['recursion'],
+            'individual1' => $individual1,
+            'individual2' => $individual2,
         ]));
     }
 }

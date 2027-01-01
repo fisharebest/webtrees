@@ -12,14 +12,13 @@ use Fisharebest\Webtrees\Tree;
  * @var Individual $individual
  * @var string     $title
  * @var Tree       $tree
- * @var string     $xref
  */
 
 ?>
 
 <h2 class="wt-page-title"><?= $title ?></h2>
 
-<form method="post" action="<?= e(route(LinkChildToFamily::class, ['tree' => $tree, 'xref' => $xref])) ?>" class="wt-page-content">
+<form method="post" action="<?= e(route(LinkChildToFamily::class, ['tree' => $tree, 'individual' => $individual])) ?>" class="wt-page-content">
     <div class="row mb-3">
         <label class="col-sm-3 col-form-label" for="famid">
             <?= I18N::translate('Family') ?>

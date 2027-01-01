@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Middleware;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\Exceptions\HttpBadRequestException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpInternalServerErrorException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
@@ -39,8 +40,10 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionParameter;
 
+use function is_a;
 use function is_array;
 use function method_exists;
+use function sprintf;
 use function strtolower;
 
 class InvokeController implements MiddlewareInterface
@@ -171,11 +174,18 @@ class InvokeController implements MiddlewareInterface
                     return $this->scalar_parameter_resolver->castToArray($value);
                 }
 
+                if (is_array($value)) {
+                    throw new HttpBadRequestException(sprintf('The parameter "%s" must be a scalar.', $name));
+                }
+
                 $context  = ['tree' => $tree];
                 $resolved = $this->parameter_resolver->deserialize((string) $value, $type_name, $context);
 
-
                 if ($resolved === null && !$type->allowsNull()) {
+                    if (is_a($type_name, GedcomRecord::class, true)) {
+                        throw new HttpNotFoundException();
+                    }
+
                     $message = sprintf('The parameter "%s" could not be resolved.', $name);
                     throw new HttpBadRequestException($message);
                 }

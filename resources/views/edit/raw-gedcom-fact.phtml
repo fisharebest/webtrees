@@ -18,7 +18,7 @@ use Fisharebest\Webtrees\Webtrees;
 
 <h2 class="wt-page-title"><?= $title ?></h2>
 
-<form method="post" id="edit-raw-gedcom" action="<?= e(route(EditRawFact::class, ['tree' => $fact->record()->tree(), 'xref' => $fact->record()->xref(), 'fact_id' => $fact->id()])) ?>" class="wt-page-content" data-wt-textarea-pattern-form>
+<form method="post" id="edit-raw-gedcom" action="<?= e(route(EditRawFact::class, ['tree' => $fact->record()->tree(), 'record' => $fact->record(), 'fact_id' => $fact->id()])) ?>" class="wt-page-content" data-wt-textarea-pattern-form>
     <input type="hidden" name="url" value="<?= e($url ?? $fact->record()->url()) ?>">
 
     <div class="form-text">

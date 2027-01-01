@@ -43,10 +43,8 @@ final class AddChildToIndividual
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, true);
 
         // Name facts.
@@ -68,17 +66,15 @@ final class AddChildToIndividual
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddChildToIndividual::class, ['tree' => $tree, 'xref' => $xref]),
+            'post_url'            => route(AddChildToIndividual::class, ['tree' => $tree, 'individual' => $individual]),
             'title'               => $individual->fullName() . ' - ' . $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $individual->url()),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, true);
 
         $levels = Validator::parsedBody($request)->list('ilevels');

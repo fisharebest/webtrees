@@ -82,7 +82,7 @@ trait ModuleChartTrait
         return route(ModuleAction::class, [
             'module' => $this->name(),
             'action' => 'Chart',
-            'xref'   => $individual->xref(),
+            'xref'   => $individual,
             'tree'   => $individual->tree(),
         ] + $parameters);
     }

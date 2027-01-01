@@ -87,7 +87,7 @@ foreach ($amatches as $amatch) {
                     $relationship_name .= '<small>' . view('icons/sex', ['sex' => $associate->sex()]) . '</small>';
                 }
 
-                $values[] = '<a href="' . $module->chartUrl($associate, ['xref2' => $person->xref()]) . '" rel="nofollow">' . $relationship_name . '</a>';
+                $values[] = '<a href="' . $module->chartUrl($associate, ['individual2' => $person]) . '" rel="nofollow">' . $relationship_name . '</a>';
             }
         }
         $label = '<span class="label">' . $label . '</span>';

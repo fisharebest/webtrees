@@ -27,6 +27,7 @@ use Fisharebest\Webtrees\Enums\Role;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\Http\Controllers\EditNote;
 use Fisharebest\Webtrees\Http\Controllers\EditRecord;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomEditService;
 use Fisharebest\Webtrees\Services\GedcomExportService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
@@ -83,17 +84,18 @@ class ImportGedcomTest extends TestCase
         Auth::login($user);
 
         $service->importRecord('0 @N1@ NOTE original', $tree, false);
-        $attributes = ['tree' => $tree, 'xref' => 'N1'];
+        $note = Registry::noteFactory()->make('N1', $tree);
+        self::assertNotNull($note);
         $request = self::createRequest('POST', params: [
             'levels' => ['1'],
             'tags'   => ['CONC'],
             'values' => ["first\r\nsecond"],
-        ], attributes: $attributes);
-        (new EditRecord(new GedcomEditService()))->post($request, $tree);
+        ], attributes: ['tree' => $tree]);
+        (new EditRecord(new GedcomEditService()))->post($request, $tree, $note);
         self::assertStringStartsWith("0 @N1@ NOTE first\n1 CONT second", $this->storedRecord($tree));
 
-        $request = self::createRequest('POST', params: ['NOTE' => "\r\nthird"], attributes: $attributes);
-        (new EditNote())->post($request, $tree);
+        $request = self::createRequest('POST', params: ['NOTE' => "\r\nthird"], attributes: ['tree' => $tree]);
+        (new EditNote())->post($request, $tree, $note);
         self::assertStringStartsWith("0 @N1@ NOTE\n1 CONT third", $this->storedRecord($tree));
     }
 

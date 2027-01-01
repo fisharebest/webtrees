@@ -67,7 +67,8 @@ class GedcomRecord
 {
     public const string RECORD_TYPE = 'UNKNOWN';
 
-    protected const string ROUTE_NAME = GedcomRecordPage::class;
+    protected const string ROUTE_NAME      = GedcomRecordPage::class;
+    protected const string ROUTE_PARAMETER = 'record';
 
     protected string $xref;
 
@@ -179,9 +180,9 @@ class GedcomRecord
     public function url(): string
     {
         return route(static::ROUTE_NAME, [
-            'xref' => $this->xref(),
-            'tree' => $this->tree,
-            'slug' => Registry::slugFactory()->make($this),
+            static::ROUTE_PARAMETER => $this,
+            'tree'                  => $this->tree,
+            'slug'                  => Registry::slugFactory()->make($this),
         ]);
     }
 

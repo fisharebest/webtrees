@@ -39,7 +39,7 @@ class PedigreeChartModule extends AbstractModule implements ModuleChartInterface
 {
     use ModuleChartTrait;
 
-    protected const string ROUTE_URL = '/tree/{tree}/pedigree-{style}-{generations}/{xref}';
+    protected const string ROUTE_URL = '/tree/{tree}/pedigree-{style}-{generations}/{individual}';
 
     // Chart styles
     public const string STYLE_LEFT  = 'left';
@@ -127,24 +127,20 @@ class PedigreeChartModule extends AbstractModule implements ModuleChartInterface
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'xref' => $individual->xref(),
-                'tree' => $individual->tree(),
+                'individual' => $individual,
+                'tree'       => $individual->tree(),
             ] + $parameters + static::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $tree        = Validator::attributes($request)->tree();
         $user        = Validator::attributes($request)->user();
-        $xref        = Validator::attributes($request)->isXref()->string('xref');
         $style       = Validator::attributes($request)->isInArrayKeys($this->styles(TextDirection::LTR))->string('style');
         $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
         $ajax        = Validator::queryParams($request)->boolean('ajax', false);
 
-
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
-        $individual  = Registry::individualFactory()->make($xref, $tree);
         $individual  = Auth::checkIndividualAccess($individual, false, true);
 
         if ($ajax) {
@@ -185,7 +181,6 @@ class PedigreeChartModule extends AbstractModule implements ModuleChartInterface
             'ajax'        => true,
             'generations' => $generations,
             'style'       => $style,
-            'xref'        => $xref,
         ]);
 
         return $this->viewResponse('modules/pedigree-chart/page', [
@@ -305,12 +300,12 @@ class PedigreeChartModule extends AbstractModule implements ModuleChartInterface
         ];
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
         return redirect(route(self::class, [
             'tree'        => $tree,
-            'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
-                'style'       => Validator::parsedBody($request)->isInArrayKeys($this->styles(TextDirection::LTR))->string('style'),
+            'individual'  => $individual,
+                'style'   => Validator::parsedBody($request)->isInArrayKeys($this->styles(TextDirection::LTR))->string('style'),
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
         ]));
     }

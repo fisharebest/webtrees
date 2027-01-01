@@ -52,8 +52,8 @@ class FamilyPageTest extends TestCase
         $family = Registry::familyFactory()->make('F1', $tree);
         self::assertNotNull($family);
 
-        $request = self::createRequest(attributes: ['tree' => $tree, 'xref' => 'F1', 'slug' => Registry::slugFactory()->make($family)]);
-        $html    = (string) (new FamilyPage($user, new ClipboardService()))->get($request, $tree)->getBody();
+        $request = self::createRequest(attributes: ['tree' => $tree, 'family' => 'F1', 'slug' => Registry::slugFactory()->make($family)]);
+        $html    = (string) (new FamilyPage($user, new ClipboardService()))->get($request, $tree, $family)->getBody();
 
         self::assertStringContainsString('No children', $html);
         self::assertStringContainsString('1 child', $html);

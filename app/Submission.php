@@ -31,7 +31,8 @@ class Submission extends GedcomRecord
 {
     public const string RECORD_TYPE = 'SUBN';
 
-    protected const string ROUTE_NAME = SubmissionPage::class;
+    protected const string ROUTE_NAME      = SubmissionPage::class;
+    protected const string ROUTE_PARAMETER = 'submission';
 
     /**
      * Extract names from the GEDCOM record.

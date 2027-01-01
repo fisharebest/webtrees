@@ -19,21 +19,23 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
+use function route;
 
 final class SelectNewFact
 {
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
         return redirect(route(AddNewFact::class, [
-            'tree' => $tree,
-            'xref' => Validator::attributes($request)->isXref()->string('xref'),
-            'fact' => Validator::queryParams($request)->string('fact'),
+            'tree'   => $tree,
+            'record' => $record,
+            'fact'   => Validator::queryParams($request)->string('fact'),
         ]));
     }
 }

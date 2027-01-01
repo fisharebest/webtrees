@@ -128,7 +128,7 @@ if ($fact->target() instanceof Note) {
                         ?>
 
                         <?php if ($module instanceof RelationshipsChartModule && $record instanceof Individual) : ?>
-                            — <a href="<?= $module->chartUrl($fact->target(), ['xref2' => $record->xref()]) ?>" rel="nofollow">
+                            — <a href="<?= $module->chartUrl($fact->target(), ['individual2' => $record]) ?>" rel="nofollow">
                                 <?= Registry::container()->get(RelationshipService::class)->getCloseRelationshipName($record, $fact->target()) ?>
                             </a>
                         <?php endif ?>

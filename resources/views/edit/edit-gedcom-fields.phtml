@@ -145,7 +145,7 @@ $group_ends = array_flip($group_ends);
 
             <div class="col-sm"
                 <?php if ($elements[$key] instanceof XrefAssociate && isset($record)) : ?>
-                    data-wt-relatives-url="<?= e(route(TomSelectRelatives::class, ['tree' => $tree, 'xref' => $record->xref(), 'at' => '@'])) ?>"
+                    data-wt-relatives-url="<?= e(route(TomSelectRelatives::class, ['tree' => $tree, 'record' => $record, 'at' => '@'])) ?>"
                 <?php endif ?>
             >
                 <input type="hidden" name="<?= e($prefix) ?>levels[]" value="<?= $levels[$key] ?>">

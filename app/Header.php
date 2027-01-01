@@ -29,7 +29,8 @@ class Header extends GedcomRecord
 {
     public const string RECORD_TYPE = 'HEAD';
 
-    protected const string ROUTE_NAME = HeaderPage::class;
+    protected const string ROUTE_NAME      = HeaderPage::class;
+    protected const string ROUTE_PARAMETER = 'header';
 
     /**
      * Extract names from the GEDCOM record.

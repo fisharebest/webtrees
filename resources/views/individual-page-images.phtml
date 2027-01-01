@@ -57,7 +57,7 @@ use Fisharebest\Collection\Collection;
 
         <?php if ($can_upload_media) : ?>
             <div class="text-center">
-                <a href="<?= e(route(AddNewFact::class, ['tree' => $record->tree(), 'xref' => $record->xref(), 'fact' => 'OBJE'])) ?>">
+                <a href="<?= e(route(AddNewFact::class, ['tree' => $record->tree(), 'record' => $record, 'fact' => 'OBJE'])) ?>">
                     <?= I18N::translate('Add a media object') ?>
                 </a>
             </div>

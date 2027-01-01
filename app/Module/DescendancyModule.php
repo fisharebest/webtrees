@@ -131,7 +131,7 @@ class DescendancyModule extends AbstractModule implements ModuleSidebarInterface
                 'module' => $this->name(),
                 'action' => 'Descendants',
                 'tree'    => $person->tree(),
-                'xref'   => $person->xref(),
+                'xref'   => $person,
             ])) . '">' .
             '<i class="plusminus ' . $icon . '"></i>' .
             '<small>' . view('icons/sex', ['sex' => $person->sex()]) . '</small>' . $person->fullName() . $lifespan .

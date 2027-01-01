@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
+use Fisharebest\Webtrees\Location;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
@@ -42,30 +43,29 @@ final class LocationPage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Location $location): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $slug   = Validator::attributes($request)->string('slug', '');
-        $record = Registry::locationFactory()->make($xref, $tree);
-        $record = Auth::checkLocationAccess($record, false);
+        $xref     = $request->getAttribute('location');
+        $slug     = Validator::attributes($request)->string('slug', '');
+        $location = Auth::checkLocationAccess($location, false);
 
         // Redirect to correct xref/slug
-        if ($record->xref() !== $xref || Registry::slugFactory()->make($record) !== $slug) {
-            return redirect($record->url(), HttpStatusCode::MovedPermanently);
+        if ($location->xref() !== $xref || Registry::slugFactory()->make($location) !== $slug) {
+            return redirect($location->url(), HttpStatusCode::MovedPermanently);
         }
 
         return $this->viewResponse('record-page', [
-            'clipboard_facts'      => $this->clipboard_service->pastableFacts($record),
-            'linked_families'      => $this->linked_record_service->linkedFamilies($record),
-            'linked_individuals'   => $this->linked_record_service->linkedIndividuals($record),
-            'linked_locations'     => $this->linked_record_service->linkedLocations($record),
+            'clipboard_facts'      => $this->clipboard_service->pastableFacts($location),
+            'linked_families'      => $this->linked_record_service->linkedFamilies($location),
+            'linked_individuals'   => $this->linked_record_service->linkedIndividuals($location),
+            'linked_locations'     => $this->linked_record_service->linkedLocations($location),
             'linked_media_objects' => null,
             'linked_notes'         => null,
             'linked_repositories'  => null,
-            'linked_sources'       => $this->linked_record_service->linkedSources($record),
+            'linked_sources'       => $this->linked_record_service->linkedSources($location),
             'linked_submitters'    => null,
-            'record'               => $record,
-            'title'                => $record->fullName(),
+            'record'               => $location,
+            'title'                => $location->fullName(),
             'tree'                 => $tree,
         ]);
     }

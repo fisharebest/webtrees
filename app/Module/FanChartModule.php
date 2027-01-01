@@ -71,7 +71,7 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
 {
     use ModuleChartTrait;
 
-    protected const string ROUTE_URL = '/tree/{tree}/fan-chart-{style}-{generations}-{width}/{xref}';
+    protected const string ROUTE_URL = '/tree/{tree}/fan-chart-{style}-{generations}-{width}/{individual}';
 
     // Chart styles
     private const int STYLE_HALF_CIRCLE          = 2;
@@ -160,25 +160,21 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'xref' => $individual->xref(),
-                'tree' => $individual->tree(),
+                'individual' => $individual,
+                'tree'       => $individual->tree(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $tree        = Validator::attributes($request)->tree();
         $user        = Validator::attributes($request)->user();
-        $xref        = Validator::attributes($request)->isXref()->string('xref');
         $style       = Validator::attributes($request)->isInArrayKeys($this->styles())->integer('style');
         $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
         $width       = Validator::attributes($request)->isBetween(self::MINIMUM_WIDTH, self::MAXIMUM_WIDTH)->integer('width');
         $ajax        = Validator::queryParams($request)->boolean('ajax', false);
 
-
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
-        $individual  = Registry::individualFactory()->make($xref, $tree);
         $individual  = Auth::checkIndividualAccess($individual, false, true);
 
         if ($ajax) {
@@ -490,14 +486,14 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
         return $bounding_box[4] - $bounding_box[0];
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
         return redirect(route(static::class, [
             'tree'        => $tree,
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
             'style'       => Validator::parsedBody($request)->isInArrayKeys($this->styles())->integer('style'),
             'width'       => Validator::parsedBody($request)->isBetween(self::MINIMUM_WIDTH, self::MAXIMUM_WIDTH)->integer('width'),
-            'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
+            'individual'  => $individual,
          ]));
     }
 }

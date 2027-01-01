@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Header;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
@@ -35,11 +36,10 @@ final class HeaderPage
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Header $header): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
+        $xref   = $request->getAttribute('header');
         $slug   = Validator::attributes($request)->string('slug', '');
-        $header = Registry::headerFactory()->make($xref, $tree);
         $header = Auth::checkHeaderAccess($header, false);
 
         // Redirect to correct xref/slug

@@ -26,6 +26,7 @@ use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\MediaFile;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\MediaFileService;
@@ -52,11 +53,9 @@ final class EditMediaFile
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
     {
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
         $fact_id = Validator::attributes($request)->string('fact_id');
-        $media   = Registry::mediaFactory()->make($xref, $tree);
 
         try {
             $media = Auth::checkMediaAccess($media);
@@ -85,16 +84,14 @@ final class EditMediaFile
         return response('', HttpStatusCode::NotFound);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
     {
-        $xref     = Validator::attributes($request)->isXref()->string('xref');
         $fact_id  = Validator::attributes($request)->string('fact_id');
         $folder   = Validator::parsedBody($request)->string('folder');
         $new_file = Validator::parsedBody($request)->string('new_file');
         $remote   = Validator::parsedBody($request)->string('remote');
         $title    = Validator::parsedBody($request)->string('title');
         $type     = Validator::parsedBody($request)->string('type');
-        $media    = Registry::mediaFactory()->make($xref, $tree);
         $media    = Auth::checkMediaAccess($media, true);
 
         $type  = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->canonical($type);

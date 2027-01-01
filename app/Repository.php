@@ -29,7 +29,8 @@ class Repository extends GedcomRecord
 {
     public const string RECORD_TYPE = 'REPO';
 
-    protected const string ROUTE_NAME = RepositoryPage::class;
+    protected const string ROUTE_NAME      = RepositoryPage::class;
+    protected const string ROUTE_PARAMETER = 'repository';
 
     /**
      * Extract names from the GEDCOM record.

@@ -28,5 +28,6 @@ class SharedNote extends Note
 {
     public const string RECORD_TYPE = 'SNOTE';
 
-    protected const string ROUTE_NAME = SharedNotePage::class;
+    protected const string ROUTE_NAME      = SharedNotePage::class;
+    protected const string ROUTE_PARAMETER = 'shared_note';
 }

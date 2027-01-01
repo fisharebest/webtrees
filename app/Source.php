@@ -29,7 +29,8 @@ class Source extends GedcomRecord
 {
     public const string RECORD_TYPE = 'SOUR';
 
-    protected const string ROUTE_NAME = SourcePage::class;
+    protected const string ROUTE_NAME      = SourcePage::class;
+    protected const string ROUTE_PARAMETER = 'source';
 
     /**
      * Each object type may have its own special rules, and re-implement this function.

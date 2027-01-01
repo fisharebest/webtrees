@@ -46,10 +46,8 @@ final class LinkSpouseToIndividual
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, true);
 
         // Create a dummy family record, so we can create new/empty facts.
@@ -75,17 +73,14 @@ final class LinkSpouseToIndividual
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
             'label'               => $label,
-            'post_url'            => route(LinkSpouseToIndividual::class, ['tree' => $tree, 'xref' => $xref]),
+            'post_url'            => route(LinkSpouseToIndividual::class, ['tree' => $tree, 'individual' => $individual]),
             'title'               => $title,
             'tree'                => $tree,
-            'xref'                => $xref,
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, true);
 
         $levels = Validator::parsedBody($request)->list('flevels');

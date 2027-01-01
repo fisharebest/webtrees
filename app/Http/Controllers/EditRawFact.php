@@ -22,10 +22,10 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -39,14 +39,12 @@ final class EditRawFact
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
     {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
         }
 
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
-        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
         $record  = Auth::checkRecordAccess($record, true);
         $fact_id = Validator::attributes($request)->string('fact_id');
         $title   = I18N::translate('Edit the raw GEDCOM') . ' - ' . $record->fullName();
@@ -66,14 +64,12 @@ final class EditRawFact
         return redirect($record->url());
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
     {
         if (!Auth::canEditRawGedcom($tree, $user)) {
             throw new HttpForbiddenException();
         }
 
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
-        $record  = Registry::gedcomRecordFactory()->make($xref, $tree);
         $record  = Auth::checkRecordAccess($record, true);
         $fact_id = Validator::attributes($request)->string('fact_id');
         $gedcom  = Validator::parsedBody($request)->string('gedcom');

@@ -368,7 +368,7 @@ final class CheckTree
 
     private function recordLink(Tree $tree, string $xref): string
     {
-        $url = route(GedcomRecordPage::class, ['xref' => $xref, 'tree' => $tree]);
+        $url = route(GedcomRecordPage::class, ['record' => $xref, 'tree' => $tree]);
 
         return '<a href="' . e($url) . '">' . e($xref) . '</a>';
     }

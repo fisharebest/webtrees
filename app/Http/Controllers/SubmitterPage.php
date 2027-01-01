@@ -25,6 +25,7 @@ use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
+use Fisharebest\Webtrees\Submitter;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -42,22 +43,21 @@ final class SubmitterPage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Submitter $submitter): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $slug   = Validator::attributes($request)->string('slug', '');
-        $record = Registry::submitterFactory()->make($xref, $tree);
-        $record = Auth::checkSubmitterAccess($record, false);
+        $xref      = $request->getAttribute('submitter');
+        $slug      = Validator::attributes($request)->string('slug', '');
+        $submitter = Auth::checkSubmitterAccess($submitter, false);
 
         // Redirect to correct xref/slug
-        if ($record->xref() !== $xref || Registry::slugFactory()->make($record) !== $slug) {
-            return redirect($record->url(), HttpStatusCode::MovedPermanently);
+        if ($submitter->xref() !== $xref || Registry::slugFactory()->make($submitter) !== $slug) {
+            return redirect($submitter->url(), HttpStatusCode::MovedPermanently);
         }
 
         return $this->viewResponse('record-page', [
-            'clipboard_facts'      => $this->clipboard_service->pastableFacts($record),
-            'linked_families'      => $this->linked_record_service->linkedFamilies($record),
-            'linked_individuals'   => $this->linked_record_service->linkedIndividuals($record),
+            'clipboard_facts'      => $this->clipboard_service->pastableFacts($submitter),
+            'linked_families'      => $this->linked_record_service->linkedFamilies($submitter),
+            'linked_individuals'   => $this->linked_record_service->linkedIndividuals($submitter),
             'linked_locations'     => null,
             'linked_media_objects' => null,
             'linked_notes'         => null,
@@ -66,9 +66,9 @@ final class SubmitterPage
             'linked_submitters'    => null,
             'meta_description'     => '',
             'meta_robots'          => 'index,follow',
-            'record'               => $record,
-            'title'                => $record->fullName(),
+            'record'               => $submitter,
+            'title'                => $submitter->fullName(),
             'tree'                 => $tree,
-        ])->withHeader('Link', '<' . $record->url() . '>; rel="canonical"');
+        ])->withHeader('Link', '<' . $submitter->url() . '>; rel="canonical"');
     }
 }

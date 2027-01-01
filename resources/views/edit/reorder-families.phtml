@@ -24,7 +24,7 @@ use Fisharebest\Collection\Collection;
 
 <h2 class="wt-page-title"><?= $title ?></h2>
 
-<form method="post" action="<?= e(route(ReorderFamilies::class, ['tree' => $tree, 'xref' => $individual->xref()])) ?>" class="wt-page-content">
+<form method="post" action="<?= e(route(ReorderFamilies::class, ['tree' => $tree, 'individual' => $individual])) ?>" class="wt-page-content">
     <?php if ($fams_facts->count() < 2) : ?>
         <?php foreach ($fams_facts as $fact) : ?>
             <input type="hidden" name="order[]" value="<?= e($fact->id()) ?>">

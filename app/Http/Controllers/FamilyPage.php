@@ -53,11 +53,10 @@ final class FamilyPage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
+        $xref   = $request->getAttribute('family');
         $slug   = Validator::attributes($request)->string('slug', '');
-        $family = Registry::familyFactory()->make($xref, $tree);
         $family = Auth::checkFamilyAccess($family, false);
 
         // Redirect to correct xref/slug

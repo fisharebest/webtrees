@@ -20,9 +20,9 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -38,10 +38,8 @@ final class ReorderChildren
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $family = Registry::familyFactory()->make($xref, $tree);
         $family = Auth::checkFamilyAccess($family, true);
         $url    = Validator::queryParams($request)->isLocalUrl()->string('url', $family->url());
 
@@ -55,11 +53,8 @@ final class ReorderChildren
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $xref = Validator::attributes($request)->isXref()->string('xref');
-
-        $family = Registry::familyFactory()->make($xref, $tree);
         $family = Auth::checkFamilyAccess($family, true);
 
         $order = Validator::parsedBody($request)->list('order');

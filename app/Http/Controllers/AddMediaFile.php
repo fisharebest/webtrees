@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\MediaFileService;
 use Fisharebest\Webtrees\Services\PendingChangesService;
@@ -44,11 +45,8 @@ final class AddMediaFile
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Media $media): ResponseInterface
     {
-        $xref  = Validator::attributes($request)->isXref()->string('xref');
-        $media = Registry::mediaFactory()->make($xref, $tree);
-
         try {
             $media = Auth::checkMediaAccess($media);
         } catch (HttpNotFoundException | HttpForbiddenException $ex) {
@@ -71,10 +69,8 @@ final class AddMediaFile
         ]));
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $media  = Registry::mediaFactory()->make($xref, $tree);
         $media  = Auth::checkMediaAccess($media, true);
         $title  = Validator::parsedBody($request)->string('title');
         $type   = Validator::parsedBody($request)->string('type');

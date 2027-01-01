@@ -25,11 +25,11 @@ use Fisharebest\Webtrees\Tree;
 
 <form method="post" class="wt-page-options wt-page-options-hourglass-chart d-print-none">
     <div class="row">
-        <label class="col-sm-3 col-form-label wt-page-options-label" for="xref">
+        <label class="col-sm-3 col-form-label wt-page-options-label" for="individual">
             <?= I18N::translate('Individual') ?>
         </label>
         <div class="col-sm-9 wt-page-options-value">
-            <?= view('components/select-individual', ['name' => 'xref', 'individual' => $individual, 'tree' => $tree, 'required' => true]) ?>
+            <?= view('components/select-individual', ['name' => 'individual', 'individual' => $individual, 'tree' => $tree, 'required' => true]) ?>
         </div>
     </div>
 

@@ -57,10 +57,9 @@ final class RedirectRelationshipPhp
                 $individual = Registry::individualFactory()->make($pid1, $tree) ?? $tree->significantIndividual($this->user);
 
                 $url = $module->chartUrl($individual, [
-                    'ancestors' => Validator::queryParams($request)->string('ancestors', '0'),
-                    'recursion' => Validator::queryParams($request)->string('recursion', '0'),
-                    'xref1'     => $pid1,
-                    'xref2'     => Validator::queryParams($request)->string('pid2', ''),
+                    'ancestors'   => Validator::queryParams($request)->string('ancestors', '0'),
+                    'recursion'   => Validator::queryParams($request)->string('recursion', '0'),
+                    'individual2' => Validator::queryParams($request)->string('pid2', ''),
                 ]);
 
                 return Registry::responseFactory()

@@ -39,7 +39,7 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
 {
     use ModuleChartTrait;
 
-    protected const string ROUTE_URL = '/tree/{tree}/hourglass-{generations}-{spouses}/{xref}';
+    protected const string ROUTE_URL = '/tree/{tree}/hourglass-{generations}-{spouses}/{individual}';
 
     // Defaults
     public const    string DEFAULT_GENERATIONS = '3';
@@ -106,24 +106,20 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'xref' => $individual->xref(),
-                'tree' => $individual->tree(),
+                'individual' => $individual,
+                'tree'       => $individual->tree(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
-    public function get(ServerRequestInterface $request): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $tree        = Validator::attributes($request)->tree();
-        $xref        = Validator::attributes($request)->isXref()->string('xref');
         $user        = Validator::attributes($request)->user();
         $generations = Validator::attributes($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations');
         $spouses     = Validator::attributes($request)->boolean('spouses', self::DEFAULT_SPOUSES);
         $ajax        = Validator::queryParams($request)->boolean('ajax', false);
 
-
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
-        $individual  = Registry::individualFactory()->make($xref, $tree);
         $individual  = Auth::checkIndividualAccess($individual, false, true);
 
         if ($ajax) {
@@ -191,11 +187,11 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
         ]));
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
         return redirect(route(static::class, [
             'tree'        => $tree,
-            'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
+            'individual'  => $individual,
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
             'spouses'     => Validator::parsedBody($request)->boolean('spouses', self::DEFAULT_SPOUSES),
         ]));

@@ -132,7 +132,7 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
         return route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'Chart',
-                'xref'   => $individual->xref(),
+                'xref'   => $individual,
                 'tree'    => $individual->tree(),
             ] + $parameters);
     }

@@ -40,13 +40,13 @@ use Fisharebest\Collection\Collection;
             <hr>
         <?php endif ?>
 
-        <a class="dropdown-item" href="<?= e(route(AddNewFact::class, ['tree' => $record->tree(), 'xref' => $record->xref(), 'fact' => 'NAME'])) ?>">
+        <a class="dropdown-item" href="<?= e(route(AddNewFact::class, ['tree' => $record->tree(), 'record' => $record, 'fact' => 'NAME'])) ?>">
             <?= view('icons/add') ?>
             <?= I18N::translate('Add a name') ?>
         </a>
 
         <?php if ($record->facts(['NAME'], false, null, true)->count() > 1) : ?>
-            <a class="dropdown-item" href="<?= e(route(ReorderNames::class, ['tree' => $record->tree(), 'xref' => $record->xref()])) ?>">
+            <a class="dropdown-item" href="<?= e(route(ReorderNames::class, ['tree' => $record->tree(), 'individual' => $record])) ?>">
                 <?= view('icons/reorder') ?>
                 <?= I18N::translate('Re-order names') ?>
             </a>
@@ -60,7 +60,7 @@ use Fisharebest\Collection\Collection;
         <div class="dropdown-divider"></div>
 
         <?php if ($record->facts(['SEX'], false, null, true)->isEmpty()) : ?>
-            <a class="dropdown-item" href="<?= e(route(AddNewFact::class, ['fact' => 'SEX', 'tree' => $record->tree(), 'xref' => $record->xref()])) ?>">
+            <a class="dropdown-item" href="<?= e(route(AddNewFact::class, ['fact' => 'SEX', 'tree' => $record->tree(), 'record' => $record])) ?>">
                 <?= view('icons/edit') ?>
                 <?= I18N::translate('Edit the sex') ?>
             </a>
@@ -68,7 +68,7 @@ use Fisharebest\Collection\Collection;
 
         <?php foreach ($record->facts(['SEX'], false, null, true) as $fact) : ?>
             <?php if ($fact->canEdit()) : ?>
-                <a class="dropdown-item" href="<?= e(route(EditFact::class, ['xref' => $record->xref(), 'fact_id' => $fact->id(), 'tree' => $record->tree()])) ?>">
+                <a class="dropdown-item" href="<?= e(route(EditFact::class, ['record' => $record, 'fact_id' => $fact->id(), 'tree' => $record->tree()])) ?>">
                     <?= view('icons/edit') ?>
                     <?= I18N::translate('Edit the sex') ?>
                 </a>
@@ -78,7 +78,7 @@ use Fisharebest\Collection\Collection;
         <div class="dropdown-divider"></div>
 
         <?php if ($record->spouseFamilies()->count() > 1 || $record->childFamilies()->count() > 1) : ?>
-            <a class="dropdown-item" href="<?= e(route(ReorderFamilies::class, ['tree' => $record->tree(), 'xref' => $record->xref()])) ?>">
+            <a class="dropdown-item" href="<?= e(route(ReorderFamilies::class, ['tree' => $record->tree(), 'individual' => $record])) ?>">
                 <?= view('icons/reorder') ?>
                 <?= I18N::translate('Re-order families') ?>
             </a>
@@ -92,14 +92,14 @@ use Fisharebest\Collection\Collection;
         <div class="dropdown-divider"></div>
 
         <?php if ($can_upload_media) : ?>
-            <a class="dropdown-item" href="<?= e(route(AddNewFact::class, ['tree' => $record->tree(), 'xref' => $record->xref(), 'fact' => 'OBJE'])) ?>">
+            <a class="dropdown-item" href="<?= e(route(AddNewFact::class, ['tree' => $record->tree(), 'record' => $record, 'fact' => 'OBJE'])) ?>">
                 <?= view('icons/add') ?>
                 <?= I18N::translate('Add a media object') ?>
             </a>
         <?php endif ?>
 
         <?php if ($record->facts(['OBJE'], false, null, true)->count() > 1) : ?>
-            <a class="dropdown-item" href="<?= e(route(ReorderMedia::class, ['tree' => $record->tree(), 'xref' => $record->xref()])) ?>">
+            <a class="dropdown-item" href="<?= e(route(ReorderMedia::class, ['tree' => $record->tree(), 'individual' => $record])) ?>">
                 <?= view('icons/reorder') ?>
                 <?= I18N::translate('Re-order media') ?>
             </a>
@@ -118,13 +118,13 @@ use Fisharebest\Collection\Collection;
 
         <div class="dropdown-divider"></div>
 
-        <a class="dropdown-item" href="#" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', strip_tags($record->fullName())) ?>" data-wt-post-url="<?= e(route(DeleteRecord::class, ['tree' => $record->tree(), 'xref' => $record->xref()])) ?>">
+        <a class="dropdown-item" href="#" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', strip_tags($record->fullName())) ?>" data-wt-post-url="<?= e(route(DeleteRecord::class, ['tree' => $record->tree(), 'record' => $record])) ?>">
             <?= view('icons/delete') ?>
             <?= I18N::translate('Delete') ?>
         </a>
 
         <?php if ($can_edit_raw) : ?>
-            <a class="dropdown-item" href="<?= e(route(EditRawRecord::class, ['tree' => $record->tree(), 'xref' => $record->xref()])) ?>">
+            <a class="dropdown-item" href="<?= e(route(EditRawRecord::class, ['tree' => $record->tree(), 'record' => $record])) ?>">
                 <?= view('icons/edit') ?>
                 <?= I18N::translate('Edit the raw GEDCOM') ?>
             </a>

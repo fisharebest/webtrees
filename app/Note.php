@@ -41,7 +41,8 @@ class Note extends GedcomRecord
 {
     public const string RECORD_TYPE = 'NOTE';
 
-    protected const string ROUTE_NAME = NotePage::class;
+    protected const string ROUTE_NAME      = NotePage::class;
+    protected const string ROUTE_PARAMETER = 'note';
 
     /**
      * Get the text contents of the note

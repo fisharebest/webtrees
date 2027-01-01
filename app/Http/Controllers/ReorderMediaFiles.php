@@ -22,7 +22,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\I18N;
-use Fisharebest\Webtrees\Registry;
+use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
@@ -39,17 +39,15 @@ final class ReorderMediaFiles
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Media $media): ResponseInterface
     {
-        $xref  = Validator::attributes($request)->isXref()->string('xref');
-        $media = Registry::mediaFactory()->make($xref, $tree);
         $media = Auth::checkMediaAccess($media, true);
         $title = $media->fullName() . ' — ' . I18N::translate('Re-order media');
 
         if ($media->mediaFiles()->count() < 2) {
             return redirect(route(MediaPage::class, [
-                'tree' => $tree,
-                'xref' => $media->xref(),
+                'tree'  => $tree,
+                'media' => $media,
             ]));
         }
 
@@ -60,12 +58,10 @@ final class ReorderMediaFiles
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
     {
-        $xref  = Validator::attributes($request)->isXref()->string('xref');
         $order = Validator::parsedBody($request)->list('order');
 
-        $media = Registry::mediaFactory()->make($xref, $tree);
         $media = Auth::checkMediaAccess($media, true);
 
         $fake_facts = ['0 @' . $media->xref() . '@ OBJE'];

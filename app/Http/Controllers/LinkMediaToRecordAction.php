@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
+use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
@@ -28,18 +29,16 @@ use Psr\Http\Message\ServerRequestInterface;
 
 final class LinkMediaToRecordAction
 {
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
     {
-        $xref = Validator::attributes($request)->isXref()->string('xref');
         $link = Validator::parsedBody($request)->isXref()->string('link');
 
-        $media = Registry::mediaFactory()->make($xref, $tree);
         $media = Auth::checkMediaAccess($media);
 
         $record = Registry::gedcomRecordFactory()->make($link, $tree);
         $record = Auth::checkRecordAccess($record, true);
 
-        $record->createFact('1 OBJE @' . $xref . '@', true);
+        $record->createFact('1 OBJE @' . $media->xref() . '@', true);
 
         return redirect($media->url());
     }

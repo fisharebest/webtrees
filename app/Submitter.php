@@ -29,7 +29,8 @@ class Submitter extends GedcomRecord
 {
     public const string RECORD_TYPE = 'SUBM';
 
-    protected const string ROUTE_NAME = SubmitterPage::class;
+    protected const string ROUTE_NAME      = SubmitterPage::class;
+    protected const string ROUTE_PARAMETER = 'submitter';
 
     /**
      * Extract names from the GEDCOM record.

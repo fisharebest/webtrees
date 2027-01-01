@@ -69,7 +69,7 @@ use Fisharebest\Webtrees\Tree;
             <?php foreach ($change as $record_change) : ?>
                 <tr>
                     <td>
-                        <button type="button" class="btn btn-primary" data-wt-post-url="<?= e(route(PendingChangesAcceptChange::class, ['tree' => $tree, 'xref' => $record_change->xref, 'change' => $record_change->change_id])) ?>">
+                        <button type="button" class="btn btn-primary" data-wt-post-url="<?= e(route(PendingChangesAcceptChange::class, ['tree' => $tree, 'record' => $record_change->record, 'change' => $record_change->change_id])) ?>">
                             <?= view('icons/save') ?>
                             <?= I18N::translate('accept') ?>
                         </button>
@@ -100,7 +100,7 @@ use Fisharebest\Webtrees\Tree;
                     </td>
 
                     <td>
-                        <button type="button" class="btn btn-secondary" data-wt-post-url="<?= e(route(PendingChangesRejectChange::class, ['tree' => $tree, 'xref' => $record_change->xref, 'change' => $record_change->change_id])) ?>">
+                        <button type="button" class="btn btn-secondary" data-wt-post-url="<?= e(route(PendingChangesRejectChange::class, ['tree' => $tree, 'record' => $record_change->record, 'change' => $record_change->change_id])) ?>">
                             <?= view('icons/cancel') ?>
                             <?= I18N::translate('reject') ?>
                         </button>

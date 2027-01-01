@@ -45,7 +45,7 @@ use Fisharebest\Webtrees\Tree;
                         </a>
                     </td>
                     <td>
-                        <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module, 'action' => 'Remove', 'tree' => $tree, 'xref' => $record->xref()])) ?>">
+                        <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module, 'action' => 'Remove', 'tree' => $tree, 'xref' => $record])) ?>">
                             <button type="submit" class="btn btn-link" title="<?= I18N::translate('Remove') ?>">
                                 <?= view('icons/delete') ?>
                             </button>

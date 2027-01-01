@@ -24,6 +24,7 @@ use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Enums\HttpRequestMethod;
 use Fisharebest\Webtrees\Enums\Role;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\Controllers\EditRawFact;
 use Fisharebest\Webtrees\Http\Controllers\EditRawRecord;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
@@ -54,13 +55,16 @@ class EditRawGedcomTest extends TestCase
 
         $request = self::createRequest($method->value, attributes: ['tree' => $tree])->withAttribute('user', $user);
         $handler = $controller === EditRawFact::class ? new EditRawFact() : new EditRawRecord();
+        $record  = self::createStub(GedcomRecord::class);
 
         $this->expectException(HttpForbiddenException::class);
 
-        if ($method === HttpRequestMethod::GET) {
-            $handler->get($request, $tree, $user);
+        if ($method === HttpRequestMethod::GET && $handler instanceof EditRawRecord) {
+            $handler->get($tree, $record, $user);
+        } elseif ($method === HttpRequestMethod::GET) {
+            $handler->get($request, $tree, $record, $user);
         } else {
-            $handler->post($request, $tree, $user);
+            $handler->post($request, $tree, $record, $user);
         }
     }
 }

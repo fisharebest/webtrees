@@ -40,10 +40,8 @@ final class LinkChildToFamily
 {
     use ViewResponseTrait;
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, true);
         $title      = I18N::translate('Link this individual to an existing family as a child, or change their pedigree');
 
@@ -51,14 +49,11 @@ final class LinkChildToFamily
             'individual' => $individual,
             'title'      => $individual->fullName() . ' - ' . $title,
             'tree'       => $tree,
-            'xref'       => $xref,
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = Validator::attributes($request)->isXref()->string('xref');
-        $individual = Registry::individualFactory()->make($xref, $tree);
         $individual = Auth::checkIndividualAccess($individual, true);
         $famid      = Validator::parsedBody($request)->isXref()->string('famid');
         $PEDI       = Validator::parsedBody($request)->string('PEDI');

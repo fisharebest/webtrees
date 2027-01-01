@@ -37,7 +37,7 @@ use Fisharebest\Webtrees\Tree;
                     <?php endforeach ?>
                     <?php if (count($duplicate_group) === 2) : ?>
                         —
-                        <a href="<?= e(route(MergeFacts::class, ['tree' => $tree, 'xref1' => $duplicate_group[0]->xref(), 'xref2' => $duplicate_group[1]->xref()])) ?>">
+                        <a href="<?= e(route(MergeFacts::class, ['tree' => $tree, 'xref1' => $duplicate_group[0], 'xref2' => $duplicate_group[1]])) ?>">
                             <?= I18N::translate('Merge') ?>
                         </a>
                     <?php endif ?>

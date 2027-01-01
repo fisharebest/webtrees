@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
+use Fisharebest\Webtrees\Note;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
@@ -42,28 +43,27 @@ final class NotePage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Note $note): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $slug   = Validator::attributes($request)->string('slug', '');
-        $record = Registry::noteFactory()->make($xref, $tree);
-        $record = Auth::checkNoteAccess($record, false);
+        $xref = $request->getAttribute('note');
+        $slug = Validator::attributes($request)->string('slug', '');
+        $note = Auth::checkNoteAccess($note, false);
 
         // Redirect to correct xref/slug
-        if ($record->xref() !== $xref || Registry::slugFactory()->make($record) !== $slug) {
-            return redirect($record->url(), HttpStatusCode::MovedPermanently);
+        if ($note->xref() !== $xref || Registry::slugFactory()->make($note) !== $slug) {
+            return redirect($note->url(), HttpStatusCode::MovedPermanently);
         }
 
-        $linked_families     = $this->linked_record_service->linkedFamilies($record);
-        $linked_individuals  = $this->linked_record_service->linkedIndividuals($record);
-        $linked_locations    = $this->linked_record_service->linkedLocations($record);
-        $linked_media        = $this->linked_record_service->linkedMedia($record);
-        $linked_repositories = $this->linked_record_service->linkedRepositories($record);
-        $linked_sources      = $this->linked_record_service->linkedSources($record);
-        $linked_submitters   = $this->linked_record_service->linkedSubmitters($record);
+        $linked_families     = $this->linked_record_service->linkedFamilies($note);
+        $linked_individuals  = $this->linked_record_service->linkedIndividuals($note);
+        $linked_locations    = $this->linked_record_service->linkedLocations($note);
+        $linked_media        = $this->linked_record_service->linkedMedia($note);
+        $linked_repositories = $this->linked_record_service->linkedRepositories($note);
+        $linked_sources      = $this->linked_record_service->linkedSources($note);
+        $linked_submitters   = $this->linked_record_service->linkedSubmitters($note);
 
         return $this->viewResponse('note-page', [
-            'clipboard_facts'      => $this->clipboard_service->pastableFacts($record),
+            'clipboard_facts'      => $this->clipboard_service->pastableFacts($note),
             'linked_families'      => $linked_families,
             'linked_individuals'   => $linked_individuals,
             'linked_locations'     => $linked_locations->isEmpty() ? null : $linked_locations,
@@ -73,9 +73,9 @@ final class NotePage
             'linked_submitters'    => $linked_submitters,
             'meta_description'     => '',
             'meta_robots'          => 'index,follow',
-            'record'               => $record,
-            'title'                => $record->fullName(),
+            'record'               => $note,
+            'title'                => $note->fullName(),
             'tree'                 => $tree,
-        ])->withHeader('Link', '<' . $record->url() . '>; rel="canonical"');
+        ])->withHeader('Link', '<' . $note->url() . '>; rel="canonical"');
     }
 }

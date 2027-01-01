@@ -21,10 +21,10 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Family;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Html;
 use Fisharebest\Webtrees\Individual;
-use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\RelationshipService;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Webtrees\Validator;
@@ -43,11 +43,10 @@ final class TomSelectRelatives
     {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
         $at     = Validator::queryParams($request)->isInArray(['', '@'])->string('at');
-        $record = Auth::checkRecordAccess(Registry::gedcomRecordFactory()->make($xref, $tree));
+        $record = Auth::checkRecordAccess($record);
         $people = match (true) {
             $record instanceof Individual => [$record],
             $record instanceof Family     => $record->spouses()->filter(Individual::accessFilter())->values()->array(),

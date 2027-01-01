@@ -18,9 +18,9 @@ use Fisharebest\Webtrees\I18N;
 
 <?php foreach ($record->missingFacts() as $fact => $label) : ?>
     <a class="dropdown-item" href="<?= e(route(AddNewFact::class, [
-        'fact' => $fact,
-        'xref' => $record->xref(),
-        'tree' => $record->tree(),
+        'fact'   => $fact,
+        'record' => $record,
+        'tree'   => $record->tree(),
     ])) ?>">
         <?= view('icons/add') ?>
         <?= $label ?>

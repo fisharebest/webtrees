@@ -28,7 +28,7 @@ use Fisharebest\Collection\Collection;
             <?= I18N::translate('Shared note') ?>
             <?php if (Auth::isEditor($record->tree())) : ?>
                 <div class="pt-2 wt-fact-edit-links">
-                    <a class="btn btn-link" href="<?= e(route(EditNote::class, ['xref' => $record->xref(), 'tree' => $record->tree()])) ?>" title="<?= I18N::translate('Edit') ?>">
+                    <a class="btn btn-link" href="<?= e(route(EditNote::class, ['note' => $record, 'tree' => $record->tree()])) ?>" title="<?= I18N::translate('Edit') ?>">
                         <?= view('icons/edit') ?>
                         <span class="visually-hidden">
                             <?= I18N::translate('Edit') ?>

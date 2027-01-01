@@ -134,7 +134,7 @@ class TreeView
         $chart_url = route(ModuleAction::class, [
             'module' => 'tree',
             'action' => 'Chart',
-            'xref'   => $individual->xref(),
+            'xref'   => $individual,
             'tree'   => $individual->tree(),
         ]);
 

@@ -87,6 +87,7 @@ class RelationshipsChartModuleTest extends TestCase
         $second_page = (string) $module->chart($individual1, $individual2, 1, 2)->getBody();
 
         self::assertSame(10, substr_count($first_page, '<h3>'));
+        self::assertStringContainsString('%2FI1%2FI2', $first_page);
         self::assertStringContainsString('page=2', $first_page);
         self::assertStringNotContainsString('Parent20', $first_page);
         self::assertSame(1, substr_count($second_page, '<h3>'));

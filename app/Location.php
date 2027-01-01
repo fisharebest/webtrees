@@ -29,7 +29,8 @@ class Location extends GedcomRecord
 {
     public const string RECORD_TYPE = '_LOC';
 
-    protected const string ROUTE_NAME = LocationPage::class;
+    protected const string ROUTE_NAME      = LocationPage::class;
+    protected const string ROUTE_PARAMETER = 'location';
 
     /**
      * Extract names from the GEDCOM record.

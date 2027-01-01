@@ -49,13 +49,12 @@ class FamilyGroupReportModule extends AbstractModule implements ModuleReportInte
     public function getReportMenu(Individual $individual): Menu
     {
         $family = $individual->spouseFamilies()->first() ?? $individual->childFamilies();
-        $xref   = $family instanceof Family ? $family->xref() : '';
 
         return new Menu(
             $this->title(),
             route(ReportSetup::class, [
                 'tree'   => $individual->tree(),
-                'xref'   => $xref,
+                'xref'   => $family instanceof Family ? $family : '',
                 'report' => $this->name(),
             ]),
             'menu-report-' . $this->name(),

@@ -51,7 +51,8 @@ class Individual extends GedcomRecord
     public const string NOMEN_NESCIO     = '@N.N.';
     public const string PRAENOMEN_NESCIO = '@P.N.';
 
-    protected const string ROUTE_NAME = IndividualPage::class;
+    protected const string ROUTE_NAME      = IndividualPage::class;
+    protected const string ROUTE_PARAMETER = 'individual';
 
     /** Used in some lists to keep track of this individual’s generation in that list */
     public int|null $generation = null;

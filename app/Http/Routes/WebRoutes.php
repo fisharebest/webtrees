@@ -356,12 +356,12 @@ class WebRoutes
         // Moderator routes.
         $routes->group('/tree/{tree}', [AuthModerator::class], static function (RouteCollection $routes): void {
             $routes->add('/accept', PendingChangesAcceptTree::class);
-            $routes->add('/accept/{xref}', PendingChangesAcceptRecord::class);
-            $routes->add('/accept/{xref}/{change}', PendingChangesAcceptChange::class);
+            $routes->add('/accept/{record}', PendingChangesAcceptRecord::class);
+            $routes->add('/accept/{record}/{change}', PendingChangesAcceptChange::class);
             $routes->add('/pending', PendingChanges::class);
             $routes->add('/reject', PendingChangesRejectTree::class);
-            $routes->add('/reject/{xref}', PendingChangesRejectRecord::class);
-            $routes->add('/reject/{xref}/{change}', PendingChangesRejectChange::class);
+            $routes->add('/reject/{record}', PendingChangesRejectRecord::class);
+            $routes->add('/reject/{record}/{change}', PendingChangesRejectChange::class);
         });
 
         // Editor routes.
@@ -369,48 +369,48 @@ class WebRoutes
             $routes->add('/autocomplete/citation', AutoCompleteCitation::class);
             $routes->add('/autocomplete/folder', AutoCompleteFolder::class);
             $routes->add('/autocomplete/place', AutoCompletePlace::class);
-            $routes->add('/tom-select-relatives/{xref}', TomSelectRelatives::class);
-            $routes->add('/add-child-to-family/{xref}/{sex}', AddChildToFamily::class);
-            $routes->add('/add-fact/{xref}/{fact}', AddNewFact::class);
-            $routes->add('/add-fact/{xref}', SelectNewFact::class);
-            $routes->add('/add-media-file/{xref}', AddMediaFile::class);
-            $routes->add('/add-spouse-to-family/{xref}/{sex}', AddSpouseToFamily::class);
+            $routes->add('/tom-select-relatives/{record}', TomSelectRelatives::class);
+            $routes->add('/add-child-to-family/{family}/{sex}', AddChildToFamily::class);
+            $routes->add('/add-fact/{record}/{fact}', AddNewFact::class);
+            $routes->add('/add-fact/{record}', SelectNewFact::class);
+            $routes->add('/add-media-file/{media}', AddMediaFile::class);
+            $routes->add('/add-spouse-to-family/{family}/{sex}', AddSpouseToFamily::class);
             $routes->add('/change-family-members', ChangeFamilyMembers::class);
             $routes->add('/create-location', CreateLocation::class);
             $routes->add('/create-media-object', CreateMediaObject::class);
             $routes->add('/create-media-from-file', CreateMediaObjectFromFile::class);
-            $routes->add('/copy/{xref}/{fact_id}', CopyFact::class);
+            $routes->add('/copy/{record}/{fact_id}', CopyFact::class);
             $routes->add('/create-note-object', CreateNote::class);
             $routes->add('/create-repository', CreateRepository::class);
             $routes->add('/create-source', CreateSource::class);
             $routes->add('/create-submitter', CreateSubmitter::class);
             $routes->add('/create-submission', CreateSubmission::class);
-            $routes->add('/delete/{xref}', DeleteRecord::class);
-            $routes->add('/delete/{xref}/{fact_id}', DeleteFact::class);
+            $routes->add('/delete/{record}', DeleteRecord::class);
+            $routes->add('/delete/{record}/{fact_id}', DeleteFact::class);
             $routes->add('/edit-coordinates', EditCoordinates::class);
-            $routes->add('/edit-fact/{xref}/{fact_id}', EditFact::class);
-            $routes->add('/edit-media-file/{xref}/{fact_id}', EditMediaFile::class);
-            $routes->add('/edit-note-object/{xref}', EditNote::class);
-            $routes->add('/edit-raw/{xref}/{fact_id}', EditRawFact::class);
-            $routes->add('/edit-raw/{xref}', EditRawRecord::class);
-            $routes->add('/link-media-to-family/{xref}', LinkMediaToFamilyModal::class);
-            $routes->add('/link-media-to-individual/{xref}', LinkMediaToIndividualModal::class);
-            $routes->add('/link-media-to-source/{xref}', LinkMediaToSourceModal::class);
-            $routes->add('/link-media-to-record/{xref}', LinkMediaToRecordAction::class);
-            $routes->add('/edit-record/{xref}', EditRecord::class);
-            $routes->add('/paste-fact/{xref}', PasteFact::class);
-            $routes->add('/reorder-children/{xref}', ReorderChildren::class);
-            $routes->add('/reorder-media/{xref}', ReorderMedia::class);
-            $routes->add('/reorder-media-files/{xref}', ReorderMediaFiles::class);
-            $routes->add('/reorder-names/{xref}', ReorderNames::class);
-            $routes->add('/reorder-spouses/{xref}', ReorderFamilies::class);
+            $routes->add('/edit-fact/{record}/{fact_id}', EditFact::class);
+            $routes->add('/edit-media-file/{media}/{fact_id}', EditMediaFile::class);
+            $routes->add('/edit-note-object/{note}', EditNote::class);
+            $routes->add('/edit-raw/{record}/{fact_id}', EditRawFact::class);
+            $routes->add('/edit-raw/{record}', EditRawRecord::class);
+            $routes->add('/link-media-to-family/{media}', LinkMediaToFamilyModal::class);
+            $routes->add('/link-media-to-individual/{media}', LinkMediaToIndividualModal::class);
+            $routes->add('/link-media-to-source/{media}', LinkMediaToSourceModal::class);
+            $routes->add('/link-media-to-record/{media}', LinkMediaToRecordAction::class);
+            $routes->add('/edit-record/{record}', EditRecord::class);
+            $routes->add('/paste-fact/{record}', PasteFact::class);
+            $routes->add('/reorder-children/{family}', ReorderChildren::class);
+            $routes->add('/reorder-media/{individual}', ReorderMedia::class);
+            $routes->add('/reorder-media-files/{media}', ReorderMediaFiles::class);
+            $routes->add('/reorder-names/{individual}', ReorderNames::class);
+            $routes->add('/reorder-spouses/{individual}', ReorderFamilies::class);
             $routes->add('/search-replace', SearchReplace::class);
-            $routes->add('/add-child-to-individual/{xref}', AddChildToIndividual::class);
-            $routes->add('/add-parent-to-individual/{xref}/{sex}', AddParentToIndividual::class);
-            $routes->add('/add-spouse-to-individual/{xref}', AddSpouseToIndividual::class);
+            $routes->add('/add-child-to-individual/{individual}', AddChildToIndividual::class);
+            $routes->add('/add-parent-to-individual/{individual}/{sex}', AddParentToIndividual::class);
+            $routes->add('/add-spouse-to-individual/{individual}', AddSpouseToIndividual::class);
             $routes->add('/add-unlinked-individual', AddUnlinked::class);
-            $routes->add('/link-child-to-family/{xref}', LinkChildToFamily::class);
-            $routes->add('/link-spouse-to-individual/{xref}', LinkSpouseToIndividual::class);
+            $routes->add('/link-child-to-family/{individual}', LinkChildToFamily::class);
+            $routes->add('/link-spouse-to-individual/{individual}', LinkSpouseToIndividual::class);
         });
 
         // User routes with a tree.
@@ -441,20 +441,20 @@ class WebRoutes
 
         // Visitor routes with a tree (robots allowed).
         $routes->group('/tree/{tree}', [], static function (RouteCollection $routes): void {
-            $routes->add('/family/{xref}{/slug}', FamilyPage::class);
-            $routes->add('/header/{xref}{/slug}', HeaderPage::class);
-            $routes->add('/individual/{xref}{/slug}', IndividualPage::class);
-            $routes->add('/location/{xref}{/slug}', LocationPage::class);
+            $routes->add('/family/{family}{/slug}', FamilyPage::class);
+            $routes->add('/header/{header}{/slug}', HeaderPage::class);
+            $routes->add('/individual/{individual}{/slug}', IndividualPage::class);
+            $routes->add('/location/{location}{/slug}', LocationPage::class);
             $routes->add('/media-thumbnail', MediaFileThumbnail::class);
             $routes->add('/media-download', MediaFileDownload::class);
-            $routes->add('/media/{xref}{/slug}', MediaPage::class);
-            $routes->add('/note/{xref}{/slug}', NotePage::class);
-            $routes->add('/shared-note/{xref}{/slug}', SharedNotePage::class);
-            $routes->add('/record/{xref}{/slug}', GedcomRecordPage::class);
-            $routes->add('/repository/{xref}{/slug}', RepositoryPage::class);
-            $routes->add('/source/{xref}{/slug}', SourcePage::class);
-            $routes->add('/submission/{xref}{/slug}', SubmissionPage::class);
-            $routes->add('/submitter/{xref}{/slug}', SubmitterPage::class);
+            $routes->add('/media/{media}{/slug}', MediaPage::class);
+            $routes->add('/note/{note}{/slug}', NotePage::class);
+            $routes->add('/shared-note/{shared_note}{/slug}', SharedNotePage::class);
+            $routes->add('/record/{record}{/slug}', GedcomRecordPage::class);
+            $routes->add('/repository/{repository}{/slug}', RepositoryPage::class);
+            $routes->add('/source/{source}{/slug}', SourcePage::class);
+            $routes->add('/submission/{submission}{/slug}', SubmissionPage::class);
+            $routes->add('/submitter/{submitter}{/slug}', SubmitterPage::class);
             $routes->add('', TreePage::class);
             $routes->add('/tree-page-block', TreePageBlock::class);
             $routes->add('/...', 'example');

@@ -22,6 +22,7 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Contracts\UserInterface;
 use Fisharebest\Webtrees\Fact;
+use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Module\CensusAssistantModule;
@@ -45,12 +46,10 @@ final class EditFact
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, UserInterface $user): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
     {
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
         $fact_id = Validator::attributes($request)->string('fact_id');
 
-        $record = Registry::gedcomRecordFactory()->make($xref, $tree);
         $record = Auth::checkRecordAccess($record, true);
 
         // Find the fact to edit
@@ -75,12 +74,10 @@ final class EditFact
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $xref    = Validator::attributes($request)->isXref()->string('xref');
         $fact_id = Validator::attributes($request)->string('fact_id');
 
-        $record = Registry::gedcomRecordFactory()->make($xref, $tree);
         $record = Auth::checkRecordAccess($record, true);
 
         $keep_chan = Validator::parsedBody($request)->boolean('keep_chan', false);
@@ -101,7 +98,7 @@ final class EditFact
                 $gedcom2 = preg_replace('/\n2 (?:AGE|OCCU) .*/', '', $gedcom);
 
                 foreach ($ca_individuals as $pid) {
-                    if ($pid !== $xref) {
+                    if ($pid !== $record->xref()) {
                         $individual = Registry::individualFactory()->make($pid, $tree);
                         if ($individual instanceof Individual && $individual->canEdit()) {
                             $individual->createFact($gedcom2, !$keep_chan);

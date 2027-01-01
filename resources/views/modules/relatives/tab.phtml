@@ -51,19 +51,19 @@ use Fisharebest\Webtrees\Services\RelationshipService;
     <ul>
         <?php if ($individual->childFamilies()->isEmpty()) : ?>
             <li>
-                <a href="<?= e(route(AddParentToIndividual::class, ['tree' => $individual->tree(), 'xref' => $individual->xref(), 'sex' => 'M', 'url' => $individual->url() . '#tab-relatives'])) ?>">
+                <a href="<?= e(route(AddParentToIndividual::class, ['tree' => $individual->tree(), 'individual' => $individual, 'sex' => 'M', 'url' => $individual->url() . '#tab-relatives'])) ?>">
                     <?= I18N::translate('Add a father') ?>
                 </a>
             </li>
             <li>
-                <a href="<?= e(route(AddParentToIndividual::class, ['tree' => $individual->tree(), 'xref' => $individual->xref(), 'sex' => 'F', 'url' => $individual->url() . '#tab-relatives'])) ?>">
+                <a href="<?= e(route(AddParentToIndividual::class, ['tree' => $individual->tree(), 'individual' => $individual, 'sex' => 'F', 'url' => $individual->url() . '#tab-relatives'])) ?>">
                     <?= I18N::translate('Add a mother') ?>
                 </a>
             </li>
         <?php endif ?>
 
         <li>
-            <a href="<?= e(route(AddSpouseToIndividual::class, ['tree' => $individual->tree(), 'xref' => $individual->xref(), 'url' => $individual->url() . '#tab-relatives'])) ?>">
+            <a href="<?= e(route(AddSpouseToIndividual::class, ['tree' => $individual->tree(), 'individual' => $individual, 'url' => $individual->url() . '#tab-relatives'])) ?>">
                 <?= match($individual->sex()) {
                     Sex::Male => I18N::translate('Add a wife'),
                     Sex::Female => I18N::translate('Add a husband'),
@@ -72,7 +72,7 @@ use Fisharebest\Webtrees\Services\RelationshipService;
             </a>
         </li>
         <li>
-            <a href="<?= e(route(LinkSpouseToIndividual::class, ['tree' => $individual->tree(), 'xref' => $individual->xref()])) ?>">
+            <a href="<?= e(route(LinkSpouseToIndividual::class, ['tree' => $individual->tree(), 'individual' => $individual])) ?>">
                 <?= match($individual->sex()) {
                     Sex::Male => I18N::translate('Add a wife using an existing individual'),
                     Sex::Female => I18N::translate('Add a husband using an existing individual'),
@@ -81,7 +81,7 @@ use Fisharebest\Webtrees\Services\RelationshipService;
             </a>
         </li>
         <li>
-            <a href="<?= e(route(AddChildToIndividual::class, ['tree' => $individual->tree(), 'xref' => $individual->xref(), 'sex' => Sex::Unknown->value])) ?>">
+            <a href="<?= e(route(AddChildToIndividual::class, ['tree' => $individual->tree(), 'individual' => $individual, 'sex' => Sex::Unknown->value])) ?>">
                 <?= I18N::translate('Add a child') ?>
             </a>
         </li>
@@ -91,7 +91,7 @@ use Fisharebest\Webtrees\Services\RelationshipService;
 
     <ul>
         <li>
-            <a href="<?= e(route(LinkChildToFamily::class, ['tree' => $individual->tree(), 'xref' => $individual->xref()])) ?>">
+            <a href="<?= e(route(LinkChildToFamily::class, ['tree' => $individual->tree(), 'individual' => $individual])) ?>">
                 <?= I18N::translate('Link this individual to an existing family as a child, or change their pedigree') ?>
             </a>
         </li>

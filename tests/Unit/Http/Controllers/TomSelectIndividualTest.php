@@ -56,8 +56,8 @@ class TomSelectIndividualTest extends TestCase
         ]);
         $assistant = view('modules/census-assistant', ['individual' => $individual]);
 
-        $associate_url = route(TomSelectRelatives::class, ['tree' => $tree, 'xref' => 'I1', 'at' => '@']);
-        $household_url = route(TomSelectRelatives::class, ['tree' => $tree, 'xref' => 'I1', 'at' => '']);
+        $associate_url = route(TomSelectRelatives::class, ['tree' => $tree, 'record' => $individual, 'at' => '@']);
+        $household_url = route(TomSelectRelatives::class, ['tree' => $tree, 'record' => $individual, 'at' => '']);
 
         self::assertSame(1, substr_count($fields, 'data-wt-relatives-url='));
         self::assertStringContainsString('data-wt-relatives-url="' . e($associate_url) . '"', $fields);
@@ -115,8 +115,10 @@ class TomSelectIndividualTest extends TestCase
         }
 
         $controller = new TomSelectRelatives(new RelationshipService());
-        $request    = self::createRequest()->withQueryParams(['at' => ''])->withAttribute('xref', 'I1');
-        $response   = $controller->get($request, $tree);
+        $individual = Registry::individualFactory()->make('I1', $tree);
+        self::assertNotNull($individual);
+        $request    = self::createRequest()->withQueryParams(['at' => '']);
+        $response   = $controller->get($request, $tree, $individual);
         $data       = json_decode((string) $response->getBody(), true)['data'];
 
         self::assertSame(['I3', 'I2', 'I5', 'I4'], array_column($data, 'value'));
@@ -124,8 +126,10 @@ class TomSelectIndividualTest extends TestCase
         self::assertStringNotContainsString('mother', $data[0]['text']);
         self::assertStringNotContainsString('mother', $data[0]['wtHtml']);
 
-        $request  = $request->withQueryParams(['at' => '@'])->withAttribute('xref', 'F3');
-        $response = $controller->get($request, $tree);
+        $family = Registry::familyFactory()->make('F3', $tree);
+        self::assertNotNull($family);
+        $request  = $request->withQueryParams(['at' => '@']);
+        $response = $controller->get($request, $tree, $family);
         $data     = json_decode((string) $response->getBody(), true)['data'];
 
         self::assertSame(['@I3@', '@I5@', '@I4@'], array_column($data, 'value'));

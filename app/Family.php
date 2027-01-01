@@ -30,7 +30,8 @@ class Family extends GedcomRecord
 {
     public const string RECORD_TYPE = 'FAM';
 
-    protected const string ROUTE_NAME = FamilyPage::class;
+    protected const string ROUTE_NAME      = FamilyPage::class;
+    protected const string ROUTE_PARAMETER = 'family';
 
     // The husband (or first spouse for same-sex couples)
     private Individual|null $husb = null;

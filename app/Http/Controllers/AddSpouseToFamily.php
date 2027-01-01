@@ -44,10 +44,8 @@ final class AddSpouseToFamily
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, Sex $sex): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Family $family, Sex $sex): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $family = Registry::familyFactory()->make($xref, $tree);
         $family = Auth::checkFamilyAccess($family, true);
 
         // Name facts.
@@ -76,17 +74,15 @@ final class AddSpouseToFamily
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddSpouseToFamily::class, ['tree' => $tree, 'xref' => $xref, 'sex' => $sex]),
+            'post_url'            => route(AddSpouseToFamily::class, ['tree' => $tree, 'family' => $family, 'sex' => $sex]),
             'title'               => $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $family->url()),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $family = Registry::familyFactory()->make($xref, $tree);
         $family = Auth::checkFamilyAccess($family, true);
 
         // Create the new spouse

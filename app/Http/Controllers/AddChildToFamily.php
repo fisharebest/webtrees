@@ -47,10 +47,8 @@ final class AddChildToFamily
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, Sex $sex): ResponseInterface
+    public function get(ServerRequestInterface $request, Tree $tree, Family $family, Sex $sex): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $family = Registry::familyFactory()->make($xref, $tree);
         $family = Auth::checkFamilyAccess($family, true);
 
         // Name facts.
@@ -72,17 +70,15 @@ final class AddChildToFamily
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddChildToFamily::class, ['tree' => $tree, 'xref' => $xref, 'sex' => $sex]),
+            'post_url'            => route(AddChildToFamily::class, ['tree' => $tree, 'family' => $family, 'sex' => $sex]),
             'title'               => $family->fullName() . ' - ' . $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $family->url()),
         ]);
     }
 
-    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $xref   = Validator::attributes($request)->isXref()->string('xref');
-        $family = Registry::familyFactory()->make($xref, $tree);
         $family = Auth::checkFamilyAccess($family, true);
 
         $levels = Validator::parsedBody($request)->list('ilevels');
@@ -91,7 +87,7 @@ final class AddChildToFamily
         $gedcom = $this->gedcom_edit_service->editLinesToGedcom(Individual::RECORD_TYPE, $levels, $tags, $values);
 
         // Create the new child
-        $child  = $tree->createIndividual("0 @@ INDI\n1 FAMC @" . $xref . '@' . $gedcom);
+        $child = $tree->createIndividual("0 @@ INDI\n1 FAMC @" . $family->xref() . '@' . $gedcom);
 
         // Link the child to the family
         $before = $this->childFactOfYoungerSibling($family, $child);
