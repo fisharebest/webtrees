@@ -85,7 +85,6 @@ final readonly class GedcomRecordParameterResolver implements ParameterResolverI
             default             => Registry::gedcomRecordFactory()->make($value, $tree),
         };
 
-
         if (!$record instanceof $type_name) {
             return null;
         }

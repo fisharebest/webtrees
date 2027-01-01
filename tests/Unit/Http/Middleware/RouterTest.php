@@ -22,6 +22,10 @@ namespace Fisharebest\Webtrees\Tests\Unit\Http\Middleware;
 use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Controllers\AddNewFact;
+use Fisharebest\Webtrees\Http\Controllers\PendingChangesAcceptChange;
+use Fisharebest\Webtrees\Http\Controllers\PendingChangesAcceptRecord;
+use Fisharebest\Webtrees\Http\Controllers\PendingChangesRejectChange;
+use Fisharebest\Webtrees\Http\Controllers\PendingChangesRejectRecord;
 use Fisharebest\Webtrees\Http\Controllers\SelectNewFact;
 use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
@@ -33,6 +37,7 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Session;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -48,7 +53,11 @@ class RouterTest extends TestCase
     #[TestWith([SelectNewFact::class, 'add-fact/I2', 'This individual is private.'])]
     #[TestWith([CompactTreeChartModule::class, 'compact/I2', 'This individual is private.'])]
     #[TestWith([RelationshipsChartModule::class, 'relationships-1-0/I1/I2', 'This individual is private.'])]
-    public function testPrivateRecordsAreNotResolved(string $controller, string $path, string $message): void
+    #[TestWith([PendingChangesAcceptChange::class, 'accept/I2/1', 'This individual is private.', 'POST'])]
+    #[TestWith([PendingChangesAcceptRecord::class, 'accept/I2', 'This individual is private.', 'POST'])]
+    #[TestWith([PendingChangesRejectChange::class, 'reject/I2/1', 'This individual is private.', 'POST'])]
+    #[TestWith([PendingChangesRejectRecord::class, 'reject/I2', 'This individual is private.', 'POST'])]
+    public function testPrivateRecordsAreNotResolved(string $controller, string $path, string $message, string $method = 'GET'): void
     {
         self::createDatabase();
         $import = new GedcomImportService();
@@ -65,7 +74,12 @@ class RouterTest extends TestCase
         $routes = new RouteCollection();
         $routes->add(Registry::routeFactory()->routeMap()->get($controller)->url, $controller);
         $router  = new Router($modules, $routes, $trees);
-        $request = self::createRequest(attributes: ['route_path' => '/tree/example/' . $path]);
+        $request = self::createRequest(method: $method, attributes: ['route_path' => '/tree/example/' . $path]);
+
+        if ($method === 'POST') {
+            Session::put('CSRF_TOKEN', 'test');
+            $request = $request->withHeader('X-CSRF-TOKEN', 'test');
+        }
 
         $this->expectException(HttpForbiddenException::class);
         $this->expectExceptionMessage($message);
