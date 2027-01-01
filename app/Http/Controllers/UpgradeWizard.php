@@ -93,7 +93,7 @@ final class UpgradeWizard
         foreach ($this->tree_service->all() as $tree) {
             $route = route(UpgradeWizardStep::class, [
                 'step' => self::STEP_EXPORT,
-                'tree' => $tree->name(),
+                'tree' => $tree,
             ]);
 
             $export_steps[$route] = I18N::translate('Export all the family trees to GEDCOM files…') . ' ' . e($tree->title());

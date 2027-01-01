@@ -31,7 +31,7 @@ final class SelectNewFact
     public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         return redirect(route(AddNewFact::class, [
-            'tree' => $tree->name(),
+            'tree' => $tree,
             'xref' => Validator::attributes($request)->isXref()->string('xref'),
             'fact' => Validator::queryParams($request)->string('fact'),
         ]));

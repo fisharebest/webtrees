@@ -20,7 +20,7 @@ use Fisharebest\Webtrees\I18N;
     <a class="dropdown-item" href="<?= e(route(AddNewFact::class, [
         'fact' => $fact,
         'xref' => $record->xref(),
-        'tree' => $record->tree()->name(),
+        'tree' => $record->tree(),
     ])) ?>">
         <?= view('icons/add') ?>
         <?= $label ?>

@@ -74,7 +74,7 @@ final class ExportGedcomServer
             );
         }
 
-        $url = route(ManageTrees::class, ['tree' => $tree->name()]);
+        $url = route(ManageTrees::class, ['tree' => $tree]);
 
         return redirect($url);
     }

@@ -28,13 +28,13 @@ use Fisharebest\Webtrees\Tree;
 </div>
 
 <?php if ($errors === '') : ?>
-    <div class="d-none" data-wt-import-autoload-url="<?= e(route(GedcomLoad::class, ['tree' => $tree->name()])) ?>"></div>
+    <div class="d-none" data-wt-import-autoload-url="<?= e(route(GedcomLoad::class, ['tree' => $tree])) ?>"></div>
 <?php else : ?>
     <div class="alert alert-danger" role="alert">
         <?= $errors ?>
     </div>
 
-    <button class="btn btn-primary" type="button" data-wt-import-continue-url="<?= e(route(GedcomLoad::class, ['tree' => $tree->name()])) ?>">
+    <button class="btn btn-primary" type="button" data-wt-import-continue-url="<?= e(route(GedcomLoad::class, ['tree' => $tree])) ?>">
         <?= view('icons/save') ?>
         <?= I18N::translate('continue') ?>
     </button>

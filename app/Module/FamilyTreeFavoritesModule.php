@@ -160,7 +160,7 @@ class FamilyTreeFavoritesModule extends AbstractModule implements ModuleBlockInt
             }
         }
 
-        $url = route(TreePage::class, ['tree' => $tree->name()]);
+        $url = route(TreePage::class, ['tree' => $tree]);
 
         return redirect($url);
     }
@@ -178,7 +178,7 @@ class FamilyTreeFavoritesModule extends AbstractModule implements ModuleBlockInt
                 ->delete();
         }
 
-        $url = route(TreePage::class, ['tree' => $tree->name()]);
+        $url = route(TreePage::class, ['tree' => $tree]);
 
         return redirect($url);
     }
@@ -192,7 +192,7 @@ class FamilyTreeFavoritesModule extends AbstractModule implements ModuleBlockInt
             $this->editFavorite($request, $tree, DB::query(table: 'favorite')->whereNull('user_id'));
         }
 
-        return redirect(route(TreePage::class, ['tree' => $tree->name()]));
+        return redirect(route(TreePage::class, ['tree' => $tree]));
     }
 
     public function postMoveFavoriteAction(ServerRequestInterface $request): ResponseInterface
@@ -204,7 +204,7 @@ class FamilyTreeFavoritesModule extends AbstractModule implements ModuleBlockInt
             $this->moveFavorite($request, $tree, DB::query(table: 'favorite')->whereNull('user_id'));
         }
 
-        return redirect(route(TreePage::class, ['tree' => $tree->name()]));
+        return redirect(route(TreePage::class, ['tree' => $tree]));
     }
 
     private function addUrlFavorite(Tree $tree, string $url, string $title, string $note): void

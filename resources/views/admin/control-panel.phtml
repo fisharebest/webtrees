@@ -376,7 +376,7 @@ use Fisharebest\Collection\Collection;
                         <tr class="<?= $changes[$tree->id()] !== 0 ? 'danger' : '' ?>">
                             <th scope="row">
                                 <?= view('icons/preferences') ?>
-                                <a href="<?= e(route(ManageTrees::class, ['tree' => $tree->name()])) ?>">
+                                <a href="<?= e(route(ManageTrees::class, ['tree' => $tree])) ?>">
                                     <?= e($tree->name()) ?>
                                     -
                                     <?= e($tree->title()) ?>
@@ -394,7 +394,7 @@ use Fisharebest\Collection\Collection;
                             </td>
                             <td style="text-align: right;">
                                 <?php if ($changes[$tree->id()] !== 0) : ?>
-                                    <a href="<?= e(route(PendingChanges::class, ['tree' => $tree->name(), 'url' => route(ControlPanel::class)])) ?>">
+                                    <a href="<?= e(route(PendingChanges::class, ['tree' => $tree, 'url' => route(ControlPanel::class)])) ?>">
                                         <?= I18N::number($changes[$tree->id()]) ?>
                                         <span class="visually-hidden"><?= I18N::translate('Pending changes') ?> <?= e($tree->title()) ?></span>
                                     </a>

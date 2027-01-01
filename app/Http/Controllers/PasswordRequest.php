@@ -80,7 +80,7 @@ final class PasswordRequest
             $expire = (string) ($this->clock->now()->getTimestamp() + self::TOKEN_VALIDITY_SECONDS);
             $url    = route(PasswordReset::class, [
                 'token' => $token,
-                'tree'  => $tree?->name(),
+                'tree'  => $tree,
             ]);
 
             $user->setPreference('password-token', $token);

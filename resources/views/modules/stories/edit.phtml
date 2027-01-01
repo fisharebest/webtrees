@@ -22,11 +22,11 @@ use Fisharebest\Webtrees\Tree;
 
 ?>
 
-<?= view('components/breadcrumbs', ['links' => [route(ControlPanel::class) => I18N::translate('Control panel'), route(ModulesAll::class) => I18N::translate('Modules'), route(ModuleAction::class, ['module' => 'stories', 'action' => 'Admin', 'tree' => $tree->name()]) => I18N::translate('Stories'), $title]]) ?>
+<?= view('components/breadcrumbs', ['links' => [route(ControlPanel::class) => I18N::translate('Control panel'), route(ModulesAll::class) => I18N::translate('Modules'), route(ModuleAction::class, ['module' => 'stories', 'action' => 'Admin', 'tree' => $tree]) => I18N::translate('Stories'), $title]]) ?>
 
 <h1><?= $title ?></h1>
 
-<form method="post" action="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminEdit', 'block_id' => $block_id, 'tree' => $tree->name()])) ?>" class="form-horizontal">
+<form method="post" action="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminEdit', 'block_id' => $block_id, 'tree' => $tree])) ?>" class="form-horizontal">
     <input type="hidden" name="url" value="<?= e($url) ?>">
 
     <div class="row mb-3">
@@ -70,7 +70,7 @@ use Fisharebest\Webtrees\Tree;
                 <?= I18N::translate('save') ?>
             </button>
 
-            <a href="<?= e($url !== '' ? $url : route(ModuleAction::class, ['module' => 'stories', 'action' => 'Admin', 'tree' => $tree->name()])) ?>" class="btn btn-secondary">
+            <a href="<?= e($url !== '' ? $url : route(ModuleAction::class, ['module' => 'stories', 'action' => 'Admin', 'tree' => $tree])) ?>" class="btn btn-secondary">
                 <?= view('icons/cancel') ?>
                 <?= I18N::translate('cancel') ?>
             </a>

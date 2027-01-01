@@ -87,7 +87,7 @@ class UserWelcomeModule extends AbstractModule implements ModuleBlockInterface
         }
 
         $links[] = [
-            'url'   => route(Account::class, ['tree' => $tree->name()]),
+            'url'   => route(Account::class, ['tree' => $tree]),
             'title' => I18N::translate('My account'),
             'class' => 'icon-mypage',
             'icon'  => view('icons/account'),

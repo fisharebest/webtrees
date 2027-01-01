@@ -129,7 +129,7 @@ final class Unconnected
         return redirect(route(self::class, [
             'aliases'    => Validator::parsedBody($request)->boolean('aliases', false),
             'associates' => Validator::parsedBody($request)->boolean('associates', false),
-            'tree'       => $tree->name(),
+            'tree'       => $tree,
         ]));
     }
 }

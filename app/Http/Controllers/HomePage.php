@@ -49,15 +49,15 @@ final class HomePage
             if ($tree->imported()) {
                 // Logged in?  Go to the user's page.
                 if ($this->user instanceof User) {
-                    return redirect(route(UserPage::class, ['tree' => $tree->name()]));
+                    return redirect(route(UserPage::class, ['tree' => $tree]));
                 }
 
                 // Not logged in?  Go to the tree's page.
-                return redirect(route(TreePage::class, ['tree' => $tree->name()]));
+                return redirect(route(TreePage::class, ['tree' => $tree]));
             }
 
             if (Auth::isManager($tree, $this->user)) {
-                return redirect(route(ManageTrees::class, ['tree' => $tree->name()]));
+                return redirect(route(ManageTrees::class, ['tree' => $tree]));
             }
         }
 

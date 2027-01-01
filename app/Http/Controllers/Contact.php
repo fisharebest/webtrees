@@ -139,7 +139,7 @@ final class Contact
                 'from_name'  => $from_name,
                 'subject'    => $subject,
                 'to'         => $to,
-                'tree'       => $tree->name(),
+                'tree'       => $tree,
                 'url'        => $url,
             ]));
         }
@@ -162,7 +162,7 @@ final class Contact
             'from_name'  => $from_name,
             'subject'    => $subject,
             'to'         => $to,
-            'tree'       => $tree->name(),
+            'tree'       => $tree,
             'url'        => $url,
         ]);
 

@@ -78,7 +78,7 @@ trait ModuleListTrait
         return route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'List',
-                'tree'    => $tree->name(),
+                'tree'    => $tree,
         ] + $parameters);
     }
 

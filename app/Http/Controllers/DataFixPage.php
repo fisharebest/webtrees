@@ -56,8 +56,8 @@ final class DataFixPage
 
         if ($module instanceof ModuleDataFixInterface) {
             $title       = $module->title() . ' — ' . e($tree->title());
-            $page_url    = route(self::class, ['data_fix' => $data_fix, 'tree' => $tree->name()]);
-            $pending_url = route(PendingChanges::class, ['tree' => $tree->name(), 'url' => $page_url]);
+            $page_url    = route(self::class, ['data_fix' => $data_fix, 'tree' => $tree]);
+            $pending_url = route(PendingChanges::class, ['tree' => $tree, 'url' => $page_url]);
 
             return $this->viewResponse('admin/data-fix-page', [
                 'data_fix'    => $module,

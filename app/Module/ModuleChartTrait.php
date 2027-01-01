@@ -83,7 +83,7 @@ trait ModuleChartTrait
             'module' => $this->name(),
             'action' => 'Chart',
             'xref'   => $individual->xref(),
-            'tree'   => $individual->tree()->name(),
+            'tree'   => $individual->tree(),
         ] + $parameters);
     }
 

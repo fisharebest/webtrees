@@ -49,7 +49,7 @@ final class RedirectReportEnginePhp
         if ($tree instanceof Tree && $action === 'run') {
             $params = [
                 'report'   => basename(dirname($report)),
-                'tree'     => $tree->name(),
+                'tree'     => $tree,
                 'varnames' => Validator::queryParams($request)->list('varnames'),
                 'vars'     => Validator::queryParams($request)->array('vars'),
             ];

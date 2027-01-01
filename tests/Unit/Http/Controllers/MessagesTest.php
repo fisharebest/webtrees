@@ -139,6 +139,6 @@ class MessagesTest extends TestCase
 
         $menu = (new WebtreesTheme())->menuMyPages($tree);
         self::assertNotNull($menu);
-        self::assertContains(route(Messages::class, ['tree' => $tree->name()]), array_map(static fn (Menu $item): string => $item->getLink(), $menu->getSubmenus()));
+        self::assertContains(route(Messages::class, ['tree' => $tree]), array_map(static fn (Menu $item): string => $item->getLink(), $menu->getSubmenus()));
     }
 }

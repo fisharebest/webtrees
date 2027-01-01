@@ -29,8 +29,8 @@ use Fisharebest\Webtrees\User;
         $reply_url = route(Message::class, [
             'subject' => str_starts_with($message->subject, $prefix) ? $message->subject : $prefix . $message->subject,
             'to'      => $user->userName(),
-            'tree'    => $tree->name(),
-            'url'     => route(Messages::class, ['tree' => $tree->name()]),
+            'tree'    => $tree,
+            'url'     => route(Messages::class, ['tree' => $tree]),
         ]);
         ?>
         <a class="btn btn-primary" href="<?= e($reply_url) ?>">

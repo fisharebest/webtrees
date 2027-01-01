@@ -103,7 +103,7 @@ class CensusAssistantModuleTest extends TestCase
         $tree       = (new TreeService(new GedcomImportService()))->create('test-tree', 'Test tree');
         $individual = new Individual('I1', "0 @I1@ INDI\n1 NAME Jo /Smith/\n1 DEAT Y", null, $tree);
         $html       = view('modules/census-assistant', ['individual' => $individual]);
-        $url        = route(AutoCompletePlace::class, ['tree' => $tree->name()]);
+        $url        = route(AutoCompletePlace::class, ['tree' => $tree]);
 
         self::assertStringContainsString('data-wt-autocomplete-url="' . $url . '"', $html);
     }

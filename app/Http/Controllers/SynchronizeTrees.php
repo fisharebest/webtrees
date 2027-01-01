@@ -99,6 +99,6 @@ final class SynchronizeTrees
             }
         }
 
-        return redirect(route(ManageTrees::class, ['tree' => $this->tree_service->all()->first()->name()]));
+        return redirect(route(ManageTrees::class, ['tree' => $this->tree_service->all()->first()]));
     }
 }

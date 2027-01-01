@@ -76,12 +76,12 @@ class SearchMenuModule extends AbstractModule implements ModuleMenuInterface
 
     protected function menuSearchGeneral(Tree $tree): Menu
     {
-        return new Menu(I18N::translate('General search'), route(SearchGeneral::class, ['tree' => $tree->name()]), 'menu-search-general', ['rel' => 'nofollow']);
+        return new Menu(I18N::translate('General search'), route(SearchGeneral::class, ['tree' => $tree]), 'menu-search-general', ['rel' => 'nofollow']);
     }
 
     protected function menuSearchPhonetic(Tree $tree): Menu
     {
-        $url = route(SearchPhonetic::class, ['tree' => $tree->name()]);
+        $url = route(SearchPhonetic::class, ['tree' => $tree]);
 
         /* I18N: search using “sounds like”, rather than exact spelling */
         return new Menu(I18N::translate('Phonetic search'), $url, 'menu-search-soundex', ['rel' => 'nofollow']);
@@ -89,7 +89,7 @@ class SearchMenuModule extends AbstractModule implements ModuleMenuInterface
 
     protected function menuSearchAdvanced(Tree $tree): Menu
     {
-        $url = route(SearchAdvanced::class, ['tree' => $tree->name()]);
+        $url = route(SearchAdvanced::class, ['tree' => $tree]);
 
         return new Menu(I18N::translate('Advanced search'), $url, 'menu-search-advanced', ['rel' => 'nofollow']);
     }
@@ -97,7 +97,7 @@ class SearchMenuModule extends AbstractModule implements ModuleMenuInterface
     protected function menuSearchAndReplace(Tree $tree): Menu|null
     {
         if (Auth::isEditor($tree)) {
-            $url = route(SearchReplace::class, ['tree' => $tree->name()]);
+            $url = route(SearchReplace::class, ['tree' => $tree]);
 
             return new Menu(I18N::translate('Search and replace'), $url, 'menu-search-replace');
         }

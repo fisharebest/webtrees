@@ -62,7 +62,7 @@ class FixPlaceNames extends AbstractModule implements ModuleDataFixInterface
     public function fixOptions(Tree $tree): string
     {
         return view('modules/fix-place-names/options', [
-            'autocomplete_url' => route(AutoCompletePlace::class, ['tree' => $tree->name()]),
+            'autocomplete_url' => route(AutoCompletePlace::class, ['tree' => $tree]),
         ]);
     }
 

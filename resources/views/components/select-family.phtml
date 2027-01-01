@@ -22,7 +22,7 @@ $at = $at ?? '';
 <select
     autocomplete="off"
     class="form-select tom-select <?= $class ?? '' ?>"
-    data-wt-url="<?= e(route(TomSelectFamily::class, ['tree' => $tree->name(), 'at' => $at])) ?>"
+    data-wt-url="<?= e(route(TomSelectFamily::class, ['tree' => $tree, 'at' => $at])) ?>"
     id="<?= e($id ?? $name) ?>"
     name="<?= e($name) ?>"
     <?= ($disabled ?? false) ? 'disabled="disabled"' : '' ?>

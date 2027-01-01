@@ -22,10 +22,12 @@ namespace Fisharebest\Webtrees\Tests\Unit\Factories;
 use Fisharebest\Webtrees\Factories\RouteFactory;
 use Fisharebest\Webtrees\Http\Controllers\HomePage;
 use Fisharebest\Webtrees\Http\Controllers\Ping;
+use Fisharebest\Webtrees\Http\Controllers\UpgradeWizardStep;
 use Fisharebest\Webtrees\Http\Routing\RouteCollection;
 use Fisharebest\Webtrees\Http\Routing\UrlGenerator;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(RouteFactory::class)]
@@ -39,6 +41,16 @@ class RouteFactoryTest extends TestCase
 
         self::assertStringNotContainsString('foo=', $url);
         self::assertStringContainsString('bar=', $url);
+    }
+
+    public function testTreeQueryParameterWithoutUrlRewriting(): void
+    {
+        $tree = self::createStub(Tree::class);
+        $tree->method('name')->willReturn('Smith & Jones');
+
+        $url = (new RouteFactory())->route(UpgradeWizardStep::class, ['step' => 'Export', 'tree' => $tree]);
+
+        self::assertStringEndsWith('&step=Export&tree=Smith%20%26%20Jones', $url);
     }
 
     public function testUglyUrlIncludesSubfolderInRouteParameter(): void

@@ -103,7 +103,7 @@ final class SearchPhonetic
             'place'        => Validator::parsedBody($request)->string('place'),
             'search_trees' => Validator::parsedBody($request)->list('search_trees'),
             'soundex'      => Validator::parsedBody($request)->string('soundex'),
-            'tree'         => $tree->name(),
+            'tree'         => $tree,
         ]));
     }
 }

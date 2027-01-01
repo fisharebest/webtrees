@@ -265,7 +265,7 @@ class MediaFile
         // The "mark" parameter is ignored but needed for cache-busting.
         return route(MediaFileDownload::class, [
             'xref'        => $this->media->xref(),
-            'tree'        => $this->media->tree()->name(),
+            'tree'        => $this->media->tree(),
             'fact_id'     => $this->fact_id,
             'disposition' => $disposition,
             'mark'        => Auth::needsWatermark($this->media->tree()),

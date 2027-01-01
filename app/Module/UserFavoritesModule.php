@@ -161,7 +161,7 @@ class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
             }
         }
 
-        $url = route(UserPage::class, ['tree' => $tree->name()]);
+        $url = route(UserPage::class, ['tree' => $tree]);
 
         return redirect($url);
     }
@@ -179,7 +179,7 @@ class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
                 ->delete();
         }
 
-        $url = route(UserPage::class, ['tree' => $tree->name()]);
+        $url = route(UserPage::class, ['tree' => $tree]);
 
         return redirect($url);
     }
@@ -193,7 +193,7 @@ class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
             $this->editFavorite($request, $tree, DB::query(table: 'favorite')->whereEqual('user_id', $user->id()));
         }
 
-        return redirect(route(UserPage::class, ['tree' => $tree->name()]));
+        return redirect(route(UserPage::class, ['tree' => $tree]));
     }
 
     public function postMoveFavoriteAction(ServerRequestInterface $request): ResponseInterface
@@ -205,7 +205,7 @@ class UserFavoritesModule extends AbstractModule implements ModuleBlockInterface
             $this->moveFavorite($request, $tree, DB::query(table: 'favorite')->whereEqual('user_id', $user->id()));
         }
 
-        return redirect(route(UserPage::class, ['tree' => $tree->name()]));
+        return redirect(route(UserPage::class, ['tree' => $tree]));
     }
 
     private function addUrlFavorite(Tree $tree, UserInterface $user, string $url, string $title, string $note): void

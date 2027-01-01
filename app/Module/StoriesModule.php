@@ -156,7 +156,7 @@ class StoriesModule extends AbstractModule implements ModuleConfigInterface, Mod
         return new Menu($this->title(), route(ModuleAction::class, [
             'module' => $this->name(),
             'action' => 'ShowList',
-            'tree'    => $tree->name(),
+            'tree'    => $tree,
         ]), 'menu-story');
     }
 
@@ -176,7 +176,7 @@ class StoriesModule extends AbstractModule implements ModuleConfigInterface, Mod
         if (!$tree instanceof Tree) {
             $tree = $this->tree_service->all()->first();
             if ($tree instanceof Tree) {
-                return redirect(route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree->name()]));
+                return redirect(route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree]));
             }
 
             return redirect(route(ControlPanel::class));
@@ -270,7 +270,7 @@ class StoriesModule extends AbstractModule implements ModuleConfigInterface, Mod
         $story_body  = Validator::parsedBody($request)->string('story_body');
         $story_title = Validator::parsedBody($request)->string('story_title');
         $languages   = Validator::parsedBody($request)->list('languages');
-        $default_url = route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree->name()]);
+        $default_url = route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree]);
         $url         = Validator::parsedBody($request)->isLocalUrl()->string('url', $default_url);
         $story_body  = $this->html_service->sanitize($story_body);
 
@@ -313,7 +313,7 @@ class StoriesModule extends AbstractModule implements ModuleConfigInterface, Mod
         $url = route(ModuleAction::class, [
             'module' => $this->name(),
             'action' => 'Admin',
-            'tree'    => $tree->name(),
+            'tree'    => $tree,
         ]);
 
         return redirect($url);

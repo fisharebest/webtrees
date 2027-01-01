@@ -101,7 +101,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
             }
         }
 
-        $parameters['tree'] = $tree->name();
+        $parameters['tree'] = $tree;
 
         return route(static::class, $parameters);
     }
@@ -190,20 +190,20 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
         if ($show_all === 'yes') {
             if ($show_all_firstnames === 'yes') {
                 $legend = I18N::translate('All');
-                $params = ['tree' => $tree->name(), 'show_all' => 'yes', 'show_marnm' => $show_marnm];
+                $params = ['show_all' => 'yes', 'show_marnm' => $show_marnm];
                 $show   = 'indi';
             } elseif ($falpha !== '') {
                 $legend = I18N::translate('All') . ', ' . e($falpha) . '…';
-                $params = ['tree' => $tree->name(), 'show_all' => 'yes', 'show_marnm' => $show_marnm];
+                $params = ['show_all' => 'yes', 'show_marnm' => $show_marnm];
                 $show   = 'indi';
             } else {
                 $legend = I18N::translate('All');
-                $params = ['tree' => $tree->name(), 'show_all' => 'yes', 'show_marnm' => $show_marnm];
+                $params = ['show_all' => 'yes', 'show_marnm' => $show_marnm];
             }
         } elseif ($surname !== '') {
             $show_all = 'no';
             $show   = 'indi'; // The surname list makes no sense with only one surname.
-            $params = ['tree' => $tree->name(), 'surname' => $surname, 'falpha' => $falpha, 'show_marnm' => $show_marnm];
+            $params = ['surname' => $surname, 'falpha' => $falpha, 'show_marnm' => $show_marnm];
 
             if ($surname === Individual::NOMEN_NESCIO) {
                 $legend = I18N::translateContext('Unknown surname', '…');
@@ -224,22 +224,22 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
         } elseif ($alpha === '@') {
             $show_all = 'no';
             $legend   = I18N::translateContext('Unknown surname', '…');
-            $params   = ['alpha' => $alpha, 'tree' => $tree->name(), 'show_marnm' => $show_marnm];
+            $params   = ['alpha' => $alpha, 'show_marnm' => $show_marnm];
             $surname  = Individual::NOMEN_NESCIO;
             $show     = 'indi'; // SURN list makes no sense here
         } elseif ($alpha === ',') {
             $show_all = 'no';
             $legend   = I18N::translate('No surname');
-            $params   = ['alpha' => $alpha, 'tree' => $tree->name(), 'show_marnm' => $show_marnm];
+            $params   = ['alpha' => $alpha, 'show_marnm' => $show_marnm];
             $show     = 'indi'; // SURN list makes no sense here
         } elseif ($alpha !== '') {
             $show_all = 'no';
             $legend   = e($alpha) . '…';
-            $params   = ['alpha' => $alpha, 'tree' => $tree->name(), 'show_marnm' => $show_marnm];
+            $params   = ['alpha' => $alpha, 'show_marnm' => $show_marnm];
         } else {
             $show_all = 'no';
             $legend   = '…';
-            $params   = ['tree' => $tree->name(), 'show_marnm' => $show_marnm];
+            $params   = ['show_marnm' => $show_marnm];
             $show     = 'none'; // Don't show lists until something is chosen
         }
         $legend = '<bdi>' . $legend . '</bdi>';
@@ -257,7 +257,7 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
                 <?php foreach ($surname_initials as $letter => $count) : ?>
                     <li class="wt-initials-list-item d-flex">
                         <?php if ($count > 0) : ?>
-                            <a href="<?= e($this->listUrl($tree, ['alpha' => $letter, 'show_marnm' => $show_marnm, 'tree' => $tree->name()])) ?>" class="wt-initial px-1<?= $letter === $alpha ? ' active' : '' ?> '" title="<?= I18N::number($count) ?>"><?= $this->displaySurnameInitial((string) $letter) ?></a>
+                            <a href="<?= e($this->listUrl($tree, ['alpha' => $letter, 'show_marnm' => $show_marnm])) ?>" class="wt-initial px-1<?= $letter === $alpha ? ' active' : '' ?> '" title="<?= I18N::number($count) ?>"><?= $this->displaySurnameInitial((string) $letter) ?></a>
                         <?php else : ?>
                             <span class="wt-initial px-1 text-muted"><?= $this->displaySurnameInitial((string) $letter) ?></span>
 

@@ -82,7 +82,7 @@ class WelcomeBlockModule extends AbstractModule implements ModuleBlockInterface
 
         if (Site::getPreference('USE_REGISTRATION_MODULE') === '1' && !Auth::check()) {
             $links[] = [
-                'url'   => route(Register::class, ['tree' => $tree->name()]),
+                'url'   => route(Register::class, ['tree' => $tree]),
                 'title' => I18N::translate('Request a new user account'),
                 'class' => 'icon-user_add',
                 'icon'  => view('icons/account'),

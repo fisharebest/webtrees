@@ -50,8 +50,8 @@ final class TreePageEdit
 
         $all_blocks = $this->home_page_service->availableTreeBlocks($tree, $this->user);
         $title      = I18N::translate('Change the "Home page" blocks');
-        $url_cancel = route(TreePage::class, ['tree' => $tree->name()]);
-        $url_save   = route(self::class, ['tree' => $tree->name()]);
+        $url_cancel = route(TreePage::class, ['tree' => $tree]);
+        $url_save   = route(self::class, ['tree' => $tree]);
 
         return $this->viewResponse('edit-blocks-page', [
             'all_blocks'  => $all_blocks,
@@ -83,6 +83,6 @@ final class TreePageEdit
 
         $this->home_page_service->updateTreeBlocks($tree->id(), $main_blocks, $side_blocks);
 
-        return redirect(route(TreePage::class, ['tree' => $tree->name()]));
+        return redirect(route(TreePage::class, ['tree' => $tree]));
     }
 }

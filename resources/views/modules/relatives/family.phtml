@@ -76,7 +76,7 @@ $via        = prev($path);
             <tr>
                 <th scope="row"></th>
                 <td>
-                    <a href="<?= e(route(AddSpouseToFamily::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref(), 'sex' => 'M', 'url' => $individual->url() . '#tab-relatives'])) ?>">
+                    <a href="<?= e(route(AddSpouseToFamily::class, ['tree' => $family->tree(), 'xref' => $family->xref(), 'sex' => 'M', 'url' => $individual->url() . '#tab-relatives'])) ?>">
                         <?= $type === 'FAMS' ? I18N::translate('Add a husband') : I18N::translate('Add a father') ?>
                     </a>
                 </td>
@@ -121,7 +121,7 @@ $via        = prev($path);
             <tr>
                 <th scope="row"></th>
                 <td>
-                    <a href="<?= e(route(AddSpouseToFamily::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref(), 'sex' => 'F', 'url' => $individual->url() . '#tab-relatives'])) ?>">
+                    <a href="<?= e(route(AddSpouseToFamily::class, ['tree' => $family->tree(), 'xref' => $family->xref(), 'sex' => 'F', 'url' => $individual->url() . '#tab-relatives'])) ?>">
                         <?= $type === 'FAMS' ? I18N::translate('Add a wife') : I18N::translate('Add a mother') ?>
                     </a>
                 </td>
@@ -170,7 +170,7 @@ $via        = prev($path);
                 </th>
 
                 <td>
-                    <a href="<?= e(route(AddNewFact::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref(), 'fact' => 'MARR'])) ?>">
+                    <a href="<?= e(route(AddNewFact::class, ['tree' => $family->tree(), 'xref' => $family->xref(), 'fact' => 'MARR'])) ?>">
                         <?= I18N::translate('Add marriage details') ?>
                     </a>
                 </td>
@@ -244,21 +244,21 @@ $via        = prev($path);
                 </th>
 
                 <td>
-                    <a href="<?= e(route(AddChildToFamily::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref(), 'sex' => 'M', 'url' => $individual->url() . '#tab-relatives'])) ?>">
+                    <a href="<?= e(route(AddChildToFamily::class, ['tree' => $family->tree(), 'xref' => $family->xref(), 'sex' => 'M', 'url' => $individual->url() . '#tab-relatives'])) ?>">
                         <?= $type === 'FAMS' ? I18N::translate('Add a son') : I18N::translate('Add a brother') ?>
                     </a>
                     |
-                    <a href="<?= e(route(AddChildToFamily::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref(), 'sex' => 'F', 'url' => $individual->url() . '#tab-relatives'])) ?>">
+                    <a href="<?= e(route(AddChildToFamily::class, ['tree' => $family->tree(), 'xref' => $family->xref(), 'sex' => 'F', 'url' => $individual->url() . '#tab-relatives'])) ?>">
                         <?= $type === 'FAMS' ? I18N::translate('Add a daughter') : I18N::translate('Add a sister') ?>
                     </a>
                     |
-                    <a href="<?= e(route(AddChildToFamily::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref(), 'sex' => 'U', 'url' => $individual->url() . '#tab-relatives'])) ?>">
+                    <a href="<?= e(route(AddChildToFamily::class, ['tree' => $family->tree(), 'xref' => $family->xref(), 'sex' => 'U', 'url' => $individual->url() . '#tab-relatives'])) ?>">
                         <?= $type === 'FAMS' ? I18N::translate('Add a child') : I18N::translate('Add a sibling') ?>
                     </a>
 
                     <?php if ($family->children()->count() > 1) : ?>
                         <br>
-                        <a href="<?= e(route(ReorderChildren::class, ['tree' => $family->tree()->name(), 'xref' => $family->xref(), 'url' => $individual->url() . '#tab-relatives'])) ?>">
+                        <a href="<?= e(route(ReorderChildren::class, ['tree' => $family->tree(), 'xref' => $family->xref(), 'url' => $individual->url() . '#tab-relatives'])) ?>">
                             <?= I18N::translate('Re-order children') ?>
                         </a>
                     <?php endif; ?>

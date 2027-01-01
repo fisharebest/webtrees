@@ -55,6 +55,6 @@ final class Messages
     {
         $this->message_service->deleteMessage($this->user, Validator::parsedBody($request)->integer('message_id'));
 
-        return redirect(route(self::class, ['tree' => $tree->name()]));
+        return redirect(route(self::class, ['tree' => $tree]));
     }
 }

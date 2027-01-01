@@ -41,7 +41,7 @@ class FixPlaceNamesTest extends TestCase
         $tree    = (new TreeService(new GedcomImportService()))->create('places', 'Places');
         $module  = new FixPlaceNames(new DataFixService());
         $options = $module->fixOptions($tree);
-        $url     = route(AutoCompletePlace::class, ['tree' => $tree->name()]);
+        $url     = route(AutoCompletePlace::class, ['tree' => $tree]);
 
         self::assertSame(2, substr_count($options, 'data-wt-autocomplete-url="' . e($url) . '"'));
     }

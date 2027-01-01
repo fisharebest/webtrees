@@ -334,7 +334,7 @@ final class CheckTree
         if ($skip_to === '') {
             $more_url = '';
         } else {
-            $more_url = route(self::class, ['tree' => $tree->name(), 'skip_to' => $skip_to]);
+            $more_url = route(self::class, ['tree' => $tree, 'skip_to' => $skip_to]);
         }
 
         return $this->viewResponse('admin/trees-check', [
@@ -368,7 +368,7 @@ final class CheckTree
 
     private function recordLink(Tree $tree, string $xref): string
     {
-        $url = route(GedcomRecordPage::class, ['xref' => $xref, 'tree' => $tree->name()]);
+        $url = route(GedcomRecordPage::class, ['xref' => $xref, 'tree' => $tree]);
 
         return '<a href="' . e($url) . '">' . e($xref) . '</a>';
     }

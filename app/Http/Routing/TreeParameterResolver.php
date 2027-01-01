@@ -22,6 +22,8 @@ namespace Fisharebest\Webtrees\Http\Routing;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
 
+use function is_a;
+
 /**
  * Resolves Tree parameters: serializes to tree name, deserializes from tree name.
  */
@@ -34,7 +36,7 @@ final readonly class TreeParameterResolver implements ParameterResolverInterface
 
     public function supports(string $type_name): bool
     {
-        return $type_name === Tree::class;
+        return is_a($type_name, Tree::class, true);
     }
 
     public function serialize(mixed $value): string|null

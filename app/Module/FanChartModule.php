@@ -161,7 +161,7 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
     {
         return route(static::class, [
                 'xref' => $individual->xref(),
-                'tree' => $individual->tree()->name(),
+                'tree' => $individual->tree(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
@@ -493,7 +493,7 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
     public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         return redirect(route(static::class, [
-            'tree'        => $tree->name(),
+            'tree'        => $tree,
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
             'style'       => Validator::parsedBody($request)->isInArrayKeys($this->styles())->integer('style'),
             'width'       => Validator::parsedBody($request)->isBetween(self::MINIMUM_WIDTH, self::MAXIMUM_WIDTH)->integer('width'),

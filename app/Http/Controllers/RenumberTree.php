@@ -93,12 +93,12 @@ final class RenumberTree
         if ($xrefs !== [] && $tree->hasPendingEdit()) {
             $message =
                 I18N::translate('You need to accept or reject all pending changes before proceeding.') .
-                ' <a href="' . e(route(PendingChanges::class, ['tree' => $tree->name()])) . '">' .
+                ' <a href="' . e(route(PendingChanges::class, ['tree' => $tree])) . '">' .
                 I18N::translate('Show pending changes') .
                 '</a>';
             FlashMessages::addMessage($message, 'danger');
 
-            return redirect(route(self::class, ['tree' => $tree->name()]));
+            return redirect(route(self::class, ['tree' => $tree]));
         }
 
         foreach ($xrefs as $old_xref => $type) {
@@ -408,7 +408,7 @@ final class RenumberTree
             }
         }
 
-        $url = route(self::class, ['tree' => $tree->name()]);
+        $url = route(self::class, ['tree' => $tree]);
 
         return redirect($url);
     }

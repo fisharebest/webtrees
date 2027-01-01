@@ -40,7 +40,7 @@ final class SelectDefaultTree
 
         FlashMessages::addMessage($message, 'success');
 
-        $url = route(ManageTrees::class, ['tree' => $tree->name()]);
+        $url = route(ManageTrees::class, ['tree' => $tree]);
 
         return redirect($url);
     }

@@ -150,7 +150,7 @@ final class Register
         $verify_url = route(VerifyEmail::class, [
             'username' => $user->userName(),
             'token'    => $token,
-            'tree'     => $tree?->name(),
+            'tree'     => $tree,
         ]);
 
         // Send a verification message to the user.

@@ -133,7 +133,7 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
                 'module' => $this->name(),
                 'action' => 'Chart',
                 'xref'   => $individual->xref(),
-                'tree'    => $individual->tree()->name(),
+                'tree'    => $individual->tree(),
             ] + $parameters);
     }
 
@@ -165,7 +165,7 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
         return redirect(route(ModuleAction::class, [
             'module' => $this->name(),
             'action' => 'Chart',
-            'tree'   => Validator::attributes($request)->tree()->name(),
+            'tree'   => Validator::attributes($request)->tree(),
             'xref'   => Validator::parsedBody($request)->isXref()->string('xref'),
         ]));
     }

@@ -206,7 +206,7 @@ class FamilyTreeNewsModule extends AbstractModule implements ModuleBlockInterfac
             ]);
         }
 
-        $url = route(TreePage::class, ['tree' => $tree->name()]);
+        $url = route(TreePage::class, ['tree' => $tree]);
 
         return redirect($url);
     }
@@ -225,7 +225,7 @@ class FamilyTreeNewsModule extends AbstractModule implements ModuleBlockInterfac
             ->whereEqual('gedcom_id', $tree->id())
             ->delete();
 
-        $url = route(TreePage::class, ['tree' => $tree->name()]);
+        $url = route(TreePage::class, ['tree' => $tree]);
 
         return redirect($url);
     }

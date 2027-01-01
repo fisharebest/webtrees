@@ -116,7 +116,7 @@ class DescendancyChartModule extends AbstractModule implements ModuleChartInterf
     public function chartUrl(Individual $individual, array $parameters = []): string
     {
         return route(static::class, [
-                'tree' => $individual->tree()->name(),
+                'tree' => $individual->tree(),
                 'xref' => $individual->xref(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
@@ -204,7 +204,7 @@ class DescendancyChartModule extends AbstractModule implements ModuleChartInterf
     public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         return redirect(route(static::class, [
-            'tree'        => $tree->name(),
+            'tree'        => $tree,
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),
             'style'       => Validator::parsedBody($request)->isInArrayKeys($this->styles())->string('style'),
             'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),

@@ -51,8 +51,8 @@ final class UserPageBlockEdit
         return $this->viewResponse('modules/edit-block-config', [
             'block'      => $block,
             'block_id'   => $block_id,
-            'cancel_url' => route(UserPage::class, ['tree' => $tree->name()]),
-            'save_url'   => route(UserPageBlockEdit::class, ['tree' => $tree->name(), 'block_id' => $block_id]),
+            'cancel_url' => route(UserPage::class, ['tree' => $tree]),
+            'save_url'   => route(UserPageBlockEdit::class, ['tree' => $tree, 'block_id' => $block_id]),
             'title'      => $title,
             'tree'       => $tree,
         ]);
@@ -65,6 +65,6 @@ final class UserPageBlockEdit
         $block = $this->home_page_service->userBlock($request, $this->user);
         $block->saveBlockConfiguration($request, $block_id);
 
-        return redirect(route(UserPage::class, ['tree' => $tree->name()]));
+        return redirect(route(UserPage::class, ['tree' => $tree]));
     }
 }

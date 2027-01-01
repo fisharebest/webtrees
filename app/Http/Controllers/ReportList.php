@@ -66,13 +66,13 @@ final class ReportList
             Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);
 
             return redirect(route(ReportSetup::class, [
-                'tree'   => $tree->name(),
+                'tree'   => $tree,
                 'report' => $report,
             ]));
         }
 
         return redirect(route(ReportList::class, [
-            'tree' => $tree->name(),
+            'tree' => $tree,
         ]));
     }
 }

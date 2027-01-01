@@ -43,6 +43,6 @@ final class SearchQuickAction
             return redirect($record->url());
         }
 
-        return redirect(route(SearchGeneral::class, ['tree' => $tree->name(), 'query' => $query]));
+        return redirect(route(SearchGeneral::class, ['tree' => $tree, 'query' => $query]));
     }
 }

@@ -50,7 +50,7 @@ abstract class AbstractTomSelectHandler
         }
 
         if ($results->count() > self::RESULTS_PER_PAGE) {
-            $next_url = route(static::class, ['tree' => $tree->name(), 'at' => $at, 'page' => $page + 1]);
+            $next_url = route(static::class, ['tree' => $tree, 'at' => $at, 'page' => $page + 1]);
         } else {
             $next_url = null;
         }

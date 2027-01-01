@@ -181,7 +181,7 @@ final class SearchAdvanced
         $parameters = [
             'fields'    => $fields,
             'modifiers' => $modifiers,
-            'tree'      => $tree->name(),
+            'tree'      => $tree,
         ];
 
         if ($other_field !== '') {

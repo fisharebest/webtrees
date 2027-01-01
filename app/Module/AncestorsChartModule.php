@@ -117,7 +117,7 @@ class AncestorsChartModule extends AbstractModule implements ModuleChartInterfac
     {
         return route(static::class, [
                 'xref' => $individual->xref(),
-                'tree' => $individual->tree()->name(),
+                'tree' => $individual->tree(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
@@ -209,7 +209,7 @@ class AncestorsChartModule extends AbstractModule implements ModuleChartInterfac
     public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         return redirect(route(static::class, [
-            'tree'        => $tree->name(),
+            'tree'        => $tree,
             'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
             'style'       => Validator::parsedBody($request)->isInArrayKeys($this->styles())->string('style'),
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),

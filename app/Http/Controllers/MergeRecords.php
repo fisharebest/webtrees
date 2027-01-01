@@ -95,14 +95,14 @@ final class MergeRecords
             $record2->isPendingDeletion()
         ) {
             return redirect(route(self::class, [
-                'tree'  => $tree->name(),
+                'tree'  => $tree,
                 'xref1' => $xref1,
                 'xref2' => $xref2,
             ]));
         }
 
         return redirect(route(MergeFacts::class, [
-            'tree'  => $tree->name(),
+            'tree'  => $tree,
             'xref1' => $xref1,
             'xref2' => $xref2,
         ]));

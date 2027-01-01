@@ -33,12 +33,12 @@ use Fisharebest\Webtrees\Tree;
         <?= I18N::translate('You must renumber the records in one of the trees before you can merge them.') ?>
     </p>
     <p>
-        <a class="current" href="<?= e(route(RenumberTree::class, ['tree' => $tree1->name()])) ?>">
+        <a class="current" href="<?= e(route(RenumberTree::class, ['tree' => $tree1])) ?>">
             <?= I18N::translate('Renumber XREFs') ?> — <?= e($tree1->title()) ?>
         </a>
     </p>
     <p>
-        <a class="current" href="<?= e(route(RenumberTree::class, ['tree' => $tree2->name()])) ?>">
+        <a class="current" href="<?= e(route(RenumberTree::class, ['tree' => $tree2])) ?>">
             <?= I18N::translate('Renumber XREFs') ?> — <?= e($tree2->title()) ?>
         </a>
     </p>

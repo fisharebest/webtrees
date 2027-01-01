@@ -108,7 +108,7 @@ class FamilyBookChartModule extends AbstractModule implements ModuleChartInterfa
     {
         return route(static::class, [
                 'xref' => $individual->xref(),
-                'tree' => $individual->tree()->name(),
+                'tree' => $individual->tree(),
             ] + $parameters + self::DEFAULT_PARAMETERS);
     }
 
@@ -165,7 +165,7 @@ class FamilyBookChartModule extends AbstractModule implements ModuleChartInterfa
     public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         return redirect(route(static::class, [
-            'tree'        => $tree->name(),
+            'tree'        => $tree,
             'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
             'book_size'   => Validator::parsedBody($request)->isBetween(self::MINIMUM_BOOK_SIZE, self::MAXIMUM_BOOK_SIZE)->integer('book_size'),
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),

@@ -16,8 +16,8 @@ use Fisharebest\Webtrees\Tree;
 
 ?>
 
-<form method="post" action="<?= route(Login::class, ['tree' => $tree->name()]) ?>" name="login-form">
-    <input type="hidden" name="url" value="<?= e(route(UserPage::class, ['tree' => $tree->name()])) ?>">
+<form method="post" action="<?= route(Login::class, ['tree' => $tree]) ?>" name="login-form">
+    <input type="hidden" name="url" value="<?= e(route(UserPage::class, ['tree' => $tree])) ?>">
 
     <div class="mb-3">
         <label for="username">
@@ -39,12 +39,12 @@ use Fisharebest\Webtrees\Tree;
             <?= /* I18N: A button label. */ I18N::translate('sign in') ?>
         </button>
 
-        <a class="btn btn-link" href="<?= e(route(PasswordRequest::class, ['tree' => $tree->name()])) ?>">
+        <a class="btn btn-link" href="<?= e(route(PasswordRequest::class, ['tree' => $tree])) ?>">
             <?= I18N::translate('Forgot password?') ?>
         </a>
 
         <?php if ($allow_register) : ?>
-            <a class="btn btn-link" href="<?= e(route(Register::class, ['tree' => $tree->name()])) ?>">
+            <a class="btn btn-link" href="<?= e(route(Register::class, ['tree' => $tree])) ?>">
                 <?= I18N::translate('Request a new user account') ?>
             </a>
         <?php endif ?>

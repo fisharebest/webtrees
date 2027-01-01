@@ -85,7 +85,7 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
             return new Menu($this->title(), route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'Show',
-                'tree'   => $tree->name(),
+                'tree'   => $tree,
             ]), 'menu-faq');
         }
 
@@ -105,7 +105,7 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
             $tree = $trees->get(Site::getPreference('DEFAULT_GEDCOM')) ?? $trees->first();
 
             if ($tree instanceof Tree) {
-                return redirect(route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree->name()]));
+                return redirect(route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree]));
             }
 
             return redirect(route(ControlPanel::class));
@@ -360,7 +360,7 @@ class FrequentlyAskedQuestionsModule extends AbstractModule implements ModuleCon
             ->array();
 
         return $this->viewResponse('modules/faq/show', [
-            'admin_url' => Auth::isAdmin($user) ? route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree->name()]) : null,
+            'admin_url' => Auth::isAdmin($user) ? route(ModuleAction::class, ['module' => $this->name(), 'action' => 'Admin', 'tree' => $tree]) : null,
             'faqs'      => $faqs,
             'title'     => I18N::translate('Frequently asked questions'),
             'tree'      => $tree,

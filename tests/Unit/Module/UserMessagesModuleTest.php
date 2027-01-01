@@ -63,7 +63,7 @@ class UserMessagesModuleTest extends TestCase
         $html = $module->getBlock($tree, 1, UserMessagesModule::CONTEXT_USER_PAGE);
 
         self::assertStringContainsString('6 messages', $html);
-        self::assertStringContainsString(e(route(Messages::class, ['tree' => $tree->name(), 'message_id' => 6])) . '#subject6', $html);
+        self::assertStringContainsString(e(route(Messages::class, ['tree' => $tree, 'message_id' => 6])) . '#subject6', $html);
         self::assertStringContainsString('Subject 2', $html);
         self::assertStringNotContainsString('Subject 1', $html);
         self::assertStringNotContainsString('Private body', $html);

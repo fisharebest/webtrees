@@ -45,11 +45,11 @@ use Fisharebest\Webtrees\Tree;
                 <?= view('modules/favorites/edit', [
                     'id'       => 'edit-favorite-' . $block_id . '-' . $favorite->favorite_id,
                     'favorite' => $favorite,
-                    'action'   => route(ModuleAction::class, ['module' => $module_name, 'action' => 'EditFavorite', 'tree' => $tree->name(), 'favorite_id' => $favorite->favorite_id]),
+                    'action'   => route(ModuleAction::class, ['module' => $module_name, 'action' => 'EditFavorite', 'tree' => $tree, 'favorite_id' => $favorite->favorite_id]),
                 ]) ?>
             <?php endif ?>
 
-            <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module_name, 'action' => 'DeleteFavorite', 'tree' => $tree->name(), 'favorite_id' => $favorite->favorite_id])) ?>">
+            <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module_name, 'action' => 'DeleteFavorite', 'tree' => $tree, 'favorite_id' => $favorite->favorite_id])) ?>">
                 <button type="submit" class="btn btn-link" title="<?= I18N::translate('Remove') ?>" data-wt-confirm="<?= I18N::translate('Are you sure you want to remove this item from your list of favorites?') ?>">
                     <?= view('icons/delete') ?>
                     <span class="visually-hidden"><?= I18N::translate('Remove') ?></span>
@@ -59,7 +59,7 @@ use Fisharebest\Webtrees\Tree;
             </form>
 
             <?php if (count($favorites) > 1) : ?>
-                <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module_name, 'action' => 'MoveFavorite', 'tree' => $tree->name(), 'favorite_id' => $favorite->favorite_id])) ?>">
+                <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module_name, 'action' => 'MoveFavorite', 'tree' => $tree, 'favorite_id' => $favorite->favorite_id])) ?>">
                     <?php if ($index !== array_key_first($favorites)) : ?>
                         <button type="submit" class="btn btn-link" name="direction" value="up" title="<?= I18N::translate('Move up') ?>">
                             <?= view('icons/arrow-up') ?>
@@ -87,7 +87,7 @@ use Fisharebest\Webtrees\Tree;
     <div class="modal fade" data-bs-backdrop="static" tabindex="-1" role="dialog" aria-hidden="true" id="favorite-form-<?= e($block_id) ?>" aria-labelledby="favorite-form-<?= e($block_id) ?>-label">
         <div class="modal-dialog modal-xl" role="document">
             <div class="modal-content">
-                <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module_name, 'action' => 'AddFavorite', 'tree' => $tree->name()])) ?>">
+                <form method="post" action="<?= e(route(ModuleAction::class, ['module' => $module_name, 'action' => 'AddFavorite', 'tree' => $tree])) ?>">
                     <div class="modal-header">
                         <h5 class="modal-title" id="favorite-form-<?= e($block_id) ?>-label">
                             <?= I18N::translate('Add a favorite') ?>

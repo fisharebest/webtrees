@@ -99,7 +99,7 @@ final class Message
                 'body'    => $body,
                 'subject' => $subject,
                 'to'      => $to,
-                'tree'    => $tree->name(),
+                'tree'    => $tree,
                 'url'     => $url,
             ]));
         }
@@ -116,7 +116,7 @@ final class Message
             'body'    => $body,
             'subject' => $subject,
             'to'      => $to,
-            'tree'    => $tree->name(),
+            'tree'    => $tree,
             'url'     => $url,
         ]));
     }

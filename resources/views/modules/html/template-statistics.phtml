@@ -14,7 +14,7 @@ use Fisharebest\Webtrees\Tree;
 
 <div class="gedcom_stats">
     <p>
-        <a href="<?= e(route(TreePage::class, ['tree' => $tree->name()])) ?>">#gedcomTitle#</a>
+        <a href="<?= e(route(TreePage::class, ['tree' => $tree])) ?>">#gedcomTitle#</a>
     </p>
 
     <?= I18N::translate('This family tree was last updated on %s.', '#gedcomUpdated#') ?>

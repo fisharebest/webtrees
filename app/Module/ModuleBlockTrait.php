@@ -73,14 +73,14 @@ trait ModuleBlockTrait
         if ($context === ModuleBlockInterface::CONTEXT_TREE_PAGE && Auth::isManager($tree)) {
             return route(TreePageBlockEdit::class, [
                 'block_id' => $block_id,
-                'tree'     => $tree->name(),
+                'tree'     => $tree,
             ]);
         }
 
         if ($context === ModuleBlockInterface::CONTEXT_USER_PAGE && Auth::check()) {
             return route(UserPageBlockEdit::class, [
                 'block_id' => $block_id,
-                'tree'     => $tree->name(),
+                'tree'     => $tree,
             ]);
         }
 

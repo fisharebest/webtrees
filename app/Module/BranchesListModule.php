@@ -113,7 +113,7 @@ class BranchesListModule extends AbstractModule implements ModuleListInterface
             }
         }
 
-        $parameters['tree'] = $tree->name();
+        $parameters['tree'] = $tree;
 
         return route(static::class, $parameters);
     }

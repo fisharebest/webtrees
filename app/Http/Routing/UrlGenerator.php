@@ -49,6 +49,18 @@ final readonly class UrlGenerator
      */
     public function generate(string $name, array $parameters = []): string
     {
+        [$path, $query] = $this->generateParts($name, $parameters);
+
+        return $query === [] ? $path : $path . '?' . http_build_query($query);
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     *
+     * @return array{string, array<string, mixed>} Encoded path and resolved query parameters.
+     */
+    public function generateParts(string $name, array $parameters = []): array
+    {
         $route = $this->routes->get($name);
         $path  = $route->url;
 
@@ -98,13 +110,7 @@ final readonly class UrlGenerator
             ARRAY_FILTER_USE_KEY,
         );
 
-        $url = $this->base_path . $path;
-
-        if ($remaining !== []) {
-            $url .= '?' . http_build_query($remaining);
-        }
-
-        return $url;
+        return [$this->base_path . $path, $remaining];
     }
 
     /**

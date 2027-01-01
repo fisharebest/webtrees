@@ -116,7 +116,7 @@ $group_ends = array_flip($group_ends);
                 <label class="col-sm-3 col-form-label" for="<?= e($ids[$key]) ?>"><?= $elements[$key]->label() ?></label>
                 <div class="col-sm">
                     <button type="button" id="<?= e($ids[$key]) ?>" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#wt-ajax-modal"
-                        data-wt-href="<?= e(route(EditCoordinates::class, ['tree' => $tree->name()])) ?>"
+                        data-wt-href="<?= e(route(EditCoordinates::class, ['tree' => $tree])) ?>"
                         data-wt-place-id="<?= e($coordinates[$key]['PLAC'] ?? '') ?>"
                         data-wt-latitude-id="<?= e($coordinates[$key]['LATI']) ?>"
                         data-wt-longitude-id="<?= e($coordinates[$key]['LONG']) ?>">
@@ -145,7 +145,7 @@ $group_ends = array_flip($group_ends);
 
             <div class="col-sm"
                 <?php if ($elements[$key] instanceof XrefAssociate && isset($record)) : ?>
-                    data-wt-relatives-url="<?= e(route(TomSelectRelatives::class, ['tree' => $tree->name(), 'xref' => $record->xref(), 'at' => '@'])) ?>"
+                    data-wt-relatives-url="<?= e(route(TomSelectRelatives::class, ['tree' => $tree, 'xref' => $record->xref(), 'at' => '@'])) ?>"
                 <?php endif ?>
             >
                 <input type="hidden" name="<?= e($prefix) ?>levels[]" value="<?= $levels[$key] ?>">

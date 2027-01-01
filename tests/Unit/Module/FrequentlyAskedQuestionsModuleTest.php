@@ -93,7 +93,7 @@ class FrequentlyAskedQuestionsModuleTest extends TestCase
         $show_html = (string) $module->getShowAction($admin_request)->getBody();
         self::assertStringContainsString('Local question', $show_html);
         self::assertStringNotContainsString('Global question', $show_html);
-        $admin_url = route(ModuleAction::class, ['module' => 'faq', 'action' => 'Admin', 'tree' => $tree->name()]);
+        $admin_url = route(ModuleAction::class, ['module' => 'faq', 'action' => 'Admin', 'tree' => $tree]);
         self::assertStringContainsString('href="' . e($admin_url) . '" title="Edit"', $show_html);
 
         $new_html = (string) $module->getAdminEditAction(self::createRequest())->getBody();
@@ -141,7 +141,7 @@ class FrequentlyAskedQuestionsModuleTest extends TestCase
         $module->setName('faq');
         $request = self::createRequest(attributes: ['tree' => $tree])->withAttribute('user', $user);
 
-        $admin_url = route(ModuleAction::class, ['module' => 'faq', 'action' => 'Admin', 'tree' => $tree->name()]);
+        $admin_url = route(ModuleAction::class, ['module' => 'faq', 'action' => 'Admin', 'tree' => $tree]);
         self::assertStringNotContainsString('href="' . e($admin_url) . '"', (string) $module->getShowAction($request)->getBody());
     }
 }

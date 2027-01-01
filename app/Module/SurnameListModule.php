@@ -154,7 +154,7 @@ class SurnameListModule extends AbstractModule implements ModuleListInterface
 
         $route = isset($parameters['surname']) ? self::SURNAME_ROUTE : static::class;
 
-        return route($route, ['tree' => $tree->name()] + $parameters);
+        return route($route, ['tree' => $tree] + $parameters);
     }
 
     public function title(): string

@@ -162,7 +162,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
 
         return route(static::class, [
                 'xref' => $individual->xref(),
-                'tree' => $tree->name(),
+                'tree' => $tree,
             ] + $parameters + $default_parameters);
     }
 
@@ -499,7 +499,7 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
         Individual $xref2,
     ): ResponseInterface {
         return redirect(route(static::class, [
-            'tree'      => $tree->name(),
+            'tree'      => $tree,
             'ancestors' => $ancestors,
             'recursion' => self::DEFAULT_PARAMETERS['recursion'],
             'xref'      => $xref->xref(),

@@ -180,7 +180,7 @@ class GedcomRecord
     {
         return route(static::ROUTE_NAME, [
             'xref' => $this->xref(),
-            'tree' => $this->tree->name(),
+            'tree' => $this->tree,
             'slug' => Registry::slugFactory()->make($this),
         ]);
     }

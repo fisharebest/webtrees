@@ -56,8 +56,8 @@ class TomSelectIndividualTest extends TestCase
         ]);
         $assistant = view('modules/census-assistant', ['individual' => $individual]);
 
-        $associate_url = route(TomSelectRelatives::class, ['tree' => $tree->name(), 'xref' => 'I1', 'at' => '@']);
-        $household_url = route(TomSelectRelatives::class, ['tree' => $tree->name(), 'xref' => 'I1', 'at' => '']);
+        $associate_url = route(TomSelectRelatives::class, ['tree' => $tree, 'xref' => 'I1', 'at' => '@']);
+        $household_url = route(TomSelectRelatives::class, ['tree' => $tree, 'xref' => 'I1', 'at' => '']);
 
         self::assertSame(1, substr_count($fields, 'data-wt-relatives-url='));
         self::assertStringContainsString('data-wt-relatives-url="' . e($associate_url) . '"', $fields);

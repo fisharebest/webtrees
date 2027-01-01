@@ -54,7 +54,7 @@ final class ReportSetup
         $module = $this->module_service->findByName($report);
 
         if (!$module instanceof ModuleReportInterface) {
-            return redirect(route(ReportList::class, ['tree' => $tree->name()]));
+            return redirect(route(ReportList::class, ['tree' => $tree]));
         }
 
         Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);
@@ -176,13 +176,13 @@ final class ReportSetup
         $module = $this->module_service->findByName($report);
 
         if (!$module instanceof ModuleReportInterface) {
-            return redirect(route(ReportList::class, ['tree' => $tree->name()]));
+            return redirect(route(ReportList::class, ['tree' => $tree]));
         }
 
         Auth::checkComponentAccess($module, ModuleReportInterface::class, $tree, $this->user);
 
         return redirect(route(ReportGenerate::class, [
-            'tree'        => $tree->name(),
+            'tree'        => $tree,
             'report'      => $report,
             'destination' => Validator::parsedBody($request)->string('destination'),
             'format'      => Validator::parsedBody($request)->string('format'),

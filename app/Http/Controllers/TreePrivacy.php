@@ -165,7 +165,7 @@ final class TreePrivacy
             FlashMessages::addMessage(I18N::translate('The preferences for new family trees have been updated.', e($tree->title())), 'success');
         }
 
-        return redirect(route(ManageTrees::class, ['tree' => $tree->name()]));
+        return redirect(route(ManageTrees::class, ['tree' => $tree]));
     }
 
     /**

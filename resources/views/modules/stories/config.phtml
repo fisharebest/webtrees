@@ -35,7 +35,7 @@ use Fisharebest\Collection\Collection;
 </form>
 
 <p>
-    <a href="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminEdit', 'tree' => $tree->name()])) ?>" class="btn btn-link">
+    <a href="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminEdit', 'tree' => $tree])) ?>" class="btn btn-link">
         <?= view('icons/add') ?>
         <?= I18N::translate('Add a story') ?>
     </a>
@@ -81,13 +81,13 @@ use Fisharebest\Collection\Collection;
                     <?= e($story->title) ?>
                 </td>
                 <td>
-                    <a class="btn btn-primary" href="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminEdit', 'tree' => $tree->name(), 'block_id' => $story->block_id])) ?>">
+                    <a class="btn btn-primary" href="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminEdit', 'tree' => $tree, 'block_id' => $story->block_id])) ?>">
                         <?= view('icons/edit') ?>
                         <?= I18N::translate('edit') ?>
                     </a>
                 </td>
                 <td>
-                    <form method="post" action="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminDelete', 'tree' => $tree->name(), 'block_id' => $story->block_id])) ?>">
+                    <form method="post" action="<?= e(route(ModuleAction::class, ['module' => 'stories', 'action' => 'AdminDelete', 'tree' => $tree, 'block_id' => $story->block_id])) ?>">
                         <button type="submit" class="btn btn-danger" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', e($story->title)) ?>">
                             <?= view('icons/delete') ?>
                             <?= I18N::translate('delete') ?>

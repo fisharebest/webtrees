@@ -27,16 +27,13 @@ use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ServerRequestInterface;
 
-use function array_filter;
 use function array_map;
 use function is_bool;
 use function is_string;
 use function parse_url;
-use function str_contains;
 use function strlen;
 use function substr;
 
-use const ARRAY_FILTER_USE_KEY;
 use const PHP_URL_PATH;
 
 /**
@@ -58,7 +55,6 @@ class RouteFactory implements RouteFactoryInterface
         $parameters = array_map(static fn ($var) => is_bool($var) ? (int) $var : $var, $parameters);
 
         $url_generator = Registry::container()->get(UrlGenerator::class);
-        $route         = $this->routeMap()->get($route_name);
 
         if (Validator::attributes($request)->boolean('rewrite_urls', false)) {
             // Generate the pretty URL (includes query string for non-path parameters).
@@ -71,19 +67,11 @@ class RouteFactory implements RouteFactoryInterface
             return $base_url . substr($url, strlen($base_path));
         }
 
-        // Ugly URLs: generate path, then wrap in index.php?route=...
-        $url = $url_generator->generate($route_name, $parameters);
+        [$url, $query] = $url_generator->generateParts($route_name, $parameters);
+        $path          = parse_url($url, PHP_URL_PATH);
+        $path          = is_string($path) ? $path : '';
 
-        // Extract path portion only (without query string that UrlGenerator may add)
-        $path = parse_url($url, PHP_URL_PATH);
-        $path = is_string($path) ? $path : '';
-
-        // All parameters that weren't consumed by the path become query params
-        $parameters = array_filter($parameters, static fn (string $key): bool => !str_contains($route->url, '{' . $key . '}') && !str_contains($route->url, '{/' . $key . '}'), ARRAY_FILTER_USE_KEY);
-        $parameters = ['route' => $path] + $parameters;
-        $url        = $base_url . '/index.php';
-
-        return Html::url($url, $parameters);
+        return Html::url($base_url . '/index.php', ['route' => $path] + $query);
     }
 
     /**

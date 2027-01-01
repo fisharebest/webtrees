@@ -70,14 +70,14 @@ final class DataFixData
 
             if ($module->doesRecordNeedUpdate($record, $params)) {
                 $preview_url = route(DataFixPreview::class, [
-                        'tree'     => $tree->name(),
+                        'tree'     => $tree,
                         'data_fix' => $module->name(),
                         'action'   => 'update',
                         'xref'     => $row->xref,
                     ] + $params);
 
                 $update_url = route(DataFixUpdate::class, [
-                        'tree'     => $tree->name(),
+                        'tree'     => $tree,
                         'data_fix' => $module->name(),
                         'action'   => 'update',
                         'xref'     => $row->xref,

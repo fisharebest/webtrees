@@ -68,7 +68,7 @@ final class MergeFacts
             $record2->isPendingDeletion()
         ) {
             return redirect(route(MergeRecords::class, [
-                'tree'  => $tree->name(),
+                'tree'  => $tree,
                 'xref1' => $xref1,
                 'xref2' => $xref2,
             ]));
@@ -133,7 +133,7 @@ final class MergeFacts
             $record2->isPendingDeletion()
         ) {
             return redirect(route(MergeRecords::class, [
-                'tree'  => $tree->name(),
+                'tree'  => $tree,
                 'xref1' => $xref1,
                 'xref2' => $xref2,
             ]));
@@ -230,6 +230,6 @@ final class MergeFacts
             $record2_name
         ), 'success');
 
-        return redirect(route(ManageTrees::class, ['tree' => $tree->name()]));
+        return redirect(route(ManageTrees::class, ['tree' => $tree]));
     }
 }

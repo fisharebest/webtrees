@@ -626,7 +626,7 @@ final class ParserGenerate extends AbstractParser
             ImageContinuation::SameLine,
         );
 
-        $url = route(TreePage::class, ['tree' => $this->tree->name()]);
+        $url = route(TreePage::class, ['tree' => $this->tree]);
 
         $this->current_container->addElement($image->withLink($url));
     }

@@ -17,15 +17,15 @@ use Fisharebest\Webtrees\User;
  * @var Collection<User> $users
  */
 
-$url      = route(Messages::class, ['tree' => $tree->name()]);
-$data_url = route(MessagesData::class, ['tree' => $tree->name(), 'message_id' => $message_id]);
+$url      = route(Messages::class, ['tree' => $tree]);
+$data_url = route(MessagesData::class, ['tree' => $tree, 'message_id' => $message_id]);
 
 ?>
 
 <h2><?= $title ?></h2>
 
 <?php if ($users->isNotEmpty()) : ?>
-    <form class="mb-3" method="post" action="<?= e(route(MessageSelect::class, ['tree' => $tree->name()])) ?>">
+    <form class="mb-3" method="post" action="<?= e(route(MessageSelect::class, ['tree' => $tree])) ?>">
         <input type="hidden" name="url" value="<?= e($url) ?>">
         <label for="to"><?= I18N::translate('Send a message') ?></label>
 

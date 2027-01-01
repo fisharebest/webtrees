@@ -44,7 +44,7 @@ final class PendingChanges
     public function get(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         $n           = Validator::queryParams($request)->integer('n', self::MAX_CHANGES);
-        $default_url = route(TreePage::class, ['tree' => $tree->name()]);
+        $default_url = route(TreePage::class, ['tree' => $tree]);
         $url         = Validator::queryParams($request)->isLocalUrl()->string('url', $default_url);
         $xrefs       = $this->pending_changes_service->pendingXrefs($tree);
         $changes     = $this->pending_changes_service->pendingChanges($tree, $n);

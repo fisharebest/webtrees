@@ -49,8 +49,8 @@ final class TreePageBlockEdit
         return $this->viewResponse('modules/edit-block-config', [
             'block'      => $block,
             'block_id'   => $block_id,
-            'cancel_url' => route(TreePage::class, ['tree' => $tree->name()]),
-            'save_url'   => route(__CLASS__, ['tree' => $tree->name(), 'block_id' => $block_id]),
+            'cancel_url' => route(TreePage::class, ['tree' => $tree]),
+            'save_url'   => route(__CLASS__, ['tree' => $tree, 'block_id' => $block_id]),
             'title'      => $title,
             'tree'       => $tree,
         ]);
@@ -64,6 +64,6 @@ final class TreePageBlockEdit
 
         $block->saveBlockConfiguration($request, $block_id);
 
-        return redirect(route(TreePage::class, ['tree' => $tree->name()]));
+        return redirect(route(TreePage::class, ['tree' => $tree]));
     }
 }

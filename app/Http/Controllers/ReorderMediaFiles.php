@@ -32,6 +32,7 @@ use function array_merge;
 use function array_search;
 use function implode;
 use function redirect;
+use function route;
 use function uksort;
 
 final class ReorderMediaFiles
@@ -46,10 +47,10 @@ final class ReorderMediaFiles
         $title = $media->fullName() . ' — ' . I18N::translate('Re-order media');
 
         if ($media->mediaFiles()->count() < 2) {
-            return Registry::responseFactory()->redirect(MediaPage::class, [
-                'tree' => $tree->name(),
+            return redirect(route(MediaPage::class, [
+                'tree' => $tree,
                 'xref' => $media->xref(),
-            ]);
+            ]));
         }
 
         return $this->viewResponse('edit/reorder-media-files', [

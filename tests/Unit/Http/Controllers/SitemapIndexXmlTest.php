@@ -86,14 +86,14 @@ class SitemapIndexXmlTest extends TestCase
 
         foreach ($record_types as $type) {
             self::assertStringContainsString(e(route(SitemapDataXml::class, [
-                'tree' => $tree->name(),
+                'tree' => $tree,
                 'type' => $type,
                 'page' => 0,
             ])), $xml);
         }
 
         self::assertStringContainsString(e(route(SitemapDataXml::class, [
-            'tree' => $other_tree->name(),
+            'tree' => $other_tree,
             'type' => Note::RECORD_TYPE,
             'page' => 0,
         ])), $xml);

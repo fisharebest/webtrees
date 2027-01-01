@@ -69,7 +69,7 @@ class AddNewFactTest extends TestCase
         $request    = self::createRequest(query: ['url' => $url], attributes: $attributes + ['fact' => 'NOTE']);
         $tab        = $this->modules->findByName('notes');
         self::assertInstanceOf(ModuleTabInterface::class, $tab);
-        $link = route(AddNewFact::class, ['tree' => $tree->name(), 'xref' => $individual->xref(), 'fact' => 'NOTE', 'url' => $url]);
+        $link = route(AddNewFact::class, ['tree' => $tree, 'xref' => $individual->xref(), 'fact' => 'NOTE', 'url' => $url]);
         self::assertStringContainsString(e($link), $tab->getTabContent($individual));
 
         $service = new GedcomEditService();

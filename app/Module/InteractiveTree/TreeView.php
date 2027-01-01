@@ -135,7 +135,7 @@ class TreeView
             'module' => 'tree',
             'action' => 'Chart',
             'xref'   => $individual->xref(),
-            'tree'   => $individual->tree()->name(),
+            'tree'   => $individual->tree(),
         ]);
 
         $html = $this->getThumbnail($individual);

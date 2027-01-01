@@ -290,7 +290,7 @@ final class MergeTrees
 
             FlashMessages::addMessage(I18N::translate('The family trees have been merged successfully.'), 'success');
 
-            $url = route(ManageTrees::class, ['tree' => $tree2->name()]);
+            $url = route(ManageTrees::class, ['tree' => $tree2]);
         } else {
             $url = route(self::class, [
                 'tree1_name' => $tree1->name(),

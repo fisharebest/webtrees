@@ -107,7 +107,7 @@ final class DataFixUpdateAll
                 $start = $chunk->first()->xref;
                 $end   = $chunk->last()->xref;
                 $url   = route(self::class, [
-                        'tree'     => $tree->name(),
+                        'tree'     => $tree,
                         'data_fix' => $module->name(),
                         'start'    => $start,
                         'end'      => $end,

@@ -51,6 +51,6 @@ class AuthManager implements MiddlewareInterface
         }
 
         // Not logged in.
-        return redirect(route(Login::class, ['tree' => $tree->name(), 'url' => (string) $request->getUri()]));
+        return redirect(route(Login::class, ['tree' => $tree, 'url' => (string) $request->getUri()]));
     }
 }

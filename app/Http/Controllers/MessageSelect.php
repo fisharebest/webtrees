@@ -32,7 +32,7 @@ final class MessageSelect
             'body'    => Validator::parsedBody($request)->string('body', ''),
             'subject' => Validator::parsedBody($request)->string('subject', ''),
             'to'      => Validator::parsedBody($request)->string('to', ''),
-            'tree'    => $tree->name(),
+            'tree'    => $tree,
             'url'     => Validator::parsedBody($request)->string('url', ''),
         ]));
     }

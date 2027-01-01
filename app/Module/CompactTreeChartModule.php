@@ -100,7 +100,7 @@ class CompactTreeChartModule extends AbstractModule implements ModuleChartInterf
     {
         return route(static::class, [
                 'xref' => $individual->xref(),
-                'tree' => $individual->tree()->name(),
+                'tree' => $individual->tree(),
             ] + $parameters);
     }
 
@@ -142,7 +142,7 @@ class CompactTreeChartModule extends AbstractModule implements ModuleChartInterf
     public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         return redirect(route(static::class, [
-            'tree' => $tree->name(),
+            'tree' => $tree,
             'xref' => Validator::parsedBody($request)->string('xref', ''),
         ]));
     }

@@ -68,7 +68,7 @@ final class AddChildToIndividual
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddChildToIndividual::class, ['tree' => $tree->name(), 'xref' => $xref]),
+            'post_url'            => route(AddChildToIndividual::class, ['tree' => $tree, 'xref' => $xref]),
             'title'               => $individual->fullName() . ' - ' . $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $individual->url()),

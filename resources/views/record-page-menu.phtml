@@ -24,7 +24,7 @@ use Fisharebest\Collection\Collection;
     </button>
 
     <div class="dropdown-menu dropdown-menu-end wt-page-menu-items" aria-labelledby="page-menu">
-        <a class="dropdown-item" href="<?= route(EditRecord::class, ['xref' => $record->xref(), 'tree' => $record->tree()->name()]) ?>">
+        <a class="dropdown-item" href="<?= route(EditRecord::class, ['xref' => $record->xref(), 'tree' => $record->tree()]) ?>">
             <?= view('icons/edit') ?>
             <?= I18N::translate('Edit') ?>
         </a>
@@ -44,7 +44,7 @@ use Fisharebest\Collection\Collection;
         <?php if (!$record instanceof Header) : ?>
             <div class="dropdown-divider"></div>
 
-            <a class="dropdown-item" href="#" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', strip_tags($record->fullName())) ?>" data-wt-post-url="<?= e(route(DeleteRecord::class, ['tree' => $record->tree()->name(), 'xref' => $record->xref()])) ?>">
+            <a class="dropdown-item" href="#" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', strip_tags($record->fullName())) ?>" data-wt-post-url="<?= e(route(DeleteRecord::class, ['tree' => $record->tree(), 'xref' => $record->xref()])) ?>">
                 <?= view('icons/delete') ?>
                 <?= I18N::translate('Delete') ?>
             </a>

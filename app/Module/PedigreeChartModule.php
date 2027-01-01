@@ -128,7 +128,7 @@ class PedigreeChartModule extends AbstractModule implements ModuleChartInterface
     {
         return route(static::class, [
                 'xref' => $individual->xref(),
-                'tree' => $individual->tree()->name(),
+                'tree' => $individual->tree(),
             ] + $parameters + static::DEFAULT_PARAMETERS);
     }
 
@@ -308,7 +308,7 @@ class PedigreeChartModule extends AbstractModule implements ModuleChartInterface
     public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
         return redirect(route(self::class, [
-            'tree'        => $tree->name(),
+            'tree'        => $tree,
             'xref'        => Validator::parsedBody($request)->isXref()->string('xref'),
                 'style'       => Validator::parsedBody($request)->isInArrayKeys($this->styles(TextDirection::LTR))->string('style'),
             'generations' => Validator::parsedBody($request)->isBetween(self::MINIMUM_GENERATIONS, self::MAXIMUM_GENERATIONS)->integer('generations'),

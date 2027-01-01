@@ -68,7 +68,7 @@ final class AddParentToIndividual
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddParentToIndividual::class, ['tree' => $tree->name(), 'xref' => $xref, 'sex' => $sex]),
+            'post_url'            => route(AddParentToIndividual::class, ['tree' => $tree, 'xref' => $xref, 'sex' => $sex]),
             'title'               => $individual->fullName() . ' - ' . $title,
             'tree'                => $tree,
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $individual->url()),

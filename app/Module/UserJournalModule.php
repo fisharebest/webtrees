@@ -206,7 +206,7 @@ class UserJournalModule extends AbstractModule implements ModuleBlockInterface
             ]);
         }
 
-        $url = route(UserPage::class, ['tree' => $tree->name()]);
+        $url = route(UserPage::class, ['tree' => $tree]);
 
         return redirect($url);
     }
@@ -221,7 +221,7 @@ class UserJournalModule extends AbstractModule implements ModuleBlockInterface
             ->whereEqual('user_id', Auth::id())
             ->delete();
 
-        $url = route(UserPage::class, ['tree' => $tree->name()]);
+        $url = route(UserPage::class, ['tree' => $tree]);
 
         return redirect($url);
     }

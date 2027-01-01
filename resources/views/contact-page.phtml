@@ -23,7 +23,7 @@ use Fisharebest\Webtrees\Tree;
 
 <h2><?= $title ?></h2>
 
-<form method="post" action="<?= e(route(Contact::class, ['tree' => $tree->name()])) ?>">
+<form method="post" action="<?= e(route(Contact::class, ['tree' => $tree])) ?>">
     <?= $captcha ?>
     <input type="hidden" name="tree" value="<?= e($tree->name()) ?>">
     <input type="hidden" name="url" value="<?= e($url) ?>">

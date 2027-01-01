@@ -81,7 +81,7 @@ use Psr\Http\Message\ServerRequestInterface;
                         <h1 class="col wt-site-title"><?= e($tree->title()) ?></h1>
 
                         <div class="col wt-header-search">
-                            <form method="post" action="<?= e(route(SearchQuickAction::class, ['tree' => $tree->name()])) ?>" class="wt-header-search-form" role="search">
+                            <form method="post" action="<?= e(route(SearchQuickAction::class, ['tree' => $tree])) ?>" class="wt-header-search-form" role="search">
                                 <label class="visually-hidden" for="quick-search"><?= I18N::translate('Search') ?></label>
 
                                 <div class="input-group">

@@ -17,4 +17,4 @@ use Fisharebest\Webtrees\Tree;
 
 <?= I18N::translate('There are pending changes for you to moderate.') ?>
 
-<?= $tree->title() ?> - <?= route(PendingChanges::class, ['tree' => $tree->name()]) ?>
+<?= $tree->title() ?> - <?= route(PendingChanges::class, ['tree' => $tree]) ?>

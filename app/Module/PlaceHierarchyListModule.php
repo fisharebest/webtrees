@@ -120,7 +120,7 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
      */
     public function listUrl(Tree $tree, array $parameters = []): string
     {
-        $parameters['tree'] = $tree->name();
+        $parameters['tree'] = $tree;
 
         return route(static::class, $parameters);
     }
@@ -223,7 +223,7 @@ class PlaceHierarchyListModule extends AbstractModule implements ModuleListInter
             } else {
                 $edit_url = '';
                 if (Auth::isAdmin()) {
-                    $this_url = route(self::class, ['tree' => $child->tree()->name(), 'place_id' => $place->id()]);
+                    $this_url = route(self::class, ['tree' => $child->tree(), 'place_id' => $place->id()]);
                     $edit_url = route(MapDataEdit::class, ['location_id' => $location->id(), 'url' => $this_url]);
                 }
 

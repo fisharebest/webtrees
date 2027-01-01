@@ -106,7 +106,7 @@ final class EditMediaFile
 
         // Media file does not exist?
         if ($media_file === null) {
-            return redirect(route(TreePage::class, ['tree' => $tree->name()]));
+            return redirect(route(TreePage::class, ['tree' => $tree]));
         }
 
         // We can edit the file as either a URL or a folder/file

@@ -268,7 +268,7 @@ final class SearchGeneral
             'search_repositories' => Validator::parsedBody($request)->boolean('search_repositories', false),
             'search_sources'      => Validator::parsedBody($request)->boolean('search_sources', false),
             'search_trees'        => Validator::parsedBody($request)->list('search_trees'),
-            'tree'                => $tree->name(),
+            'tree'                => $tree,
         ]));
     }
 

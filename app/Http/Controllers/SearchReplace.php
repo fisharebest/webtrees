@@ -109,7 +109,7 @@ final class SearchReplace
             'search'  => $search,
             'replace' => $replace,
             'context' => $context,
-            'tree'    => $tree->name(),
+            'tree'    => $tree,
         ]);
 
         return redirect($url);

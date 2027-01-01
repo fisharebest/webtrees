@@ -73,7 +73,7 @@ class RepositoryListModule extends AbstractModule implements ModuleListInterface
      */
     public function listUrl(Tree $tree, array $parameters = []): string
     {
-        $parameters['tree'] = $tree->name();
+        $parameters['tree'] = $tree;
 
         return route(static::class, $parameters);
     }

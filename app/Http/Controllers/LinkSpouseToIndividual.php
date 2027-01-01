@@ -75,7 +75,7 @@ final class LinkSpouseToIndividual
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
             'label'               => $label,
-            'post_url'            => route(LinkSpouseToIndividual::class, ['tree' => $tree->name(), 'xref' => $xref]),
+            'post_url'            => route(LinkSpouseToIndividual::class, ['tree' => $tree, 'xref' => $xref]),
             'title'               => $title,
             'tree'                => $tree,
             'xref'                => $xref,

@@ -108,7 +108,7 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
         return route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'Chart',
-                'tree'    => $individual->tree()->name(),
+                'tree'    => $individual->tree(),
             ] + $parameters);
     }
 
@@ -126,22 +126,22 @@ class StatisticsChartModule extends AbstractModule implements ModuleChartInterfa
             I18N::translate('Individuals') => route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'Individuals',
-                'tree'    => $tree->name(),
+                'tree'    => $tree,
             ]),
             I18N::translate('Families')    => route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'Families',
-                'tree'    => $tree->name(),
+                'tree'    => $tree,
             ]),
             I18N::translate('Other')       => route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'Other',
-                'tree'    => $tree->name(),
+                'tree'    => $tree,
             ]),
             I18N::translate('Custom')      => route(ModuleAction::class, [
                 'module' => $this->name(),
                 'action' => 'Custom',
-                'tree'    => $tree->name(),
+                'tree'    => $tree,
             ]),
         ];
 

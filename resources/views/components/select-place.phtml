@@ -19,7 +19,7 @@ use Fisharebest\Webtrees\Tree;
 <select
     autocomplete="off"
     class="form-select tom-select <?= $class ?? '' ?>"
-    data-wt-url="<?= e(route(TomSelectPlace::class, ['tree' => $tree->name(), 'at' => ''])) ?>"
+    data-wt-url="<?= e(route(TomSelectPlace::class, ['tree' => $tree, 'at' => ''])) ?>"
     id="<?= e($id ?? $name) ?>"
     name="<?= e($name) ?>"
     <?= ($disabled ?? false) ? 'disabled="disabled"' : '' ?>

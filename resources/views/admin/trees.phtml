@@ -75,7 +75,7 @@ use Fisharebest\Collection\Collection;
                             <div
                                 id="import<?= $managed_tree->id() ?>"
                                 class="col-12"
-                                data-wt-import-progress-url="<?= e(route(GedcomLoad::class, ['tree' => $managed_tree->name()])) ?>"
+                                data-wt-import-progress-url="<?= e(route(GedcomLoad::class, ['tree' => $managed_tree])) ?>"
                             >
                                 <div class="progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="<?= I18N::translate('Importing family tree') ?>">
                                     <div class="progress-bar">
@@ -92,7 +92,7 @@ use Fisharebest\Collection\Collection;
                                 <ul class="fa-ul mx-0">
                                     <li>
                                         <span class="fa-li"><?= view('icons/tree') ?></span>
-                                        <a href="<?= e(route(TreePage::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(TreePage::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Home page') ?>
                                         </a>
                                     </li>
@@ -101,7 +101,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- PREFERENCES -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/preferences') ?></span>
-                                        <a href="<?= e(route(TreePreferences::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(TreePreferences::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Preferences') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -109,7 +109,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- PRIVACY -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/lock') ?></span>
-                                        <a href="<?= e(route(TreePrivacy::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(TreePrivacy::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Privacy') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -118,7 +118,7 @@ use Fisharebest\Collection\Collection;
                                     <?php if (count($all_trees) > 1 && Auth::isAdmin()) : ?>
                                         <li>
                                             <span class="fa-li"><?= view('icons/delete') ?></span>
-                                            <a href="#" data-wt-post-url="<?= e(route(DeleteTreeAction::class, ['tree' => $managed_tree->name()])) ?>" data-wt-reload-url="<?= e(route(ControlPanel::class)) ?>" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', e($managed_tree->title())) ?>">
+                                            <a href="#" data-wt-post-url="<?= e(route(DeleteTreeAction::class, ['tree' => $managed_tree])) ?>" data-wt-reload-url="<?= e(route(ControlPanel::class)) ?>" data-wt-confirm="<?= I18N::translate('Are you sure you want to delete “%s”?', e($managed_tree->title())) ?>">
                                                 <?= I18N::translate('Delete') ?>
                                             </a>
                                         </li>
@@ -135,7 +135,7 @@ use Fisharebest\Collection\Collection;
                                                     <?= I18N::translate('Set as default') ?>
                                                     <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                                 </a>
-                                                <form id="defaultform<?= $managed_tree->id() ?>" method="post" action="<?= e(route(SelectDefaultTree::class, ['tree' => $managed_tree->name()])) ?>" name="defaultform<?= $managed_tree->id() ?>">
+                                                <form id="defaultform<?= $managed_tree->id() ?>" method="post" action="<?= e(route(SelectDefaultTree::class, ['tree' => $managed_tree])) ?>" name="defaultform<?= $managed_tree->id() ?>">
                                                     <!-- A11Y - forms need submit buttons, but they look ugly here -->
                                                     <button class="visually-hidden" type="submit">
                                                         <?= I18N::translate('Set as default') ?>
@@ -152,7 +152,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- DATA FIXES -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/data-fix') ?></span>
-                                        <a href="<?= e(route(DataFix::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(DataFix::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Data fixes') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -168,7 +168,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- FIND DUPLICATES -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/copy') ?></span>
-                                        <a href="<?= e(route(FindDuplicateRecords::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(FindDuplicateRecords::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Find duplicates') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -176,7 +176,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- MERGE -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/merge') ?></span>
-                                        <a href="<?= e(route(MergeRecords::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(MergeRecords::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Merge records') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -184,7 +184,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- CHECK FOR ERRORS -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/warning') ?></span>
-                                        <a href="<?= e(route(CheckTree::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(CheckTree::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Check for errors') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -192,7 +192,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- UNCONNECTED INDIVIDUALS -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/unlink') ?></span>
-                                        <a href="<?= e(route(Unconnected::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(Unconnected::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Find unrelated individuals') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -200,7 +200,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- RENUMBER -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/sort') ?></span>
-                                        <a href="<?= e(route(RenumberTree::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(RenumberTree::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Renumber XREFs') ?>
                                             <span class="visually-hidden">
                                         <?= e($managed_tree->title()) ?>
@@ -210,7 +210,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- CHANGES -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/edit') ?></span>
-                                        <a href="<?= route(PendingChangesLog::class, ['tree' => $managed_tree->name()]) ?>">
+                                        <a href="<?= route(PendingChangesLog::class, ['tree' => $managed_tree]) ?>">
                                             <?= I18N::translate('Changes log') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -225,7 +225,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- UNLINKED INDIVIDUAL -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/individual') ?></span>
-                                        <a href="<?= e(route(AddUnlinked::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(AddUnlinked::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Individual') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -233,7 +233,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- UNLINKED SOURCE -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/source') ?></span>
-                                        <a href="#" data-wt-href="<?= e(route(CreateSource::class, ['tree' => $managed_tree->name()])) ?>" data-bs-target="#wt-ajax-modal" data-bs-toggle="modal">
+                                        <a href="#" data-wt-href="<?= e(route(CreateSource::class, ['tree' => $managed_tree])) ?>" data-bs-target="#wt-ajax-modal" data-bs-toggle="modal">
                                             <?= I18N::translate('Source') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -241,7 +241,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- UNLINKED REPOSITORY -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/repository') ?></span>
-                                        <a href="#" data-wt-href="<?= e(route(CreateRepository::class, ['tree' => $managed_tree->name()])) ?>" data-bs-target="#wt-ajax-modal" data-bs-toggle="modal">
+                                        <a href="#" data-wt-href="<?= e(route(CreateRepository::class, ['tree' => $managed_tree])) ?>" data-bs-target="#wt-ajax-modal" data-bs-toggle="modal">
                                             <?= I18N::translate('Repository') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -249,7 +249,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- UNLINKED MEDIA OBJECT -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/media') ?></span>
-                                        <a href="#" data-wt-href="<?= e(route(CreateMediaObject::class, ['tree' => $managed_tree->name()])) ?>" data-bs-target="#wt-ajax-modal" data-bs-toggle="modal">
+                                        <a href="#" data-wt-href="<?= e(route(CreateMediaObject::class, ['tree' => $managed_tree])) ?>" data-bs-target="#wt-ajax-modal" data-bs-toggle="modal">
 
                                             <?= I18N::translate('Media object') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
@@ -258,7 +258,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- UNLINKED NOTE -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/note') ?></span>
-                                        <a href="#" data-wt-href="<?= e(route(CreateNote::class, ['tree' => $managed_tree->name()])) ?>" data-bs-target="#wt-ajax-modal" data-bs-toggle="modal">
+                                        <a href="#" data-wt-href="<?= e(route(CreateNote::class, ['tree' => $managed_tree])) ?>" data-bs-target="#wt-ajax-modal" data-bs-toggle="modal">
                                             <?= I18N::translate('Shared note') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -266,7 +266,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- UNLINKED SUBMITTER -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/submitter') ?></span>
-                                        <a href="#" data-wt-href="<?= e(route(CreateSubmitter::class, ['tree' => $managed_tree->name()])) ?>" data-bs-target="#wt-ajax-modal" data-bs-toggle="modal">
+                                        <a href="#" data-wt-href="<?= e(route(CreateSubmitter::class, ['tree' => $managed_tree])) ?>" data-bs-target="#wt-ajax-modal" data-bs-toggle="modal">
                                             <?= I18N::translate('Submitter') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -281,7 +281,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- DOWNLOAD/Export -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/download') ?></span>
-                                        <a href="<?= e(route(ExportGedcomPage::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(ExportGedcomPage::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Export') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>
@@ -289,7 +289,7 @@ use Fisharebest\Collection\Collection;
                                     <!-- UPLOAD/IMPORT -->
                                     <li>
                                         <span class="fa-li"><?= view('icons/upload') ?></span>
-                                        <a href="<?= e(route(ImportGedcom::class, ['tree' => $managed_tree->name()])) ?>">
+                                        <a href="<?= e(route(ImportGedcom::class, ['tree' => $managed_tree])) ?>">
                                             <?= I18N::translate('Import') ?>
                                             <span class="visually-hidden"><?= e($managed_tree->title()) ?></span>
                                         </a>

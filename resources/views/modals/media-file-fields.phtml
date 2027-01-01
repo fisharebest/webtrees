@@ -64,7 +64,7 @@ use Fisharebest\Webtrees\Tree;
                     <label class="visually-hidden" for="filename-manual"><?= I18N::translate('Specify a filename') ?></label>
                     <div class="input-group">
                         <label class="visually-hidden" for="folder"><?= I18N::translate('Folder') ?></label>
-                        <input class="form-control" id="folder" name="folder" placeholder="<?= I18N::translate('Folder') ?>" type="text" value="<?= e(dirname($media_file instanceof MediaFile ? $media_file->filename() : '') === '.' ? '' : dirname($media_file instanceof MediaFile ? $media_file->filename() : '')) ?>" data-wt-autocomplete-url="<?= e(route(AutoCompleteFolder::class, ['tree' => $tree->name()])) ?>" autocomplete="off">
+                        <input class="form-control" id="folder" name="folder" placeholder="<?= I18N::translate('Folder') ?>" type="text" value="<?= e(dirname($media_file instanceof MediaFile ? $media_file->filename() : '') === '.' ? '' : dirname($media_file instanceof MediaFile ? $media_file->filename() : '')) ?>" data-wt-autocomplete-url="<?= e(route(AutoCompleteFolder::class, ['tree' => $tree])) ?>" autocomplete="off">
                         <span class="input-group-text">/</span>
                     </div>
                 </div>

@@ -54,7 +54,7 @@ class FamilyGroupReportModule extends AbstractModule implements ModuleReportInte
         return new Menu(
             $this->title(),
             route(ReportSetup::class, [
-                'tree'   => $individual->tree()->name(),
+                'tree'   => $individual->tree(),
                 'xref'   => $xref,
                 'report' => $this->name(),
             ]),

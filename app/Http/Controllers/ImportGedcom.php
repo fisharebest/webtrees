@@ -92,7 +92,7 @@ final class ImportGedcom
             if ($client_file === null || $client_file->getError() === UPLOAD_ERR_NO_FILE) {
                 FlashMessages::addMessage(I18N::translate('No GEDCOM file was received.'), 'danger');
 
-                return redirect(route(self::class, ['tree' => $tree->name()]));
+                return redirect(route(self::class, ['tree' => $tree]));
             }
 
             if ($client_file->getError() !== UPLOAD_ERR_OK) {
@@ -108,7 +108,7 @@ final class ImportGedcom
             if ($server_file === '') {
                 FlashMessages::addMessage(I18N::translate('No GEDCOM file was received.'), 'danger');
 
-                return redirect(route(self::class, ['tree' => $tree->name()]));
+                return redirect(route(self::class, ['tree' => $tree]));
             }
 
             $resource = Registry::filesystem()->data()->readStream($server_file);
@@ -116,6 +116,6 @@ final class ImportGedcom
             $this->tree_service->importGedcomFile($tree, $stream, $server_file, $encoding);
         }
 
-        return redirect(route(ManageTrees::class, ['tree' => $tree->name()]));
+        return redirect(route(ManageTrees::class, ['tree' => $tree]));
     }
 }

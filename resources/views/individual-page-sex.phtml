@@ -38,7 +38,7 @@ if ($fact->isPendingDeletion()) {
 
             <?php if ($fact->canEdit()) : ?>
                 <div class="d-flex">
-                    <a class="btn btn-link ms-auto" href="<?= e(route(EditFact::class, ['xref' => $fact->record()->xref(), 'fact_id' => $fact->id(), 'tree' => $fact->record()->tree()->name()])) ?>"
+                    <a class="btn btn-link ms-auto" href="<?= e(route(EditFact::class, ['xref' => $fact->record()->xref(), 'fact_id' => $fact->id(), 'tree' => $fact->record()->tree()])) ?>"
                        title="<?= I18N::translate('Edit the sex') ?>">
                         <?= view('icons/edit') ?>
                         <span class="visually-hidden"><?= I18N::translate('Edit the sex') ?></span>

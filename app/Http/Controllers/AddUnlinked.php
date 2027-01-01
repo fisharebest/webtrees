@@ -50,12 +50,12 @@ final class AddUnlinked
             'i' => $this->gedcom_edit_service->newIndividualFacts($tree, Sex::Unknown, ['1 NAME ' . $name]),
         ];
 
-        $url = route(ManageTrees::class, ['tree' => $tree->name()]);
+        $url = route(ManageTrees::class, ['tree' => $tree]);
 
         return $this->viewResponse('edit/new-individual', [
             'facts'               => $facts,
             'gedcom_edit_service' => $this->gedcom_edit_service,
-            'post_url'            => route(AddUnlinked::class, ['tree' => $tree->name()]),
+            'post_url'            => route(AddUnlinked::class, ['tree' => $tree]),
             'tree'                => $tree,
             'title'               => I18N::translate('Create an individual'),
             'url'                 => Validator::queryParams($request)->isLocalUrl()->string('url', $url),
