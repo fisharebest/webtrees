@@ -92,7 +92,15 @@ enum Relation
         $fact = $individual->facts(['FAMC', 'FAMS'], false, AccessLevel::Hidden)
             ->first(static fn (Fact $fact): bool => $fact->value() === '@' . $family->xref() . '@');
 
-        // Shouldn't happen, as we use the FAMC/FAMS links to find these records initially.
+        if ($fact !== null) {
+            return $fact->tag() === 'INDI:FAMC' ? 'FAMC' : 'FAMS';
+        }
+
+        // The family record can list members who do not link back to it.
+        $fact = $family->facts(['HUSB', 'WIFE', 'CHIL'], false, AccessLevel::Hidden)
+            ->first(static fn (Fact $fact): bool => $fact->value() === '@' . $individual->xref() . '@');
+
+        // Shouldn't happen, as we use the links in one of the two records to find the other.
         if ($fact === null) {
             throw new UnexpectedValueException(sprintf(
                 'Individual %s has no FAMC/FAMS link to family %s.',
@@ -101,6 +109,6 @@ enum Relation
             ));
         }
 
-        return $fact->tag() === 'INDI:FAMC' ? 'FAMC' : 'FAMS';
+        return $fact->tag() === 'FAM:CHIL' ? 'FAMC' : 'FAMS';
     }
 }
