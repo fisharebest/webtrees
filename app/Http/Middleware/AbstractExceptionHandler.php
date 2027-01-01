@@ -55,8 +55,8 @@ readonly class AbstractExceptionHandler
     protected function stackTrace(Throwable $exception): string
     {
         $trace =
-            $exception->getMessage() . ' ' . $exception->getFile() . ':' . $exception->getLine() .
-            PHP_EOL .
+            $exception::class . ': ' . $exception->getMessage() . PHP_EOL .
+            'thrown at ' . $exception->getFile() . ':' . $exception->getLine() . PHP_EOL .
             $exception->getTraceAsString();
 
         // Redact the path name
@@ -74,7 +74,7 @@ readonly class AbstractExceptionHandler
         $previous = $exception->getPrevious();
 
         if ($previous instanceof Throwable) {
-            $html .= '<br><br>' . $this->stackTrace($previous);
+            $html .= '<br><br>caused by ' . $this->stackTrace($previous);
         }
 
         return $html;
