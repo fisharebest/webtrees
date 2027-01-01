@@ -99,8 +99,12 @@ export function initializeTinymceHtmlEdit(root) {
         throw new Error('TinyMCE target must be a textarea element.');
       }
 
+      const is_dark = document.documentElement.dataset.bsTheme === 'dark';
       const page_style = window.getComputedStyle(document.body);
       const content_style = 'body {' +
+        'background-color:' + page_style.backgroundColor + ';' +
+        'color:' + page_style.color + ';' +
+        'color-scheme:' + (is_dark ? 'dark' : 'light') + ';' +
         'font-family:' + page_style.fontFamily + ';' +
         'font-size:' + page_style.fontSize + ';' +
         'line-height:' + page_style.lineHeight + ';' +
@@ -110,8 +114,8 @@ export function initializeTinymceHtmlEdit(root) {
         target: editor,
         license_key: 'gpl',
         language: language,
-        // Skin CSS is bundled in vendor.min.css.
-        skin: false,
+        // Both skins are bundled in tinymce.min.js.
+        skin: is_dark ? 'oxide-dark' : 'oxide',
         // Content CSS is provided via content_style below.
         content_css: false,
         content_style: content_style,

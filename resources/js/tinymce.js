@@ -17,6 +17,12 @@ import tinymce from 'tinymce/tinymce';
 import 'tinymce/icons/default/icons';
 import 'tinymce/models/dom/model';
 import 'tinymce/themes/silver/theme';
+
+// Skins for light and dark pages.
+import 'tinymce/skins/ui/oxide/skin.js';
+import 'tinymce/skins/ui/oxide/content.js';
+import 'tinymce/skins/ui/oxide-dark/skin.js';
+import 'tinymce/skins/ui/oxide-dark/content.js';
 import 'tinymce/plugins/advlist';
 import 'tinymce/plugins/autolink';
 import 'tinymce/plugins/code';
