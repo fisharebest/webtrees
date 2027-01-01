@@ -75,8 +75,21 @@ class CheckTreeTest extends TestCase
         self::assertStringNotContainsString('OTHER_TREE_CHANGE', $html);
     }
 
-    public function testClass(): void
+    public function testLinksRequireAnExactXrefMatch(): void
     {
-        self::assertTrue(class_exists(CheckTree::class));
+        self::createDatabase();
+
+        $import = new GedcomImportService();
+        $tree   = (new TreeService($import))->create('first', 'First');
+        $import->importRecord("0 @I1@ INDI\n1 SOUR @s1@", $tree, true);
+        $import->importRecord("0 @S1@ SOUR\n1 TITL Source", $tree, true);
+
+        $php_service = new PhpService();
+        $controller  = new CheckTree(new Gedcom(), new TimeoutService($php_service, new SystemClock()), new MemoryService($php_service));
+        $request     = self::createRequest(attributes: ['tree' => $tree]);
+        $html        = (string) $controller->get($request, $tree)->getBody();
+
+        self::assertStringContainsString('s1 does not exist.', $html);
+        self::assertStringNotContainsString('Did you mean', $html);
     }
 }

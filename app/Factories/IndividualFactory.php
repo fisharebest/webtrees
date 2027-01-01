@@ -47,7 +47,6 @@ class IndividualFactory extends AbstractGedcomRecordFactory implements Individua
             if ($gedcom === null && ($pending === null || !preg_match(self::TYPE_CHECK_REGEX, $pending))) {
                 return null;
             }
-            $xref = $this->extractXref($gedcom ?? $pending, $xref);
 
             return $this->new($xref, $gedcom ?? '', $pending, $tree);
         });

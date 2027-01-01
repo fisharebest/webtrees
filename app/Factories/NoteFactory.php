@@ -48,8 +48,6 @@ class NoteFactory extends AbstractGedcomRecordFactory implements NoteFactoryInte
                 return null;
             }
 
-            $xref = $this->extractXref($gedcom ?? $pending, $xref);
-
             return new Note($xref, $gedcom ?? '', $pending, $tree);
         });
     }

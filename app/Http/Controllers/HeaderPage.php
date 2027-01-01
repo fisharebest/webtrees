@@ -37,11 +37,9 @@ final class HeaderPage
 
     public function get(ServerRequestInterface $request, Tree $tree, Header $header): ResponseInterface
     {
-        $xref   = $request->getAttribute('header');
-        $slug   = Validator::attributes($request)->string('slug', '');
+        $slug = Validator::attributes($request)->string('slug', '');
 
-        // Redirect to correct xref/slug
-        if ($header->xref() !== $xref || Registry::slugFactory()->make($header) !== $slug) {
+        if (Registry::slugFactory()->make($header) !== $slug) {
             return redirect($header->url(), HttpStatusCode::MovedPermanently);
         }
 

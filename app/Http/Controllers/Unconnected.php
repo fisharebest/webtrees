@@ -36,7 +36,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use function array_map;
 use function count;
 use function in_array;
-use function strtolower;
+use function strval;
 
 final class Unconnected
 {
@@ -93,10 +93,10 @@ final class Unconnected
         $individual_groups = [];
 
         foreach ($components as $component) {
-            // Allow for upper/lower-case mismatches, and all-numeric XREFs
-            $component = array_map(static fn ($x): string => strtolower((string) $x), $component);
+            // Numeric XREFs may be integer graph nodes.
+            $component = array_map(strval(...), $component);
 
-            if (!in_array(strtolower($xref), $component, true)) {
+            if (!in_array($xref, $component, true)) {
                 $individual_groups[] = DB::query()
                     ->select('*')
                     ->from('individuals')

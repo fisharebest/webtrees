@@ -44,11 +44,9 @@ final class SharedNotePage
 
     public function get(ServerRequestInterface $request, Tree $tree, SharedNote $shared_note): ResponseInterface
     {
-        $xref        = $request->getAttribute('shared_note');
-        $slug        = Validator::attributes($request)->string('slug', '');
+        $slug = Validator::attributes($request)->string('slug', '');
 
-        // Redirect to correct xref/slug
-        if ($shared_note->xref() !== $xref || Registry::slugFactory()->make($shared_note) !== $slug) {
+        if (Registry::slugFactory()->make($shared_note) !== $slug) {
             return redirect($shared_note->url(), HttpStatusCode::MovedPermanently);
         }
 

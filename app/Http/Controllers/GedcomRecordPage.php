@@ -25,7 +25,6 @@ use Fisharebest\Webtrees\Services\ClipboardService;
 use Fisharebest\Webtrees\Services\LinkedRecordService;
 use Fisharebest\Webtrees\Tree;
 use Psr\Http\Message\ResponseInterface;
-use Psr\Http\Message\ServerRequestInterface;
 
 use function redirect;
 
@@ -39,11 +38,9 @@ final class GedcomRecordPage
     ) {
     }
 
-    public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
+    public function get(Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $xref   = $request->getAttribute('record');
-
-        if ($record->xref() !== $xref || $record->hasDedicatedPage()) {
+        if ($record->hasDedicatedPage()) {
             return redirect($record->url());
         }
 

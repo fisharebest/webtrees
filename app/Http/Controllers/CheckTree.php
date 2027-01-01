@@ -149,7 +149,6 @@ final class CheckTree
             });
 
         $records = [];
-        $xrefs   = [];
 
         foreach ($rows as $row) {
             if ($row->gedcom !== '') {
@@ -159,8 +158,6 @@ final class CheckTree
                 // deleted record
                 unset($records[$row->xref]);
             }
-
-            $xrefs[strtoupper($row->xref)] = $row->xref;
         }
 
         unset($rows);
@@ -228,39 +225,38 @@ final class CheckTree
                     }
                 } elseif ($element instanceof AbstractXrefElement) {
                     if (preg_match('/@(' . Gedcom::REGEX_XREF . ')@/', $value, $match) === 1) {
-                        $xref1  = $match[1];
-                        $xref2  = $xrefs[strtoupper($xref1)] ?? '';
-                        $linked = $records[$xref2] ?? null;
+                        $xref   = $match[1];
+                        $linked = $records[$xref] ?? null;
 
                         if ($linked === null) {
-                            $message  = I18N::translate('%s does not exist.', e($xref1));
-                            $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $tag . '-' . $xref1);
+                            $message  = I18N::translate('%s does not exist.', e($xref));
+                            $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $tag . '-' . $xref);
                         } elseif ($element instanceof XrefFamily && $linked->type !== Family::RECORD_TYPE) {
-                            $message  = $this->linkErrorMessage($tree, $xref1, $linked->type, Family::RECORD_TYPE);
+                            $message  = $this->linkErrorMessage($tree, $xref, $linked->type, Family::RECORD_TYPE);
                             $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $full_tag . '-type');
                         } elseif ($element instanceof XrefIndividual && $linked->type !== Individual::RECORD_TYPE) {
-                            $message  = $this->linkErrorMessage($tree, $xref1, $linked->type, Individual::RECORD_TYPE);
+                            $message  = $this->linkErrorMessage($tree, $xref, $linked->type, Individual::RECORD_TYPE);
                             $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $full_tag . '-type');
                         } elseif ($element instanceof XrefMedia && $linked->type !== Media::RECORD_TYPE) {
-                            $message  = $this->linkErrorMessage($tree, $xref1, $linked->type, Media::RECORD_TYPE);
+                            $message  = $this->linkErrorMessage($tree, $xref, $linked->type, Media::RECORD_TYPE);
                             $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $full_tag . '-type');
                         } elseif ($element instanceof XrefNote && $linked->type !== Note::RECORD_TYPE) {
-                            $message  = $this->linkErrorMessage($tree, $xref1, $linked->type, Note::RECORD_TYPE);
+                            $message  = $this->linkErrorMessage($tree, $xref, $linked->type, Note::RECORD_TYPE);
                             $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $full_tag . '-type');
                         } elseif ($element instanceof XrefSource && $linked->type !== Source::RECORD_TYPE) {
-                            $message  = $this->linkErrorMessage($tree, $xref1, $linked->type, Source::RECORD_TYPE);
+                            $message  = $this->linkErrorMessage($tree, $xref, $linked->type, Source::RECORD_TYPE);
                             $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $full_tag . '-type');
                         } elseif ($element instanceof XrefRepository && $linked->type !== Repository::RECORD_TYPE) {
-                            $message  = $this->linkErrorMessage($tree, $xref1, $linked->type, Repository::RECORD_TYPE);
+                            $message  = $this->linkErrorMessage($tree, $xref, $linked->type, Repository::RECORD_TYPE);
                             $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $full_tag . '-type');
                         } elseif ($element instanceof XrefSubmitter && $linked->type !== Submitter::RECORD_TYPE) {
-                            $message  = $this->linkErrorMessage($tree, $xref1, $linked->type, Submitter::RECORD_TYPE);
+                            $message  = $this->linkErrorMessage($tree, $xref, $linked->type, Submitter::RECORD_TYPE);
                             $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $full_tag . '-type');
                         } elseif ($element instanceof XrefSubmission && $linked->type !== Submission::RECORD_TYPE) {
-                            $message  = $this->linkErrorMessage($tree, $xref1, $linked->type, Submission::RECORD_TYPE);
+                            $message  = $this->linkErrorMessage($tree, $xref, $linked->type, Submission::RECORD_TYPE);
                             $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $full_tag . '-type');
                         } elseif ($element instanceof XrefLocation && $linked->type !== Location::RECORD_TYPE) {
-                            $message  = $this->linkErrorMessage($tree, $xref1, $linked->type, Location::RECORD_TYPE);
+                            $message  = $this->linkErrorMessage($tree, $xref, $linked->type, Location::RECORD_TYPE);
                             $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $full_tag . '-type');
                         } elseif (($full_tag === 'FAM:HUSB' || $full_tag === 'FAM:WIFE') && !str_contains($linked->gedcom, "\n1 FAMS @" . $record->xref . '@')) {
                             $link1    = $this->recordLink($tree, $linked->xref);
@@ -282,9 +278,6 @@ final class CheckTree
                             $link2    = $this->recordLink($tree, $record->xref);
                             $message  = I18N::translate('%1$s does not have a link back to %2$s.', $link1, $link2);
                             $errors[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $full_tag . '-HUSB-WIFE');
-                        } elseif ($xref1 !== $xref2) {
-                            $message    = I18N::translate('%1$s does not exist. Did you mean %2$s?', e($xref1), e($xref2));
-                            $warnings[] = $this->lineError($tree, $record->type, $record->xref, $line_number, $line, $message, $tag . '-' . $xref1);
                         }
                     } elseif ($tag === 'SOUR') {
                         $message    = I18N::translate('Inline-source records are discouraged.');

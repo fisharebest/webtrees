@@ -44,11 +44,9 @@ final class SourcePage
 
     public function get(ServerRequestInterface $request, Tree $tree, Source $source): ResponseInterface
     {
-        $xref   = $request->getAttribute('source');
-        $slug   = Validator::attributes($request)->string('slug', '');
+        $slug = Validator::attributes($request)->string('slug', '');
 
-        // Redirect to correct xref/slug
-        if ($source->xref() !== $xref || Registry::slugFactory()->make($source) !== $slug) {
+        if (Registry::slugFactory()->make($source) !== $slug) {
             return redirect($source->url(), HttpStatusCode::MovedPermanently);
         }
 

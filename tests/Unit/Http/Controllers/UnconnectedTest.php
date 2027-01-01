@@ -39,12 +39,12 @@ class UnconnectedTest extends TestCase
         $tree->setPreference('PEDIGREE_ROOT_ID', 'X1');
 
         $import_service->importRecord("0 @i2@ INDI\n1 NAME Connected /Person/\n1 BIRT\n2 DATE 01 JAN 1850", $tree, true);
-        $import_service->importRecord("0 @i3@ INDI\n1 NAME Isolated /Person/\n1 BIRT\n2 DATE 01 JAN 1850", $tree, true);
+        $import_service->importRecord("0 @I3@ INDI\n1 NAME Isolated /Person/\n1 BIRT\n2 DATE 01 JAN 1850", $tree, true);
         $import_service->importRecord("0 @f1@ FAM\n1 HUSB @X1@\n1 WIFE @i2@", $tree, true);
         DB::query(table: 'link')->insertBatch([
             ['l_file' => $tree->id(), 'l_from' => 'X1', 'l_type' => 'FAMS', 'l_to' => 'f1'],
             ['l_file' => $tree->id(), 'l_from' => 'i2', 'l_type' => 'FAMS', 'l_to' => 'f1'],
-            ['l_file' => $tree->id(), 'l_from' => 'i3', 'l_type' => 'ALIA', 'l_to' => 'X1'],
+            ['l_file' => $tree->id(), 'l_from' => 'I3', 'l_type' => 'ALIA', 'l_to' => 'X1'],
         ]);
 
         $controller = new Unconnected(new GuestUser());

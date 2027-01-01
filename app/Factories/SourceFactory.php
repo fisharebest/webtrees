@@ -48,8 +48,6 @@ class SourceFactory extends AbstractGedcomRecordFactory implements SourceFactory
                 return null;
             }
 
-            $xref = $this->extractXref($gedcom ?? $pending, $xref);
-
             return $this->new($xref, $gedcom ?? '', $pending, $tree);
         });
     }

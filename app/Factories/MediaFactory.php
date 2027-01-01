@@ -48,8 +48,6 @@ class MediaFactory extends AbstractGedcomRecordFactory implements MediaFactoryIn
                 return null;
             }
 
-            $xref = $this->extractXref($gedcom ?? $pending, $xref);
-
             return $this->new($xref, $gedcom ?? '', $pending, $tree);
         });
     }

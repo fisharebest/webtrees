@@ -48,8 +48,6 @@ class LocationFactory extends AbstractGedcomRecordFactory implements LocationFac
                 return null;
             }
 
-            $xref = $this->extractXref($gedcom ?? $pending, $xref);
-
             return $this->new($xref, $gedcom ?? '', $pending, $tree);
         });
     }

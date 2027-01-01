@@ -51,8 +51,6 @@ class FamilyFactory extends AbstractGedcomRecordFactory implements FamilyFactory
                 return null;
             }
 
-            $xref = $this->extractXref($gedcom ?? $pending, $xref);
-
             // Preload all the family members that are not loaded yet using a single database query.
             preg_match_all('/\n1 (?:HUSB|WIFE|CHIL) @(' . Gedcom::REGEX_XREF . ')@/', $gedcom . "\n" . $pending, $match);
 

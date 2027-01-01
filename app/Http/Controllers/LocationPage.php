@@ -44,11 +44,9 @@ final class LocationPage
 
     public function get(ServerRequestInterface $request, Tree $tree, Location $location): ResponseInterface
     {
-        $xref     = $request->getAttribute('location');
-        $slug     = Validator::attributes($request)->string('slug', '');
+        $slug = Validator::attributes($request)->string('slug', '');
 
-        // Redirect to correct xref/slug
-        if ($location->xref() !== $xref || Registry::slugFactory()->make($location) !== $slug) {
+        if (Registry::slugFactory()->make($location) !== $slug) {
             return redirect($location->url(), HttpStatusCode::MovedPermanently);
         }
 

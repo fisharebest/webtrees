@@ -48,8 +48,6 @@ class SubmitterFactory extends AbstractGedcomRecordFactory implements SubmitterF
                 return null;
             }
 
-            $xref = $this->extractXref($gedcom ?? $pending, $xref);
-
             return $this->new($xref, $gedcom ?? '', $pending, $tree);
         });
     }

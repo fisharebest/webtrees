@@ -22,12 +22,9 @@ namespace Fisharebest\Webtrees\Factories;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
-use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
 use Fisharebest\Collection\Collection;
-
-use function str_starts_with;
 
 /**
  * Make a GedcomRecord object.
@@ -54,21 +51,5 @@ abstract class AbstractGedcomRecordFactory
                 ->whereEqual('status', ChangeStatus::Pending->value)
                 ->orderBy(DB::ascending('change_id'))
                 ->pluck('new_gedcom', 'xref', in: Collection::class));
-    }
-
-    /**
-     * We may have searched for X123, but found the record for x123.
-     */
-    protected function extractXref(string $gedcom, string $xref): string
-    {
-        if (preg_match('/^0 @(' . Gedcom::REGEX_XREF . ')@/', $gedcom, $match)) {
-            return $match[1];
-        }
-
-        if (str_starts_with($gedcom, '0 HEAD')) {
-            return 'HEAD';
-        }
-
-        return $xref;
     }
 }

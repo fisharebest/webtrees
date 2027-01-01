@@ -44,11 +44,9 @@ final class MediaPage
 
     public function get(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
     {
-        $xref  = $request->getAttribute('media');
-        $slug  = Validator::attributes($request)->string('slug', '');
+        $slug = Validator::attributes($request)->string('slug', '');
 
-        // Redirect to correct xref/slug
-        if ($media->xref() !== $xref || Registry::slugFactory()->make($media) !== $slug) {
+        if (Registry::slugFactory()->make($media) !== $slug) {
             return redirect($media->url(), HttpStatusCode::MovedPermanently);
         }
 

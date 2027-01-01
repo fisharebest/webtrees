@@ -110,7 +110,7 @@ class RouterTest extends TestCase
         self::assertSame(route(AddNewFact::class, ['tree' => $tree, 'record' => $individual, 'fact' => 'BIRT']), $response->getHeaderLine('Location'));
 
         $this->expectException(HttpNotFoundException::class);
-        $router->process($request->withAttribute('route_path', '/tree/example/add-fact/I2'), $handler);
+        $router->process($request->withAttribute('route_path', '/tree/example/add-fact/i1'), $handler);
     }
 
     public function testRouteWithoutTree(): void

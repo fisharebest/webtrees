@@ -44,11 +44,9 @@ final class SubmitterPage
 
     public function get(ServerRequestInterface $request, Tree $tree, Submitter $submitter): ResponseInterface
     {
-        $xref      = $request->getAttribute('submitter');
-        $slug      = Validator::attributes($request)->string('slug', '');
+        $slug = Validator::attributes($request)->string('slug', '');
 
-        // Redirect to correct xref/slug
-        if ($submitter->xref() !== $xref || Registry::slugFactory()->make($submitter) !== $slug) {
+        if (Registry::slugFactory()->make($submitter) !== $slug) {
             return redirect($submitter->url(), HttpStatusCode::MovedPermanently);
         }
 

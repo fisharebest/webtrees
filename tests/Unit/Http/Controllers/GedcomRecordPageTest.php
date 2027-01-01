@@ -32,13 +32,11 @@ class GedcomRecordPageTest extends TestCase
 {
     public function testIndividualSubclassRedirectsToItsOwnPage(): void
     {
-        $individual = $this->createPartialMock(Individual::class, ['xref', 'url']);
-        $individual->method('xref')->willReturn('I1');
+        $individual = $this->createPartialMock(Individual::class, ['url']);
         $individual->expects($this->once())->method('url')->willReturn('/tree/demo/individual/I1');
 
         $controller = new GedcomRecordPage(new ClipboardService(), new LinkedRecordService());
-        $request    = self::createRequest()->withAttribute('record', 'I1');
-        $response   = $controller->get($request, self::createStub(Tree::class), $individual);
+        $response   = $controller->get(self::createStub(Tree::class), $individual);
 
         self::assertSame('/tree/demo/individual/I1', $response->getHeaderLine('Location'));
     }

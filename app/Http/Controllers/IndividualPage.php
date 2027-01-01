@@ -76,11 +76,9 @@ final class IndividualPage
 
     public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $xref       = $request->getAttribute('individual');
-        $slug       = Validator::attributes($request)->string('slug', '');
+        $slug = Validator::attributes($request)->string('slug', '');
 
-        // Redirect to correct xref/slug
-        if ($individual->xref() !== $xref || Registry::slugFactory()->make($individual) !== $slug) {
+        if (Registry::slugFactory()->make($individual) !== $slug) {
             return redirect($individual->url(), HttpStatusCode::MovedPermanently);
         }
 

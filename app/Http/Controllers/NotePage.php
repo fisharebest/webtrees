@@ -44,11 +44,9 @@ final class NotePage
 
     public function get(ServerRequestInterface $request, Tree $tree, Note $note): ResponseInterface
     {
-        $xref = $request->getAttribute('note');
         $slug = Validator::attributes($request)->string('slug', '');
 
-        // Redirect to correct xref/slug
-        if ($note->xref() !== $xref || Registry::slugFactory()->make($note) !== $slug) {
+        if (Registry::slugFactory()->make($note) !== $slug) {
             return redirect($note->url(), HttpStatusCode::MovedPermanently);
         }
 

@@ -44,11 +44,9 @@ final class RepositoryPage
 
     public function get(ServerRequestInterface $request, Tree $tree, Repository $repository): ResponseInterface
     {
-        $xref       = $request->getAttribute('repository');
-        $slug       = Validator::attributes($request)->string('slug', '');
+        $slug = Validator::attributes($request)->string('slug', '');
 
-        // Redirect to correct xref/slug
-        if ($repository->xref() !== $xref || Registry::slugFactory()->make($repository) !== $slug) {
+        if (Registry::slugFactory()->make($repository) !== $slug) {
             return redirect($repository->url(), HttpStatusCode::MovedPermanently);
         }
 

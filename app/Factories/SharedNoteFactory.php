@@ -48,8 +48,6 @@ class SharedNoteFactory extends AbstractGedcomRecordFactory implements SharedNot
                 return null;
             }
 
-            $xref = $this->extractXref($gedcom ?? $pending, $xref);
-
             return new SharedNote($xref, $gedcom ?? '', $pending, $tree);
         });
     }

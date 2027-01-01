@@ -97,8 +97,6 @@ class GedcomRecordFactory extends AbstractGedcomRecordFactory implements GedcomR
                     return null;
                 }
 
-                $xref = $this->extractXref($gedcom ?? $pending, $xref);
-
                 return $this->new($xref, $gedcom ?? '', $pending, $tree);
             });
     }

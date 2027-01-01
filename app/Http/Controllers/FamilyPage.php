@@ -55,11 +55,9 @@ final class FamilyPage
 
     public function get(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $xref   = $request->getAttribute('family');
-        $slug   = Validator::attributes($request)->string('slug', '');
+        $slug = Validator::attributes($request)->string('slug', '');
 
-        // Redirect to correct xref/slug
-        if ($family->xref() !== $xref || Registry::slugFactory()->make($family) !== $slug) {
+        if (Registry::slugFactory()->make($family) !== $slug) {
             return redirect($family->url(), HttpStatusCode::MovedPermanently);
         }
 
