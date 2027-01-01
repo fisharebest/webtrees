@@ -179,4 +179,32 @@ class RelationshipServiceTest extends TestCase
         $this->expectExceptionMessage('Individual I6 has no FAMC/FAMS link to family F1.');
         Relation::fromFamilyLinks($son, $family, $stranger);
     }
+
+    public function testRelationshipsUseFamilyLinksWithoutIndividualBacklinks(): void
+    {
+        $tree = $this->importFamilies([
+            "0 @I1@ INDI\n1 SEX M\n1 FAMC @F1@",
+            "0 @I2@ INDI\n1 SEX M",
+            "0 @I3@ INDI\n1 SEX F",
+            "0 @I4@ INDI\n1 SEX F",
+            "0 @F1@ FAM\n1 HUSB @I2@\n1 WIFE @I3@\n1 CHIL @I1@\n1 CHIL @I4@",
+        ]);
+
+        $son = Registry::individualFactory()->make('I1', $tree);
+        $father = Registry::individualFactory()->make('I2', $tree);
+        $mother = Registry::individualFactory()->make('I3', $tree);
+        $daughter = Registry::individualFactory()->make('I4', $tree);
+        $family = Registry::familyFactory()->make('F1', $tree);
+        self::assertInstanceOf(Individual::class, $son);
+        self::assertInstanceOf(Individual::class, $father);
+        self::assertInstanceOf(Individual::class, $mother);
+        self::assertInstanceOf(Individual::class, $daughter);
+        self::assertInstanceOf(Family::class, $family);
+
+        self::assertSame(Relation::Father, Relation::fromFamilyLinks($son, $family, $father));
+        self::assertSame(Relation::Mother, Relation::fromFamilyLinks($son, $family, $mother));
+        self::assertSame(Relation::Sister, Relation::fromFamilyLinks($son, $family, $daughter));
+        self::assertSame(Relation::Daughter, Relation::fromFamilyLinks($father, $family, $daughter));
+        self::assertSame(Relation::Wife, Relation::fromFamilyLinks($father, $family, $mother));
+    }
 }
