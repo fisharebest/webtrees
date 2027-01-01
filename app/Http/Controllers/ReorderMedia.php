@@ -40,7 +40,8 @@ final class ReorderMedia
 
     public function get(Tree $tree, Individual $individual): ResponseInterface
     {
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
+
         $title      = $individual->fullName() . ' — ' . I18N::translate('Re-order media');
 
         return $this->viewResponse('edit/reorder-media', [
@@ -54,7 +55,7 @@ final class ReorderMedia
     {
         $order = Validator::parsedBody($request)->list('order');
 
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         $fake_facts = ['0 @' . $individual->xref() . '@ INDI'];
         $sort_facts = [];

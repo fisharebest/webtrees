@@ -109,7 +109,7 @@ trait ModuleTabTrait
         $xref = Validator::queryParams($request)->isXref()->string('xref');
 
         $record = Registry::individualFactory()->make($xref, $tree);
-        $record = Auth::checkIndividualAccess($record);
+        Auth::checkRecordAccess($record);
 
         if ($this->accessLevel($tree, ModuleTabInterface::class)->disallows(Auth::accessLevel($tree, $user))) {
             throw new HttpForbiddenException();

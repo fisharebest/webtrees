@@ -41,7 +41,8 @@ final class ReorderMediaFiles
 
     public function get(Tree $tree, Media $media): ResponseInterface
     {
-        $media = Auth::checkMediaAccess($media, true);
+        Auth::checkEditAccess($media);
+
         $title = $media->fullName() . ' — ' . I18N::translate('Re-order media');
 
         if ($media->mediaFiles()->count() < 2) {
@@ -62,7 +63,7 @@ final class ReorderMediaFiles
     {
         $order = Validator::parsedBody($request)->list('order');
 
-        $media = Auth::checkMediaAccess($media, true);
+        Auth::checkEditAccess($media);
 
         $fake_facts = ['0 @' . $media->xref() . '@ OBJE'];
         $sort_facts = [];

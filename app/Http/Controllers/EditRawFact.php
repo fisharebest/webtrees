@@ -45,7 +45,8 @@ final class EditRawFact
             throw new HttpForbiddenException();
         }
 
-        $record  = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
+
         $fact_id = Validator::attributes($request)->string('fact_id');
         $title   = I18N::translate('Edit the raw GEDCOM') . ' - ' . $record->fullName();
 
@@ -70,7 +71,8 @@ final class EditRawFact
             throw new HttpForbiddenException();
         }
 
-        $record  = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
+
         $fact_id = Validator::attributes($request)->string('fact_id');
         $gedcom  = Validator::parsedBody($request)->string('gedcom');
 

@@ -49,7 +49,7 @@ final class AddSpouseToIndividual
 
     public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         $sex = $individual->sex()->opposite();
 
@@ -82,7 +82,7 @@ final class AddSpouseToIndividual
 
     public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         // Create the new spouse
         $levels = Validator::parsedBody($request)->list('ilevels');

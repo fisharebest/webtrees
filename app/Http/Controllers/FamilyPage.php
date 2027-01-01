@@ -57,7 +57,6 @@ final class FamilyPage
     {
         $xref   = $request->getAttribute('family');
         $slug   = Validator::attributes($request)->string('slug', '');
-        $family = Auth::checkFamilyAccess($family, false);
 
         // Redirect to correct xref/slug
         if ($family->xref() !== $xref || Registry::slugFactory()->make($family) !== $slug) {

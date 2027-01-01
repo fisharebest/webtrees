@@ -50,7 +50,7 @@ final class DataFixPreview
         $params = $request->getQueryParams();
         $xref   = $params['xref'] ?? '';
         $record = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record = Auth::checkRecordAccess($record);
+        Auth::checkRecordAccess($record);
 
         $this->layout = 'layouts/ajax';
 

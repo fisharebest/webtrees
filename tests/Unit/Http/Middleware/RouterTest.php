@@ -23,9 +23,12 @@ use Fisharebest\Collection\Collection;
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Http\Controllers\AddNewFact;
 use Fisharebest\Webtrees\Http\Controllers\SelectNewFact;
+use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
 use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\Http\Middleware\Router;
 use Fisharebest\Webtrees\Http\Routing\RouteCollection;
+use Fisharebest\Webtrees\Module\CompactTreeChartModule;
+use Fisharebest\Webtrees\Module\RelationshipsChartModule;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\ModuleService;
@@ -33,6 +36,7 @@ use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
 use Fisharebest\Webtrees\Tree;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
@@ -41,13 +45,40 @@ use function route;
 #[CoversClass(Router::class)]
 class RouterTest extends TestCase
 {
+    #[TestWith([SelectNewFact::class, 'add-fact/I2', 'This individual is private.'])]
+    #[TestWith([CompactTreeChartModule::class, 'compact/I2', 'This individual is private.'])]
+    #[TestWith([RelationshipsChartModule::class, 'relationships-1-0/I1/I2', 'This individual is private.'])]
+    public function testPrivateRecordsAreNotResolved(string $controller, string $path, string $message): void
+    {
+        self::createDatabase();
+        $import = new GedcomImportService();
+        $trees  = new TreeService($import);
+        $tree   = $trees->create('example', 'Example');
+        $tree->setPreference('SHOW_PRIVATE_RELATIONSHIPS', '1');
+        $import->importRecord("0 @I1@ INDI\n1 DEAT Y", $tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 RESN privacy", $tree, true);
+
+        Registry::container()->get(CompactTreeChartModule::class)->boot();
+        Registry::container()->get(RelationshipsChartModule::class)->boot();
+        $modules = self::createStub(ModuleService::class);
+        $modules->method('findByInterface')->willReturn(new Collection());
+        $routes = new RouteCollection();
+        $routes->add(Registry::routeFactory()->routeMap()->get($controller)->url, $controller);
+        $router  = new Router($modules, $routes, $trees);
+        $request = self::createRequest(attributes: ['route_path' => '/tree/example/' . $path]);
+
+        $this->expectException(HttpForbiddenException::class);
+        $this->expectExceptionMessage($message);
+        $router->process($request, self::createStub(RequestHandlerInterface::class));
+    }
+
     public function testRecordRouteResolvesInTheMatchedTree(): void
     {
         self::createDatabase();
         $import = new GedcomImportService();
         $trees  = new TreeService($import);
         $tree   = $trees->create('example', 'Example');
-        $import->importRecord('0 @I1@ INDI', $tree, true);
+        $import->importRecord("0 @I1@ INDI\n1 DEAT Y", $tree, true);
         $individual = Registry::individualFactory()->make('I1', $tree);
         self::assertNotNull($individual);
 

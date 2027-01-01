@@ -61,7 +61,7 @@ class ChangeFamilyMembersTest extends TestCase
         self::assertFalse($person->canEdit());
 
         $this->expectException(HttpForbiddenException::class);
-        Auth::checkRecordAccess($person, true);
+        Auth::checkEditAccess($person);
     }
 
     public function testOnlyManagersCanEditALockedRecord(): void

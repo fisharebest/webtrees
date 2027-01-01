@@ -19,10 +19,11 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
 
@@ -33,9 +34,10 @@ final class PendingChangesRejectChange
     ) {
     }
 
-    public function post(Tree $tree, GedcomRecord $record, string $change): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree, string $change): ResponseInterface
     {
-        $this->pending_changes_service->rejectChange($tree, $record->xref(), $change);
+        $xref = Validator::attributes($request)->isXref()->string('record');
+        $this->pending_changes_service->rejectChange($tree, $xref, $change);
 
         return response();
     }

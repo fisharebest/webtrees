@@ -175,8 +175,6 @@ class FanChartModule extends AbstractModule implements ModuleChartInterface
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
-        $individual  = Auth::checkIndividualAccess($individual, false, true);
-
         if ($ajax) {
             return $this->chart($individual, $style, $width, $generations);
         }

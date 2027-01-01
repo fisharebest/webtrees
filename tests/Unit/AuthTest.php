@@ -49,22 +49,31 @@ use Fisharebest\Webtrees\Tree;
 class AuthTest extends TestCase
 {
     /**
-     * @return iterable<string,array{Closure,class-string<GedcomRecord>,string}>
+     * @return iterable<string,array{Closure}>
+     */
+    public static function missingRecordChecks(): iterable
+    {
+        yield 'view' => [Auth::checkRecordAccess(...)];
+        yield 'edit' => [Auth::checkEditAccess(...)];
+    }
+
+    /**
+     * @return iterable<string,array{class-string<GedcomRecord>,string}>
      */
     public static function recordAccessChecks(): iterable
     {
-        yield 'family' => [Auth::checkFamilyAccess(...), Family::class, 'family'];
-        yield 'header' => [Auth::checkHeaderAccess(...), Header::class, 'record'];
-        yield 'individual' => [Auth::checkIndividualAccess(...), Individual::class, 'individual'];
-        yield 'location' => [Auth::checkLocationAccess(...), Location::class, 'record'];
-        yield 'media' => [Auth::checkMediaAccess(...), Media::class, 'media object'];
-        yield 'note' => [Auth::checkNoteAccess(...), Note::class, 'note'];
-        yield 'shared note' => [Auth::checkSharedNoteAccess(...), SharedNote::class, 'note'];
-        yield 'record' => [Auth::checkRecordAccess(...), GedcomRecord::class, 'record'];
-        yield 'repository' => [Auth::checkRepositoryAccess(...), Repository::class, 'repository'];
-        yield 'source' => [Auth::checkSourceAccess(...), Source::class, 'source'];
-        yield 'submitter' => [Auth::checkSubmitterAccess(...), Submitter::class, 'record'];
-        yield 'submission' => [Auth::checkSubmissionAccess(...), Submission::class, 'record'];
+        yield 'family' => [Family::class, 'family'];
+        yield 'header' => [Header::class, 'record'];
+        yield 'individual' => [Individual::class, 'individual'];
+        yield 'location' => [Location::class, 'record'];
+        yield 'media' => [Media::class, 'media object'];
+        yield 'note' => [Note::class, 'note'];
+        yield 'shared note' => [SharedNote::class, 'note'];
+        yield 'record' => [GedcomRecord::class, 'record'];
+        yield 'repository' => [Repository::class, 'repository'];
+        yield 'source' => [Source::class, 'source'];
+        yield 'submitter' => [Submitter::class, 'record'];
+        yield 'submission' => [Submission::class, 'record'];
     }
 
     #[TestWith([Role::Visitor, false, AccessLevel::Member, false])]
@@ -89,33 +98,64 @@ class AuthTest extends TestCase
         self::assertSame($expected, Auth::canEditRawGedcom($tree, $user));
     }
 
+    public function testCheckEditAccessLocksEditableRecords(): void
+    {
+        $record = $this->createMock(GedcomRecord::class);
+        $record->method('canShow')->willReturn(true);
+        $record->method('canEdit')->willReturn(true);
+        $record->expects(self::once())->method('lock');
+
+        Auth::checkEditAccess($record);
+    }
+
+    public function testCheckEditAccessRejectsLockedRecords(): void
+    {
+        $record = $this->createMock(GedcomRecord::class);
+        $record->method('canShow')->willReturn(true);
+        $record->method('canEdit')->willReturn(false);
+        $record->expects(self::never())->method('lock');
+
+        $this->expectException(HttpForbiddenException::class);
+        $this->expectExceptionMessage('This record is locked.');
+        Auth::checkEditAccess($record);
+    }
+
+    public function testCheckEditAccessRejectsPrivateRecordsBeforeCheckingEditability(): void
+    {
+        $record = $this->createMock(Individual::class);
+        $record->method('canShow')->willReturn(false);
+        $record->expects(self::never())->method('canEdit');
+        $record->expects(self::never())->method('lock');
+
+        $this->expectException(HttpForbiddenException::class);
+        $this->expectExceptionMessage('This individual is private.');
+        Auth::checkEditAccess($record);
+    }
+
     public function testClass(): void
     {
         self::assertTrue(class_exists(Auth::class));
     }
 
-    #[DataProvider('recordAccessChecks')]
-    public function testMissingRecordMessage(Closure $check, string $record_class, string $noun): void
+    #[DataProvider('missingRecordChecks')]
+    public function testMissingRecordMessage(Closure $check): void
     {
-        try {
-            $check(null);
-            self::fail('Expected a not-found exception.');
-        } catch (HttpNotFoundException $exception) {
-            self::assertSame('This ' . $noun . ' does not exist.', $exception->getMessage());
-        }
+        $this->expectException(HttpNotFoundException::class);
+        $this->expectExceptionMessage('This record does not exist.');
+        $check(null);
     }
 
     /**
      * @param class-string<GedcomRecord> $record_class
      */
     #[DataProvider('recordAccessChecks')]
-    public function testPrivateRecordMessage(Closure $check, string $record_class, string $noun): void
+    public function testPrivateRecordMessage(string $record_class, string $noun): void
     {
         $record = self::createStub($record_class);
         $record->method('canShow')->willReturn(false);
 
         try {
-            $check($record);
+            Auth::checkRecordAccess($record);
             self::fail('Expected a forbidden exception.');
         } catch (HttpForbiddenException $exception) {
             self::assertSame(
@@ -129,14 +169,14 @@ class AuthTest extends TestCase
      * @param class-string<GedcomRecord> $record_class
      */
     #[DataProvider('recordAccessChecks')]
-    public function testPrivateRecordMessageForSignedInUser(Closure $check, string $record_class, string $noun): void
+    public function testPrivateRecordMessageForSignedInUser(string $record_class, string $noun): void
     {
         Session::put('wt_user', 1);
         $record = self::createStub($record_class);
         $record->method('canShow')->willReturn(false);
 
         try {
-            $check($record);
+            Auth::checkRecordAccess($record);
             self::fail('Expected a forbidden exception.');
         } catch (HttpForbiddenException $exception) {
             self::assertSame('This ' . $noun . ' is private.', $exception->getMessage());

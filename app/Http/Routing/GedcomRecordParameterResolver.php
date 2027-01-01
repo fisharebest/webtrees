@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Routing;
 
+use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\Gedcom;
 use Fisharebest\Webtrees\GedcomRecord;
@@ -69,7 +70,7 @@ final readonly class GedcomRecordParameterResolver implements ParameterResolverI
             return null;
         }
 
-        return match ($type_name) {
+        $record = match ($type_name) {
             Individual::class   => Registry::individualFactory()->make($value, $tree),
             Family::class       => Registry::familyFactory()->make($value, $tree),
             Source::class       => Registry::sourceFactory()->make($value, $tree),
@@ -81,8 +82,16 @@ final readonly class GedcomRecordParameterResolver implements ParameterResolverI
             Header::class       => Registry::headerFactory()->make($value, $tree),
             Submission::class   => Registry::submissionFactory()->make($value, $tree),
             Submitter::class    => Registry::submitterFactory()->make($value, $tree),
-            GedcomRecord::class => Registry::gedcomRecordFactory()->make($value, $tree),
-            default             => null,
+            default             => Registry::gedcomRecordFactory()->make($value, $tree),
         };
+
+
+        if (!$record instanceof $type_name) {
+            return null;
+        }
+
+        Auth::checkRecordAccess($record);
+
+        return $record;
     }
 }

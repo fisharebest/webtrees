@@ -45,7 +45,8 @@ final class EditRecord
 
     public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record, UserInterface $user): ResponseInterface
     {
-        $record  = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
+
         $subtags = Registry::elementFactory()->make($record->tag())->subtags();
         $gedcom  = $this->gedcom_edit_service->insertMissingRecordSubtags($record, true);
 
@@ -62,7 +63,8 @@ final class EditRecord
 
     public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $record    = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
+
         $keep_chan = Validator::parsedBody($request)->boolean('keep_chan', false);
         $levels    = Validator::parsedBody($request)->list('levels');
         $tags      = Validator::parsedBody($request)->list('tags');

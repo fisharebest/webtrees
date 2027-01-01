@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
@@ -47,7 +46,6 @@ final class SubmitterPage
     {
         $xref      = $request->getAttribute('submitter');
         $slug      = Validator::attributes($request)->string('slug', '');
-        $submitter = Auth::checkSubmitterAccess($submitter, false);
 
         // Redirect to correct xref/slug
         if ($submitter->xref() !== $xref || Registry::slugFactory()->make($submitter) !== $slug) {

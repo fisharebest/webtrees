@@ -78,7 +78,6 @@ final class IndividualPage
     {
         $xref       = $request->getAttribute('individual');
         $slug       = Validator::attributes($request)->string('slug', '');
-        $individual = Auth::checkIndividualAccess($individual);
 
         // Redirect to correct xref/slug
         if ($individual->xref() !== $xref || Registry::slugFactory()->make($individual) !== $slug) {

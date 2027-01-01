@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
@@ -47,7 +46,6 @@ final class MediaPage
     {
         $xref  = $request->getAttribute('media');
         $slug  = Validator::attributes($request)->string('slug', '');
-        $media = Auth::checkMediaAccess($media);
 
         // Redirect to correct xref/slug
         if ($media->xref() !== $xref || Registry::slugFactory()->make($media) !== $slug) {

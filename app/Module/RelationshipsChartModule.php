@@ -181,14 +181,6 @@ class RelationshipsChartModule extends AbstractModule implements ModuleChartInte
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
-        if ($individual1 instanceof Individual) {
-            $individual1 = Auth::checkIndividualAccess($individual1, false, true);
-        }
-
-        if ($individual2 instanceof Individual) {
-            $individual2 = Auth::checkIndividualAccess($individual2, false, true);
-        }
-
         if ($individual1 instanceof Individual && $individual2 instanceof Individual) {
             if ($ajax) {
                 $page = max(1, Validator::queryParams($request)->integer('page', 1));

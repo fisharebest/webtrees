@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\ClipboardService;
@@ -47,7 +46,6 @@ final class SourcePage
     {
         $xref   = $request->getAttribute('source');
         $slug   = Validator::attributes($request)->string('slug', '');
-        $source = Auth::checkSourceAccess($source, false);
 
         // Redirect to correct xref/slug
         if ($source->xref() !== $xref || Registry::slugFactory()->make($source) !== $slug) {

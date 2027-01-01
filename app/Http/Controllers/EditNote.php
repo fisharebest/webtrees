@@ -34,7 +34,7 @@ final class EditNote
 
     public function get(Tree $tree, Note $note): ResponseInterface
     {
-        $note = Auth::checkNoteAccess($note, true);
+        Auth::checkEditAccess($note);
 
         return $this->viewResponse('edit/shared-note', [
             'note'  => $note,
@@ -45,7 +45,8 @@ final class EditNote
 
     public function post(ServerRequestInterface $request, Tree $tree, Note $note): ResponseInterface
     {
-        $note = Auth::checkNoteAccess($note, true);
+        Auth::checkEditAccess($note);
+
         $NOTE = Validator::parsedBody($request)->string('NOTE');
 
         // Convert HTML line endings to GEDCOM continuations

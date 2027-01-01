@@ -52,7 +52,8 @@ final class AddNewFact
             throw new HttpForbiddenException();
         }
 
-        $record  = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
+
         $element = Registry::elementFactory()->make($record->tag() . ':' . $subtag);
         $title   = $record->fullName() . ' - ' . $element->label();
         $fact    = new Fact(trim('1 ' . $subtag . ' ' . $element->default($tree)), $record, 'new');

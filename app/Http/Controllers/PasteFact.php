@@ -38,9 +38,9 @@ final class PasteFact
 
     public function post(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $fact_id = Validator::parsedBody($request)->string('fact_id');
-        $record  = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
+        $fact_id = Validator::parsedBody($request)->string('fact_id');
         $this->clipboard_service->pasteFact($fact_id, $record);
 
         return redirect($record->url());

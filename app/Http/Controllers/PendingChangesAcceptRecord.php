@@ -22,9 +22,12 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\PendingChangesService;
 use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 
 use function response;
 
@@ -35,8 +38,11 @@ final class PendingChangesAcceptRecord
     ) {
     }
 
-    public function post(Tree $tree, GedcomRecord|null $record): ResponseInterface
+    public function post(ServerRequestInterface $request, Tree $tree): ResponseInterface
     {
+        $xref   = Validator::attributes($request)->isXref()->string('record');
+        $record = Registry::gedcomRecordFactory()->make($xref, $tree);
+
         if ($record instanceof GedcomRecord) {
             if ($record->isPendingDeletion()) {
                 /* I18N: %s is the name of a genealogy record */

@@ -49,7 +49,7 @@ final class MediaFileDownload
         $xref        = Validator::queryParams($request)->isXref()->string('xref');
         $fact_id     = Validator::queryParams($request)->string('fact_id');
         $media       = Registry::mediaFactory()->make($xref, $tree);
-        $media       = Auth::checkMediaAccess($media);
+        Auth::checkRecordAccess($media);
 
         foreach ($media->mediaFiles() as $media_file) {
             if ($media_file->factId() === $fact_id) {

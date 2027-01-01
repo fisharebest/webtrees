@@ -21,8 +21,6 @@ namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\FlashMessages;
-use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
-use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Registry;
@@ -47,15 +45,6 @@ final class AddMediaFile
 
     public function get(Tree $tree, Media $media): ResponseInterface
     {
-        try {
-            $media = Auth::checkMediaAccess($media);
-        } catch (HttpNotFoundException | HttpForbiddenException $ex) {
-            return response(view('modals/error', [
-                'title' => I18N::translate('Add a media file'),
-                'error' => $ex->getMessage(),
-            ]));
-        }
-
         $max_upload_size = $this->media_file_service->maxUploadFilesize();
         $media_types     = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->values();
         $unused_files    = $this->media_file_service->unusedFiles($tree);
@@ -71,7 +60,8 @@ final class AddMediaFile
 
     public function post(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
     {
-        $media  = Auth::checkMediaAccess($media, true);
+        Auth::checkEditAccess($media);
+
         $title  = Validator::parsedBody($request)->string('title');
         $type   = Validator::parsedBody($request)->string('type');
 

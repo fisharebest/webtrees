@@ -48,7 +48,7 @@ final class DataFixUpdate
         $params = $request->getQueryParams();
 
         $record = Registry::gedcomRecordFactory()->make($xref, $tree);
-        $record = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
         if (!$record->isPendingDeletion() && $module->doesRecordNeedUpdate($record, $params)) {
             $module->updateRecord($record, $params);

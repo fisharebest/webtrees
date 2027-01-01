@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Submission;
@@ -40,7 +39,6 @@ final class SubmissionPage
     {
         $xref       = $request->getAttribute('submission');
         $slug       = Validator::attributes($request)->string('slug', '');
-        $submission = Auth::checkSubmissionAccess($submission, false);
 
         // Redirect to correct xref/slug
         if ($submission->xref() !== $xref || Registry::slugFactory()->make($submission) !== $slug) {

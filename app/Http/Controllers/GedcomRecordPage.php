@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\GedcomRecord;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Services\ClipboardService;
@@ -43,7 +42,6 @@ final class GedcomRecordPage
     public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
         $xref   = $request->getAttribute('record');
-        $record = Auth::checkRecordAccess($record);
 
         if ($record->xref() !== $xref || $record->hasDedicatedPage()) {
             return redirect($record->url());

@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Http\Controllers;
 
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\Tree;
 use Psr\Http\Message\ResponseInterface;
@@ -28,8 +27,6 @@ final class LinkMediaToIndividualModal
 {
     public function get(Tree $tree, Media $media): ResponseInterface
     {
-        $media = Auth::checkMediaAccess($media);
-
         return response(view('modals/link-media-to-individual', [
             'media' => $media,
             'tree'  => $tree,

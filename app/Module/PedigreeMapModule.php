@@ -144,8 +144,6 @@ class PedigreeMapModule extends AbstractModule implements ModuleChartInterface
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
-        $individual = Auth::checkIndividualAccess($individual, false, true);
-
         $map = view('modules/pedigree-map/chart', [
             'data'           => $this->getMapData($individual, $generations),
             'leaflet_config' => $this->leaflet_js_service->config(),

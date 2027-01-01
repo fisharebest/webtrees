@@ -48,7 +48,7 @@ final class EditRawRecord
             throw new HttpForbiddenException();
         }
 
-        $record = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
         // Do not allow users to edit the first line.  Changing the type will break things.
         $level0 = explode("\n", $record->gedcom(), 2)[0];
@@ -69,7 +69,8 @@ final class EditRawRecord
             throw new HttpForbiddenException();
         }
 
-        $record   = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
+
         $level0   = Validator::parsedBody($request)->string('level0');
         $facts    = Validator::parsedBody($request)->list('fact');
         $fact_ids = Validator::parsedBody($request)->list('fact_id');

@@ -46,7 +46,7 @@ final class AddSpouseToFamily
 
     public function get(ServerRequestInterface $request, Tree $tree, Family $family, Sex $sex): ResponseInterface
     {
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
 
         // Name facts.
         $surname_tradition = Registry::surnameTraditionFactory()
@@ -83,7 +83,7 @@ final class AddSpouseToFamily
 
     public function post(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
 
         // Create the new spouse
         $levels = Validator::parsedBody($request)->list('ilevels');

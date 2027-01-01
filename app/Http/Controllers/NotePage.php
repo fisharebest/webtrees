@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Note;
 use Fisharebest\Webtrees\Registry;
@@ -47,7 +46,6 @@ final class NotePage
     {
         $xref = $request->getAttribute('note');
         $slug = Validator::attributes($request)->string('slug', '');
-        $note = Auth::checkNoteAccess($note, false);
 
         // Redirect to correct xref/slug
         if ($note->xref() !== $xref || Registry::slugFactory()->make($note) !== $slug) {

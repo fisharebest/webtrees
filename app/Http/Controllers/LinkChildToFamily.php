@@ -42,7 +42,8 @@ final class LinkChildToFamily
 
     public function get(Tree $tree, Individual $individual): ResponseInterface
     {
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
+
         $title      = I18N::translate('Link this individual to an existing family as a child, or change their pedigree');
 
         return $this->viewResponse('edit/link-child-to-family', [
@@ -54,12 +55,13 @@ final class LinkChildToFamily
 
     public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
+
         $famid      = Validator::parsedBody($request)->isXref()->string('famid');
         $PEDI       = Validator::parsedBody($request)->string('PEDI');
 
         $family = Registry::familyFactory()->make($famid, $tree);
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
 
         // Replace any existing child->family link (we may be changing the PEDI);
         $fact_id = '';

@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Repository;
@@ -47,7 +46,6 @@ final class RepositoryPage
     {
         $xref       = $request->getAttribute('repository');
         $slug       = Validator::attributes($request)->string('slug', '');
-        $repository = Auth::checkRepositoryAccess($repository, false);
 
         // Redirect to correct xref/slug
         if ($repository->xref() !== $xref || Registry::slugFactory()->make($repository) !== $slug) {

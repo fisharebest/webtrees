@@ -146,7 +146,7 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
         $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, false, true);
+        Auth::checkRecordAccess($individual);
 
         $tv   = new TreeView();
         $html = $tv->drawViewport($individual, 4);
@@ -175,7 +175,7 @@ class InteractiveTreeModule extends AbstractModule implements ModuleChartInterfa
         $tree       = Validator::attributes($request)->tree();
         $pid        = Validator::queryParams($request)->string('pid');
         $individual = Registry::individualFactory()->make($pid, $tree);
-        $individual = Auth::checkIndividualAccess($individual);
+        Auth::checkRecordAccess($individual);
         $treeview   = new TreeView();
 
         return response($treeview->getDetails($individual));

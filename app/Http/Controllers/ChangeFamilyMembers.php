@@ -44,7 +44,7 @@ final class ChangeFamilyMembers
     {
         $xref   = Validator::queryParams($request)->string('xref');
         $family = Registry::familyFactory()->make($xref, $tree);
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
         $title  = I18N::translate('Change family members') . ' – ' . $family->fullName();
 
         return $this->viewResponse('edit/change-family-members', [
@@ -58,7 +58,7 @@ final class ChangeFamilyMembers
     {
         $xref   = Validator::parsedBody($request)->isXref()->string('xref');
         $family = Registry::familyFactory()->make($xref, $tree);
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
 
         $HUSB = Validator::parsedBody($request)->isXref()->string('HUSB', '');
         $WIFE = Validator::parsedBody($request)->isXref()->string('WIFE', '');
@@ -81,10 +81,10 @@ final class ChangeFamilyMembers
         foreach ([[$old_father, $new_father], [$old_mother, $new_mother]] as [$old_parent, $new_parent]) {
             if ($old_parent !== $new_parent) {
                 if ($old_parent instanceof Individual) {
-                    Auth::checkIndividualAccess($old_parent, true);
+                    Auth::checkEditAccess($old_parent);
                 }
                 if ($new_parent instanceof Individual) {
-                    Auth::checkIndividualAccess($new_parent, true);
+                    Auth::checkEditAccess($new_parent);
                 }
             }
         }
@@ -92,14 +92,16 @@ final class ChangeFamilyMembers
         $removed_children = [];
         foreach ($old_children as $old_child) {
             if (!in_array($old_child, $new_children, true)) {
-                $removed_children[] = Auth::checkIndividualAccess($old_child, true);
+                Auth::checkEditAccess($old_child);
+                $removed_children[] = $old_child;
             }
         }
 
         $added_children = [];
         foreach ($new_children as $new_child) {
             if ($new_child instanceof Individual && !$old_children->contains($new_child)) {
-                $added_children[] = Auth::checkIndividualAccess($new_child, true);
+                Auth::checkEditAccess($new_child);
+                $added_children[] = $new_child;
             }
         }
 

@@ -46,13 +46,13 @@ final class DeleteRecord
 
     public function post(Tree $tree, GedcomRecord $record): ResponseInterface
     {
-        $record = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
         $linkers = $this->linked_record_service->allLinkedRecords($record);
 
         // Delete links to this record
         foreach ($linkers as $linker) {
-            Auth::checkRecordAccess($linker, true);
+            Auth::checkEditAccess($linker);
             $old_gedcom = $linker->gedcom();
             $new_gedcom = $this->removeLinks($old_gedcom, $record->xref());
             if ($old_gedcom !== $new_gedcom) {
@@ -69,7 +69,7 @@ final class DeleteRecord
                     // Delete the remaining link to this family
                     $relict = Registry::gedcomRecordFactory()->make($match[2][0], $tree);
                     if ($relict instanceof Individual) {
-                        Auth::checkIndividualAccess($relict, true);
+                        Auth::checkEditAccess($relict);
                         $relict_gedcom = $this->removeLinks($relict->gedcom(), $linker->xref());
                         $relict->updateRecord($relict_gedcom, false);
                         /* I18N: %s are names of records, such as sources, repositories or individuals */

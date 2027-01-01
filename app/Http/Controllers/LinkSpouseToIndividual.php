@@ -48,7 +48,7 @@ final class LinkSpouseToIndividual
 
     public function get(Tree $tree, Individual $individual): ResponseInterface
     {
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         // Create a dummy family record, so we can create new/empty facts.
         $dummy = Registry::familyFactory()->new('', '0 @@ FAM', null, $tree);
@@ -81,7 +81,7 @@ final class LinkSpouseToIndividual
 
     public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         $levels = Validator::parsedBody($request)->list('flevels');
         $tags   = Validator::parsedBody($request)->list('ftags');
@@ -90,7 +90,7 @@ final class LinkSpouseToIndividual
         // Create the new family
         $spid   = Validator::parsedBody($request)->string('spid');
         $spouse = Registry::individualFactory()->make($spid, $tree);
-        $spouse = Auth::checkIndividualAccess($spouse, true);
+        Auth::checkEditAccess($spouse);
 
         if ($individual->sex() === Sex::Male) {
             $gedcom = "0 @@ FAM\n1 HUSB @" . $individual->xref() . "@\n1 WIFE @" . $spouse->xref() . '@';

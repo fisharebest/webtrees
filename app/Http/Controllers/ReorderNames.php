@@ -40,7 +40,8 @@ final class ReorderNames
 
     public function get(Tree $tree, Individual $individual): ResponseInterface
     {
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
+
         $title      = $individual->fullName() . ' — ' . I18N::translate('Re-order names');
 
         return $this->viewResponse('edit/reorder-names', [
@@ -54,7 +55,7 @@ final class ReorderNames
     {
         $order = Validator::parsedBody($request)->list('order');
 
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         $fake_facts = ['0 @' . $individual->xref() . '@ INDI'];
         $sort_facts = [];

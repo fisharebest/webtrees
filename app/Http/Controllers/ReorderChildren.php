@@ -40,7 +40,8 @@ final class ReorderChildren
 
     public function get(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
+
         $url    = Validator::queryParams($request)->isLocalUrl()->string('url', $family->url());
 
         $title = $family->fullName() . ' — ' . I18N::translate('Re-order children');
@@ -55,7 +56,7 @@ final class ReorderChildren
 
     public function post(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
 
         $order = Validator::parsedBody($request)->list('order');
         $url   = Validator::parsedBody($request)->isLocalUrl()->string('url', $family->url());

@@ -176,263 +176,45 @@ class Auth
         }
     }
 
-    public static function checkFamilyAccess(Family|null $family, bool $edit = false): Family
+    /**
+     * @phpstan-assert !null $record
+     * @phpstan-assert true $record->canShow()
+     * @phpstan-assert true $record->canEdit()
+     */
+    public static function checkEditAccess(GedcomRecord|null $record): void
     {
-        if ($family === null) {
-            throw new HttpNotFoundException(I18N::translate('This family does not exist.'));
+        self::checkRecordAccess($record);
+
+        if (!$record->canEdit()) {
+            throw new HttpForbiddenException(I18N::translate('This record is locked.'));
         }
 
-        if (!$family->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This family is private.')));
-        }
-
-        if ($edit) {
-            if (!$family->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $family->lock();
-        }
-
-        return $family;
-    }
-
-    public static function checkHeaderAccess(Header|null $header, bool $edit = false): Header
-    {
-        if ($header === null) {
-            throw new HttpNotFoundException(I18N::translate('This record does not exist.'));
-        }
-
-        if (!$header->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This record is private.')));
-        }
-
-        if ($edit) {
-            if (!$header->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $header->lock();
-        }
-
-        return $header;
+        $record->lock();
     }
 
     /**
-     * @param bool $chart For some charts, we can show private records
+     * @phpstan-assert !null $record
+     * @phpstan-assert true $record->canShow()
      */
-    public static function checkIndividualAccess(Individual|null $individual, bool $edit = false, bool $chart = false): Individual
-    {
-        if ($individual === null) {
-            throw new HttpNotFoundException(I18N::translate('This individual does not exist.'));
-        }
-
-        if (!$edit && $chart && $individual->tree()->getPreference('SHOW_PRIVATE_RELATIONSHIPS') === '1') {
-            return $individual;
-        }
-
-        if (!$individual->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This individual is private.')));
-        }
-
-        if ($edit) {
-            if (!$individual->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $individual->lock();
-        }
-
-        return $individual;
-    }
-
-    public static function checkLocationAccess(Location|null $location, bool $edit = false): Location
-    {
-        if ($location === null) {
-            throw new HttpNotFoundException(I18N::translate('This record does not exist.'));
-        }
-
-        if (!$location->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This record is private.')));
-        }
-
-        if ($edit) {
-            if (!$location->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $location->lock();
-        }
-
-        return $location;
-    }
-
-    public static function checkMediaAccess(Media|null $media, bool $edit = false): Media
-    {
-        if ($media === null) {
-            throw new HttpNotFoundException(I18N::translate('This media object does not exist.'));
-        }
-
-        if (!$media->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This media object is private.')));
-        }
-
-        if ($edit) {
-            if (!$media->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $media->lock();
-        }
-
-        return $media;
-    }
-
-    public static function checkNoteAccess(Note|null $note, bool $edit = false): Note
-    {
-        if ($note === null) {
-            throw new HttpNotFoundException(I18N::translate('This note does not exist.'));
-        }
-
-        if (!$note->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This note is private.')));
-        }
-
-        if ($edit) {
-            if (!$note->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $note->lock();
-        }
-
-        return $note;
-    }
-
-    public static function checkSharedNoteAccess(SharedNote|null $shared_note, bool $edit = false): SharedNote
-    {
-        if ($shared_note === null) {
-            throw new HttpNotFoundException(I18N::translate('This note does not exist.'));
-        }
-
-        if (!$shared_note->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This note is private.')));
-        }
-
-        if ($edit) {
-            if (!$shared_note->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $shared_note->lock();
-        }
-
-        return $shared_note;
-    }
-
-    public static function checkRecordAccess(GedcomRecord|null $record, bool $edit = false): GedcomRecord
+    public static function checkRecordAccess(GedcomRecord|null $record): void
     {
         if ($record === null) {
             throw new HttpNotFoundException(I18N::translate('This record does not exist.'));
         }
 
         if (!$record->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This record is private.')));
+            $message = match (true) {
+                $record instanceof Family     => I18N::translate('This family is private.'),
+                $record instanceof Individual => I18N::translate('This individual is private.'),
+                $record instanceof Media      => I18N::translate('This media object is private.'),
+                $record instanceof Note       => I18N::translate('This note is private.'),
+                $record instanceof Repository => I18N::translate('This repository is private.'),
+                $record instanceof Source     => I18N::translate('This source is private.'),
+                default                       => I18N::translate('This record is private.'),
+            };
+
+            throw new HttpForbiddenException(self::privateRecordMessage($message));
         }
-
-        if ($edit) {
-            if (!$record->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $record->lock();
-        }
-
-        return $record;
-    }
-
-    public static function checkRepositoryAccess(Repository|null $repository, bool $edit = false): Repository
-    {
-        if ($repository === null) {
-            throw new HttpNotFoundException(I18N::translate('This repository does not exist.'));
-        }
-
-        if (!$repository->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This repository is private.')));
-        }
-
-        if ($edit) {
-            if (!$repository->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $repository->lock();
-        }
-
-        return $repository;
-    }
-
-    public static function checkSourceAccess(Source|null $source, bool $edit = false): Source
-    {
-        if ($source === null) {
-            throw new HttpNotFoundException(I18N::translate('This source does not exist.'));
-        }
-
-        if (!$source->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This source is private.')));
-        }
-
-        if ($edit) {
-            if (!$source->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $source->lock();
-        }
-
-        return $source;
-    }
-
-    public static function checkSubmitterAccess(Submitter|null $submitter, bool $edit = false): Submitter
-    {
-        if ($submitter === null) {
-            throw new HttpNotFoundException(I18N::translate('This record does not exist.'));
-        }
-
-        if (!$submitter->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This record is private.')));
-        }
-
-        if ($edit) {
-            if (!$submitter->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $submitter->lock();
-        }
-
-        return $submitter;
-    }
-
-    public static function checkSubmissionAccess(Submission|null $submission, bool $edit = false): Submission
-    {
-        if ($submission === null) {
-            throw new HttpNotFoundException(I18N::translate('This record does not exist.'));
-        }
-
-        if (!$submission->canShow()) {
-            throw new HttpForbiddenException(self::privateRecordMessage(I18N::translate('This record is private.')));
-        }
-
-        if ($edit) {
-            if (!$submission->canEdit()) {
-                throw new HttpForbiddenException(I18N::translate('This record is locked.'));
-            }
-
-            $submission->lock();
-        }
-
-        return $submission;
     }
 
     public static function canEditRawGedcom(Tree $tree, UserInterface $user): bool

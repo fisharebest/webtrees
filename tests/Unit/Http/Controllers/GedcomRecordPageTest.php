@@ -32,9 +32,8 @@ class GedcomRecordPageTest extends TestCase
 {
     public function testIndividualSubclassRedirectsToItsOwnPage(): void
     {
-        $individual = $this->createPartialMock(Individual::class, ['xref', 'canShow', 'url']);
+        $individual = $this->createPartialMock(Individual::class, ['xref', 'url']);
         $individual->method('xref')->willReturn('I1');
-        $individual->method('canShow')->willReturn(true);
         $individual->expects($this->once())->method('url')->willReturn('/tree/demo/individual/I1');
 
         $controller = new GedcomRecordPage(new ClipboardService(), new LinkedRecordService());

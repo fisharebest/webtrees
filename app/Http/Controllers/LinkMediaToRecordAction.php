@@ -33,10 +33,8 @@ final class LinkMediaToRecordAction
     {
         $link = Validator::parsedBody($request)->isXref()->string('link');
 
-        $media = Auth::checkMediaAccess($media);
-
         $record = Registry::gedcomRecordFactory()->make($link, $tree);
-        $record = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
         $record->createFact('1 OBJE @' . $media->xref() . '@', true);
 

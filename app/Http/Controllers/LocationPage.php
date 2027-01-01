@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees\Http\Controllers;
 
 use Fisharebest\Webtrees\Enums\HttpStatusCode;
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Http\ViewResponseTrait;
 use Fisharebest\Webtrees\Location;
 use Fisharebest\Webtrees\Registry;
@@ -47,7 +46,6 @@ final class LocationPage
     {
         $xref     = $request->getAttribute('location');
         $slug     = Validator::attributes($request)->string('slug', '');
-        $location = Auth::checkLocationAccess($location, false);
 
         // Redirect to correct xref/slug
         if ($location->xref() !== $xref || Registry::slugFactory()->make($location) !== $slug) {

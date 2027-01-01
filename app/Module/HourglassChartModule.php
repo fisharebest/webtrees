@@ -120,8 +120,6 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
-        $individual  = Auth::checkIndividualAccess($individual, false, true);
-
         if ($ajax) {
             $this->layout = 'layouts/ajax';
 
@@ -159,7 +157,7 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
         $tree   = Validator::attributes($request)->tree();
         $xref   = Validator::queryParams($request)->isXref()->string('xref');
         $family = Registry::familyFactory()->make($xref, $tree);
-        $family = Auth::checkFamilyAccess($family);
+        Auth::checkRecordAccess($family);
 
         return response(view('modules/hourglass-chart/parents', [
             'family'      => $family,
@@ -176,7 +174,7 @@ class HourglassChartModule extends AbstractModule implements ModuleChartInterfac
         $xref       = Validator::queryParams($request)->isXref()->string('xref');
         $spouses    = Validator::queryParams($request)->boolean('spouses', false);
         $individual = Registry::individualFactory()->make($xref, $tree);
-        $individual = Auth::checkIndividualAccess($individual, false, true);
+        Auth::checkRecordAccess($individual);
 
         $children = $individual->spouseFamilies()->map(static fn (Family $family): Collection => $family->children())->flatten();
 

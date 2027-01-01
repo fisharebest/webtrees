@@ -45,7 +45,7 @@ final class AddChildToIndividual
 
     public function get(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         // Name facts.
         $surname_tradition = Registry::surnameTraditionFactory()
@@ -75,7 +75,7 @@ final class AddChildToIndividual
 
     public function post(ServerRequestInterface $request, Tree $tree, Individual $individual): ResponseInterface
     {
-        $individual = Auth::checkIndividualAccess($individual, true);
+        Auth::checkEditAccess($individual);
 
         $levels = Validator::parsedBody($request)->list('ilevels');
         $tags   = Validator::parsedBody($request)->list('itags');

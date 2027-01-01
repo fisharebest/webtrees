@@ -50,7 +50,7 @@ final class EditFact
     {
         $fact_id = Validator::attributes($request)->string('fact_id');
 
-        $record = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
         // Find the fact to edit
         $fact = $record->facts()->first(fn (Fact $fact): bool => $fact->id() === $fact_id && $fact->canEdit());
@@ -78,7 +78,7 @@ final class EditFact
     {
         $fact_id = Validator::attributes($request)->string('fact_id');
 
-        $record = Auth::checkRecordAccess($record, true);
+        Auth::checkEditAccess($record);
 
         $keep_chan = Validator::parsedBody($request)->boolean('keep_chan', false);
         $levels    = Validator::parsedBody($request)->list('levels');

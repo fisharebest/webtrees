@@ -111,8 +111,6 @@ class CompactTreeChartModule extends AbstractModule implements ModuleChartInterf
 
         Auth::checkComponentAccess($this, ModuleChartInterface::class, $tree, $user);
 
-        $individual = Auth::checkIndividualAccess($individual, false, true);
-
         if ($ajax) {
             $this->layout = 'layouts/ajax';
 

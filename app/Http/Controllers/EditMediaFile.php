@@ -23,8 +23,6 @@ use Fisharebest\Webtrees\Enums\HttpStatusCode;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\Html;
-use Fisharebest\Webtrees\Http\Exceptions\HttpForbiddenException;
-use Fisharebest\Webtrees\Http\Exceptions\HttpNotFoundException;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\MediaFile;
@@ -57,15 +55,6 @@ final class EditMediaFile
     {
         $fact_id = Validator::attributes($request)->string('fact_id');
 
-        try {
-            $media = Auth::checkMediaAccess($media);
-        } catch (HttpNotFoundException | HttpForbiddenException $ex) {
-            return response(view('modals/error', [
-                'title' => I18N::translate('Edit a media file'),
-                'error' => $ex->getMessage(),
-            ]), HttpStatusCode::Forbidden);
-        }
-
         foreach ($media->mediaFiles() as $media_file) {
             if ($media_file->factId() === $fact_id) {
                 $media_types = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->values();
@@ -86,13 +75,14 @@ final class EditMediaFile
 
     public function post(ServerRequestInterface $request, Tree $tree, Media $media): ResponseInterface
     {
+        Auth::checkEditAccess($media);
+
         $fact_id  = Validator::attributes($request)->string('fact_id');
         $folder   = Validator::parsedBody($request)->string('folder');
         $new_file = Validator::parsedBody($request)->string('new_file');
         $remote   = Validator::parsedBody($request)->string('remote');
         $title    = Validator::parsedBody($request)->string('title');
         $type     = Validator::parsedBody($request)->string('type');
-        $media    = Auth::checkMediaAccess($media, true);
 
         $type  = Registry::elementFactory()->make('OBJE:FILE:FORM:TYPE')->canonical($type);
         $title = Registry::elementFactory()->make('OBJE:FILE:TITL')->canonical($title);

@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Module;
 
-use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\Date\GregorianDate;
 use Fisharebest\Webtrees\Enums\DateType;
 use Fisharebest\Webtrees\Fact;
@@ -110,7 +109,6 @@ class ShareAnniversaryModule extends AbstractModule implements ModuleShareInterf
     public function get(ServerRequestInterface $request, Tree $tree, GedcomRecord $record): ResponseInterface
     {
         $fact_id = Validator::attributes($request)->string('fact_id');
-        $record  = Auth::checkRecordAccess($record);
 
         $fact = $record->facts()->first(fn (Fact $fact): bool => $fact->id() === $fact_id);
 

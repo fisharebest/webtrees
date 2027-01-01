@@ -49,7 +49,7 @@ final class AddChildToFamily
 
     public function get(ServerRequestInterface $request, Tree $tree, Family $family, Sex $sex): ResponseInterface
     {
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
 
         // Name facts.
         $surname_tradition = Registry::surnameTraditionFactory()
@@ -79,7 +79,7 @@ final class AddChildToFamily
 
     public function post(ServerRequestInterface $request, Tree $tree, Family $family): ResponseInterface
     {
-        $family = Auth::checkFamilyAccess($family, true);
+        Auth::checkEditAccess($family);
 
         $levels = Validator::parsedBody($request)->list('ilevels');
         $tags   = Validator::parsedBody($request)->list('itags');
