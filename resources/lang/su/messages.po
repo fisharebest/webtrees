@@ -725,7 +725,7 @@ msgstr "Tos aya versi enggal tina sistem webtrees."
 
 #: app/Http/Controllers/PasswordRequest.php
 #, php-format
-msgid "A password reset link has been sent to \"%s\"."
+msgid "A password reset link has been sent to “%s”."
 msgstr ""
 
 #. I18N: Description of the “Journal” module
@@ -2793,7 +2793,7 @@ msgid "Change family members"
 msgstr ""
 
 #: app/Http/Controllers/TreePageEdit.php
-msgid "Change the \"Home page\" blocks"
+msgid "Change the “Home page” blocks"
 msgstr ""
 
 #: app/Http/Controllers/UserPageEdit.php
@@ -5347,7 +5347,7 @@ msgstr "Nami file dina server"
 
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
-msgid "Filenames are not allowed to contain the character \"%s\"."
+msgid "Filenames are not allowed to contain the character “%s”."
 msgstr ""
 
 #: app/Services/MediaFileService.php
@@ -5357,7 +5357,7 @@ msgstr "Nami file teu diwenangkeun pikeun ngamuat aksara “%s”."
 
 #: app/Http/Controllers/UploadMedia.php
 #, php-format
-msgid "Filenames are not allowed to have the extension \"%s\"."
+msgid "Filenames are not allowed to have the extension “%s”."
 msgstr ""
 
 #: app/Services/MediaFileService.php
@@ -11908,12 +11908,12 @@ msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
-msgid "The family tree \"%s\" already exists."
+msgid "The family tree “%s” already exists."
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
-msgid "The family tree \"%s\" has been created."
+msgid "The family tree “%s” has been created."
 msgstr ""
 
 #. I18N: %s is a filename
@@ -12134,13 +12134,13 @@ msgstr ""
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
-msgid "The module \"%s\" has been disabled."
+msgid "The module “%s” has been disabled."
 msgstr ""
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
-msgid "The module \"%s\" has been enabled."
+msgid "The module “%s” has been enabled."
 msgstr ""
 
 #: app/Module/ChartsBlockModule.php
