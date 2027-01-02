@@ -1361,3 +1361,10 @@ a > .wt-icon-arrow-up:hover {
 .col-form-label {
     font-weight: bold;
 }
+
+/* Bootstrap makes an inline side panel transparent */
+@media (min-width: 768px) {
+    .wt-header-content > .wt-primary-navigation.offcanvas-md {
+        background-color: var(--bs-body-bg) !important;
+    }
+}

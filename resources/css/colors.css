@@ -527,3 +527,10 @@ a > .wt-icon-arrow-up:hover {
 .icon-user_add {
     content: url(colors/images/user_add.png);
 }
+
+/* Smaller menu images in the side panel */
+@media (max-width: 767.98px) {
+    .wt-header-content .offcanvas-md .nav .nav-link::before {
+        zoom: 0.6;
+    }
+}
