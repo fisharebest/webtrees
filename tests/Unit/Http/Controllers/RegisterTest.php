@@ -33,6 +33,7 @@ use Fisharebest\Webtrees\Services\EmailService;
 use Fisharebest\Webtrees\Services\GedcomImportService;
 use Fisharebest\Webtrees\Services\MessageService;
 use Fisharebest\Webtrees\Services\RateLimitService;
+use Fisharebest\Webtrees\Services\RegistrationService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\Site;
@@ -43,6 +44,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use function view;
 
 #[CoversClass(Register::class)]
+#[CoversClass(RegistrationService::class)]
 class RegisterTest extends TestCase
 {
     public function testInvalidEmailStopsRegistration(): void
@@ -53,7 +55,7 @@ class RegisterTest extends TestCase
         $captcha_service->method('isRobot')->willReturn(false);
         $clock        = new SystemClock();
         $user_service = new UserService($clock);
-        $controller   = new Register($captcha_service, new EmailService(), new RateLimitService($clock), $user_service);
+        $controller   = new Register($captcha_service, new RateLimitService($clock), new RegistrationService(new EmailService(), $user_service));
         $request      = self::createRequest('POST', [], [
             'comments' => 'Please register me',
             'email'    => 'not-an-email',
@@ -98,9 +100,8 @@ class RegisterTest extends TestCase
 
         $controller = new Register(
             $captcha_service,
-            $email_service,
             new RateLimitService($clock),
-            $user_service,
+            new RegistrationService($email_service, $user_service),
         );
 
         $request = self::createRequest(
