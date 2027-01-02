@@ -12,12 +12,14 @@ use Fisharebest\Webtrees\Http\Controllers\ReorderMedia;
 use Fisharebest\Webtrees\Http\Controllers\ReorderNames;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Menu;
 use Fisharebest\Collection\Collection;
 
 /**
  * @var bool               $can_edit_raw
  * @var bool               $can_upload_media
  * @var Collection<Fact>   $clipboard_facts
+ * @var Collection<Menu>   $module_menu_items
  * @var Individual         $record
  * @var Collection<string> $shares
  */
@@ -128,6 +130,22 @@ use Fisharebest\Collection\Collection;
                 <?= view('icons/edit') ?>
                 <?= I18N::translate('Edit the raw GEDCOM') ?>
             </a>
+        <?php endif ?>
+
+        <?php if ($module_menu_items->isNotEmpty()) : ?>
+            <div class="dropdown-divider"></div>
+
+            <?php foreach ($module_menu_items as $menu) : ?>
+                <a
+                    class="dropdown-item <?= e($menu->getClass()) ?>"
+                    href="<?= e($menu->getLink()) ?>"
+                    <?php foreach ($menu->getAttrs() as $key => $value) : ?>
+                        <?= e($key) ?>="<?= e($value) ?>"
+                    <?php endforeach ?>
+                >
+                    <?= $menu->getLabel() ?>
+                </a>
+            <?php endforeach ?>
         <?php endif ?>
     </div>
 </div>

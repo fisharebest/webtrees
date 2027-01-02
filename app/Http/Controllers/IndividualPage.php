@@ -30,6 +30,8 @@ use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Media;
 use Fisharebest\Webtrees\MediaFile;
+use Fisharebest\Webtrees\Menu;
+use Fisharebest\Webtrees\Module\ModuleIndividualMenuInterface;
 use Fisharebest\Webtrees\Module\ModuleShareInterface;
 use Fisharebest\Webtrees\Module\ModuleSidebarInterface;
 use Fisharebest\Webtrees\Module\ModuleTabInterface;
@@ -102,22 +104,29 @@ final class IndividualPage
             ->map(fn (ModuleShareInterface $module) => $module->share($individual))
             ->filter(static fn (string $share): bool => $share !== '');
 
+        $module_menu_items = $this->module_service
+            ->findByInterface(ModuleIndividualMenuInterface::class, false, true)
+            ->map(static fn (ModuleIndividualMenuInterface $module): array => $module->individualMenuItems($individual))
+            ->flatten(1)
+            ->filterInstanceOf(Menu::class);
+
         return $this->viewResponse('individual-page', [
-            'age'              => $this->ageString($individual),
-            'can_edit_raw'     => Auth::canEditRawGedcom($tree, $this->user),
-            'can_upload_media' => Auth::canUploadMedia($tree, $this->user),
-            'clipboard_facts'  => $this->clipboard_service->pastableFacts($individual),
-            'individual_media' => $individual_media,
-            'meta_description' => $this->metaDescription($individual),
-            'meta_robots'      => 'index,follow',
-            'record'           => $individual,
-            'shares'           => $shares,
-            'sidebars'         => $this->getSidebars($individual),
-            'tabs'             => $this->getTabs($individual),
-            'significant'      => $this->significant($individual),
-            'title'            => $individual->fullName() . ' ' . $individual->lifespan(),
-            'tree'             => $tree,
-            'users'            => $users,
+            'age'               => $this->ageString($individual),
+            'can_edit_raw'      => Auth::canEditRawGedcom($tree, $this->user),
+            'can_upload_media'  => Auth::canUploadMedia($tree, $this->user),
+            'clipboard_facts'   => $this->clipboard_service->pastableFacts($individual),
+            'individual_media'  => $individual_media,
+            'meta_description'  => $this->metaDescription($individual),
+            'meta_robots'       => 'index,follow',
+            'module_menu_items' => $module_menu_items,
+            'record'            => $individual,
+            'shares'            => $shares,
+            'sidebars'          => $this->getSidebars($individual),
+            'tabs'              => $this->getTabs($individual),
+            'significant'       => $this->significant($individual),
+            'title'             => $individual->fullName() . ' ' . $individual->lifespan(),
+            'tree'              => $tree,
+            'users'             => $users,
         ])->withHeader('Link', '<' . $individual->url() . '>; rel="canonical"');
     }
 

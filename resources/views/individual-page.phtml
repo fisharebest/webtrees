@@ -6,6 +6,7 @@ use Fisharebest\Webtrees\Fact;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
 use Fisharebest\Webtrees\Media;
+use Fisharebest\Webtrees\Menu;
 use Fisharebest\Webtrees\Module\ModuleSidebarInterface;
 use Fisharebest\Webtrees\Module\ModuleTabInterface;
 use Fisharebest\Webtrees\Tree;
@@ -18,6 +19,7 @@ use Fisharebest\Collection\Collection;
  * @var bool                               $can_upload_media
  * @var Collection<Fact>                   $clipboard_facts
  * @var Collection<Media>                  $individual_media
+ * @var Collection<Menu>                   $module_menu_items
  * @var Individual                         $record
  * @var Collection<string>                 $shares
  * @var Collection<ModuleSidebarInterface> $sidebars
@@ -35,7 +37,7 @@ use Fisharebest\Collection\Collection;
     </h2>
 
     <?php if ($record->canEdit()) : ?>
-        <?= view('individual-page-menu', ['can_edit_raw' => $can_edit_raw, 'can_upload_media' => $can_upload_media, 'clipboard_facts' => $clipboard_facts, 'record' => $record, 'shares' => $shares]) ?>
+        <?= view('individual-page-menu', ['can_edit_raw' => $can_edit_raw, 'can_upload_media' => $can_upload_media, 'clipboard_facts' => $clipboard_facts, 'module_menu_items' => $module_menu_items, 'record' => $record, 'shares' => $shares]) ?>
     <?php endif ?>
 </div>
 
