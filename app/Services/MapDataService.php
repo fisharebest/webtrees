@@ -75,19 +75,26 @@ class MapDataService
     /**
      * Which trees use a particular location?
      *
+     * @param list<string> $tree_names Only places in these family trees; all family trees if empty
+     *
      * @return array<list<object{p_place:string,tree_name:string,tree_title:string,p_id:int}>>
      */
-    public function activePlaces(PlaceLocation $location): array
+    public function activePlaces(PlaceLocation $location, array $tree_names = []): array
     {
         $parents  = $this->placeIdsForLocation($location);
         $children = [];
 
-        $rows = new Collection(DB::query()
+        $query = DB::query()
             ->select('p_place', 'gedcom_name AS tree_name', 'title AS tree_title', 'p_id')
             ->from('places')
             ->join('gedcom', ['gedcom_id' => 'p_file'])
-            ->whereIn('p_parent_id', $parents)
-            ->get());
+            ->whereIn('p_parent_id', $parents);
+
+        if ($tree_names !== []) {
+            $query = $query->whereIn('gedcom_name', $tree_names);
+        }
+
+        $rows = new Collection($query->get());
 
         $rows = $rows->map(static fn (object $row): object => (object) [
             'p_place'    => $row->p_place,

@@ -28,6 +28,7 @@ use Fisharebest\Webtrees\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 use function array_column;
+use function array_keys;
 
 #[CoversClass(MapDataService::class)]
 class MapDataServiceTest extends TestCase
@@ -110,6 +111,32 @@ class MapDataServiceTest extends TestCase
         self::assertSame(['first', 'second'], array_column($places['hamlet'], 'tree_name'));
         self::assertSame(['First tree', 'Second tree'], array_column($places['hamlet'], 'tree_title'));
         self::assertSame([], $service->activePlaces(new PlaceLocation('Missing, Country')));
+    }
+
+    public function testActivePlacesOnlyInSelectedTrees(): void
+    {
+        self::createDatabase();
+
+        $tree_service = new TreeService(new GedcomImportService());
+        $first_tree = $tree_service->create('first', 'First tree');
+        $second_tree = $tree_service->create('second', 'Second tree');
+
+        foreach (['Village' => $first_tree, 'Town' => $second_tree] as $place => $tree) {
+            $country_id = DB::query(table: 'places')->insertGetId(
+                values: ['p_place' => 'Country', 'p_parent_id' => 0, 'p_file' => $tree->id()],
+                id_column: 'p_id',
+            );
+            DB::query(table: 'places')->insert(values: [
+                'p_place' => $place, 'p_parent_id' => $country_id, 'p_file' => $tree->id(),
+            ]);
+        }
+
+        $service = new MapDataService();
+        $country = new PlaceLocation('Country');
+        self::assertEqualsCanonicalizing(['town', 'village'], array_keys($service->activePlaces($country)));
+        self::assertSame(['village'], array_keys($service->activePlaces($country, ['first'])));
+        self::assertSame(['town'], array_keys($service->activePlaces($country, ['second'])));
+        self::assertSame([], $service->activePlaces($country, ['missing']));
     }
 
     public function testImportMissingLocationsOnlyAddsMissingHierarchy(): void

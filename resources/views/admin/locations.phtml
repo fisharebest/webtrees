@@ -29,6 +29,7 @@ use Fisharebest\Collection\Collection;
  *     child_count:int,
  *     no_coord:int}> $placelist
  * @var PlaceHierarchyListModule|null                                                   $list_module
+ * @var list<string>                                                                    $selected_trees
  * @var string                                                                          $title
  */
 
@@ -44,6 +45,28 @@ use Fisharebest\Collection\Collection;
         <?= I18N::translate('Hide unused locations') ?>
     </label>
 </p>
+
+<?php if (count($all_trees) > 1) : ?>
+    <form method="post" action="<?= e(route(MapDataList::class, ['parent_id' => $parent_id])) ?>" class="mb-3">
+        <fieldset>
+            <legend class="form-label fs-6"><?= I18N::translate('Family trees') ?></legend>
+            <?php foreach ($all_trees as $tree_name => $tree) : ?>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="trees[]" id="map-data-tree-<?= $tree->id() ?>" value="<?= e((string) $tree_name) ?>" <?= in_array((string) $tree_name, $selected_trees, true) ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="map-data-tree-<?= $tree->id() ?>">
+                        <?= e($tree->title()) ?>
+                    </label>
+                </div>
+            <?php endforeach ?>
+
+            <button type="submit" class="btn btn-secondary btn-sm">
+                <?= I18N::translate('Filter') ?>
+            </button>
+        </fieldset>
+
+        <?= csrf_field() ?>
+    </form>
+<?php endif ?>
 
 <table class="table table-bordered table-striped table-sm table-hover wt-table-locations">
     <thead class="thead-dark">
