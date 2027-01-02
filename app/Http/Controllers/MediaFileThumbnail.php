@@ -87,10 +87,18 @@ final class MediaFileThumbnail
                 }
 
                 $image_factory = Registry::imageFactory();
-                $operation     = ImageOperation::from($params['fit']);
+                $operation     = ImageOperation::tryFrom((string) ($params['fit'] ?? ''));
 
-                $width         = (int) $params['w'];
-                $height        = (int) $params['h'];
+                if ($operation === null) {
+                    throw new ImageException(
+                        status_code: HttpStatusCode::BadRequest,
+                        filename: $media_file->filename(),
+                        error: 'Bad parameters',
+                    );
+                }
+
+                $width         = (int) ($params['w'] ?? 0);
+                $height        = (int) ($params['h'] ?? 0);
                 $add_watermark = Auth::needsWatermark($media_file->media()->tree(), $this->user);
                 $path          = $media_file->filename();
                 $filesystem    = $media_file->media()->tree()->mediaFilesystem();
