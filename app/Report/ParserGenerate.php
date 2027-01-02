@@ -539,6 +539,8 @@ final class ParserGenerate extends AbstractParser
             $border_color,
             $text_color,
         );
+        $this->current_element->keep_with_next = (bool) ($attrs['keepwithnext'] ?? false);
+        $this->current_element->splittable = (bool) ($attrs['splittable'] ?? false);
     }
 
     private function parseCellAlign(string $value): CellAlign
@@ -781,6 +783,7 @@ final class ParserGenerate extends AbstractParser
             $padding,
             $reset_height,
         );
+        $this->current_container->discard_at_page_break = (bool) ($attrs['discardatpagebreak'] ?? false);
     }
 
     private function textBoxEndHandler(): void

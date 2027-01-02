@@ -230,8 +230,8 @@ class AhnentafelReportModuleTest extends TestCase
         (new ParserGenerate($xml, $renderer, $vars, $tree, Webtrees::NAME, Registry::timestampFactory()->fromEpoch(0)))->process();
         $html = $renderer->output();
 
-        // The Sources section header exists
-        self::assertStringContainsString('<span class="subheader">Sources</span>', $html);
+        // A cell renders its style on the block itself, a text run on a span.
+        self::assertMatchesRegularExpression('~<(div|span) class="[^"]*\bsubheader\b[^"]*"[^>]*>Sources</\1>~', $html);
 
         // Footnote references appear inline (superscript links)
         $footnote_ref_count = preg_match_all('~<sup>~', $html);

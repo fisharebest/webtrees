@@ -1035,6 +1035,122 @@ class LayoutEngineTest extends TestCase
         self::assertEqualsWithDelta(720.0, $blocks[0]->width, 0.01);
     }
 
+    private function narrativeCell(string $text, float $height): Cell
+    {
+        $cell = new Cell(
+            width: 0.0,
+            height: $height,
+            border: '',
+            align: CellAlign::Left,
+            background_color: '',
+            style: $this->makeStyle(),
+            newline: CellNewline::NextLine,
+            top: Element::CURRENT_POSITION,
+            left: Element::CURRENT_POSITION,
+            border_color: '',
+            text_color: '',
+        );
+        $cell->addText($text);
+
+        return $cell;
+    }
+
+    public function testGenerationHeadingMovesWithBothColumnsOfFirstEntry(): void
+    {
+        $heading = $this->narrativeCell('Generation 2', 20.0);
+        $heading->keep_with_next = true;
+        $elements = [$this->narrativeCell('Previous generation', 55.0), $heading];
+
+        foreach (['2.', 'First person'] as $index => $label) {
+            $box = new TextBox(
+                width: $index === 0 ? 25.0 : 0.0,
+                height: $index === 0 ? 20.0 : 40.0,
+                border: false,
+                background_color: '',
+                newline: $index === 1,
+                left: Element::CURRENT_POSITION,
+                top: Element::CURRENT_POSITION,
+                check_page_break: false,
+                padding: true,
+                reset_height: false,
+            );
+            $text = new Text($this->makeStyle(), '', 0.0);
+            $text->addText($label);
+            $box->addElement($text);
+            $elements[] = $box;
+        }
+
+        $blocks = $this->createEngine(page_height: 172.0)->layout($elements);
+        $content = array_filter($blocks, fn (LayoutBlock $block): bool => $block->data instanceof TextCellData || $block->data instanceof TextFlowData);
+        self::assertSame([0, 1, 1, 1], array_column($content, 'page'));
+    }
+
+    public function testTrailingSpacerDoesNotCreateAnEmptyPage(): void
+    {
+        $spacer = new TextBox(
+            width: 0.0,
+            height: 10.0,
+            border: false,
+            background_color: '',
+            newline: true,
+            left: Element::CURRENT_POSITION,
+            top: Element::CURRENT_POSITION,
+            check_page_break: false,
+            padding: false,
+            reset_height: false,
+        );
+        $engine = $this->createEngine(page_height: 172.0);
+        $body = $this->narrativeCell('Last person', 95.0);
+        $following = $this->narrativeCell('Next person', 20.0);
+        $normal = $engine->layout([$body, $spacer, $following]);
+        self::assertSame(1, $normal[2]->page);
+        self::assertEqualsWithDelta(10.0, $normal[2]->y, 0.01);
+
+        $spacer->discard_at_page_break = true;
+        self::assertCount(1, $engine->layout([$body, $spacer]));
+        $collapsed = $engine->layout([$body, $spacer, $following]);
+        self::assertSame([0, 0, 1], array_column($collapsed, 'page'));
+        self::assertEqualsWithDelta(0.0, $collapsed[2]->y, 0.01);
+    }
+
+    public function testSourcesHeadingRequiresACitation(): void
+    {
+        $heading = $this->narrativeCell('Sources', 20.0);
+        $heading->keep_with_next = true;
+
+        self::assertSame([], $this->createEngine()->layout([$heading, new FootnoteTextsElement()]));
+    }
+
+    public function testSourcesHeadingStaysWithFirstCitation(): void
+    {
+        $heading = $this->narrativeCell('Sources', 20.0);
+        $heading->keep_with_next = true;
+        $reference = new Footnote($this->makeStyle());
+        $reference->addText('Register');
+
+        foreach ([40 => 0, 75 => 1] as $height => $expected_page) {
+            $blocks = $this->createEngine(page_height: 172.0)->layout([
+                $reference, $this->narrativeCell('Body', (float) $height), $heading, new FootnoteTextsElement(),
+            ]);
+            $content = array_filter($blocks, fn (LayoutBlock $block): bool => $block->data instanceof TextCellData || $block->data instanceof FootnoteBodyData);
+            self::assertSame([0, $expected_page, $expected_page], array_column($content, 'page'));
+        }
+    }
+
+    public function testNoteCanStartInRemainingSpaceWithoutLeavingASingleLine(): void
+    {
+        $note = $this->narrativeCell("one<br>two<br>three<br>four<br>five", 12.0);
+        $note->splittable = true;
+        $blocks = $this->createEngine(page_height: 172.0)->layout([$this->narrativeCell('Body', 44.0), $note]);
+        $cells = array_values(array_filter($blocks, fn (LayoutBlock $block): bool => $block->data instanceof TextCellData));
+
+        self::assertSame([0, 0, 1], array_column($cells, 'page'));
+        self::assertInstanceOf(TextCellData::class, $cells[1]->data);
+        self::assertInstanceOf(TextCellData::class, $cells[2]->data);
+        self::assertSame("one\ntwo\nthree", $cells[1]->data->text);
+        self::assertSame("four\nfive", $cells[2]->data->text);
+    }
+
     public function testFootnoteBodiesFlowAfterHeadingInPagedMode(): void
     {
         $engine = $this->createEngine();

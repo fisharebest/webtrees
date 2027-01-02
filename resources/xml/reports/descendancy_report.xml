@@ -49,7 +49,7 @@
         </RepeatTag>
         <if condition="$showPerson=='T'">
           <if condition="$generation!=@generation">
-            <Cell align="center" height="20" newline="1" style="subheader">
+            <Cell keepwithnext="1" align="center" height="20" newline="1" style="subheader">
               <var var="I18N::translate('Generation ')"/>
               <Generation/>
             </Cell>
@@ -650,18 +650,15 @@
             </Gedcom>
           </RepeatTag>
           <SetVar name="personNumber" value="$personNumber + 1"/>
-          <TextBox height="10" newline="1" padding="0"/>
+          <TextBox height="10" newline="1" padding="0" discardatpagebreak="1"/>
         </if>
       </Relatives>
       <!-- if the sources were on, print the source citations as footnotes -->
       <if condition="$source_exist==1">
-        <NewPage/>
-        <TextBox newline="1">
-          <Text style="subheader">
-            <var var="I18N::translate('Sources')"/>
-          </Text>
-          <FootnoteTexts/>
-        </TextBox>
+        <Cell height="20" newline="1" style="subheader" keepwithnext="1">
+          <var var="I18N::translate('Sources')"/>
+        </Cell>
+        <FootnoteTexts/>
       </if>
     </Body>
     <Footer>

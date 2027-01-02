@@ -21,6 +21,9 @@ namespace Fisharebest\Webtrees\Report;
 
 final class Cell extends Element
 {
+    public bool $keep_with_next = false;
+    public bool $splittable = false;
+
     public function __construct(
         public readonly float $width, // 0 uses available space to the right margin
         public readonly float $height,
