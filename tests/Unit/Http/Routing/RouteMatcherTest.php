@@ -83,6 +83,17 @@ class RouteMatcherTest extends TestCase
         self::assertSame(['tree' => 'demo', 'xref' => 'I001'], $result->attributes);
     }
 
+    public function testLiteralDotIsNotAWildcard(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add('/sitemap.xml', self::class);
+
+        $matcher = $this->createRouteMatcher($routes);
+
+        self::assertTrue($matcher->match('/sitemap.xml')->isSuccess());
+        self::assertFalse($matcher->match('/sitemapXxml')->isSuccess());
+    }
+
     public function testNoMatchReturnsNotFound(): void
     {
         $routes = new RouteCollection();
