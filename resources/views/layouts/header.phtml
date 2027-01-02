@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+use Fisharebest\Webtrees\Http\Controllers\SearchQuickAction;
+use Fisharebest\Webtrees\I18N;
+use Fisharebest\Webtrees\Module\ModuleThemeInterface;
+use Fisharebest\Webtrees\Tree;
+
+/**
+ * The page header. On small screens, the menus move into side panels.
+ *
+ * - below md: the genealogy menu opens from the start edge and the search box opens below the header
+ * - below lg: the user menu opens from the end edge
+ *
+ * @var ModuleThemeInterface $theme
+ * @var Tree|null            $tree
+ */
+
+?>
+
+<header class="wt-header-wrapper d-print-none">
+    <div class="container-lg wt-header-container">
+        <div class="row wt-header-content">
+            <div class="wt-accessibility-links position-fixed">
+                <a class="visually-hidden visually-hidden-focusable btn btn-info btn-sm" href="#content">
+                    <?= /* I18N: Skip over the headers and menus, to the main content of the page */
+                    I18N::translate('Skip to content') ?>
+                </a>
+            </div>
+
+            <?php if ($tree !== null) : ?>
+                <button type="button" class="btn wt-header-toggle wt-header-toggle-genealogy d-md-none" data-bs-toggle="offcanvas" data-bs-target="#wt-genealogy-navigation" aria-controls="wt-genealogy-navigation" aria-label="<?= I18N::translate('Genealogy menu') ?>">
+                    <?= view('icons/menu') ?>
+                </button>
+            <?php endif ?>
+
+            <div class="col wt-site-logo"></div>
+
+            <?php if ($tree !== null) : ?>
+                <h1 class="col wt-site-title"><?= e($tree->title()) ?></h1>
+
+                <button type="button" class="btn wt-header-toggle wt-header-toggle-search d-md-none" data-bs-toggle="collapse" data-bs-target="#wt-header-search" aria-controls="wt-header-search" aria-expanded="false" aria-label="<?= I18N::translate('Search') ?>">
+                    <?= view('icons/search') ?>
+                </button>
+
+                <div class="col wt-header-search collapse d-md-block" id="wt-header-search">
+                    <form method="post" action="<?= e(route(SearchQuickAction::class, ['tree' => $tree])) ?>" class="wt-header-search-form" role="search">
+                        <label class="visually-hidden" for="quick-search"><?= I18N::translate('Search') ?></label>
+
+                        <div class="input-group">
+                            <input type="search" class="form-control wt-header-search-field" id="quick-search" name="query" size="15" placeholder="<?= I18N::translate('Search') ?>">
+
+                            <button type="submit" class="btn btn-primary wt-header-search-button" aria-label="<?= I18N::translate('Search') ?>">
+                                <?= view('icons/search') ?>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            <?php endif ?>
+
+            <button type="button" class="btn wt-header-toggle wt-header-toggle-user d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#wt-user-navigation" aria-controls="wt-user-navigation" aria-label="<?= I18N::translate('Menu') ?>">
+                <?= view('icons/user') ?>
+            </button>
+
+            <div class="col wt-secondary-navigation offcanvas-lg offcanvas-end" id="wt-user-navigation" tabindex="-1" aria-label="<?= I18N::translate('Menu') ?>">
+                <div class="offcanvas-header">
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#wt-user-navigation" aria-label="<?= I18N::translate('close') ?>"></button>
+                </div>
+
+                <ul class="nav wt-user-menu">
+                    <?php foreach ($theme->userMenu($tree) as $menu) : ?>
+                        <?= view('components/menu-item', ['menu' => $menu]) ?>
+                    <?php endforeach ?>
+                </ul>
+            </div>
+
+            <?php if ($tree !== null) : ?>
+                <nav class="col wt-primary-navigation offcanvas-md offcanvas-start" id="wt-genealogy-navigation" tabindex="-1" aria-label="<?= I18N::translate('Genealogy menu') ?>">
+                    <div class="offcanvas-header">
+                        <span class="offcanvas-title"><?= e($tree->title()) ?></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#wt-genealogy-navigation" aria-label="<?= I18N::translate('close') ?>"></button>
+                    </div>
+
+                    <ul class="nav wt-genealogy-menu">
+                        <?php foreach ($theme->genealogyMenu($tree) as $menu) : ?>
+                            <?= view('components/menu-item', ['menu' => $menu]) ?>
+                        <?php endforeach ?>
+                    </ul>
+                </nav>
+            <?php endif ?>
+        </div>
+    </div>
+</header>

@@ -230,3 +230,200 @@ a:where(:not(.btn)):is(:hover, :focus-visible),
     animation: spinner-fade-in 0.5s ease-in forwards;
     animation-delay: 1s;
 }
+
+/*
+ * Responsive header.
+ * Below lg, the user menu is a side panel; below md, the genealogy menu is too,
+ * and the search box opens below the header.
+ * The selectors start with .wt-header-content so that they take precedence over the themes.
+ */
+.wt-header-content > .wt-header-toggle {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0.5rem;
+    color: inherit;
+    font-size: 1.25rem;
+    line-height: 1;
+    align-self: center;
+}
+
+.wt-header-content > .wt-header-toggle-genealogy {
+    order: -1;
+}
+
+.wt-header-content > .wt-header-toggle-user {
+    order: 2;
+    margin-inline-start: auto;
+}
+
+@media (max-width: 991.98px) {
+    .wt-header-content > .wt-secondary-navigation.offcanvas-lg {
+        flex: none;
+        width: var(--bs-offcanvas-width);
+        max-width: 85vw;
+        margin: 0;
+        padding: 0 0 1rem;
+        border-width: 0;
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
+        white-space: normal;
+        overflow-y: auto;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .wt-header-content > .wt-primary-navigation.offcanvas-md {
+        flex: none;
+        width: var(--bs-offcanvas-width);
+        max-width: 85vw;
+        margin: 0;
+        padding: 0 0 1rem;
+        border-width: 0;
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
+        overflow-y: auto;
+    }
+
+    .wt-header-content > .wt-site-logo {
+        display: none;
+    }
+
+    .wt-header-content > .wt-site-title {
+        order: 0;
+        flex: 1 1 0;
+        width: auto;
+        margin: 0;
+        padding: 0 0.25rem;
+        overflow: hidden;
+        font-size: 1.25rem;
+        line-height: 2.75rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .wt-header-content > .wt-header-toggle-search {
+        order: 1;
+    }
+
+    .wt-header-content > .wt-header-toggle-user {
+        margin-inline-start: 0;
+    }
+
+    .wt-header-content > .wt-header-search {
+        order: 3;
+        flex: 0 0 100%;
+        width: 100%;
+        max-width: 100%;
+        position: static;
+        margin: 0;
+        padding: 0 0.5rem 0.5rem;
+    }
+}
+
+/* The menus inside a side panel: one column, no theme colours, submenus open in place */
+@media (max-width: 991.98px) {
+    .wt-header-content .offcanvas-lg .nav,
+    .wt-header-content .offcanvas-lg .nav-item,
+    .wt-header-content .offcanvas-lg .nav-link {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        border: 0;
+        background: none;
+        color: var(--bs-body-color);
+        text-align: start;
+    }
+
+    .wt-header-content .offcanvas-lg .nav-link {
+        padding: 0.625rem 1rem;
+    }
+
+    .wt-header-content .offcanvas-lg .nav .nav-item::before,
+    .wt-header-content .offcanvas-lg .nav .nav-item::after {
+        content: none;
+    }
+
+    .wt-header-content .offcanvas-lg .dropdown-toggle::after {
+        display: inline-block;
+        float: inline-end;
+        margin-top: 0.5em;
+    }
+
+    .wt-header-content .offcanvas-lg .dropdown-menu {
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        float: none;
+        margin: 0;
+        padding: 0 0 0.5rem 1.5rem;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: none;
+    }
+
+    .wt-header-content .offcanvas-lg .dropdown-item {
+        padding: 0.5rem 1rem;
+        line-height: 1.5;
+        white-space: normal;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .wt-header-content .offcanvas-md .nav,
+    .wt-header-content .offcanvas-md .nav-item,
+    .wt-header-content .offcanvas-md .nav-link {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        border: 0;
+        background: none;
+        color: var(--bs-body-color);
+        text-align: start;
+    }
+
+    .wt-header-content .offcanvas-md .nav-link {
+        padding: 0.625rem 1rem;
+    }
+
+    .wt-header-content .offcanvas-md .nav .nav-link::before {
+        display: inline-block;
+        margin-inline-end: 0.75rem;
+        vertical-align: middle;
+    }
+
+    .wt-header-content .offcanvas-md .nav .nav-item::before,
+    .wt-header-content .offcanvas-md .nav .nav-item::after {
+        content: none;
+    }
+
+    .wt-header-content .offcanvas-md .dropdown-toggle::after {
+        display: inline-block;
+        float: inline-end;
+        margin-top: 0.5em;
+    }
+
+    .wt-header-content .offcanvas-md .dropdown-menu {
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        float: none;
+        margin: 0;
+        padding: 0 0 0.5rem 2rem;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: none;
+    }
+
+    .wt-header-content .offcanvas-md .dropdown-item {
+        padding: 0.5rem 1rem;
+        line-height: 1.5;
+        white-space: normal;
+    }
+}

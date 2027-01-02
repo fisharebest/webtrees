@@ -1209,3 +1209,10 @@ a > .wt-icon-arrow-up:hover {
 .col-form-label {
     font-weight: bold;
 }
+
+/* Smaller menu images in the side panel */
+@media (max-width: 767.98px) {
+    .wt-header-content .offcanvas-md .nav .nav-link::before {
+        zoom: 0.5;
+    }
+}
