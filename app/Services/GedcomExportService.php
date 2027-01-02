@@ -35,6 +35,7 @@ use Fisharebest\Webtrees\Header;
 use Fisharebest\Webtrees\Http\Controllers\TreePage;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Tree;
+use Fisharebest\Webtrees\Validator;
 use Fisharebest\Webtrees\Webtrees;
 use Fisharebest\Collection\Collection;
 use League\Flysystem\Filesystem;
@@ -50,8 +51,10 @@ use function addcslashes;
 use function date;
 use function explode;
 use function fclose;
+use function file_exists;
 use function fopen;
 use function fwrite;
+use function is_array;
 use function is_string;
 use function parse_ini_file;
 use function pathinfo;
@@ -153,6 +156,22 @@ class GedcomExportService
             ->withBody($stream)
             ->withHeader('content-type', 'application/zip')
             ->withHeader('content-disposition', 'attachment; filename="' . addcslashes($filename, '"') . $extension . '"');
+    }
+
+    /**
+     * The URL of the website, from the current request or, on the command line, from the config file.
+     */
+    private function baseUrl(): string
+    {
+        if (Registry::container()->has(ServerRequestInterface::class)) {
+            $request = Registry::container()->get(ServerRequestInterface::class);
+
+            return Validator::attributes($request)->string('base_url');
+        }
+
+        $config = file_exists(Webtrees::CONFIG_FILE) ? parse_ini_file(Webtrees::CONFIG_FILE) : false;
+
+        return is_array($config) && is_string($config['base_url'] ?? null) ? $config['base_url'] : '';
     }
 
     /**
@@ -320,7 +339,7 @@ class GedcomExportService
         $gedcom .= "\n1 SOUR " . Webtrees::NAME;
         $gedcom .= "\n2 NAME " . Webtrees::NAME;
         $gedcom .= "\n2 VERS " . Webtrees::VERSION;
-        $gedcom .= "\n2 DATA " . parse_ini_file(Webtrees::CONFIG_FILE)['base_url'];
+        $gedcom .= "\n2 DATA " . $this->baseUrl();
 
         if ($last_change !== null) {
             $date = new GregorianDate((int) $last_change);
