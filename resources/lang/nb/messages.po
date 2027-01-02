@@ -5317,20 +5317,12 @@ msgid "Filename on server"
 msgstr "Filnavn på server"
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to contain the character “%s”."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to contain the character “%s”."
 msgstr "Filnavn kan ikke inneholde tegnet «%s»."
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to have the extension “%s”."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to have the extension “%s”."
@@ -11781,9 +11773,10 @@ msgid "The earliest recorded place was %1$s (%2$s)."
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
+#: app/Http/Controllers/TreePreferences.php
 #, php-format
 msgid "The family tree “%s” already exists."
-msgstr ""
+msgstr "Slektstreet «%s» finnes allerede."
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
@@ -11796,11 +11789,6 @@ msgstr ""
 #, php-format
 msgid "The family tree has been exported to “%s”."
 msgstr "Slektstre eksportert til «%s»."
-
-#: app/Http/Controllers/TreePreferences.php
-#, php-format
-msgid "The family tree “%s” already exists."
-msgstr "Slektstreet «%s» finnes allerede."
 
 #. I18N: %s is the name of a family tree
 #: app/Http/Controllers/DeleteTreeAction.php
@@ -12007,20 +11995,16 @@ msgstr "Melding sendt til %s."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
+#: app/Module/ChartsBlockModule.php
 #, php-format
 msgid "The module “%s” has been disabled."
-msgstr ""
+msgstr "Modulen «%s» er deaktivert."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
 msgid "The module “%s” has been enabled."
 msgstr ""
-
-#: app/Module/ChartsBlockModule.php
-#, php-format
-msgid "The module “%s” has been disabled."
-msgstr "Modulen «%s» er deaktivert."
 
 #. I18N: Help text for the “Quick family facts” configuration setting
 #: resources/views/admin/trees-preferences.phtml

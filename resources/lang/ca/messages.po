@@ -5318,20 +5318,12 @@ msgid "Filename on server"
 msgstr "Nom del fitxer al servidor"
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to contain the character “%s”."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to contain the character “%s”."
 msgstr "Els noms d’arxiu no poden contenir el caràcter «%s»."
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to have the extension “%s”."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to have the extension “%s”."
@@ -11772,9 +11764,10 @@ msgid "The earliest recorded place was %1$s (%2$s)."
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
+#: app/Http/Controllers/TreePreferences.php
 #, php-format
 msgid "The family tree “%s” already exists."
-msgstr ""
+msgstr "L'arbre genealògic “%s” ja existeix."
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
@@ -11787,11 +11780,6 @@ msgstr ""
 #, php-format
 msgid "The family tree has been exported to “%s”."
 msgstr "Arbre genealògic exportat a «%s»."
-
-#: app/Http/Controllers/TreePreferences.php
-#, php-format
-msgid "The family tree “%s” already exists."
-msgstr "L'arbre genealògic “%s” ja existeix."
 
 #. I18N: %s is the name of a family tree
 #: app/Http/Controllers/DeleteTreeAction.php
@@ -11998,20 +11986,16 @@ msgstr "S’ha enviat el missatge a %s."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
+#: app/Module/ChartsBlockModule.php
 #, php-format
 msgid "The module “%s” has been disabled."
-msgstr ""
+msgstr "S'ha desactivat el mòdul “%s”."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
 msgid "The module “%s” has been enabled."
 msgstr ""
-
-#: app/Module/ChartsBlockModule.php
-#, php-format
-msgid "The module “%s” has been disabled."
-msgstr "S'ha desactivat el mòdul “%s”."
 
 #. I18N: Help text for the “Quick family facts” configuration setting
 #: resources/views/admin/trees-preferences.phtml

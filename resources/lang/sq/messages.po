@@ -5701,20 +5701,12 @@ msgid "Filename on server"
 msgstr "Emri i fajlit në server"
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to contain the character “%s”."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to contain the character “%s”."
 msgstr "Emrat e fajlit nuk lejohen të përbëjnë karakterin “%s”."
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to have the extension “%s”."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to have the extension “%s”."
@@ -12662,10 +12654,12 @@ msgstr ""
 msgid "The earliest recorded place was %1$s (%2$s)."
 msgstr ""
 
+# I18N: %s is the name of a family tree
 #: app/Http/Controllers/CreateTree.php
+#: app/Http/Controllers/TreePreferences.php
 #, php-format
 msgid "The family tree “%s” already exists."
-msgstr ""
+msgstr "Trungu familjar “%s” tashmë ekziston."
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
@@ -12679,12 +12673,6 @@ msgstr ""
 #, php-format
 msgid "The family tree has been exported to “%s”."
 msgstr "Trungu familjar është eksportuar në “%s”."
-
-# I18N: %s is the name of a family tree
-#: app/Http/Controllers/TreePreferences.php
-#, php-format
-msgid "The family tree “%s” already exists."
-msgstr "Trungu familjar “%s” tashmë ekziston."
 
 # I18N: %s is the name of a family tree
 #. I18N: %s is the name of a family tree
@@ -12901,20 +12889,16 @@ msgstr "Mesazhi u dërgua me sukses te %s."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
+#: app/Module/ChartsBlockModule.php
 #, php-format
 msgid "The module “%s” has been disabled."
-msgstr ""
+msgstr "Moduli “%s” u deaktivizua."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
 msgid "The module “%s” has been enabled."
 msgstr ""
-
-#: app/Module/ChartsBlockModule.php
-#, php-format
-msgid "The module “%s” has been disabled."
-msgstr "Moduli “%s” u deaktivizua."
 
 # I18N: Help text for the “Quick family facts” configuration setting
 #. I18N: Help text for the “Quick family facts” configuration setting

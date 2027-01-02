@@ -5338,20 +5338,12 @@ msgid "Filename on server"
 msgstr "Име датотеке на серверу"
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to contain the character “%s”."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to contain the character “%s”."
 msgstr ""
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to have the extension “%s”."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to have the extension “%s”."
@@ -11824,6 +11816,7 @@ msgid "The earliest recorded place was %1$s (%2$s)."
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
+#: app/Http/Controllers/TreePreferences.php
 #, php-format
 msgid "The family tree “%s” already exists."
 msgstr ""
@@ -11838,11 +11831,6 @@ msgstr ""
 #: app/Http/Controllers/UpgradeWizardStep.php
 #, php-format
 msgid "The family tree has been exported to “%s”."
-msgstr ""
-
-#: app/Http/Controllers/TreePreferences.php
-#, php-format
-msgid "The family tree “%s” already exists."
 msgstr ""
 
 #. I18N: %s is the name of a family tree
@@ -12050,6 +12038,7 @@ msgstr ""
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
+#: app/Module/ChartsBlockModule.php
 #, php-format
 msgid "The module “%s” has been disabled."
 msgstr ""
@@ -12058,11 +12047,6 @@ msgstr ""
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
 msgid "The module “%s” has been enabled."
-msgstr ""
-
-#: app/Module/ChartsBlockModule.php
-#, php-format
-msgid "The module “%s” has been disabled."
 msgstr ""
 
 #. I18N: Help text for the “Quick family facts” configuration setting

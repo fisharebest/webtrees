@@ -5299,20 +5299,12 @@ msgid "Filename on server"
 msgstr "Lêernaam op bediener"
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to contain the character “%s”."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to contain the character “%s”."
 msgstr "Lêername mag nie die karakter “%s” bevat nie."
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to have the extension “%s”."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to have the extension “%s”."
@@ -11726,9 +11718,10 @@ msgid "The earliest recorded place was %1$s (%2$s)."
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
+#: app/Http/Controllers/TreePreferences.php
 #, php-format
 msgid "The family tree “%s” already exists."
-msgstr ""
+msgstr "Die stamboom “%s” bestaan reeds."
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
@@ -11741,11 +11734,6 @@ msgstr ""
 #, php-format
 msgid "The family tree has been exported to “%s”."
 msgstr "Die stamboom is na “%s” uitgevoer."
-
-#: app/Http/Controllers/TreePreferences.php
-#, php-format
-msgid "The family tree “%s” already exists."
-msgstr "Die stamboom “%s” bestaan reeds."
 
 #. I18N: %s is the name of a family tree
 #: app/Http/Controllers/DeleteTreeAction.php
@@ -11952,20 +11940,16 @@ msgstr "Boodskap is suksesvol na %s gestuur."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
+#: app/Module/ChartsBlockModule.php
 #, php-format
 msgid "The module “%s” has been disabled."
-msgstr ""
+msgstr "Die module “%s” is gesper."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
 #, php-format
 msgid "The module “%s” has been enabled."
 msgstr ""
-
-#: app/Module/ChartsBlockModule.php
-#, php-format
-msgid "The module “%s” has been disabled."
-msgstr "Die module “%s” is gesper."
 
 #. I18N: Help text for the “Quick family facts” configuration setting
 #: resources/views/admin/trees-preferences.phtml

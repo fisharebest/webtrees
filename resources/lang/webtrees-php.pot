@@ -3543,6 +3543,7 @@ msgstr ""
 
 #: app/Http/Controllers/AbstractModuleComponent.php
 #: app/Http/Controllers/ModulesAll.php
+#: app/Module/ChartsBlockModule.php
 #, php-format
 msgid "The module “%s” has been disabled."
 msgstr ""
@@ -3805,6 +3806,7 @@ msgid "My family tree"
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
+#: app/Http/Controllers/TreePreferences.php
 #, php-format
 msgid "The family tree “%s” already exists."
 msgstr ""
@@ -4612,11 +4614,6 @@ msgid "records"
 msgstr ""
 
 #: app/Http/Controllers/TreePreferences.php
-#, php-format
-msgid "The family tree “%s” already exists."
-msgstr ""
-
-#: app/Http/Controllers/TreePreferences.php
 #: app/Http/Controllers/TreePrivacy.php
 #, php-format
 msgid "The preferences for the family tree “%s” have been updated."
@@ -4726,11 +4723,13 @@ msgid "Upload media files"
 msgstr ""
 
 #: app/Http/Controllers/UploadMedia.php
+#: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to contain the character “%s”."
 msgstr ""
 
 #: app/Http/Controllers/UploadMedia.php
+#: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to have the extension “%s”."
 msgstr ""
@@ -5048,11 +5047,6 @@ msgstr ""
 #: app/Module/ChartsBlockModule.php app/Module/PedigreeChartModule.php
 #: app/Module/PedigreeReportModule.php
 msgid "Pedigree"
-msgstr ""
-
-#: app/Module/ChartsBlockModule.php
-#, php-format
-msgid "The module “%s” has been disabled."
 msgstr ""
 
 #. I18N: Name of a module/chart
@@ -7724,16 +7718,6 @@ msgstr ""
 
 #: app/Services/LeafletJsService.php
 msgid "Exit fullscreen"
-msgstr ""
-
-#: app/Services/MediaFileService.php
-#, php-format
-msgid "Filenames are not allowed to contain the character “%s”."
-msgstr ""
-
-#: app/Services/MediaFileService.php
-#, php-format
-msgid "Filenames are not allowed to have the extension “%s”."
 msgstr ""
 
 #: app/Services/MessageService.php
