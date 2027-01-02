@@ -252,6 +252,14 @@ implement one or more interfaces (e.g. `ModuleChartInterface`,
 
 Third-party modules can be placed in `modules_v4/`.
 
+In a source checkout, Composer can install modules and themes as packages of the type
+`webtrees-module` or `webtrees-theme`. Those that Composer places in `vendor/` are loaded
+from there. The upgrade wizard removes them. Update the checkout to the new release before
+installing them again.
+
+Do not run `composer require` in an installation from the release archive. It has no
+`composer.json`, so Composer would remove the packages that webtrees needs.
+
 ### Database
 
 webtrees uses `fisharebest/database` for queries and schema synchronisation.
