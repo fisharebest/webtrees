@@ -51,6 +51,7 @@ final class SitePreferences
 
         $all_themes = $this->module_service
             ->findByInterface(ModuleThemeInterface::class, true, true)
+            ->mapWithKeys(static fn (ModuleThemeInterface $module): array => [$module->name() => $module])
             ->map($this->module_service->titleMapper());
 
         $title = I18N::translate('Website preferences');
