@@ -133,7 +133,7 @@ final class UploadMedia
             $tmp = strpbrk($filename, MediaFileService::BLOCKED_CHARACTERS);
 
             if ($tmp !== false) {
-                $message = I18N::translate('Filenames are not allowed to contain the character "%s".', $tmp[0]);
+                $message = I18N::translate('Filenames are not allowed to contain the character “%s”.', $tmp[0]);
                 FlashMessages::addMessage($message);
                 continue;
             }
@@ -141,7 +141,7 @@ final class UploadMedia
             $extension = pathinfo($filename, PATHINFO_EXTENSION);
 
             if (in_array(strtolower($extension), MediaFileService::BLOCKED_EXTENSIONS, true)) {
-                $message = I18N::translate('Filenames are not allowed to have the extension "%s".', $extension);
+                $message = I18N::translate('Filenames are not allowed to have the extension “%s”.', $extension);
                 FlashMessages::addMessage($message);
                 continue;
             }

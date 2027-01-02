@@ -729,7 +729,7 @@ msgstr "Đang có một phiên bản webtrees mới hơn."
 
 #: app/Http/Controllers/PasswordRequest.php
 #, php-format
-msgid "A password reset link has been sent to \"%s\"."
+msgid "A password reset link has been sent to “%s”."
 msgstr ""
 
 #. I18N: Description of the “Journal” module
@@ -2762,7 +2762,7 @@ msgid "Change family members"
 msgstr "Thay đổi thành viên gia đình"
 
 #: app/Http/Controllers/TreePageEdit.php
-msgid "Change the \"Home page\" blocks"
+msgid "Change the “Home page” blocks"
 msgstr ""
 
 #: app/Http/Controllers/UserPageEdit.php
@@ -5296,20 +5296,12 @@ msgid "Filename on server"
 msgstr "Tên file ở máy phục vụ"
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to contain the character \"%s\"."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to contain the character “%s”."
 msgstr "Tên tập tin không được có ký tự “%s”."
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to have the extension \"%s\"."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to have the extension “%s”."
@@ -11760,13 +11752,14 @@ msgid "The earliest recorded place was %1$s (%2$s)."
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
+#: app/Http/Controllers/TreePreferences.php
 #, php-format
-msgid "The family tree \"%s\" already exists."
-msgstr ""
+msgid "The family tree “%s” already exists."
+msgstr "Cây gia đình “%s” đã có."
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
-msgid "The family tree \"%s\" has been created."
+msgid "The family tree “%s” has been created."
 msgstr ""
 
 #. I18N: %s is a filename
@@ -11775,11 +11768,6 @@ msgstr ""
 #, php-format
 msgid "The family tree has been exported to “%s”."
 msgstr "Cây gia đình được xuất cho “%s”."
-
-#: app/Http/Controllers/TreePreferences.php
-#, php-format
-msgid "The family tree “%s” already exists."
-msgstr "Cây gia đình “%s” đã có."
 
 #. I18N: %s is the name of a family tree
 #: app/Http/Controllers/DeleteTreeAction.php
@@ -11985,21 +11973,15 @@ msgid "The message was successfully sent to %s."
 msgstr "Thông tin đã gửi đến %s thành công."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
-#: app/Http/Controllers/ModulesAll.php
-#, php-format
-msgid "The module \"%s\" has been disabled."
-msgstr ""
-
-#: app/Http/Controllers/AbstractModuleComponent.php
-#: app/Http/Controllers/ModulesAll.php
-#, php-format
-msgid "The module \"%s\" has been enabled."
-msgstr ""
-
 #: app/Module/ChartsBlockModule.php
 #, php-format
 msgid "The module “%s” has been disabled."
 msgstr "Mô đun “%s” đã được vô hiệu."
+
+#: app/Http/Controllers/AbstractModuleComponent.php
+#, php-format
+msgid "The module “%s” has been enabled."
+msgstr ""
 
 #. I18N: Help text for the “Quick family facts” configuration setting
 #: resources/views/admin/trees-preferences.phtml

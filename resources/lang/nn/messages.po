@@ -750,7 +750,7 @@ msgstr "Ein ny versjon av webtrees er tilgjengeleg."
 
 #: app/Http/Controllers/PasswordRequest.php
 #, php-format
-msgid "A password reset link has been sent to \"%s\"."
+msgid "A password reset link has been sent to “%s”."
 msgstr "Ei lenkje for tilbakestilling av passord er send til \"%s\"."
 
 #. I18N: Description of the “Journal” module
@@ -2774,7 +2774,7 @@ msgid "Change family members"
 msgstr "Byt familiemedlemer"
 
 #: app/Http/Controllers/TreePageEdit.php
-msgid "Change the \"Home page\" blocks"
+msgid "Change the “Home page” blocks"
 msgstr "Endre blokkene på \"Heimeside\""
 
 #: app/Http/Controllers/UserPageEdit.php
@@ -5298,20 +5298,12 @@ msgid "Filename on server"
 msgstr "Filnamn på server"
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to contain the character \"%s\"."
-msgstr "Filnamn kan ikkje innehalde teiknet \"%s\"."
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to contain the character “%s”."
 msgstr "Filnamn kan ikkje innehalde teiknet \"%s\"."
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to have the extension \"%s\"."
-msgstr "Filnamn kan ikkje ha filendinga \"%s\"."
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to have the extension “%s”."
@@ -11713,13 +11705,14 @@ msgid "The earliest recorded place was %1$s (%2$s)."
 msgstr "Den tidlegaste registrerte staden var %1$s (%2$s)."
 
 #: app/Http/Controllers/CreateTree.php
+#: app/Http/Controllers/TreePreferences.php
 #, php-format
-msgid "The family tree \"%s\" already exists."
-msgstr "Slektstreet \"%s\" eksisterer allereie."
+msgid "The family tree “%s” already exists."
+msgstr "Slektstreet \"%s\" finnast allereie."
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
-msgid "The family tree \"%s\" has been created."
+msgid "The family tree “%s” has been created."
 msgstr "Slektstreet \"%s\" har vorte oppretta."
 
 #. I18N: %s is a filename
@@ -11728,11 +11721,6 @@ msgstr "Slektstreet \"%s\" har vorte oppretta."
 #, php-format
 msgid "The family tree has been exported to “%s”."
 msgstr "Slektstre eksportert til \"%s\"."
-
-#: app/Http/Controllers/TreePreferences.php
-#, php-format
-msgid "The family tree “%s” already exists."
-msgstr "Slektstreet \"%s\" finnast allereie."
 
 #. I18N: %s is the name of a family tree
 #: app/Http/Controllers/DeleteTreeAction.php
@@ -11938,21 +11926,15 @@ msgid "The message was successfully sent to %s."
 msgstr "Melding sendt til %s."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
-#: app/Http/Controllers/ModulesAll.php
-#, php-format
-msgid "The module \"%s\" has been disabled."
-msgstr "Modulen \"%s\" er deaktivert."
-
-#: app/Http/Controllers/AbstractModuleComponent.php
-#: app/Http/Controllers/ModulesAll.php
-#, php-format
-msgid "The module \"%s\" has been enabled."
-msgstr "Modulen \"%s\" er aktivert."
-
 #: app/Module/ChartsBlockModule.php
 #, php-format
 msgid "The module “%s” has been disabled."
 msgstr "Modulen “%s” er deaktivert."
+
+#: app/Http/Controllers/AbstractModuleComponent.php
+#, php-format
+msgid "The module “%s” has been enabled."
+msgstr "Modulen \"%s\" er aktivert."
 
 #. I18N: Help text for the “Quick family facts” configuration setting
 #: resources/views/admin/trees-preferences.phtml

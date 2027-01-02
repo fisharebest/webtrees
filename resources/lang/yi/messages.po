@@ -746,7 +746,7 @@ msgstr "א נייַע ווערסיע פון webtrees איז בארעכטיגט."
 
 #: app/Http/Controllers/PasswordRequest.php
 #, php-format
-msgid "A password reset link has been sent to \"%s\"."
+msgid "A password reset link has been sent to “%s”."
 msgstr ""
 
 #. I18N: Description of the “Journal” module
@@ -2771,7 +2771,7 @@ msgid "Change family members"
 msgstr "ענדערונג פאמיליע מיטגלידער"
 
 #: app/Http/Controllers/TreePageEdit.php
-msgid "Change the \"Home page\" blocks"
+msgid "Change the “Home page” blocks"
 msgstr ""
 
 #: app/Http/Controllers/UserPageEdit.php
@@ -5295,20 +5295,12 @@ msgid "Filename on server"
 msgstr "טעקע נאָמען אויף סערווער"
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to contain the character \"%s\"."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to contain the character “%s”."
 msgstr "טעקע נעמען זענען נישט ערלויבט צו אַנטהאַלטן די כאַראַקטער “%s”."
 
 #: app/Http/Controllers/UploadMedia.php
-#, php-format
-msgid "Filenames are not allowed to have the extension \"%s\"."
-msgstr ""
-
 #: app/Services/MediaFileService.php
 #, php-format
 msgid "Filenames are not allowed to have the extension “%s”."
@@ -11715,13 +11707,14 @@ msgid "The earliest recorded place was %1$s (%2$s)."
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
+#: app/Http/Controllers/TreePreferences.php
 #, php-format
-msgid "The family tree \"%s\" already exists."
-msgstr ""
+msgid "The family tree “%s” already exists."
+msgstr "דער משפּחה בוים “%s” עקסיסטירט שוין."
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
-msgid "The family tree \"%s\" has been created."
+msgid "The family tree “%s” has been created."
 msgstr ""
 
 #. I18N: %s is a filename
@@ -11730,11 +11723,6 @@ msgstr ""
 #, php-format
 msgid "The family tree has been exported to “%s”."
 msgstr "דער פאמיליע בוים איז עקספארטירט געווארן צו “%s”."
-
-#: app/Http/Controllers/TreePreferences.php
-#, php-format
-msgid "The family tree “%s” already exists."
-msgstr "דער משפּחה בוים “%s” עקסיסטירט שוין."
 
 #. I18N: %s is the name of a family tree
 #: app/Http/Controllers/DeleteTreeAction.php
@@ -11940,21 +11928,15 @@ msgid "The message was successfully sent to %s."
 msgstr "אָנזאָג מיט הצלחה געשיקט צו %s."
 
 #: app/Http/Controllers/AbstractModuleComponent.php
-#: app/Http/Controllers/ModulesAll.php
-#, php-format
-msgid "The module \"%s\" has been disabled."
-msgstr ""
-
-#: app/Http/Controllers/AbstractModuleComponent.php
-#: app/Http/Controllers/ModulesAll.php
-#, php-format
-msgid "The module \"%s\" has been enabled."
-msgstr ""
-
 #: app/Module/ChartsBlockModule.php
 #, php-format
 msgid "The module “%s” has been disabled."
 msgstr "דער מאָדולע “%s” איז פאַרקריפּלט."
+
+#: app/Http/Controllers/AbstractModuleComponent.php
+#, php-format
+msgid "The module “%s” has been enabled."
+msgstr ""
 
 #. I18N: Help text for the “Quick family facts” configuration setting
 #: resources/views/admin/trees-preferences.phtml

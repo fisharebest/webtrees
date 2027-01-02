@@ -3536,15 +3536,14 @@ msgid "Trailer"
 msgstr ""
 
 #: app/Http/Controllers/AbstractModuleComponent.php
-#: app/Http/Controllers/ModulesAll.php
 #, php-format
-msgid "The module \"%s\" has been enabled."
+msgid "The module “%s” has been enabled."
 msgstr ""
 
 #: app/Http/Controllers/AbstractModuleComponent.php
-#: app/Http/Controllers/ModulesAll.php
+#: app/Module/ChartsBlockModule.php
 #, php-format
-msgid "The module \"%s\" has been disabled."
+msgid "The module “%s” has been disabled."
 msgstr ""
 
 #: app/Http/Controllers/Account.php app/Module/ModuleThemeTrait.php
@@ -3805,13 +3804,14 @@ msgid "My family tree"
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
+#: app/Http/Controllers/TreePreferences.php
 #, php-format
-msgid "The family tree \"%s\" already exists."
+msgid "The family tree “%s” already exists."
 msgstr ""
 
 #: app/Http/Controllers/CreateTree.php
 #, php-format
-msgid "The family tree \"%s\" has been created."
+msgid "The family tree “%s” has been created."
 msgstr ""
 
 #: app/Http/Controllers/DataFix.php app/Http/Controllers/DataFixPage.php
@@ -4308,7 +4308,7 @@ msgstr ""
 
 #: app/Http/Controllers/PasswordRequest.php
 #, php-format
-msgid "A password reset link has been sent to \"%s\"."
+msgid "A password reset link has been sent to “%s”."
 msgstr ""
 
 #: app/Http/Controllers/PasswordRequest.php
@@ -4553,7 +4553,7 @@ msgid "Set the default blocks for new family trees"
 msgstr ""
 
 #: app/Http/Controllers/TreePageEdit.php
-msgid "Change the \"Home page\" blocks"
+msgid "Change the “Home page” blocks"
 msgstr ""
 
 #. I18N: Layout option for lists of names
@@ -4609,11 +4609,6 @@ msgstr ""
 
 #: app/Http/Controllers/TreePreferences.php
 msgid "records"
-msgstr ""
-
-#: app/Http/Controllers/TreePreferences.php
-#, php-format
-msgid "The family tree “%s” already exists."
 msgstr ""
 
 #: app/Http/Controllers/TreePreferences.php
@@ -4726,13 +4721,15 @@ msgid "Upload media files"
 msgstr ""
 
 #: app/Http/Controllers/UploadMedia.php
+#: app/Services/MediaFileService.php
 #, php-format
-msgid "Filenames are not allowed to contain the character \"%s\"."
+msgid "Filenames are not allowed to contain the character “%s”."
 msgstr ""
 
 #: app/Http/Controllers/UploadMedia.php
+#: app/Services/MediaFileService.php
 #, php-format
-msgid "Filenames are not allowed to have the extension \"%s\"."
+msgid "Filenames are not allowed to have the extension “%s”."
 msgstr ""
 
 #: app/Http/Controllers/UploadMedia.php
@@ -5048,11 +5045,6 @@ msgstr ""
 #: app/Module/ChartsBlockModule.php app/Module/PedigreeChartModule.php
 #: app/Module/PedigreeReportModule.php
 msgid "Pedigree"
-msgstr ""
-
-#: app/Module/ChartsBlockModule.php
-#, php-format
-msgid "The module “%s” has been disabled."
 msgstr ""
 
 #. I18N: Name of a module/chart
@@ -7724,16 +7716,6 @@ msgstr ""
 
 #: app/Services/LeafletJsService.php
 msgid "Exit fullscreen"
-msgstr ""
-
-#: app/Services/MediaFileService.php
-#, php-format
-msgid "Filenames are not allowed to contain the character “%s”."
-msgstr ""
-
-#: app/Services/MediaFileService.php
-#, php-format
-msgid "Filenames are not allowed to have the extension “%s”."
 msgstr ""
 
 #: app/Services/MessageService.php
