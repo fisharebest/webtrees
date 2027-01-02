@@ -26,17 +26,28 @@ use Fisharebest\Webtrees\PlaceLocation;
 use Fisharebest\Webtrees\Services\MapDataService;
 use Fisharebest\Webtrees\Services\ModuleService;
 use Fisharebest\Webtrees\Services\TreeService;
+use Fisharebest\Webtrees\Session;
+use Fisharebest\Webtrees\Validator;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+use function array_intersect;
+use function array_keys;
+use function array_map;
 use function array_reverse;
+use function array_values;
 use function e;
+use function is_array;
 use function redirect;
 use function route;
+use function strval;
 
 final class MapDataList
 {
     use ViewResponseTrait;
+
+    // Session key for the family trees whose places are shown
+    private const string SESSION_TREES = 'map_data_trees';
 
     private MapDataService $map_data_service;
 
@@ -100,16 +111,56 @@ final class MapDataList
             ->findByInterface(PlaceHierarchyListModule::class)
             ->first();
 
+        $all_trees      = $this->tree_service->all()->array();
+        $selected_trees = $this->selectedTrees($all_trees);
+        $active         = $this->map_data_service->activePlaces($parent, $selected_trees);
+        $placelist      = $this->map_data_service->getPlaceListLocation($parent_id);
+
+        if ($selected_trees !== []) {
+            $placelist = $placelist->filter(static fn (object $place): bool => isset($active[$place->key]));
+        }
+
         $this->layout = 'layouts/administration';
 
         return $this->viewResponse('admin/locations', [
-            'active'       => $this->map_data_service->activePlaces($parent),
-            'all_trees'    => $this->tree_service->all()->array(),
-            'breadcrumbs'  => array_reverse($breadcrumbs),
-            'parent_id'    => $parent_id,
-            'placelist'    => $this->map_data_service->getPlaceListLocation($parent_id),
-            'list_module'  => $list_module,
-            'title'        => $title,
+            'active'         => $active,
+            'all_trees'      => $all_trees,
+            'breadcrumbs'    => array_reverse($breadcrumbs),
+            'parent_id'      => $parent_id,
+            'placelist'      => $placelist,
+            'list_module'    => $list_module,
+            'selected_trees' => $selected_trees,
+            'title'          => $title,
         ]);
+    }
+
+    /**
+     * Remember the family trees whose places are shown.
+     */
+    public function post(ServerRequestInterface $request): ResponseInterface
+    {
+        $trees = Validator::parsedBody($request)->array('trees');
+
+        Session::put(self::SESSION_TREES, array_values($trees));
+
+        $parent_id = $request->getAttribute('parent_id');
+
+        return redirect(route(self::class, ['parent_id' => $parent_id]));
+    }
+
+    /**
+     * @param array<array-key,mixed> $all_trees
+     *
+     * @return list<string>
+     */
+    private function selectedTrees(array $all_trees): array
+    {
+        $trees = Session::get(self::SESSION_TREES, []);
+
+        if (!is_array($trees)) {
+            return [];
+        }
+
+        return array_values(array_intersect($trees, array_map(strval(...), array_keys($all_trees))));
     }
 }
